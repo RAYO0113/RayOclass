@@ -6555,12 +6555,14 @@ try {
   /* ── 投影（v110：只顯示座號、已交／未交逾期扣分／請假、訂正加分；不顯示分數） ── */
   /* ── V230（11/10 老師）：投影「刷題排行」——各班每位學生總共刷了幾題（學生網頁練習區，做完一輪才算）
      由高排到低，下面只標座號、座號預設遮住（點一下看單一個，或「顯示座號」全開）；不顯示姓名。
-     後台 gr-22 drillStat：快照每 7 天自動重算，「立即更新」＝force。本機也存一份（gr_drill_v1），沒登入時照樣顯示上次的數據。 */
+     後台 gr-22 drillStat：快照每 7 天自動重算，「立即更新」＝force。本機也存一份（gr_drill_v1），沒登入時照樣顯示上次的數據。
+     V273（11/30 老師）：「練題目」「背注釋」分開看——後台 gr-27 每列多回 [練題目題數, 輪數, 背注釋題數, 輪數]（第 4～7 欄）；
+     舊數據只有四欄時顯示合計，並提示按「立即更新」。 */
   var DRILL_K = 'gr_drill_v1';
   if (!S.drill) S.drill = get(DRILL_K, null);
   function demoDrill() {
     var rows = [];
-    classes().forEach(function (c, ci) { for (var i = 1; i <= 35; i++) { var q = (i * 37 + ci * 11) % 9 ? ((i * 53 + ci * 29) % 97) * 3 : 0; rows.push([c, i, q, Math.ceil(q / 12)]); } });
+    classes().forEach(function (c, ci) { for (var i = 1; i <= 35; i++) { var q = (i * 37 + ci * 11) % 9 ? ((i * 53 + ci * 29) % 97) * 3 : 0; var nq = (i * 17 + ci * 7) % 5 ? ((i * 31 + ci * 13) % 61) * 2 : 0; rows.push([c, i, q + nq, Math.ceil(q / 12) + Math.ceil(nq / 10), q, Math.ceil(q / 12), nq, Math.ceil(nq / 10)]); } });
     return { ok: true, api: 'demo', t: Date.now(), days: 7, rows: rows };
   }
   function loadDrill(force) {
@@ -6576,28 +6578,34 @@ try {
   function drillHTML() {
     if (!S.drillAsked && !S.drillBusy) setTimeout(function () { loadDrill(false); }, 0);   /* 每次打開成績系統問一次後台（後台 7 天內直接回快照） */
     var D = S.drill, cls = S.cls, h = '<div class="gr-dr">';
-    var rows = D ? D.rows.filter(function (x) { return x[0] === cls; }).sort(function (a, b) { return b[2] - a[2] || a[1] - b[1]; }) : [];
-    var tot = rows.reduce(function (s, x) { return s + x[2]; }, 0), done = rows.filter(function (x) { return x[2] > 0; }).length;
-    h += '<div class="gr-dr-top"><span class="gr-dr-sum">' + esc(cls) + '　總共刷了 <b>' + tot + '</b> 題　·　有刷題 <b>' + done + '</b>／' + rows.length + ' 人</span>' +
+    var split = !!(D && D.rows.length && D.rows.every(function (x) { return x.length >= 8; })), kd = S.drKind === 'n' ? 'n' : 'q';
+    var ci = split ? (kd === 'n' ? 6 : 4) : 2, unit = split && kd === 'n' ? '條' : '題', verb = split && kd === 'n' ? '背了' : '刷了';   /* 用第幾欄 */
+    var rows = D ? D.rows.filter(function (x) { return x[0] === cls; }).sort(function (a, b) { return b[ci] - a[ci] || a[1] - b[1]; }) : [];
+    var tot = rows.reduce(function (s, x) { return s + x[ci]; }, 0), done = rows.filter(function (x) { return x[ci] > 0; }).length;
+    h += '<div class="gr-dr-top"><button class="gr-btn' + (kd === 'q' ? ' pri' : '') + '" data-g="drk|q">✏️ 練題目</button><button class="gr-btn' + (kd === 'n' ? ' pri' : '') + '" data-g="drk|n">📖 背注釋</button></div>';
+    h += '<div class="gr-dr-top"><span class="gr-dr-sum">' + esc(cls) + '　總共' + verb + ' <b>' + tot + '</b> ' + unit + '　·　有練 <b>' + done + '</b>／' + rows.length + ' 人</span>' +
       '<button class="gr-btn" data-g="dseatall">' + (S.dSeatAll ? '🙈 遮住座號' : '👁 顯示座號') + '</button>' +
       '<button class="gr-btn" data-g="drup"' + (S.drillBusy ? ' disabled' : '') + '>' + (S.drillBusy ? '更新中…' : '🔄 立即更新') + '</button></div>';
     var t = D && D.t ? new Date(D.t) : null, nx = t ? new Date(D.t + (D.days || 7) * 864e5) : null;
     h += '<p class="gr-muted gr-dr-when">' + (t ? '數據時間 ' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) +
       '　·　每 ' + (D.days || 7) + ' 天自動更新（下次約 ' + (nx.getMonth() + 1) + '/' + nx.getDate() + '）' : (S.drillBusy ? '讀取中…' : '還沒有數據')) +
-      (S.drillErr ? '　<span class="late">' + esc(S.drillErr) + '</span>' : '') + '</p>';
+      (S.drillErr ? '　<span class="late">' + esc(S.drillErr) + '</span>' : '') + '</p>' +
+      (D && D.rows.length && !split ? '<p class="late">目前是舊數據（練題目＋背注釋合計），按「🔄 立即更新」就會分開（後台要 gr-27）。</p>' : '');
     if (D && D.rows.length) {   /* 四班互比：總題數 */
-      var by = {}; D.rows.forEach(function (x) { by[x[0]] = (by[x[0]] || 0) + x[2]; });
+      var by = {}; D.rows.forEach(function (x) { by[x[0]] = (by[x[0]] || 0) + x[ci]; });
       h += '<p class="gr-dr-cmp">' + classes().filter(function (c) { return c in by; }).sort(function (a, b) { return by[b] - by[a]; })
         .map(function (c) { return '<span' + (c === cls ? ' class="on"' : '') + '>' + esc(c) + ' ' + by[c] + '</span>'; }).join('') + '</p>';
     }
     if (!rows.length) return h + (D ? '<p class="gr-muted">這班沒有數據。</p>' : '') + '</div>';
-    var max = Math.max(1, rows[0][2]);
+    var max = Math.max(1, rows[0][ci]);
     h += '<div class="gr-dr-chart" style="--n:' + rows.length + '">' + rows.map(function (x) {
       var key = cls + '|' + x[1], shown = S.dSeatAll || (S.dSeat && S.dSeat[key]);
-      return '<div class="gr-dr-col"><div class="gr-dr-bar-w"><span class="gr-dr-v">' + x[2] + '</span><div class="gr-dr-bar' + (x[2] ? '' : ' z') + '" style="height:' + (x[2] ? Math.max(2, x[2] / max * 100) : 0) + '%"></div></div>' +
+      var v = x[ci];
+      return '<div class="gr-dr-col"><div class="gr-dr-bar-w"><span class="gr-dr-v">' + v + '</span><div class="gr-dr-bar' + (v ? '' : ' z') + '" style="height:' + (v ? Math.max(2, v / max * 100) : 0) + '%"></div></div>' +
         '<div class="gr-dr-seat gr-mask' + (shown ? '' : ' m') + '" data-g="dseat|' + esc(key) + '"><span>' + x[1] + '</span></div></div>';
     }).join('') + '</div>';
-    return h + '<p class="gr-muted">題數＝學生網頁練習區（快速刷題、練點速度、修復舊傷、注釋刷題、注釋訂正）每做完一輪的題數加總；中途離開的不算。點座號格可單獨顯示。</p></div>';
+    return h + '<p class="gr-muted">' + (!split ? '題數＝學生網頁練習區每做完一輪的題數加總（練題目＋背注釋合計）' : kd === 'n' ? '背注釋＝學生網頁「考注釋牲淚俱下」的刷題模式、注釋訂正，每做完一輪的條數加總（背書模式不算）' : '練題目＝學生網頁「刷個題牲龍活虎」的快速刷題、練點速度、修復舊傷，每做完一輪的題數加總') +
+      '；中途離開的不算。點座號格可單獨顯示。</p></div>';
   }
 
   /* V259（老師 11/16「還沒點下去就知道哪張缺交幾個人」）：投影預設＝考卷卡片牆（每張寫缺幾人，缺最多排前面，點了才看座號格）；
@@ -7458,6 +7466,7 @@ try {
     else if (t === 'rev') { S.reveal[v] = !S.reveal[v]; b.classList.toggle('m', !(S.revealAll || S.reveal[v])); }
     else if (t === 'revall') { S.revealAll = !S.revealAll; S.reveal = {}; render(); }
     else if (t === 'drup') loadDrill(true);   /* V230 刷題排行 */
+    else if (t === 'drk') { S.drKind = v === 'n' ? 'n' : 'q'; render(); }   /* V273 練題目／背注釋 */
     else if (t === 'dseat') { S.dSeat = S.dSeat || {}; S.dSeat[v] = !S.dSeat[v]; b.classList.toggle('m', !(S.dSeatAll || S.dSeat[v])); }
     else if (t === 'dseatall') { S.dSeatAll = !S.dSeatAll; S.dSeat = {}; render(); }
     else if (t === 'kseat') { S.kSeat = S.kSeat || {}; S.kSeat[v] = !S.kSeat[v]; document.querySelectorAll('#v106-gr [data-g="kseat|' + v + '"]').forEach(function (e) { e.classList.toggle('m', !(S.kSeatAll || S.kSeat[v])); }); }   /* V272：長條圖和表格的同一個座號一起開 */
@@ -14233,7 +14242,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V272';
+  window.APP_VERSION = 'V273';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();
