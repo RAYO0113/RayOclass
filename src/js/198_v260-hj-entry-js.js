@@ -19,7 +19,8 @@
 
   window.hjOpen = function () {
     var key = HJ_LESSONS[wkKey]; if (!key || document.getElementById(BOX)) return;
-    var seg = segOf(), want = seg >= 0 ? 'pan-' + seg : null;
+    var seg = segOf(), want = window.__hjWant || (seg >= 0 ? 'pan-' + seg : null);   /* V276：「繼續上課」可指定開在哪一步（201） */
+    window.__hjWant = null;
     var box = document.createElement('div');
     box.id = BOX;
     box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#F4F0E7';

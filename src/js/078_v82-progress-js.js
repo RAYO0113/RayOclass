@@ -151,6 +151,7 @@
   }
   function tick() { ensureLive(); renderChip(); }
   V.tick = tick;
+  V.recordHere = function () { record(pagePos()); };   /* V276：畫卷／長卷每走一步記一次（201） */
 
   /* ── 進度定位：用既有課文結構（段落名＋段內句序），不用捲動或 DOM 順序 ── */
   function plain(t) {
@@ -187,6 +188,7 @@
     if (s.type === 'cover') return null;
     var p = { k: wkKey, sid: slideSig(wkSlides, wkIdx), idx: wkIdx, lbl: sectionLabel(wkIdx) };
     if (s.type === 'textpage' && s.page) { p.seg = s.page.seg; p.lbl = s.page.seg; p.r = firstOrd(wkKey, s.page.seg); }
+    if (window.V82_EXT) { try { p = window.V82_EXT(p, s) || p; } catch (e) {} }   /* V276：畫卷／長卷裡的哪一步（201） */
     return p;
   }
   function linePos(li) {
@@ -260,6 +262,7 @@
       idx = findIdx(pos); li = fixLine(pos, idx);
       wkGoto(idx);
     } finally { V.restoring = false; }
+    if (pos.sub && window.V82_SUBGO) setTimeout(function () { try { window.V82_SUBGO(pos); } catch (e) {} }, 400);   /* V276：回到畫卷／長卷的那一步（201） */
     setTimeout(function () {
       if (li == null) return;
       var root = (wkProjMode && document.getElementById('wkfs-body')) || document.getElementById('wk-slide-area');

@@ -689,5 +689,70 @@ if (/^\d+$/.test(h)) go(+h); else if (h === 'last') go(S.length - 1); else if (/
   };
 })();
 </script>
+<script id="v276-yf-anchor-js">
+/* V276（老師 12/1「畫卷或長卷加入更多錨點，不管是課堂紀錄或手機講稿，我都需要更精準的紀錄與跟隨」）
+   每一步除了「第幾步」的數字，另給一個固定錨點 a（看內容取名，頁面加減段落也不會錯位）：
+     講義空格＝空①；其他重點字＝字<前6字>；表格列＝列<表頭前6字>；考題＝題1、解答＝解1；一般段落＝<前6字>；讀詩＝段1、段2…
+     同一頁撞名就接 _2、_3。
+   ・yfStep 多帶 a（下一步 nx 也帶 a）：網站 201 接在位置代號後面（yf:<頁>#<步>@<錨點>）、課堂紀錄也記它。
+   ・鏡像：手機送 {yfCmd:'mirror', key, step, a} → 有 a 就用 a 找那一步框起來（數字對不上時以 a 為準）。
+   ・{yfCmd:'goto', key, a, step}：網站「繼續上課」用——跳到那一頁，並把那一步之前的段落、重點字都打開。
+   ⚠ 重新指定 tell（AGENTS §10.3）：tell 依序是原本 → V271 → 本檔；實際生效的是本檔這一支（內容含 V271 的下一步）。 */
+(function () {
+  const tx = el => ((el && el.textContent) || '').replace(/\s+/g, '').replace(/[#@~⟫⟪|]/g, '');
+  function code(el) {
+    if (el.classList.contains('bk')) return el.dataset.n ? '空' + el.dataset.n : '字' + tx(el).slice(0, 6);
+    const qs = $$('.exq', stage), q = el.closest('.exq');
+    if (el.classList.contains('exe')) return '解' + (q ? qs.indexOf(q) + 1 : 1);
+    if (q) return '題' + (qs.indexOf(q) + 1);
+    if (el.tagName === 'TR') return '列' + tx(el.querySelector('th') || el).slice(0, 6);
+    return tx(el).slice(0, 6) || '段';
+  }
+  function aOf(el, els) {
+    if (!el) return '';
+    els = els || stepEls(); const c = code(el); let n = 0;
+    for (const x of els) { if (x === el) break; if (code(x) === c) n++; }
+    return n ? c + '_' + (n + 1) : c;
+  }
+  function byA(a, els) { els = els || stepEls(); return els.find(x => aOf(x, els) === a) || null; }
+  window.YF_ANCHOR = { aOf, byA };
+  let tT = 0;
+  function cur() {
+    if (rd.on) return { key: '讀詩·' + rd.k, step: rd.i, h: '讀詩　' + rd.k, a: '段' + (rd.i + 1) };
+    const s = S[st.i], h2 = $('h2', stage), els = stepEls(), step = st.step == null ? -1 : st.step;
+    return { key: s.key, step, h: (h2 ? h2.textContent : s.key).trim().slice(0, 40), a: step >= 0 ? aOf(els[step], els) : '' };
+  }
+  function nxOf() {   /* 同 V271，多帶 a */
+    if (rd.on) return rd.i < rd.n - 1 ? { key: '讀詩·' + rd.k, step: rd.i + 1, h: '讀詩　' + rd.k, a: '段' + (rd.i + 2) } : { key: S[st.i].key, step: st.step == null ? -1 : st.step, h: S[st.i].key };
+    const p = pending();
+    if (p) return { key: S[st.i].key, step: stepEls().indexOf(p), h: S[st.i].key, a: aOf(p) };
+    const s = S[st.i + 1]; return s ? { key: s.key, step: s.cls === 'exam' ? -1 : 0, h: s.key } : null;
+  }
+  tell = function () { if (MIR) return; clearTimeout(tT); tT = setTimeout(() => { try { const c = cur(); c.nx = nxOf(); toTop({ yfStep: c }); } catch (er) {} }, 0); };
+  tell();
+  /* 鏡像：原本的 mirror 先照數字框，再用錨點校正 */
+  addEventListener('message', e => {
+    if (!EMB || e.source !== window.parent || !e.data || !e.data.yfCmd) return;
+    const d = e.data, a = String(d.a || '');
+    if (d.yfCmd === 'mirror' && MIR && a && !/^讀詩·|^變形記·/.test(String(d.key || ''))) {
+      const el = byA(a); if (!el) return;
+      $$('.mcur', stage).forEach(x => x.classList.remove('mcur'));
+      el.classList.add('mcur'); el.scrollIntoView({ block: 'center' });
+    }
+    if (d.yfCmd === 'goto' && !MIR) {
+      const key = String(d.key || '');
+      if (/^讀詩·/.test(key)) { try { openRd(key.slice(3)); focus(Math.max(0, +d.step || 0)); } catch (er) {} return; }
+      const i = S.findIndex(x => x.key === key); if (i < 0) return;
+      if (i !== st.i) go(i);
+      const els = stepEls(), t = (a && byA(a, els)) || els[+d.step];
+      if (!t) return;
+      const ti = els.indexOf(t);
+      for (let g = 0; g < 200; g++) { const p = pending(); if (!p || els.indexOf(p) > ti) break; reveal(p); }
+      if (t.classList.contains('st')) t.classList.add('show'); else t.classList.add('on');
+      st.step = ti; upd(); setTimeout(() => t.scrollIntoView({ block: 'center' }), 80); tell();
+    }
+  });
+})();
+</script>
 </body>
 </html>

@@ -625,5 +625,58 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
 }, 600));
 }
 </script>
+<style id="v276-hj-sub-css">body.mir .hjmcur{outline:3px solid var(--rk-zhu);outline-offset:2px;border-radius:var(--rk-r-s)}</style>
+<script id="v276-hj-sub-js">
+/* V276（老師 12/1「畫卷或長卷加入更多代號，不管是課堂紀錄或手機講稿，我都需要更精準的紀錄與跟隨」）
+   11/25 起一句只有一步，注釋、字義、句意、修辭都是「點了才開」——手機原本不知道老師點開了哪一條。
+   這裡在老師每次「點開」東西時，多送一則 hjSub {l, id: 目前步驟代號, sub: 子代號}（收起不送）：
+     <句>.<旁批代號>（例 3-1.nt2 注釋②、3-1.z0 字義、3-1.m0 句意、3-1.r0 修辭、3-1.g1 補充；圖例一次開一類＝用 + 接起來）
+     hb<圈號>（講義空格，例 hb②）、ans（提問的回答）、pian（段旨）。
+   網站 201 把它接在位置代號後面（hj:<課>:<步>@<子代號>）；手機鏡像收到 {hjCmd:'go', id, sub} 就把那一條框橘色。
+   用 HJ_DEBUG（主程式本來就開放的 STEPS／st／sid），不改主程式。 */
+(function () {
+  const G = () => window.HJ_DEBUG;   /* 主程式等課檔載完才跑，HJ_DEBUG 比本檔晚出現 → 用到時才取 */
+  const L = new URLSearchParams(location.search).get('l') || '';
+  const isMir = new URLSearchParams(location.search).has('mirror');
+  const snap = () => { const D = G(); return JSON.stringify((D && D.st.ov) || {}); };
+  function diff(a, b) {
+    const A = JSON.parse(a), B = JSON.parse(b), out = [];
+    Object.keys(B).forEach(k => {
+      const v = B[k], o = A[k];
+      if (v === true && o !== true) out.push(/:a$/.test(k) ? 'ans' : k);
+      else if (v && typeof v === 'object') Object.keys(v).forEach(t => { if (v[t] && !(o && o[t])) out.push(/^p\d+$/.test(k) && t === 'pian' ? 'pian' : k + '.' + t); });
+    });
+    return out;
+  }
+  function send(sub) {
+    if (!sub || isMir || window.parent === window) return;
+    const D = G(); if (!D) return; const s = D.STEPS[D.st.i]; if (!s) return;
+    window.parent.postMessage({ hjSub: { l: L, id: D.sid(s), sub: String(sub).replace(/[#@~⟫⟪|]/g, '').slice(0, 30) } }, '*');
+  }
+  document.addEventListener('click', e => {
+    if (isMir) return;
+    const bl = e.target.closest && e.target.closest('.rk-blank');
+    const before = snap();
+    setTimeout(() => {
+      if (bl && bl.classList.contains('on')) return send('hb' + (bl.dataset.n || ''));
+      const d = diff(before, snap());
+      if (d.length) send(d.slice(0, 3).join('+'));
+    }, 0);
+  }, true);
+  /* 鏡像：框出子代號 */
+  function mark(sub) {
+    document.querySelectorAll('.hjmcur').forEach(x => x.classList.remove('hjmcur'));
+    if (!sub) return;
+    let el = null;
+    const one = String(sub).split('+')[0], m = /^(\d+-\d+)\.(\w+)$/.exec(one);
+    if (m) el = document.querySelector(`.lw[data-l="${m[1]}"] .an[data-t="${m[2]}"]`);
+    else if (/^hb/.test(one)) el = document.querySelector(`.rk-blank[data-n="${one.slice(2)}"]`);
+    else if (one === 'ans') el = document.querySelector('.card .ans:not(.off)') || document.querySelector('.card .ans');
+    else if (one === 'pian') el = document.querySelector('.pn');
+    if (el) { el.classList.add('hjmcur'); try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (er) {} }
+  }
+  addEventListener('message', e => { const d = e.data; if (!isMir || !d || d.hjCmd !== 'go') return; const sub = d.sub || ''; setTimeout(() => mark(sub), 150); setTimeout(() => mark(sub), 700); });
+})();
+</script>
 </body>
 </html>

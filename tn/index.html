@@ -70,6 +70,7 @@ details.kd .note .t{font-weight:600}
 .empty{color:var(--mut);text-align:center;padding:18px 0}
 /* V268 下一頁、預覽 */
 .wnx{font-size:13px;color:var(--mut);margin-top:2px;cursor:pointer}.wnx:empty{display:none}.wnx b{color:var(--ink,inherit)}
+.yfsc p.cur{background:var(--pri2);border-radius:6px;outline:2px solid var(--pri);outline-offset:2px}.subc{font-weight:700;color:#fff;background:#e8892b;border-radius:8px;padding:4px 10px;margin:0 0 8px;display:inline-block}.pvp{margin:0 0 12px;opacity:.75;border-bottom:3px dashed var(--line);padding-bottom:6px}.pvp>summary{font-weight:700;color:var(--mut);cursor:pointer}.hjsc .it.cur{outline:3px solid #e8892b;outline-offset:2px;border-radius:6px}
 .nxp{margin-top:18px;border-top:3px dashed var(--line);padding-top:8px;opacity:.92}.nxh{font-weight:700;color:var(--pri);margin:4px 0 8px}
 details>summary{list-style:none}
 details>summary::-webkit-details-marker{display:none}
@@ -491,7 +492,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
   function lessonOf(k) { if (!D) return null; for (var i = 0; i < D.lessons.length; i++) if (D.lessons[i].k === k) return D.lessons[i]; return null; }
   function anchorOf(L, id) { if (!L || !id) return null; for (var i = 0; i < L.anchors.length; i++) { var a = L.anchors[i]; if (a.id === id || (a.ids && a.ids.indexOf(id) >= 0)) return a; } return null; }
   /* V231：代號尾巴 @題號（點了提問／統整框 @end）、~m~r~t~a~s（點了句意／修辭／翻譯／提問／筆法按鈕） */
-  function splitId(id) { var m = String(id || '').match(/^(.*?)(?:#(\d+))?([@~][\w]+)?$/); return { id: m[1], li: m[2] == null ? -1 : +m[2], tag: m[3] || '' }; }
+  function splitId(id) { var m = String(id || '').match(/^(.*?)(?:#(\d+))?([@~][^#@~]+)?$/);   /* V276：錨點可含中文、點、加號（長卷 @空①、畫卷 @3-1.nt2） */ return { id: m[1], li: m[2] == null ? -1 : +m[2], tag: m[3] || '' }; }
 
   /* ── V231 教師講稿（網站課文資料 tGuide：老師 Excel〈侍坐〉講稿＋課後引導） ── */
   function guideOf(k) { var d = TB[k]; return d && d.tGuide ? d.tGuide : null; }
@@ -919,8 +920,8 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
      平板送來 yf:<長卷頁代號>#<第幾步>（讀詩＝yf:讀詩·<作品名>#<第幾段>）。
      上半：同一頁長卷（../yf/index.html?embed=1&mirror=1，內容全部展開，橘框＝平板現在那一步）；只建一次，換頁用訊息指揮。
      下半：這一頁的講稿（加密檔的 yf[課名][頁面代號]，解鎖後才有）。 */
-  var YM = { f: null, ready: false, on: false, key: '', step: -1 };
-  function yfSend() { if (YM.on && YM.ready && YM.f && YM.f.contentWindow) YM.f.contentWindow.postMessage({ yfCmd: 'mirror', key: YM.key, step: YM.step }, '*'); }
+  var YM = { f: null, ready: false, on: false, key: '', step: -1, a: '' };
+  function yfSend() { if (YM.on && YM.ready && YM.f && YM.f.contentWindow) YM.f.contentWindow.postMessage({ yfCmd: 'mirror', key: YM.key, step: YM.step, a: YM.a }, '*'); }   /* V276：a＝固定錨點 */
   function yfMirror(o) {
     var box = $('yfm'); YM.on = !!o; box.classList.toggle('hide', !o);
     if (!o) return;
@@ -948,8 +949,8 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
      上半：同一課畫卷鏡像（../hj/index.html?l=<課>&mirror=1；只建一次，換步用 {hjCmd:'go', id} 指揮；鏡像載好會送 hjReady）。
      下半：這一步的講稿（加密檔的 hj[課代號] = {lesson, steps:[[代號,名稱]…], notes:{代號:{…}}}，解鎖後才有）。
      同一句的三步（句子、/note、/mean）講稿相同；提問與回答（ask-…、ask-…/a）講稿相同。 */
-  var HM = { f: null, l: '', ready: false, on: false, id: '' };
-  function hjSend() { if (HM.on && HM.ready && HM.f && HM.f.contentWindow) HM.f.contentWindow.postMessage({ hjCmd: 'go', id: HM.id }, '*'); }
+  var HM = { f: null, l: '', ready: false, on: false, id: '', sub: '' };
+  function hjSend() { if (HM.on && HM.ready && HM.f && HM.f.contentWindow) HM.f.contentWindow.postMessage({ hjCmd: 'go', id: HM.id, sub: HM.sub }, '*'); }   /* V276：sub＝老師點開的那一條 */
   function hjMirror(o) {
     var box = $('hjm'); HM.on = !!o; box.classList.toggle('hide', !o);
     if (!o) return;
@@ -1022,12 +1023,12 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
   var NM = { f: null, kind: '', ready: false, key: '', step: -1, id: '' };
   function nmSend() {
     if (!NM.f || !NM.ready || !NM.f.contentWindow) return;
-    if (NM.kind.charAt(0) === 'y') NM.f.contentWindow.postMessage({ yfCmd: 'mirror', key: NM.key, step: NM.step }, '*');
+    if (NM.kind.charAt(0) === 'y') NM.f.contentWindow.postMessage({ yfCmd: 'mirror', key: NM.key, step: NM.step, a: NM.a || '' }, '*');
     else NM.f.contentWindow.postMessage({ hjCmd: 'go', id: NM.id }, '*');
   }
   function nxMirror(id, t) {
     var sp = splitId(id || ''), m = null, kind = '', src = '';
-    if (/^yf:/.test(sp.id)) { kind = 'yf'; NM.key = sp.id.slice(3); NM.step = sp.li; src = '../yf/index.html?embed=1&mirror=1&t=' + TN_VER + '#0'; }
+    if (/^yf:/.test(sp.id)) { kind = 'yf'; NM.key = sp.id.slice(3); NM.step = sp.li; NM.a = sp.tag.charAt(0) === '@' ? sp.tag.slice(1) : ''; src = '../yf/index.html?embed=1&mirror=1&t=' + TN_VER + '#0'; }
     else if ((m = /^hj:([\w-]+):(.+)$/.exec(sp.id))) { kind = 'hj:' + m[1]; NM.id = m[2]; src = '../hj/index.html?l=' + encodeURIComponent(m[1]) + '&mirror=1&t=' + TN_VER; }
     $('nxm').classList.toggle('hide', !kind); document.body.classList.toggle('nxon', !!kind);
     if (!kind) return;
@@ -1040,6 +1041,57 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
     nmSend();
   }
   window.addEventListener('message', function (e) { if (NM.f && e.source === NM.f.contentWindow && e.data && (e.data.yfReady || e.data.hjReady)) { NM.ready = true; nmSend(); } });
+  /* ── V276（老師 12/1「更多錨點…我都需要更精準的紀錄與跟隨」）──
+     yfHi：長卷講稿裡寫著【點藍框 ①】的那一行，平板點到空格 ① 時標出來並捲過去。
+     hjChip：畫卷講稿最上面寫「▶ 平板點開：注釋②」等（子錨點見 hj/ 的 v276-hj-sub-js），回答／講義空格那一塊也標出來。 */
+  function yfHi(a) {
+    var m = $('curp'); if (!m) return;
+    var all = m.querySelectorAll('.yfsc p.cur'); for (var i = 0; i < all.length; i++) all[i].classList.remove('cur');
+    var c = /^空(.)/.exec(a || ''); if (!c) return;
+    var ps = m.querySelectorAll('.yfsc p'), el = null;
+    for (var j = 0; j < ps.length; j++) if (/【[^】]*】/.test(ps[j].textContent) && ps[j].textContent.indexOf(c[1]) >= 0) { el = ps[j]; break; }
+    if (!el) return;
+    el.classList.add('cur');
+    var top = el.getBoundingClientRect().top + scrollY - $('app').querySelector('.top').offsetHeight - 8;
+    scrollTo(0, Math.max(0, top));
+  }
+  var SUBN = { nt: '注釋', z: '字義', m: '句意', r: '修辭', g: '補充' };
+  function subName(one) {
+    var m = /^\d+-\d+\.([a-z]+)(\d*)$/.exec(one);
+    if (m) return (SUBN[m[1]] || '旁批') + (m[1] === 'nt' && m[2] ? ' ' + (String.fromCharCode(0x2460 + (+m[2] - 1)) ) : '');
+    if (/^hb/.test(one)) return '講義空格 ' + one.slice(2);
+    if (one === 'ans') return '回答';
+    if (one === 'pian') return '段旨';
+    return one;
+  }
+  function hjChip(sub) {
+    var m = $('curp'); if (!m) return;
+    var old = $('subc'); if (old) old.remove();
+    var cs = m.querySelectorAll('.hjsc .it.cur'); for (var i = 0; i < cs.length; i++) cs[i].classList.remove('cur');
+    if (!sub) { scrollTo(0, 0); return; }
+    var c = document.createElement('div'); c.id = 'subc'; c.className = 'subc';
+    c.textContent = '▶ 平板點開：' + sub.split('+').map(subName).join('、');
+    m.insertBefore(c, m.firstChild);
+    var key = /ans$/.test(sub) ? '回答' : /^hb/.test(sub) ? '講義空格' : '', ks = m.querySelectorAll('.hjsc .it .k');
+    for (var j = 0; key && j < ks.length; j++) if (ks[j].textContent === key) ks[j].parentNode.classList.add('cur');
+    scrollTo(0, 0);
+  }
+  /* 上一步：畫卷照步驟表往前一步；其他頁＝手機記得的前一個位置（換頁才算，同一頁換錨點不算） */
+  var PV = { cur: null, prev: null };
+  function notePrev(p) {
+    if (!p) return;
+    var base = splitId(p.id).id;
+    if (PV.cur && PV.cur.id !== base) PV.prev = PV.cur;
+    if (!PV.cur || PV.cur.id !== base) PV.cur = { id: base, k: p.k, t: String(p.h || '') };
+  }
+  function prevOf(L, id) {
+    var m = /^hj:([\w-]+):(.+)$/.exec(id || '');
+    if (m) { var d = D && D.hj && D.hj[m[1]], st = d ? d.steps || [] : [];
+      for (var i = 1; i < st.length; i++) if (st[i][0] === m[2]) return { id: 'hj:' + m[1] + ':' + st[i - 1][0], t: '畫卷　' + st[i - 1][1] };
+      return null; }
+    var p = PV.prev; if (!p || !PV.cur || PV.cur.id !== id || (L && p.k !== S.pos.k)) return null;
+    return { id: p.id, t: p.t };
+  }
   function render() {
     var raw = S.follow && S.pos ? S.pos.id : S.viewId, sp = splitId(raw);
     var k = S.follow && S.pos ? S.pos.k : S.viewK, id = sp.id;
@@ -1047,6 +1099,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
     if (!S.viewK && L) S.viewK = L.k;
     if (L) loadLesson(L.k);
     var B = pageBody(L, id), A = B.A, P = B.P, X = B.X;
+    YM.a = (sp.tag || '').charAt(0) === '@' ? sp.tag.slice(1) : ''; HM.sub = '';   /* V276 */
     yfMirror(X && X.yf ? { key: X.yf, step: sp.li } : null);
     hjMirror(X && X.hj ? X.hj : null);   /* V259 */
     $('wls').textContent = L ? L.name : '';
@@ -1055,9 +1108,10 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
     var NX = S.follow ? nextOf(L, id) : null, nxI = NX && NX.id ? splitId(NX.id).id : '', nb = nxI ? pageBody(L, nxI) : null,
       nxT = NX ? NX.t || (nb && nb.t) || NX.id.replace(/^[\w]+:/, '').replace(/\|/g, '　') : '';   /* V271：長卷下一步帶 #步，先拆掉再找講稿；頁名優先用平板送的 */
     if (nxI && nxI === id && /^yf:/.test(id)) nb = null, NX = { t: NX.t, id: NX.id, same: true };   /* V271：長卷同一頁的下一步＝講稿相同，不重複放，只放下一步畫面 */
-    $('wnx').innerHTML = nxT ? '下一頁 ▸ <b>' + esc(nxT) + '</b>' : '';
+    var PVX = S.follow && S.pos ? prevOf(L, id) : null, pb = PVX && PVX.id && PVX.id !== id ? pageBody(L, PVX.id) : null, pvT = PVX ? PVX.t || (pb && pb.t) || '' : '';   /* V276：上一步 */
+    $('wnx').innerHTML = (pvT ? '◂ 上一步 <b>' + esc(pvT) + '</b>' + (nxT ? '<br>' : '') : '') + (nxT ? '下一頁 ▸ <b>' + esc(nxT) + '</b>' : '');
     $('prev').classList.toggle('on', PREV);
-    var h = '<div id="curp">' + B.h + '</div>';
+    var h = (PREV && pb && unlocked ? '<details class="pvp"><summary>▲ 上一步的講稿：' + esc(pvT) + '</summary>' + pb.h + '</details>' : '') + '<div id="curp">' + B.h + '</div>';   /* V276：預覽時上一步的講稿收在上面（點開看） */
     if (PREV && nb && unlocked) h += '<div class="nxp"><div class="nxh">▼ 下一頁預覽：' + esc(nxT) + '</div>' + nb.h + '</div>';
     else if (PREV && NX && !NX.same) h += '<div class="nxp"><div class="nxh">▼ 下一頁：' + esc(nxT) + '</div><div class="empty">' + (unlocked ? '這一頁沒有可預覽的講稿' : '解鎖後才看得到下一頁的講稿') + '</div></div>';
     if (L) {
@@ -1097,8 +1151,9 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
     var key = sp.li + (sp.tag || '');
     if (key === S.li) return;
     S.li = key; S.sp = sp;
-    if (YM.on) { YM.step = sp.li; yfSend(); return; }   /* V258：長卷頁 → 鏡像框出那一步 */
-    if (HM.on) { scrollTo(0, 0); return; }   /* V259：畫卷頁 → 講稿回到最上面 */
+    var at = (sp.tag || '').charAt(0) === '@' ? sp.tag.slice(1) : '';   /* V276：錨點 */
+    if (YM.on) { YM.step = sp.li; YM.a = at; yfSend(); yfHi(at); return; }   /* V258：長卷頁 → 鏡像框出那一步；V276：講稿標出那一行 */
+    if (HM.on) { HM.sub = at; hjSend(); hjChip(at); return; }   /* V259：畫卷頁 → 講稿回到最上面；V276：寫出老師點開哪一條 */
     var m = $('curp') || $('main');   /* V268：只在本頁找（下面可能接著下一頁預覽） */
     var all = m.querySelectorAll('.ln.cur, .tg.cur'); for (var i = 0; i < all.length; i++) all[i].classList.remove('cur');
     var old = $('nowc'); if (old) old.remove();
@@ -1150,6 +1205,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
           if (p && p.h && p.h.indexOf('⟫') >= 0) { var hp = p.h.split('⟫'); p.h = hp[0]; p.nx = hp[1] || ''; }   /* V268：平板把下一頁代號接在頁名後面（不用改 Apps Script） */
           if (p && p.nx && p.nx.indexOf('⟪') >= 0) { var np = p.nx.split('⟪'); p.nx = np[0]; p.nxh = np[1] || ''; }   /* V271：長卷／變形記的下一步頁名 */
           S.pos = p || null;
+          notePrev(p);   /* V276 */
           if (S.follow && p) {
             var sp = splitId(p.id);
             if (S.rendered !== p.k + '|' + sp.id + '|' + (p.nx || '')) { render(); if (sp.li < 0 && !sp.tag) scrollTo(0, 0); }
@@ -1231,7 +1287,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V271', TN_DATE = '2026-11-27';
+  var TN_VER = 'V276', TN_DATE = '2026-12-01';
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
