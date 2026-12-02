@@ -3256,6 +3256,28 @@ try {
     h.sort(function (a, b) { return toMin(b.endTime) - toMin(a.endTime); });
     return h[0] ? { live: false, rec: h[0] } : null;
   }
+  /* V277：正式紀錄的樣子抽成 recOf()，上課中也用它把這一節先寫進 tp_hist（flushLive），雲端同步才拿得到 */
+  function recOf(live) {
+    if (!(live && live.parts && Object.keys(live.parts).length && live.lessonId && live.parts[live.lessonId])) return null;
+    var main = live.parts[live.lessonId];
+    var t0 = new Date(live.actualStartTime), t1 = new Date(live.lastAt);
+    return { v:1, id: live.id, date: live.date, weekday: live.weekday, period: live.period,
+      classId: live.classId, classSource: live.classSource, scheduledClassId: live.scheduledClassId,
+      lessonId: live.lessonId, startTime: live.startTime, endTime: live.endTime,
+      actualStartTime: hm(t0), actualEndTime: hm(t1), duration: Math.max(0, Math.round((t1 - t0) / 60000)),
+      startProgress: main.start, endProgress: main.last || main.max, maxProgress: main.max, lastPosition: main.last, parts: live.parts, manualAt: live.manualAt,
+      syncAt: live.lastAt };
+  }
+  function upsertHist(rec) { var h = loadHist().filter(function (r) { return r.id !== rec.id; }); h.push(rec); put(K.hist, h); }
+  /* V277（老師 12/2「冷一忠、冷一孝都上到新樂府運動，電腦的班級進度沒跟上」）：
+     原本這一節要等「下課後 iPad 再打開網站」才結算進 tp_hist、才會同步；iPad 下課就睡著 → 電腦永遠看不到。
+     改：上課中把這一節（標 inProgress）先寫進 tp_hist（202 每分鐘、iPad 鎖螢幕／切走時呼叫），下課結算時用同一個 id 取代。 */
+  V.flushLive = function () {
+    var live = loadLive(), rec = recOf(live); if (!rec) return false;
+    var old = loadHist().filter(function (r) { return r.id === rec.id; })[0];
+    if (old && old.syncAt === rec.syncAt && old.inProgress) return false;
+    rec.inProgress = true; upsertHist(rec); return true;
+  };
   function finalize(live) {
     if (live && live.parts && Object.keys(live.parts).length && live.lessonId) {
       var main = live.parts[live.lessonId];
@@ -3265,8 +3287,8 @@ try {
         lessonId: live.lessonId, startTime: live.startTime, endTime: live.endTime,
         actualStartTime: hm(t0), actualEndTime: hm(t1), duration: Math.max(0, Math.round((t1 - t0) / 60000)),
         startProgress: main.start, endProgress: main.last || main.max, maxProgress: main.max, lastPosition: main.last, parts: live.parts, manualAt: live.manualAt };
-      var h = loadHist();
-      if (!h.some(function (r) { return r.id === rec.id; })) { h.push(rec); put(K.hist, h); }
+      rec.syncAt = live.lastAt;
+      upsertHist(rec);   /* V277：上課中已先寫過同一個 id（inProgress）→ 取代成正式紀錄（原本是「有了就不寫」） */
     }
     put(K.live, null);
   }
@@ -3424,8 +3446,10 @@ try {
   /* ── 班級進度查詢（正式紀錄＋本節即時 session，依 classId+lessonId 分開） ── */
   function entries(cls) {
     var out = [];
+    var lv0 = loadLive();
     loadHist().forEach(function (r) {
       if (r.classId !== cls) return;
+      if (lv0 && r.id === lv0.id) return;   /* V277：上課中先寫進 tp_hist 的同一節，用下面的 live 那份 */
       Object.keys(r.parts || {}).forEach(function (k) { out.push({ rec: r, k: k, part: r.parts[k], live: false }); });
     });
     var live = loadLive();
@@ -3631,7 +3655,7 @@ try {
         '<button type="button" onclick="V82.resetSched()">還原預設課表</button></div>' +
         '<div class="v82-sub">「本節改為」只影響這一節（調課）；「編輯課表」會改變之後每週的課表。</div></div>' : '');
   }
-  function fmtDate(r) { var a = String(r.date).split('-'); return (+a[1]) + '/' + (+a[2]) + '（' + WD[r.weekday] + '）'; }
+  function fmtDate(r) { var a = String(r.date).split('-'); return (+a[1]) + '/' + (+a[2]) + '（' + WD[r.weekday] + '）' + (r.inProgress ? '〔上課中〕' : ''); }   /* V277：iPad 上課中先傳上來的那一節 */
   V.delRec = function (id) {
     if (!confirm('確定刪除這一筆自動上課紀錄？')) return;
     put(K.hist, loadHist().filter(function (r) { return r.id !== id; }));
@@ -7726,6 +7750,36 @@ try {
     return changed;
   }
 
+  /* V277（老師 12/2 上課紀錄電腦沒跟上）：上課自動紀錄（tp_hist_v1）兩邊都改過時，不再整包「誰新誰贏」（會吃掉另一台的節次），
+     改成依每一節的 id 合併：兩邊都有的那一節取 syncAt（最後記錄時間）較晚的；同時間以正式紀錄（非 inProgress）為準。
+     已知限制：一台刪掉某一節、另一台同時又改了紀錄時，合併會把那一節帶回來。 */
+  var MERGE = { 'tp_hist_v1': 1 };
+  function mergeHist(a, b) {
+    var A, B; try { A = JSON.parse(a || '[]'); B = JSON.parse(b || '[]'); } catch (e) { return null; }
+    if (!Array.isArray(A) || !Array.isArray(B)) return null;
+    var m = {}, order = [];
+    function sa(r) { return String(r.syncAt || (r.date ? r.date + 'T' + (r.actualEndTime || '') : '')); }
+    function take(r) {
+      if (!r || !r.id) return;
+      var o = m[r.id];
+      if (!o) { m[r.id] = r; order.push(r.id); return; }
+      var x = sa(r), y = sa(o);
+      if (x > y || (x === y && o.inProgress && !r.inProgress)) m[r.id] = r;
+    }
+    B.forEach(take); A.forEach(take);
+    var out = order.map(function (id) { return m[id]; });
+    out.sort(function (p, q) { return String(p.date || '').localeCompare(String(q.date || '')) || (+p.period || 0) - (+q.period || 0); });
+    return JSON.stringify(out);
+  }
+  /* 合併後寫進本機：雲端時間記成 ts（下次上傳以它為基準，不會再衝突）；合併結果和雲端不同 → 要上傳 */
+  function applyMerged(k, R, loc) {
+    var mg = mergeHist(loc, R.data); if (mg == null) return null;
+    if (mg !== loc && !lset(k, mg)) return null;
+    meta.syn[k] = String(R.ts); meta.h[k] = hash(String(R.data));
+    if (mg === String(R.data)) delete meta.dirty[k]; else { meta.dirty[k] = 1; meta.mod[k] = Date.now(); }
+    return { changed: mg !== loc, push: mg !== String(R.data) };
+  }
+
   /* 本機有沒有「沒被攔截到」的修改（例如網頁載入時、本程式啟動前寫入的）：跟上次同步的指紋比 */
   function detectHidden() {
     Object.keys(meta.h).forEach(function (k) {
@@ -7757,7 +7811,9 @@ try {
         var R = items[k], loc = lget(k), syn = meta.syn[k], dirty = !!meta.dirty[k];
         if (R) {
           if (String(R.ts) !== String(syn || '')) {
-            if (dirty && syn && (meta.mod[k] || 0) > +R.ts) toPush.push({ k: k, force: true });            /* 兩邊都改，本機較新 */
+            var MG = (MERGE[k] && dirty && !R.del && R.data != null && loc !== null) ? applyMerged(k, R, loc) : null;   /* V277 */
+            if (MG) { if (MG.changed) changed.push(k); if (MG.push) toPush.push({ k: k }); }
+            else if (dirty && syn && (meta.mod[k] || 0) > +R.ts) toPush.push({ k: k, force: true });            /* 兩邊都改，本機較新 */
             else { if (dirty && loc !== (R.del ? null : R.data)) lost.push(k); if (applyRemote(k, R)) changed.push(k); }
           } else if (dirty) toPush.push({ k: k });
         } else if (dirty && loc === null && !syn) { delete meta.dirty[k]; }                              /* 新增又刪掉，雲端從沒有過 */
@@ -7792,6 +7848,8 @@ try {
         S.need = S.need.filter(function (x) { return x !== k; });
       });
       (r.conflicts || []).forEach(function (c) {
+        var MG = (MERGE[c.k] && !c.del && c.data != null && lget(c.k) !== null) ? applyMerged(c.k, c, lget(c.k)) : null;   /* V277 */
+        if (MG) { if (MG.changed) changed.push(c.k); if (MG.push) retry.push({ k: c.k }); return; }
         if (meta.syn[c.k] && (meta.mod[c.k] || 0) > +c.ts) retry.push({ k: c.k, force: true });
         else { if (applyRemote(c.k, c, '與雲端衝突、雲端較新')) changed.push(c.k); }
       });
@@ -14359,11 +14417,32 @@ try {
   };
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
+/* ════ src/js/202_v277-live-sync-js.js ════ */
+try {
+(function () {
+  /* V277（老師 12/2「我今天上冷一忠 上到要講新樂府運動 冷一孝也是 為什麼上課紀錄都沒有跟上」——在電腦的「班級進度」看）
+     原因：上課中的那一節只存在 iPad 的 tp_live（不同步），要等下課後 iPad 再打開網站才結算進 tp_hist、才上雲端；
+     iPad 下課就鎖螢幕 → 電腦一直看不到今天的課。
+     改：上課中每 60 秒（進度有變才寫）、以及 iPad 鎖螢幕／切走／關頁時，呼叫 078 的 V82.flushLive() 把這一節先寫進 tp_hist，
+     122 雲端同步就會上傳；鎖螢幕、切走時不等 2.5 秒，直接叫同步上傳。電腦端照舊每 2 分鐘、回到分頁時下載。
+     兩台都改過 tp_hist 時，122 改成依每一節的 id 合併（不再整包誰新誰贏）。 */
+  var V = window.V82; if (!V || !V.flushLive) return;
+  function flush(now) {
+    var w = false; try { w = V.flushLive(); } catch (e) {}
+    if (w && now && window.V107SYNC && window.V107SYNC.push) { try { window.V107SYNC.push(); } catch (e) {} }
+    return w;
+  }
+  setInterval(function () { if (!document.hidden) flush(false); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flush(true); });
+  window.addEventListener('pagehide', function () { flush(true); });
+  window.V277LIVE = { flush: flush };
+})();
+} catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/136_v113-ver-js.js ════ */
 try {
 
 (function () {
-  window.APP_VERSION = 'V276';
+  window.APP_VERSION = 'V277';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();

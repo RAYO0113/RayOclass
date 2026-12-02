@@ -111,6 +111,28 @@
     h.sort(function (a, b) { return toMin(b.endTime) - toMin(a.endTime); });
     return h[0] ? { live: false, rec: h[0] } : null;
   }
+  /* V277：正式紀錄的樣子抽成 recOf()，上課中也用它把這一節先寫進 tp_hist（flushLive），雲端同步才拿得到 */
+  function recOf(live) {
+    if (!(live && live.parts && Object.keys(live.parts).length && live.lessonId && live.parts[live.lessonId])) return null;
+    var main = live.parts[live.lessonId];
+    var t0 = new Date(live.actualStartTime), t1 = new Date(live.lastAt);
+    return { v:1, id: live.id, date: live.date, weekday: live.weekday, period: live.period,
+      classId: live.classId, classSource: live.classSource, scheduledClassId: live.scheduledClassId,
+      lessonId: live.lessonId, startTime: live.startTime, endTime: live.endTime,
+      actualStartTime: hm(t0), actualEndTime: hm(t1), duration: Math.max(0, Math.round((t1 - t0) / 60000)),
+      startProgress: main.start, endProgress: main.last || main.max, maxProgress: main.max, lastPosition: main.last, parts: live.parts, manualAt: live.manualAt,
+      syncAt: live.lastAt };
+  }
+  function upsertHist(rec) { var h = loadHist().filter(function (r) { return r.id !== rec.id; }); h.push(rec); put(K.hist, h); }
+  /* V277（老師 12/2「冷一忠、冷一孝都上到新樂府運動，電腦的班級進度沒跟上」）：
+     原本這一節要等「下課後 iPad 再打開網站」才結算進 tp_hist、才會同步；iPad 下課就睡著 → 電腦永遠看不到。
+     改：上課中把這一節（標 inProgress）先寫進 tp_hist（202 每分鐘、iPad 鎖螢幕／切走時呼叫），下課結算時用同一個 id 取代。 */
+  V.flushLive = function () {
+    var live = loadLive(), rec = recOf(live); if (!rec) return false;
+    var old = loadHist().filter(function (r) { return r.id === rec.id; })[0];
+    if (old && old.syncAt === rec.syncAt && old.inProgress) return false;
+    rec.inProgress = true; upsertHist(rec); return true;
+  };
   function finalize(live) {
     if (live && live.parts && Object.keys(live.parts).length && live.lessonId) {
       var main = live.parts[live.lessonId];
@@ -120,8 +142,8 @@
         lessonId: live.lessonId, startTime: live.startTime, endTime: live.endTime,
         actualStartTime: hm(t0), actualEndTime: hm(t1), duration: Math.max(0, Math.round((t1 - t0) / 60000)),
         startProgress: main.start, endProgress: main.last || main.max, maxProgress: main.max, lastPosition: main.last, parts: live.parts, manualAt: live.manualAt };
-      var h = loadHist();
-      if (!h.some(function (r) { return r.id === rec.id; })) { h.push(rec); put(K.hist, h); }
+      rec.syncAt = live.lastAt;
+      upsertHist(rec);   /* V277：上課中已先寫過同一個 id（inProgress）→ 取代成正式紀錄（原本是「有了就不寫」） */
     }
     put(K.live, null);
   }
@@ -279,8 +301,10 @@
   /* ── 班級進度查詢（正式紀錄＋本節即時 session，依 classId+lessonId 分開） ── */
   function entries(cls) {
     var out = [];
+    var lv0 = loadLive();
     loadHist().forEach(function (r) {
       if (r.classId !== cls) return;
+      if (lv0 && r.id === lv0.id) return;   /* V277：上課中先寫進 tp_hist 的同一節，用下面的 live 那份 */
       Object.keys(r.parts || {}).forEach(function (k) { out.push({ rec: r, k: k, part: r.parts[k], live: false }); });
     });
     var live = loadLive();
@@ -486,7 +510,7 @@
         '<button type="button" onclick="V82.resetSched()">還原預設課表</button></div>' +
         '<div class="v82-sub">「本節改為」只影響這一節（調課）；「編輯課表」會改變之後每週的課表。</div></div>' : '');
   }
-  function fmtDate(r) { var a = String(r.date).split('-'); return (+a[1]) + '/' + (+a[2]) + '（' + WD[r.weekday] + '）'; }
+  function fmtDate(r) { var a = String(r.date).split('-'); return (+a[1]) + '/' + (+a[2]) + '（' + WD[r.weekday] + '）' + (r.inProgress ? '〔上課中〕' : ''); }   /* V277：iPad 上課中先傳上來的那一節 */
   V.delRec = function (id) {
     if (!confirm('確定刪除這一筆自動上課紀錄？')) return;
     put(K.hist, loadHist().filter(function (r) { return r.id !== id; }));

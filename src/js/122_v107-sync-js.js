@@ -125,6 +125,36 @@
     return changed;
   }
 
+  /* V277（老師 12/2 上課紀錄電腦沒跟上）：上課自動紀錄（tp_hist_v1）兩邊都改過時，不再整包「誰新誰贏」（會吃掉另一台的節次），
+     改成依每一節的 id 合併：兩邊都有的那一節取 syncAt（最後記錄時間）較晚的；同時間以正式紀錄（非 inProgress）為準。
+     已知限制：一台刪掉某一節、另一台同時又改了紀錄時，合併會把那一節帶回來。 */
+  var MERGE = { 'tp_hist_v1': 1 };
+  function mergeHist(a, b) {
+    var A, B; try { A = JSON.parse(a || '[]'); B = JSON.parse(b || '[]'); } catch (e) { return null; }
+    if (!Array.isArray(A) || !Array.isArray(B)) return null;
+    var m = {}, order = [];
+    function sa(r) { return String(r.syncAt || (r.date ? r.date + 'T' + (r.actualEndTime || '') : '')); }
+    function take(r) {
+      if (!r || !r.id) return;
+      var o = m[r.id];
+      if (!o) { m[r.id] = r; order.push(r.id); return; }
+      var x = sa(r), y = sa(o);
+      if (x > y || (x === y && o.inProgress && !r.inProgress)) m[r.id] = r;
+    }
+    B.forEach(take); A.forEach(take);
+    var out = order.map(function (id) { return m[id]; });
+    out.sort(function (p, q) { return String(p.date || '').localeCompare(String(q.date || '')) || (+p.period || 0) - (+q.period || 0); });
+    return JSON.stringify(out);
+  }
+  /* 合併後寫進本機：雲端時間記成 ts（下次上傳以它為基準，不會再衝突）；合併結果和雲端不同 → 要上傳 */
+  function applyMerged(k, R, loc) {
+    var mg = mergeHist(loc, R.data); if (mg == null) return null;
+    if (mg !== loc && !lset(k, mg)) return null;
+    meta.syn[k] = String(R.ts); meta.h[k] = hash(String(R.data));
+    if (mg === String(R.data)) delete meta.dirty[k]; else { meta.dirty[k] = 1; meta.mod[k] = Date.now(); }
+    return { changed: mg !== loc, push: mg !== String(R.data) };
+  }
+
   /* 本機有沒有「沒被攔截到」的修改（例如網頁載入時、本程式啟動前寫入的）：跟上次同步的指紋比 */
   function detectHidden() {
     Object.keys(meta.h).forEach(function (k) {
@@ -156,7 +186,9 @@
         var R = items[k], loc = lget(k), syn = meta.syn[k], dirty = !!meta.dirty[k];
         if (R) {
           if (String(R.ts) !== String(syn || '')) {
-            if (dirty && syn && (meta.mod[k] || 0) > +R.ts) toPush.push({ k: k, force: true });            /* 兩邊都改，本機較新 */
+            var MG = (MERGE[k] && dirty && !R.del && R.data != null && loc !== null) ? applyMerged(k, R, loc) : null;   /* V277 */
+            if (MG) { if (MG.changed) changed.push(k); if (MG.push) toPush.push({ k: k }); }
+            else if (dirty && syn && (meta.mod[k] || 0) > +R.ts) toPush.push({ k: k, force: true });            /* 兩邊都改，本機較新 */
             else { if (dirty && loc !== (R.del ? null : R.data)) lost.push(k); if (applyRemote(k, R)) changed.push(k); }
           } else if (dirty) toPush.push({ k: k });
         } else if (dirty && loc === null && !syn) { delete meta.dirty[k]; }                              /* 新增又刪掉，雲端從沒有過 */
@@ -191,6 +223,8 @@
         S.need = S.need.filter(function (x) { return x !== k; });
       });
       (r.conflicts || []).forEach(function (c) {
+        var MG = (MERGE[c.k] && !c.del && c.data != null && lget(c.k) !== null) ? applyMerged(c.k, c, lget(c.k)) : null;   /* V277 */
+        if (MG) { if (MG.changed) changed.push(c.k); if (MG.push) retry.push({ k: c.k }); return; }
         if (meta.syn[c.k] && (meta.mod[c.k] || 0) > +c.ts) retry.push({ k: c.k, force: true });
         else { if (applyRemote(c.k, c, '與雲端衝突、雲端較新')) changed.push(c.k); }
       });
