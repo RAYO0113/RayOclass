@@ -10,6 +10,10 @@
   var OFF_K = 'tn_sync_off_v1';   /* 設成 "1" 就停止送出（這台裝置） */
   function jget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function url() { return jget('gr_url_v1', '') || GS_URL; }
+  /* V279（老師 12/3「連線要 0.2 秒」）：位置先送 Cloudflare 中繼站（tools/live-relay，約 0.1～0.3 秒），Apps Script 照樣在背後送一份當備援
+     （手機講稿中繼站連不上就改問 Apps Script）。LIVE_URL 空白＝還沒架好，照舊只送 Apps Script。 */
+  var LIVE_URL = '';
+  function liveUrl() { return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8787/' : LIVE_URL; }
   function pw() { var p = ''; try { p = sessionStorage.getItem('gr_pw_v1') || ''; } catch (e) {} return p || jget('gr_pw_v1', '') || ''; }
 
   function sid(s) {
@@ -97,7 +101,9 @@
     /* V268（老師 11/25「有時候沒跟著平板」）：原本送失敗（學校網路斷一下、Google 忙）就不再送，要等下一次翻頁 → 失敗 2 秒後自動重送（同一個位置最多 5 次）；
        一次最多等 8 秒，卡住的請求不再擋住後面的翻頁 */
     var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ac) ac.abort(); }, 8000), ok = false, noAuth = false;
-    fetch(url(), { method: 'POST', body: JSON.stringify({ action: 'liveSet', pw: pw(), pos: pos }), redirect: 'follow', signal: ac ? ac.signal : undefined })
+    var body = JSON.stringify({ action: 'liveSet', pw: pw(), pos: pos }), lu = liveUrl();
+    if (lu && lu !== 'http://127.0.0.1:8787/') { try { fetch(url(), { method: 'POST', body: body, redirect: 'follow' }).catch(function () {}); } catch (e) {} }   /* V279：Apps Script 備援，不等它（本機測試不送，免得假密碼算進後台錯誤次數） */
+    fetch(lu || url(), { method: 'POST', body: body, redirect: 'follow', signal: ac ? ac.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (r) { ok = !!(r && r.ok); if (ok) lastSent = sig; if (doneCb) { doneCb(ok); doneCb = null; } if (r && r.auth === false) noAuth = true; })
       .catch(function () { if (doneCb) { doneCb(false); doneCb = null; } })
@@ -105,7 +111,7 @@
         if (again) { again = false; retryN = 0; send(); return; }
         if (!ok && !noAuth) { if (retrySig !== sig) { retrySig = sig; retryN = 0; } if (++retryN <= 5) { clearTimeout(retryT); retryT = setTimeout(send, 2000); } } });
   }
-  function soon() { clearTimeout(timer); timer = setTimeout(send, 600); }
+  function soon() { clearTimeout(timer); timer = setTimeout(send, liveUrl() ? 30 : 600); }   /* V279：有中繼站就幾乎馬上送（連續快翻時 busy／again 會合併） */
 
   function hook() {
     if (typeof wkRenderCurrent !== 'function' || wkRenderCurrent._v217) return;

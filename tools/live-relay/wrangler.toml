@@ -1,0 +1,13 @@
+# 講稿同步中繼站（說明見 README.md）
+name = "rayo-live"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "LivePos"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LivePos"]

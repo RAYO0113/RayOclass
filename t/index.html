@@ -150,6 +150,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
   function api(req) {
     req.t = lsGet(TK);
     if (S.me && S.me.all && !('cls' in req)) req.cls = S.cls;   // 測試帳號：目前選的班
+    else if (!S.me && !('cls' in req) && lsGet('tutor_cls')) req.cls = lsGet('tutor_cls');   // 12/3：開頁時 tWho、tLoad 同時送，還不知道是誰 → 帶上次選的班（不是自己的班後台會忽略）
     return fetch(CFG.api, { method: 'POST', body: JSON.stringify(req), redirect: 'follow' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
@@ -180,11 +181,22 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     return { n: r.length, got: got, chk: chk, miss: miss };
   }
 
+  /* 12/3 老師「連線要 0.2 秒」：後台每次要 1～2 秒 →
+     ①這支手機存上一次讀到的資料（tv_cache_v1，12 小時內、同一個登入才用；登出、過期就刪），打開時先畫出來，後台回來再換新；
+     ②讀取途中有分數存進去（saveSeq 變了）或還有沒存完的，讀回來的資料比畫面舊 → 不套用，等存完再讀一次；
+     ③套用新資料時，正在打的那一格保留打到一半的字。 */
+  var TC = 'tv_cache_v1', saveSeq = 0;
+  function tcDrop() { lsPut(TC, ''); }
   function load(cb) {
-    var it = S.item;
+    var it = S.item, seq = saveSeq, mode = S.mode, cls = S.cls;
     api({ action: 'tLoad', item: it, mode: S.mode }).then(function (r) {
-      if (!r.ok) { if (r.auth === false) { lsPut(TK, ''); S.me = null; S.err = '登入已過期，請重新登入'; render(); return; } throw new Error(r.error || '讀取失敗'); }
+      if (!r.ok) { if (r.auth === false) { lsPut(TK, ''); tcDrop(); S.me = null; S.err = '登入已過期，請重新登入'; render(); return; } throw new Error(r.error || '讀取失敗'); }
+      if (S.item !== it || (it && S.mode !== mode) || (S.me && S.cls !== cls)) return;   /* 讀的途中換了考卷／模式／班，那邊會自己再讀 */
+      if (seq !== saveSeq || saving || Object.keys(pend).length) { setTimeout(function () { if (S.item === it) load(cb); }, 700); return; }
+      var ae = document.activeElement, fs = ae && ae.classList && ae.classList.contains('sc') ? { seat: ae.getAttribute('data-seat'), v: ae.value, d: ae.defaultValue } : null;
       S.d = r; setMe(r.me); if (cb) cb(); render();
+      if (fs && fs.v !== fs.d) { var ne = document.querySelector('.sc[data-seat="' + fs.seat + '"]'); if (ne) { ne.value = fs.v; try { ne.focus({ preventScroll: true }); } catch (e) { ne.focus(); } } }
+      try { localStorage.setItem(TC, JSON.stringify({ t: lsGet(TK), at: Date.now(), cls: S.cls, d: r })); } catch (e) { tcDrop(); }
     }).catch(function (e) { toast('讀取失敗：' + e.message, true); });
   }
 
@@ -205,6 +217,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
       if (i >= groups.length) { saving = false; renderBar(); if (Object.keys(pend).length) flush(); return; }
       var g = groups[i];
       api({ action: 'tPut', item: g.item, mode: g.mode, cls: g.cls, rows: g.rows }).then(function (r) {
+        saveSeq++;
         g.keys.forEach(function (k) { rowSt[k] = r.ok ? '✓' : '⚠'; paintSt(+k.split('|')[1], k); });
         if (!r.ok) toast(r.error || '儲存失敗', true);
         next(i + 1);
@@ -638,7 +651,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     else if (a === 'vodel') { S.vo.list = S.vo.list.filter(function (x) { return x.seat !== +p[1]; }); voPaint(); }
     else if (a === 'voclr') { if (confirm('清空清單裡的 ' + S.vo.list.length + ' 筆？')) { S.vo.list = []; S.vo.last = null; voPaint(); } }
     else if (a === 'vosave') voSave();
-    else if (a === 'logout') { if (!voLeaveOk()) return; voClose(); if (Object.keys(pend).length) flush(); lsPut(TK, ''); S.me = null; S.d = null; S.mode = ''; S.item = ''; S.dlg = ''; S.err = ''; init(); }
+    else if (a === 'logout') { if (!voLeaveOk()) return; voClose(); if (Object.keys(pend).length) flush(); lsPut(TK, ''); tcDrop(); S.me = null; S.d = null; S.mode = ''; S.item = ''; S.dlg = ''; S.err = ''; init(); }
     else if (a === 'mode') { S.dlg = 'mode'; render(); }
     else if (a === 'closedlg') { S.dlg = ''; render(); }
     else if (a === 'go') { S.dlg = 'mode'; render(); }
@@ -771,8 +784,23 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     S.tf = TYPE4.indexOf(lsGet('tutor_tf')) >= 0 ? lsGet('tutor_tf') : '註釋小考';
     takeHash();
     if (!lsGet(TK)) { S.me = null; render(); return; }
+    /* 12/3：有上一次的資料就先畫（同一個登入、12 小時內），tWho 與 tLoad 同時送（原本一個等一個，要 3 秒多） */
+    var c = null; try { c = JSON.parse(lsGet(TC) || 'null'); } catch (e) {}
+    if (c && c.t === lsGet(TK) && c.d && c.d.me && Date.now() - c.at < 12 * 3600e3) {
+      try { lsPut('tutor_cls', c.cls || lsGet('tutor_cls')); S.me = null; setMe(c.d.me); S.d = c.d; S.dlg = 'who'; render(); } catch (e) { c = null; S.me = null; S.d = null; }
+    } else c = null;
+    if (c) {
+      load();
+      api({ action: 'tWho' }).then(function (r) {
+        if (r.me) setMe(r.me); else { lsPut(TK, ''); tcDrop(); S.me = null; S.d = null; S.dlg = ''; S.err = '登入已過期，或這個學校帳號不在小老師名單裡。'; render(); }
+      }).catch(function () {});
+      return;
+    }
+    var pL = api({ action: 'tLoad', item: '', mode: '' }).catch(function () { return null; });
     api({ action: 'tWho' }).then(function (r) {
-      if (r.me) { setMe(r.me); S.dlg = 'who'; render(); load(); } else { lsPut(TK, ''); S.me = null; S.err = '登入已過期，或這個學校帳號不在小老師名單裡。'; render(); }
+      if (r.me) { setMe(r.me); S.dlg = 'who'; render();
+        pL.then(function (d) { if (d && d.ok && d.me && d.me.cls === S.cls && !S.d) { S.d = d; setMe(d.me); render(); try { localStorage.setItem(TC, JSON.stringify({ t: lsGet(TK), at: Date.now(), cls: S.cls, d: d })); } catch (e) {} } else if (!S.d) load(); });
+      } else { lsPut(TK, ''); S.me = null; S.err = '登入已過期，或這個學校帳號不在小老師名單裡。'; render(); }
     }).catch(function (e) { $('#app').innerHTML = '<div class="wrap"><p class="miss">連線失敗：' + esc(e.message) + '</p></div>'; });
   }
   window.addEventListener('hashchange', function () { if (takeHash()) init(); });
