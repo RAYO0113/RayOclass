@@ -14171,6 +14171,7 @@ try {
      一般畫面、投影都能開：投影時蓋在投影層上面（z-index 最高），網站的畫筆、換頁列在畫卷底下，畫卷自己有上一步／下一步。 */
   var HJ_LESSONS = { '樂府詩選—長干行': 'changgan', '桃花源記': 'taohua' };   /* 桃花源記：老師 11/19 說上線 */
   var BOX = 'hj-anim';
+  var TOP_FIRST = { changgan: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
 
   function segOf() {   /* 現在是這一課的第幾段課文（0 起算）；不是課文頁回 -1 */
     if (!wkSlides || !wkSlides[wkIdx] || wkSlides[wkIdx].type !== 'textpage') return -1;
@@ -14184,7 +14185,8 @@ try {
 
   window.hjOpen = function () {
     var key = HJ_LESSONS[wkKey]; if (!key || document.getElementById(BOX)) return;
-    var seg = segOf(), want = window.__hjWant || (seg >= 0 ? 'pan-' + seg : null);   /* V276：「繼續上課」可指定開在哪一步（201） */
+    var seg = segOf(), want = window.__hjWant || (seg > 0 || (seg === 0 && !TOP_FIRST[key]) ? 'pan-' + seg : null);   /* V276：「繼續上課」可指定開在哪一步（201） */
+    /* V281（老師 12/3）：長干行第一段開畫卷＝開在卷首（題目「長干行」），不直接跳第一段 */
     window.__hjWant = null;
     var box = document.createElement('div');
     box.id = BOX;
@@ -14668,7 +14670,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V279';
+  window.APP_VERSION = 'V281';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();
