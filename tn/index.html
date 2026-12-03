@@ -404,7 +404,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
   var PASS_K = 'tn_pass_v1', THEME_K = 'tn_theme_v1', POLL = 1000;   /* V231：2.5 秒 → 1 秒 */
   /* V279（老師 12/3「連線要 0.2 秒」）：平板位置改問 Cloudflare 中繼站（RayOclass tools/live-relay，約 0.1～0.3 秒），每 0.5 秒問一次；
      中繼站連不上（或還沒有位置）就改問 Apps Script，30 秒後再試中繼站。LIVE_URL 空白＝還沒架好，照舊只問 Apps Script。 */
-  var LIVE_URL = '', LIVE_POLL = 500, liveBad = 0;
+  var LIVE_URL = 'https://rayo-live.rayo-live.workers.dev/', LIVE_POLL = 500, liveBad = 0;
   function liveUrl() { return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8787/' : LIVE_URL; }
   function liveOn() { return !!liveUrl() && Date.now() >= liveBad; }
   function liveGet() {

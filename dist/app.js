@@ -13219,7 +13219,7 @@ try {
   function url() { return jget('gr_url_v1', '') || GS_URL; }
   /* V279（老師 12/3「連線要 0.2 秒」）：位置先送 Cloudflare 中繼站（tools/live-relay，約 0.1～0.3 秒），Apps Script 照樣在背後送一份當備援
      （手機講稿中繼站連不上就改問 Apps Script）。LIVE_URL 空白＝還沒架好，照舊只送 Apps Script。 */
-  var LIVE_URL = '';
+  var LIVE_URL = 'https://rayo-live.rayo-live.workers.dev/';
   function liveUrl() { return /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8787/' : LIVE_URL; }
   function pw() { var p = ''; try { p = sessionStorage.getItem('gr_pw_v1') || ''; } catch (e) {} return p || jget('gr_pw_v1', '') || ''; }
 
