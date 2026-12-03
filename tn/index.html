@@ -334,6 +334,51 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
 .ib .hd-q{margin-top:10px;font-weight:600}.ib .hd-opt{padding-left:1em}
 :root[data-theme="dark"] .tg-h{color:#8cb4ea}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tg-h{color:#8cb4ea}}
+/* ── V280 畫面最大化（老師 12/3）：細頂端列、⋯選單、下方固定下一頁預覽、右緣籤頁 ── */
+.top{padding:calc(3px + env(safe-area-inset-top)) 8px 3px}
+.top .row{gap:6px;min-height:28px}
+.top .where{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:1.3}
+.top .where .ls{font-size:13px;color:var(--mut)}.top .where .ls:not(:empty)::after{content:'｜';color:var(--line)}
+.top .where .pg{font-size:14px;font-weight:700}
+.top .btn{padding:2px 9px;font-size:13px}
+.top .mnb{padding:0 9px;font-size:17px;line-height:24px;font-weight:700}
+.top .wnx{display:none}
+#menu{position:fixed;top:calc(var(--toph,34px) + 4px);right:6px;left:6px;max-width:460px;margin-left:auto;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:10px 12px;max-height:calc(100vh - var(--toph,34px) - 16px);overflow:auto}
+#menu.hide{display:none}
+.mn-live{font-size:13px;color:var(--mut);margin-bottom:4px}
+#menu .flt{flex-wrap:wrap;overflow:visible;margin-top:4px}
+#menu .flt button{padding:5px 12px;font-size:14px}
+.mn-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.mn-row select{flex:1;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.mn-row .btn{padding:6px 12px}
+#menu details.blk{margin:10px 0 0}
+main{padding:6px 8px 40px}
+body.nxpon main{padding-bottom:calc(34vh + 24px)}
+body.selfb main{padding-bottom:110px}body.selfb.nxpon main{padding-bottom:calc(34vh + 90px)}
+#nxpane{position:fixed;left:0;right:0;bottom:0;height:33vh;z-index:4;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);border-top:3px dashed var(--line);padding:0 8px calc(8px + env(safe-area-inset-bottom));font-size:.92em;box-shadow:0 -4px 12px rgba(0,0,0,.08)}
+#nxpane>*:not(.nxh){opacity:.88}
+#nxpane.hide{display:none}
+#nxpane .nxh{position:sticky;top:0;z-index:1;background:var(--bg);margin:0 -8px 4px;padding:3px 10px;font-size:13px;font-weight:700;color:var(--pri);border-bottom:1px solid var(--line)}
+.backf{bottom:calc(14px + env(safe-area-inset-bottom))}
+body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;padding:6px 14px;border-radius:999px;font-size:.92em}
+/* 籤頁：top 對齊頂端列正下方（老師 12/3 要在句意那一帶） */
+#tabs{position:fixed;right:0;top:calc(var(--toph,34px) + 6px);z-index:12;display:flex;flex-direction:column;align-items:flex-end}
+#tabs.hide{display:none}
+#tabs button{border:0;color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
+#tabs .tb-h{width:26px;height:46px;border-radius:12px 0 0 12px;background:#7a6a5c;font-size:15px;padding:0;box-shadow:-2px 2px 6px rgba(0,0,0,.2);opacity:.9}
+#tabs.open .tb-h{background:#5b4f45;font-size:20px;opacity:1}
+.tb-l{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-top:6px;max-height:calc(100vh - var(--toph,34px) - 70px);overflow-y:auto;scrollbar-width:none;padding:2px 0 6px 8px}
+.tb-l::-webkit-scrollbar{display:none}
+#tabs .tb{position:relative;width:38px;min-height:44px;border-radius:10px 0 0 10px;font-size:16px;padding:4px 0;box-shadow:-2px 2px 6px rgba(0,0,0,.18)}
+#tabs .tb.cur{width:50px;filter:brightness(.8);box-shadow:-3px 3px 8px rgba(0,0,0,.3)}
+#tabs .tb i{position:absolute;top:4px;right:5px;width:8px;height:8px;border-radius:50%;background:#e8302a;box-shadow:0 0 0 2px #fff}
+#tabs .tz{background:#6b6560}#tabs .tf{background:#8a5a3c}#tabs .ts{background:#2f8a57}#tabs .tj{background:#1f7f86}
+#tabs .tk{background:#a0702a}#tabs .tq{background:#2f62c8}#tabs .tw{background:#7a46c4}#tabs .ta{background:#c0392b}
+#tdraw{position:fixed;top:var(--toph,34px);right:0;bottom:0;width:min(72vw,380px);z-index:14;background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.25);display:flex;flex-direction:column}
+#tdraw.hide{display:none}
+.td-h{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.td-h b{flex:1;color:var(--pri)}
+.td-b{flex:1;overflow:auto;padding:4px 10px 20px}
+.td-b .alist button{padding:12px 4px;font-size:15px}
 </style>
 </head>
 <body>
@@ -374,27 +419,41 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
 </div>
 
 <div id="app" class="hide">
+  <!-- V280（老師 12/3「畫面乾淨，只有本頁講稿跟下一頁預覽，其他縮起來；縮起來的地方做小籤頁方便跳頁」）：
+       頂端只留一條細列（連線點＋課名｜頁名＋跟著平板＋⋯）；分類色塊、預覽開關、字級、選課、鎖、怎麼用都收進「⋯」選單（#menu）；
+       下一頁預覽改放畫面下方固定的 #nxpane（約 1/3）；本課總提醒、所有頁面改成右緣籤頁（#tabs，平常收成一顆把手，點了才展開）。 -->
   <div class="top">
     <div class="row">
-      <div class="live"><i class="dot" id="dot"></i><span id="lv">連線中…</span></div>
-      <button class="btn" id="prev" type="button" title="本頁講稿下面接著放下一頁的講稿">預覽</button>
+      <i class="dot" id="dot"></i>
+      <div class="where"><span class="ls" id="wls"></span><span class="pg" id="wpg"></span></div>
       <button class="btn on" id="follow" type="button">跟著平板</button>
+      <button class="btn mnb" id="mnb" type="button" title="更多" aria-label="更多">⋯</button>
     </div>
-    <div class="where"><div class="ls" id="wls"></div><div class="pg" id="wpg"></div><div class="wnx" id="wnx"></div></div>
+    <div class="wnx" id="wnx"></div>
+  </div>
+  <div id="menu" class="hide">
+    <div class="mn-live" id="lv">連線中…</div>
     <div class="flt" id="flt"><button type="button" class="c-m" data-c="m">句意</button><button type="button" class="c-w" data-c="w">字義</button><button type="button" class="c-r" data-c="r">修辭</button><button type="button" class="c-t" data-c="t">翻譯</button><button type="button" class="c-a" data-c="a">提問</button><button type="button" class="c-g" data-c="g">考點</button></div>
+    <div class="mn-row">
+      <button class="btn" id="prev" type="button" title="畫面下方放下一頁的講稿">下一頁預覽</button>
+      <button class="btn fs" id="fsm" type="button" title="字小一點">A−</button><button class="btn fs" id="fsp" type="button" title="字大一點">A+</button>
+      <button class="btn hide" id="theme" type="button" title="深淺色">◐</button>
+    </div>
+    <div class="mn-row">
+      <button class="btn home" id="homeb" type="button" title="回封面">⌂</button>
+      <select id="lsel" aria-label="選課"></select>
+      <button class="btn" id="lockb" type="button">鎖上</button>
+    </div>
+    <details class="blk"><summary>怎麼用</summary><div class="howto" id="howto"></div></details>
   </div>
   <div id="yfm" class="hide"></div>
   <div id="hjm" class="hide"></div>
   <div id="nxm" class="hide"><div id="nxmh"></div><div id="nxmb"></div></div>
   <main id="main"></main>
+  <div id="nxpane" class="hide"></div>
   <button type="button" class="backf hide" id="backf">↩ 跟回平板<small id="backfw"></small></button>
-  <div class="bar">
-    <button class="btn home" id="homeb" type="button" title="回封面">⌂</button>
-    <select id="lsel" aria-label="選課"></select>
-    <button class="btn fs" id="fsm" type="button" title="字小一點">A−</button><button class="btn fs" id="fsp" type="button" title="字大一點">A+</button>
-    <button class="btn hide" id="theme" type="button" title="深淺色">◐</button>
-    <button class="btn" id="lockb" type="button">鎖上</button>
-  </div>
+  <div id="tabs" class="hide"></div>
+  <div id="tdraw" class="hide"><div class="td-h"><b id="tdT"></b><button type="button" class="btn" id="tdX" aria-label="關閉">✕</button></div><div class="td-b" id="tdB"></div></div>
 </div>
 
 <script>
@@ -499,7 +558,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
   function pageOf(k, seg) { var d = TB[k]; if (!d || !d.textPages) return null; return d.textPages.filter(function (p) { return p.seg === seg; })[0] || null; }
 
   /* ── 狀態 ── */
-  var PREV = false; try { PREV = localStorage.getItem('tn_prev_v1') === '1'; } catch (e) {}   /* V268 預覽模式（這支手機記住） */
+  var PREV = true; try { PREV = localStorage.getItem('tn_prev_v2') !== '0'; } catch (e) {}   /* V280：預覽預設打開（老師 12/3「只有本頁講稿跟下一頁預覽」）；換新鍵，舊的關閉設定不沿用 */   /* V268 預覽模式（這支手機記住） */
   var D = null, S = { cls: false, follow: true, pos: null, viewK: '', viewId: '', err: '', li: -1, rendered: '' };
   function lessonOf(k) { if (!D) return null; for (var i = 0; i < D.lessons.length; i++) if (D.lessons[i].k === k) return D.lessons[i]; return null; }
   function anchorOf(L, id) { if (!L || !id) return null; for (var i = 0; i < L.anchors.length; i++) { var a = L.anchors[i]; if (a.id === id || (a.ids && a.ids.indexOf(id) >= 0)) return a; } return null; }
@@ -1096,6 +1155,13 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
     if (PV.cur && PV.cur.id !== base) PV.prev = PV.cur;
     if (!PV.cur || PV.cur.id !== base) PV.cur = { id: base, k: p.k, t: String(p.h || '') };
   }
+  /* V280：自己翻（備課）時沒有平板送的下一頁 → 照籤頁的頁面順序取下一頁（長卷、畫卷頁不算，避免多開鏡像） */
+  function listNext(L, id) {
+    if (!L || !id) return null;
+    var list = pageList(L).filter(function (a) { return !/^(yf|hj):/.test(a.id); });
+    for (var i = 0; i < list.length - 1; i++) if (list[i].id === id) return { id: list[i + 1].id, t: list[i + 1].h };
+    return null;
+  }
   function prevOf(L, id) {
     var m = /^hj:([\w-]+):(.+)$/.exec(id || '');
     if (m) { var d = D && D.hj && D.hj[m[1]], st = d ? d.steps || [] : [];
@@ -1117,26 +1183,25 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
     $('wls').textContent = L ? L.name : '';
     $('wpg').textContent = B.t || (S.follow && S.pos ? (S.pos.h || '（這頁）') + (lessonOf(S.pos.k) ? '' : '　（這課還沒有講稿）') : '本課總提醒');
     /* V268（老師 11/25「手機講稿加上預覽模式，我想先知道下一頁是什麼」）：標題下一行寫「下一頁 ▸ …」；開了「預覽」，本頁講稿下面接著放下一頁的講稿 */
-    var NX = S.follow ? nextOf(L, id) : null, nxI = NX && NX.id ? splitId(NX.id).id : '', nb = nxI ? pageBody(L, nxI) : null,
+    var NX = S.follow ? nextOf(L, id) : listNext(L, id), nxI = NX && NX.id ? splitId(NX.id).id : '', nb = nxI ? pageBody(L, nxI) : null,
       nxT = NX ? NX.t || (nb && nb.t) || NX.id.replace(/^[\w]+:/, '').replace(/\|/g, '　') : '';   /* V271：長卷下一步帶 #步，先拆掉再找講稿；頁名優先用平板送的 */
     if (nxI && nxI === id && /^yf:/.test(id)) nb = null, NX = { t: NX.t, id: NX.id, same: true };   /* V271：長卷同一頁的下一步＝講稿相同，不重複放，只放下一步畫面 */
     var PVX = S.follow && S.pos ? prevOf(L, id) : null, pb = PVX && PVX.id && PVX.id !== id ? pageBody(L, PVX.id) : null, pvT = PVX ? PVX.t || (pb && pb.t) || '' : '';   /* V276：上一步 */
     $('wnx').innerHTML = (pvT ? '◂ 上一步 <b>' + esc(pvT) + '</b>' + (nxT ? '<br>' : '') : '') + (nxT ? '下一頁 ▸ <b>' + esc(nxT) + '</b>' : '');
     $('prev').classList.toggle('on', PREV);
-    var h = (PREV && pb && unlocked ? '<details class="pvp"><summary>▲ 上一步的講稿：' + esc(pvT) + '</summary>' + pb.h + '</details>' : '') + '<div id="curp">' + B.h + '</div>';   /* V276：預覽時上一步的講稿收在上面（點開看） */
-    if (PREV && nb && unlocked) h += '<div class="nxp"><div class="nxh">▼ 下一頁預覽：' + esc(nxT) + '</div>' + nb.h + '</div>';
-    else if (PREV && NX && !NX.same) h += '<div class="nxp"><div class="nxh">▼ 下一頁：' + esc(nxT) + '</div><div class="empty">' + (unlocked ? '這一頁沒有可預覽的講稿' : '解鎖後才看得到下一頁的講稿') + '</div></div>';
-    if (L) {
-      if (L.overview && L.overview.length) h += '<details class="blk"' + (A || P || X ? '' : ' open') + '><summary>本課總提醒（' + L.overview.length + '）</summary>' + L.overview.map(noteHTML).join('') + '</details>';
-      var list = pageList(L);
-      h += '<details class="all"' + (A || P || X ? '' : ' open') + '><summary>本課所有頁面（' + list.length + '）▸</summary><div class="alist">' +
-        list.map(function (a) { return '<button type="button" data-id="' + esc(a.id) + '" class="' + (a.id === id ? 'cur' : '') + '">' + esc(a.h) + (a.n ? '<small>考點 ' + a.n + '</small>' : '') + '</button>'; }).join('') + '</div></details>';
-    }
-    h += '<details class="blk"><summary>怎麼用</summary><div class="howto">' +
+    /* V280：本頁講稿只放 main；下一頁預覽改放下方固定的 #nxpane；上一步的講稿不再放（要回去點籤頁）；總提醒、所有頁面改成右緣籤頁 */
+    var h = '<div id="curp">' + B.h + '</div>', nh = '';
+    if (PREV && nb && unlocked) nh = '<div class="nxh">▼ 下一頁：' + esc(nxT) + '</div>' + nb.h;
+    else if (PREV && NX && !NX.same) nh = '<div class="nxh">▼ 下一頁：' + esc(nxT) + '</div><div class="empty">' + (unlocked ? '這一頁沒有可預覽的講稿' : '解鎖後才看得到下一頁的講稿') + '</div>';
+    if (nh && X && (X.yf || X.hj)) { h += '<div class="nxp">' + nh + '</div>'; nh = ''; }   /* 長卷、畫卷頁：上面已有鏡像（＋下一步畫面），下方固定區會蓋住本頁講稿 → 照 V268 接在本頁講稿後面 */
+    var nxp = $('nxpane'); nxp.innerHTML = nh; nxp.scrollTop = 0; nxp.classList.toggle('hide', !nh); document.body.classList.toggle('nxpon', !!nh);
+    if (!(A || P || X) && L && L.overview && L.overview.length) h += '<details class="blk" open><summary>本課總提醒（' + L.overview.length + '）</summary>' + L.overview.map(noteHTML).join('') + '</details>';   /* 沒有對應頁（例：平板在沒講稿的頁）→ 照舊直接放總提醒 */
+    paintTabs(L, id);
+    $('howto').innerHTML = '' +
       '① 平板開教學網站並登入登記密碼（成績系統的那組）。<br>② 手機開這頁，保持「跟著平板」。平板翻到哪頁，這裡就跳到哪頁。<br>' +
       '③ 平板上點句子開頭那顆淡淡的小點（或句子本身），這裡會捲到那一句並框起來；小點閃綠＝手機收到了。<br>' +
-      '　上方色塊＝分類開關：句意綠、字義黃、修辭紫、翻譯灰、提問藍、考點紅框；點一下收起那一類，再點打開。下面 A−／A+ 調字級。<br>④ 想先看後面的內容：點「跟著平板」切成自己翻，下面選課、點「本課所有頁面」；看完再點一次跟回來。<br>' +
-      '⑤ 備課時不用開平板，直接選課、選頁就能看。<br>　長卷頁：上半是平板同一頁（全部展開，橘框＝平板現在那一步），下半是講稿（要解鎖）。<br>　畫卷頁：上半是平板同一步的畫卷，下半是那一步的語譯、回答與講法（要解鎖）。<br>⑥ 考點：用老師專屬網址（掃 QR code）打開就自動解鎖；建議把那個網址「加入主畫面」，以後點圖示就好。</div></details>';
+      '　「⋯」裡的色塊＝分類開關：句意綠、字義黃、修辭紫、翻譯灰、提問藍、考點紅框；點一下收起那一類，再點打開。A−／A+ 調字級。<br>④ 想先看別頁：點右邊的小把手展開籤頁（總＝本課總提醒、前＝課前／作者／題解、一二三＝課文各段、卷＝長卷畫卷、習＝課後習題、作＝習作、後＝補充延伸），點一頁就跳過去並切成自己翻；看完點「↩ 跟回平板」。<br>' +
+      '⑤ 備課時不用開平板，直接選課、選頁就能看。<br>　長卷頁：上半是平板同一頁（全部展開，橘框＝平板現在那一步），下半是講稿（要解鎖）。<br>　畫卷頁：上半是平板同一步的畫卷，下半是那一步的語譯、回答與講法（要解鎖）。<br>⑥ 考點：用老師專屬網址（掃 QR code）打開就自動解鎖；建議把那個網址「加入主畫面」，以後點圖示就好。';
     $('main').innerHTML = h;
     nxMirror(PREV && NX && NX.id ? NX.id : null, nxT);   /* V271：下一步的畫面 */
     /* V268（老師 11/25「手機講稿有時候沒跟著平板，會亂跳」）：原本記的是「手機解析出來的課」L.k；平板在沒有講稿的課、或還沒解鎖（D 是空的）時
@@ -1145,7 +1210,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
     S.li = null;
     $('lsel').value = L ? L.k : '';
     $('follow').classList.toggle('on', S.follow);
-    $('follow').textContent = S.follow ? '跟著平板' : '自己翻（點我跟回）';
+    $('follow').textContent = S.follow ? '跟著平板' : '自己翻 ↩';
     markLine(sp, false);
     paintBack();
   }
@@ -1157,6 +1222,63 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
     b.classList.toggle('hide', !on); document.body.classList.toggle('selfb', on);
     if (on) $('backfw').textContent = S.pos ? '平板現在在：' + (S.pos.h || ('第 ' + (S.pos.i + 1) + ' 頁')) : '';
   }
+  /* ── V280 右緣籤頁（老師 12/3）：平常收成一顆把手（寫目前所在組），點了展開整排；課文段一段一籤直接跳，其他組點了從右滑出清單 ──
+     分組照 pageList()：總＝本課總提醒、前＝課文前的說明頁、一二三…＝課文各段、卷＝長卷畫卷、習＝課後習題、作＝習作、A＝A卷、後＝課文後的補充延伸 */
+  var TABS = [], TABO = false, TCUR = '', TL = null, TID = '';
+  function segLab(s, i) { var t = String(s || '').replace(/^第/, '').replace(/段.*$/, '').replace(/[\s　]/g, ''); return t ? t.slice(0, 2) : String(i + 1); }
+  function paintTabs(L, id) {
+    var box = $('tabs'); TABS = []; TCUR = ''; TL = L; TID = id;
+    var th = document.querySelector('#app .top').offsetHeight; if (th) document.documentElement.style.setProperty('--toph', th + 'px');   /* 籤頁、選單、清單都從頂端列下面開始 */
+    if (!L) { box.classList.add('hide'); return; }
+    var list = pageList(L), fs = -1, g = {}, i;
+    for (i = 0; i < list.length; i++) if (/^seg:/.test(list[i].id)) { fs = i; break; }
+    function add(key, lab, cls, a) { if (!g[key]) { g[key] = { key: key, lab: lab, cls: cls, items: [] }; TABS.push(g[key]); } if (a) { g[key].items.push(a); if (a.n) g[key].dot = true; if (a.id === id) TCUR = key; } }
+    if (L.overview && L.overview.length) { add('總', '總', 'tz'); g['總'].dot = true; }
+    list.forEach(function (a, j) {
+      var m = a.id;
+      if (/^(yf|hj):/.test(m)) add('卷', '卷', 'tj', a);
+      else if (/^seg:/.test(m)) add(m, segLab(m.slice(4), TABS.filter(function (t) { return t.cls === 'ts'; }).length), 'ts', a);
+      else if (/^(q|iadv):/.test(m)) add('習', '習', 'tq', a);
+      else if (/^work/.test(m)) add('作', '作', 'tw', a);
+      else if (/^asheet:/.test(m)) add('A', 'A', 'ta', a);
+      else if (fs < 0 || j < fs) add('前', '前', 'tf', a);
+      else add('後', '後', 'tk', a);
+    });
+    var order = { tz: 0, tf: 1, ts: 2, tj: 3, tk: 4, tq: 5, tw: 6, ta: 7 };
+    TABS.sort(function (a, b) { return order[a.cls] - order[b.cls]; });   /* sort 在新瀏覽器是穩定的：同組（各段）維持課文順序 */
+    var cur = TABS.filter(function (t) { return t.key === TCUR; })[0];
+    box.classList.remove('hide'); box.classList.toggle('open', TABO);
+    box.innerHTML = '<button type="button" class="tb-h' + (cur ? ' ' + cur.cls : '') + '" data-t="__h" title="' + (TABO ? '收起籤頁' : '展開籤頁') + '">' + (TABO ? '›' : esc(cur ? cur.lab : '頁')) + '</button>' +
+      (TABO ? '<div class="tb-l">' + TABS.map(function (t) { return '<button type="button" class="tb ' + t.cls + (t.key === TCUR ? ' cur' : '') + '" data-t="' + esc(t.key) + '">' + esc(t.lab) + (t.dot ? '<i></i>' : '') + '</button>'; }).join('') + '</div>' : '');
+  }
+  function tabGo(pid) {
+    var cur = S.follow && S.pos ? S.pos.k : S.viewK;
+    TABO = false; $('tdraw').classList.add('hide');
+    S.follow = false; S.viewK = lessonOf(cur) ? cur : S.viewK; S.viewId = pid; render(); scrollTo(0, 0);
+  }
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var k = b.getAttribute('data-t');
+    if (k === '__h') { TABO = !TABO; $('tdraw').classList.add('hide'); paintTabs(TL, TID); return; }
+    var t = TABS.filter(function (x) { return x.key === k; })[0]; if (!t) return;
+    if (t.cls === 'ts' && t.items.length === 1) { tabGo(t.items[0].id); return; }
+    var L = lessonOf(S.follow && S.pos ? S.pos.k : S.viewK) || (D && D.lessons[0]);
+    $('tdT').textContent = { tz: '本課總提醒', tf: '課前・說明頁', tj: '長卷・畫卷', tk: '補充・延伸', tq: '課後習題', tw: '習作', ta: 'A卷' }[t.cls] || t.lab;
+    $('tdB').innerHTML = t.cls === 'tz' ? (L && L.overview ? L.overview.map(noteHTML).join('') : '') :
+      '<div class="alist">' + t.items.map(function (a) { return '<button type="button" data-id="' + esc(a.id) + '" class="' + (a.id === (S.follow && S.pos ? splitId(S.pos.id).id : S.viewId) ? 'cur' : '') + '">' + esc(a.h) + (a.n ? '<small>考點 ' + a.n + '</small>' : '') + '</button>'; }).join('') + '</div>';
+    $('tdB').scrollTop = 0; $('tdraw').classList.remove('hide');
+  });
+  $('tdraw').addEventListener('click', function (e) {
+    if (e.target.closest('#tdX')) { $('tdraw').classList.add('hide'); return; }
+    var b = e.target.closest('.alist button'); if (b) tabGo(b.getAttribute('data-id'));
+  });
+  /* 點籤頁、清單、⋯選單以外的地方 → 收起 */
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#menu, #mnb') && !$('menu').classList.contains('hide')) $('menu').classList.add('hide');
+    if (!e.target.closest('#tabs, #tdraw') && (TABO || !$('tdraw').classList.contains('hide'))) { $('tdraw').classList.add('hide'); if (TABO) { TABO = false; paintTabs(TL, TID); } }
+  }, true);
+  $('mnb').onclick = function () { $('menu').classList.toggle('hide'); };
+  addEventListener('resize', function () { if (TL) paintTabs(TL, TID); });
   /* V231：sp＝{li, tag}。@題號 → 最上方「現在問」大卡（不用滑）；@end → 段末統整；~x → 那句的句意／修辭／翻譯…那一塊；其他 → 那一句 */
   function markLine(sp, smooth) {
     if (typeof sp === 'number') sp = { li: sp, tag: '' };
@@ -1258,7 +1380,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
   /* ── 互動 ── */
   function followBack() { S.follow = true; S.cls = true; render(); scrollTo(0, 0); poll(); wake(); }
   $('backf').onclick = followBack;
-  function togPrev() { PREV = !PREV; try { localStorage.setItem('tn_prev_v1', PREV ? '1' : '0'); } catch (e) {} render(); }
+  function togPrev() { PREV = !PREV; try { localStorage.setItem('tn_prev_v2', PREV ? '1' : '0'); } catch (e) {} render(); }
   $('prev').onclick = togPrev; $('wnx').onclick = togPrev;
   $('follow').onclick = function () { if (!S.follow) { followBack(); return; } S.follow = false; if (!S.follow && S.pos) { S.viewK = S.pos.k; S.viewId = splitId(S.pos.id).id; } render(); if (S.follow) { scrollTo(0, 0); poll(); wake(); } };
   $('main').addEventListener('click', function (e) {
@@ -1319,7 +1441,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V279', TN_DATE = '2026-12-03';
+  var TN_VER = 'V280', TN_DATE = '2026-12-03';
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
