@@ -296,15 +296,16 @@ td.miss{color:var(--err)}
         put(s.ws, row.r, s.zz, total(s, row));
       });
     });
-    return XLSX.write(WB, { bookType: 'biff8', type: 'array' });
+    return XLSX.write(WB, { bookType: /\.xlsx$/i.test(outName()) ? 'xlsx' : 'biff8', type: 'array' });
   }
   function put(ws, r, c, v) {
     var a = XLSX.utils.encode_cell({ r: r, c: c });
     if (v == null) delete ws[a]; else ws[a] = { t: 'n', v: v };
   }
-  function outName() { return String(st.fileName || '成績').replace(/\.xlsx?$/i, '') + '_已填好.xls'; }
+  /* 學校成績系統的公版 Excel 不能改檔名（2026-12-03 瑞媛）：下載檔名＝原檔名，一字不改 */
+  function outName() { var n = String(st.fileName || ''); return /\.xlsx?$/i.test(n) ? n : n + '.xls'; }
   function download() {
-    var ab = buildOut(), blob = new Blob([ab], { type: 'application/vnd.ms-excel' });
+    var ab = buildOut(), blob = new Blob([ab], { type: /\.xlsx$/i.test(outName()) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/vnd.ms-excel' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = outName();
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
@@ -405,7 +406,8 @@ td.miss{color:var(--err)}
     else h += '<div class="msg ok">✓ 全部 ' + all + ' 位學生都算好學期總分了。</div>';
     h += '<table class="list"><thead><tr><th>班級</th><th>學期總分</th><th>還沒填</th></tr></thead><tbody>' + rows + '</tbody></table>';
     h += '<button class="big pri" data-a="dl" style="margin-top:20px"' + (wok ? '' : ' disabled') + '>⬇ 下載成績檔</button>';
-    h += '<p class="small mut">下載的檔名是「' + esc(outName()) + '」。會填入各項分數和「ZZ.僅供轉入學期總分」，其他欄位不動。<br>下載後請到學校成績系統上傳這個檔案。</p>';
+    h += '<p class="small mut">下載的檔名是「' + esc(outName()) + '」，和學校給的原檔名一模一樣（學校系統規定不能改檔名）。會填入各項分數和「ZZ.僅供轉入學期總分」，其他欄位不動。<br>下載後請到學校成績系統上傳這個檔案。</p>' +
+      '<div class="msg warn">⚠ 如果「下載」資料夾裡已經有同名的舊檔，瀏覽器會自動在檔名後面加「(1)」。上傳前請確認檔名沒有多出「(1)」，有的話請把舊檔刪掉、把新檔的「(1)」去掉。</div>';
     return h;
   }
 
