@@ -84,6 +84,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
 .les button.on small{color:#fff}
 .opts{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
 .opts button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-size:15px}
+.b10{display:block;width:100%;margin:0 0 8px;padding:12px 14px;font-size:18px;font-weight:700;background:var(--okbg);border-color:var(--ok);color:var(--ok)}
 .opts button.on{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
 .bon button{padding:9px 0;font-size:14px}
 .row.cur .bon button{border-color:#e0a43a}
@@ -355,6 +356,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     if (S.mode === 'chk') return h + chkHTML(it);
     h += '<div class="opts"><button data-a="opt|b" class="' + (o.b ? 'on' : '') + '">' + (o.b ? '☑' : '☐') + ' 一起登訂正加分</button>' +
       (o.b ? '<button data-a="opt|inc" class="' + (o.inc ? 'on' : '') + '">' + (o.inc ? '☑' : '☐') + ' 考卷上的分數已含加分</button>' : '') + '</div>';
+    if (o.b) h += '<button class="btn b10" data-a="b10">⚡ 有交的全部訂正 +10</button>';   /* 12/8 老師：一鍵加分，有交的都 +10 */
     h += '<p class="mut">' + (o.b ? (o.inc ? '打考卷上的<b>總分</b>，有訂正加分的再點 +幾，系統自動算回原始分數。' : '打分數會自動跳下一位；有訂正加分的再點那一位的 +幾。')
       : '打分數會自動跳下一位（打 10 要按 Enter）。') + '準時交的不用管；遲交、補交、補考、請假的點一下。</p>';
     h += voHTML(it);   /* 10/25：語音登分 */
@@ -690,6 +692,24 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
       refreshItem();
       if (nx) focusSeat(nx); else { S.cur = s2; markCur(); toast('最後一位了 ✓'); }
     }
+    else if (a === 'b10') {   /* 12/8 老師：有交的（已交／有分數）訂正加分一次設成 +10；已經 +10 的跳過 */
+      var ae2 = document.activeElement; if (ae2 && ae2.classList && ae2.classList.contains('sc') && !commitRaw(ae2)) return;
+      var it3 = itemOf(S.item), op3 = opt(it3), skip = [];
+      var who = S.d.roster.filter(function (x) { var o = scOf(S.item, x.seat); return o && o.got && o.bonus !== '10'; });
+      if (op3.inc) who = who.filter(function (x) { var o = scOf(S.item, x.seat); if (o.raw === '' || o.raw === '✓') { skip.push(x.seat); return false; } return true; });
+      if (!who.length) { toast(skip.length ? '已含加分模式：' + skip.join('、') + '號看不到總分，請一位一位點 +10' : '沒有要加的：有交的都已經 +10 了', !!skip.length); return; }
+      if (!confirm('有交的 ' + who.length + ' 人，訂正加分都設成 +10？\n（座號 ' + who.map(function (x) { return x.seat; }).join('、') + '）' +
+        (skip.length ? '\n\n看不到總分、要自己點的：' + skip.join('、') + '號' : '') + '\n之後可以個別再改。')) return;
+      who.forEach(function (x) {
+        var o = scOf(S.item, x.seat);
+        if (op3.inc) {   /* 已含加分：總分不變，原始分數＝總分－10 */
+          var tot = +o.raw + (o.bonus !== '✓' ? +o.bonus || 0 : 0), nr = +(tot - 10).toFixed(1);
+          if (nr < 0) { skip.push(x.seat); return; }
+          queue(x.seat, { raw: String(nr), bonus: 10 }); setSc(S.item, x.seat, { raw: String(nr), bonus: '10', bset: 1, show: 1 });
+        } else { queue(x.seat, { bonus: 10 }); setSc(S.item, x.seat, { bonus: '10', bset: 1 }); }
+      });
+      refreshItem(); toast('已設 +10：' + who.length + ' 人');
+    }
     else if (a === 'opt') { var it2 = itemOf(S.item), oo = opt(it2); oo[p[1]] = oo[p[1]] ? 0 : 1; setOpt(it2, oo); refreshItem(); }
     else if (a === 'tf') { S.tf = p[1]; lsPut('tutor_tf', p[1]); render(); }
     else if (a === 'treset') {   /* 10/8：測試班清空（後台只允許測試班） */
@@ -730,7 +750,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     }
   });
   /* ── 按鈕爆粒子（10/8）：只套用在「完成一件事」的按鈕；翻頁、取消、清除、登出不爆 ── */
-  var FX_RE = /^(login|go|setmode|bon|nsave|ckall)(\||$)/;
+  var FX_RE = /^(login|go|setmode|bon|b10|nsave|ckall)(\||$)/;
   var FX_COLORS = ['#c23a2b', '#d9a420', '#3f8f6b', '#2b6c9e', '#9d2933', '#c8a046', '#6aa3b8', '#9b5b2b'];   // 朱砂、藤黃、石綠、石青、胭脂、泥金、天青、赭石
   var fxLayer = null, fxReduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function popFx(btn, r) {   // r：按鈕已被重畫掉時，用按下那一刻的位置只炸粒子
