@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>〈記憶中的味道〉作文檢討：從審題到 A+</title>
+<style>
+.mwb{--ink:#2b2420;--soft:#5b524b;--line:#e6ddd0;--paper:#fbf8f3;--card:#fffdf9;--accent:#a8431d;--good:#2f6b4f;--bad:#9a3b26;--amber:#8a5a00;
+  position:relative;max-width:1100px;margin:0 auto;color:var(--ink);background:var(--paper);
+  font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:clamp(21px,2.3vw,29px);line-height:1.75;
+  border-radius:14px;box-shadow:0 2px 18px rgba(60,40,20,.12);overflow:hidden;user-select:none}
+.mwb *{box-sizing:border-box}
+.mwb-top{display:flex;align-items:center;gap:12px;padding:10px 18px;background:#f3ebe0;font-size:16px;color:var(--soft)}
+.mwb-close{margin-left:auto;font:inherit;font-size:16px;padding:5px 14px;border:0;border-radius:8px;background:#2b2420;color:#fff;cursor:pointer}
+.mwb-top select{font:inherit;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);max-width:60%}
+.mwb-bar{height:5px;background:#eadfce}.mwb-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.mwb-stage{position:relative;min-height:min(74vh,720px);cursor:pointer}
+.mwb-page{display:none;padding:40px clamp(22px,5vw,64px) 70px;min-height:min(74vh,720px);flex-direction:column;justify-content:center}
+.mwb-page.act{display:flex;animation:mwbIn .45s cubic-bezier(.2,.8,.2,1)}
+.mwb-page.back.act{animation-name:mwbInBack}
+@keyframes mwbIn{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:none}}
+@keyframes mwbInBack{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
+.mwb h1{font-family:"Noto Serif TC","PMingLiU",serif;font-size:clamp(40px,5.4vw,68px);line-height:1.3;margin:0 0 12px}
+.mwb h2{font-family:"Noto Serif TC","PMingLiU",serif;font-size:clamp(30px,3.7vw,46px);line-height:1.35;margin:0 0 22px}
+.mwb .eye{font-size:clamp(17px,1.7vw,21px);letter-spacing:.12em;color:var(--accent);font-weight:700;margin-bottom:6px}
+.mwb p{margin:8px 0}
+.mwb .big{font-size:clamp(28px,3.4vw,42px);line-height:1.5;font-weight:700}
+.mwb .soft{color:var(--soft)}
+.mwb b,.mwb .hl{color:var(--accent)}
+.mwb ul,.mwb ol{margin:6px 0;padding-left:1.3em}
+.mwb li{margin:8px 0}
+.mwb .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:10px 0}
+.mwb .tag{display:inline-block;font-size:clamp(15px,1.4vw,18px);font-weight:700;padding:1px 10px;border-radius:5px;margin-right:10px;vertical-align:3px}
+.mwb .t-orig{background:#f3e1db;color:var(--bad)}
+.mwb .t-why{background:#ece9e4;color:#5a5048}
+.mwb .t-fix{background:#ddefe4;color:var(--good)}
+.mwb .t-demo{background:#fde8c4;color:var(--amber)}
+.mwb .orig{color:#6b5f56}
+.mwb .fix{color:var(--good);font-weight:500}
+.mwb .demo{color:#5c3d00}
+.mwb .row{display:flex;gap:16px;flex-wrap:wrap}
+.mwb .row>*{flex:1 1 220px}
+.mwb .chip{display:inline-block;background:#fff;border:2px solid var(--accent);color:var(--accent);border-radius:999px;padding:4px 18px;margin:6px 6px 0 0;font-weight:700}
+.mwb .chip.x{border-color:#b8aca0;color:#8c7f74;text-decoration:line-through}
+.mwb .num{font-family:"Noto Serif TC",serif;font-size:clamp(44px,5vw,64px);font-weight:900;color:var(--accent);line-height:1}
+.mwb .stair{display:flex;align-items:flex-end;gap:10px;height:260px}
+.mwb .stair div{flex:1;background:#efe3d3;border-radius:8px 8px 0 0;padding:10px;font-size:clamp(17px,1.7vw,22px);font-weight:700;display:flex;align-items:flex-start}
+.mwb .stair div:last-child{background:var(--accent);color:#fff}
+.mwb table{border-collapse:collapse;width:100%;font-size:clamp(19px,2vw,25px)}
+.mwb td,.mwb th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.mwb th{color:var(--soft);font-weight:500}
+.mwb .lad td:first-child{font-weight:900;color:var(--accent);white-space:nowrap;width:5.5em}
+.mwb .bars{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.mwb .bars div{background:#efe3d3;border-radius:6px;padding:4px 12px;font-size:clamp(17px,1.7vw,22px)}
+.mwb .bars .main{background:#f2c9b6}
+.mwb .check li{list-style:none;margin-left:-1.3em}
+.mwb .check li::before{content:"☐ ";color:var(--accent)}
+.mwb .hint{position:absolute;right:22px;bottom:18px;font-size:16px;color:var(--accent);opacity:.85;animation:mwbPulse 1.6s infinite;pointer-events:none}
+.mwb .hint.off{display:none}
+@keyframes mwbPulse{50%{opacity:.35}}
+/* 點擊逐步出現 */
+.mwb .s{opacity:0;transform:translateY(26px);transition:opacity .5s,transform .55s cubic-bezier(.2,.8,.2,1)}
+.mwb .s.pop{transform:scale(.55)}
+.mwb .s.left{transform:translateX(-46px)}
+.mwb .s.stamp{transform:scale(1.7) rotate(-6deg)}
+.mwb .s.on{opacity:1;transform:none}
+.mwb .s.strike{opacity:1;transform:none;background-image:linear-gradient(#c0392b,#c0392b);background-repeat:no-repeat;background-position:0 58%;background-size:0 3px;transition:background-size .6s,color .6s}
+.mwb .s.strike.on{background-size:100% 3px;color:#b5a79c}
+.mwb-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:#f3ebe0;font-size:17px}
+.mwb-nav button{font:inherit;font-size:17px;padding:8px 20px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+.mwb-nav button:disabled{background:#cbbfb2;cursor:default}
+.mwb-nav span{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){.mwb .s,.mwb-page.act{transition:none;animation:none}}
+</style>
+</head>
+<body style="margin:0;padding:16px;background:#efe8de">
+
+<div class="mwb" id="mwb">
+<div class="mwb-top"><span>章節</span><select id="mwbToc" aria-label="跳到章節"></select><button class="mwb-close" id="mwbClose" type="button" hidden>✕ 回網站</button></div>
+<div class="mwb-bar"><i id="mwbBar"></i></div>
+<div class="mwb-stage" id="mwbStage">
+
+<!-- ===== 開場 ===== -->
+<section class="mwb-page" data-sec="開場">
+<div class="eye">作文檢討</div>
+<h1>〈記憶中的味道〉<br>從審題到 A+</h1>
+<p class="s soft">四個班的作文，老師都讀完了。</p>
+<p class="s big">大家其實都有東西可寫，<br>差的是「怎麼寫」。</p>
+</section>
+
+<section class="mwb-page">
+<h2>這次最常見的問題</h2>
+<div class="row">
+<div class="card s pop"><div class="num">1</div>視角、人稱亂跳</div>
+<div class="card s pop"><div class="num">2</div>空泛：香是什麼香？</div>
+<div class="card s pop"><div class="num">3</div>想得好，寫不清楚</div>
+<div class="card s pop"><div class="num">4</div>冗詞贅字</div>
+</div>
+<p class="s soft">還有：不會斷句、寫不完、結尾草率……一項一項來。</p>
+</section>
+
+<!-- ===== A+ ===== -->
+<section class="mwb-page" data-sec="A+ 長什麼樣子">
+<div class="eye">先看終點</div>
+<h2>每一級的作文長什麼樣子？</h2>
+<table class="lad">
+<tr class="s left"><td>12 分</td><td>平實完整，但多是「很好吃」「很懷念」</td></tr>
+<tr class="s left"><td>14 分</td><td>有一兩句具體描寫，但沒想通什麼</td></tr>
+<tr class="s left"><td>16 分</td><td>有具體場景，也寫出想通的一件事</td></tr>
+</table>
+</section>
+
+<section class="mwb-page">
+<h2>再往上爬</h2>
+<table class="lad">
+<tr class="s left"><td>18 分</td><td>場景具體，反思有層次，錯字少</td></tr>
+<tr class="s left"><td>20 分</td><td>從「好吃」翻出更深的意思</td></tr>
+<tr class="s stamp"><td>24 分 A+</td><td><b>立意深刻、取材獨到、結構嚴謹、文字精練</b></td></tr>
+</table>
+</section>
+
+<section class="mwb-page">
+<h2>16 分的門票：反思</h2>
+<p class="s">下面這些<b>不算</b>反思：</p>
+<p class="s"><span class="chip x">要好好珍惜</span><span class="chip x">永遠記得</span><span class="chip x">滿滿的愛</span><span class="chip x">最美好的回憶</span></p>
+<p class="s">反思要<b>指得出具體的事</b>：</p>
+<div class="card s pop fix">小時候嫌雞湯沒用，長大才後悔沒多喝。</div>
+</section>
+
+<!-- ===== 審題 ===== -->
+<section class="mwb-page" data-sec="審題">
+<div class="eye">審題</div>
+<h2>把題目拆成三個詞</h2>
+<div class="row">
+<div class="card s pop"><div class="num">味道</div><p>一個<b>具體</b>的味道，<br>聞得到、吃得到</p></div>
+<div class="card s pop"><div class="num">記憶</div><p>要有「當時」<br>和「現在」</p></div>
+<div class="card s pop"><div class="num">中的</div><p>它留在記憶裡：<br>吃不到了，或不一樣了</p></div>
+</div>
+</section>
+
+<section class="mwb-page">
+<h2>題目真正在問你</h2>
+<ol>
+<li class="s left">有一個味道留在你的記憶裡，<b>它是什麼？</b></li>
+<li class="s left">它<b>為什麼</b>留下來？</li>
+<li class="s left">現在的你再想起它，<b>明白了什麼？</b></li>
+</ol>
+<p class="s big">三題都答到，才算審題完整。</p>
+</section>
+
+<section class="mwb-page">
+<h2>這次常見的審題偏差</h2>
+<div class="card s left"><b>寫成食譜</b>：只講做法和好吃，忘了「記憶」</div>
+<div class="card s left"><b>一次列好幾道菜</b>：每道都只寫表面</div>
+<div class="card s left"><b>只有懷念</b>：結尾一句「要珍惜」，沒有發現</div>
+<div class="card s left"><b>開頭套萬用句</b>：「每一種味道都有屬於它的故事」</div>
+</section>
+
+<!-- ===== 立意 ===== -->
+<section class="mwb-page" data-sec="立意四層樓">
+<div class="eye">立意</div>
+<h2>同一碗菜，可以爬到第幾樓？</h2>
+<div class="stair">
+<div class="s pop" style="height:30%">一樓<br>好吃</div>
+<div class="s pop" style="height:50%">二樓<br>某個人</div>
+<div class="s pop" style="height:72%">三樓<br>關係的變化</div>
+<div class="s pop" style="height:100%">四樓<br>翻出新意</div>
+</div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">一樓</div>
+<h2>味道 ＝ 好吃</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">但我不知道那是什麼口味，反正很好吃，我們全家人都很愛吃那種口味。</span></div>
+<div class="card s"><span class="tag t-why">問題在哪</span>停在食物本身，連什麼口味都沒寫。</div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">二樓</div>
+<h2>味道 ＝ 某個人</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">這道番茄炒蛋不但很香，還散發出一種阿嬤的味道，我覺得那大概就是阿嬤辛苦的味道。</span></div>
+<div class="card s"><span class="tag t-why">問題在哪</span>「阿嬤辛苦的味道」是好種子，但阿嬤怎麼辛苦？你什麼時候發現的？都沒寫。</div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">三樓</div>
+<h2>味道 ＝ 一段關係的變化</h2>
+<div class="card s"><span class="tag t-fix">寫得好</span><span class="orig">可是熱菜都有涼掉的時候，就像她的身體，也有支撐不住的那一天。</span></div>
+<p class="s">「熱菜會涼」接上「人會老」，<b>沒寫一個「傷心」，卻很傷心。</b></p>
+</section>
+
+<section class="mwb-page">
+<div class="eye">三樓</div>
+<h2>從麵，寫到聲音</h2>
+<div class="card s"><span class="tag t-fix">寫得好</span><span class="orig">沒有阿公煮的麵，也沒有家人聚在一起閒話的聲音，我想這才是記憶中最懷念的味道。</span></div>
+<p class="s">真正懷念的，是<b>那個場合和那些人</b>。</p>
+</section>
+
+<section class="mwb-page">
+<div class="eye">四樓・A+</div>
+<h2>「沒想到」的發現</h2>
+<div class="card s"><span class="tag t-fix">寫得好</span><span class="orig">明明都沒有變，但跟記憶中的味道就是不一樣，心裡感覺空落落的。可能其實都變了，但變的是我。</span></div>
+<div class="card s"><span class="orig">……好像這樣，我就可以找回小時候的自己。</span></div>
+<p class="s big">一直在找的不是麵包，<br>是小時候的自己。</p>
+</section>
+
+<section class="mwb-page">
+<div class="eye">四樓・A+</div>
+<h2>把別的東西，寫成味道</h2>
+<div class="card s pop"><span class="orig">我只聞到了空蕩的味道。</span></div>
+<p class="s soft">搬家後的空房子，變成一種味道。</p>
+<div class="card s pop"><span class="orig">有些時候和弟弟們吵鬧是辣，看到爸媽教訓弟弟則是酸，而涼拌則是我和家人吵完後的冷靜期。</span></div>
+<p class="s soft">涼拌小黃瓜的辣、酸、涼，就是一家人的相處。</p>
+</section>
+
+<section class="mwb-page" data-sec="深化立意">
+<div class="eye">深化方法一</div>
+<h2>追問「為什麼」，問到一件具體的事</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">長大後我才明白，阿嬤是為了我才煮雞湯，我應該多喝一點，不能辜負她的心意。</span></div>
+<div class="card s"><span class="tag t-orig">同一篇</span><span class="orig">現在我想阿嬤時，都會去買碗雞湯回來，在鍋裡煮一段時間再喝。</span></div>
+<p class="s big">第二句才是寶藏！</p>
+</section>
+
+<section class="mwb-page">
+<div class="eye">深化方法一</div>
+<h2>從這個動作往下挖</h2>
+<p class="s">阿嬤不在了，自己買雞湯回來<b>再煮一次</b>——這個動作本身就是反思。</p>
+<div class="card s"><span class="tag t-demo">老師示範</span><span class="demo">湯是熱了，卻不是那個味道。我這才明白，我想煮熱的不是湯，是那段阿嬤一直叫我多喝一點、我卻總是推開碗的日子。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">深化方法二</div>
+<h2>寫「變」，說出是誰變了</h2>
+<div class="card s"><span class="tag t-why">常見寫法</span>阿嬤的炒飯外面都比不上，我會永遠記得。</div>
+<div class="card s"><span class="tag t-demo">老師示範</span><span class="demo">後來我自己學著炒，蛋、飯、醬油都照阿嬤的順序下鍋，卻總少了什麼。少的，也許是那個坐在餐桌邊、拿著湯匙等飯的我。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">深化方法三</div>
+<h2>讓味道帶出「另一樣東西」</h2>
+<p class="s big">問自己：<br>這個味道出現的時候，<br>旁邊還有什麼？</p>
+<p class="s"><span class="chip">一個聲音</span><span class="chip">一個空間</span><span class="chip">一段關係</span></p>
+</section>
+
+<!-- ===== 結構 ===== -->
+<section class="mwb-page" data-sec="結構與段落">
+<div class="eye">結構</div>
+<h2>A+ 的五段骨架</h2>
+<ol>
+<li class="s left"><b>開頭</b>：從一個畫面或氣味切入</li>
+<li class="s left"><b>當時</b>：一個具體場景，有五感</li>
+<li class="s left"><b>轉折</b>：長大、搬家、生病、吃不到了</li>
+<li class="s left"><b>現在</b>：再次遇到，或怎麼也找不到</li>
+<li class="s left"><b>體悟</b>：想通了什麼，要具體</li>
+</ol>
+</section>
+
+<section class="mwb-page">
+<h2>段落比例：場景最長</h2>
+<div class="bars">
+<div class="s left" style="width:22%">開頭</div>
+<div class="s left main" style="width:92%">當時的場景（最長，寫細）</div>
+<div class="s left" style="width:40%">轉折</div>
+<div class="s left" style="width:30%">現在</div>
+<div class="s left" style="width:34%">體悟</div>
+</div>
+<p class="s soft">常見的反例：開頭講一大段大道理，回憶只有兩三行。</p>
+</section>
+
+<section class="mwb-page">
+<h2>開頭別繞遠路</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">飲食是我們生活裡不可少的，不管是小小孩還是大人都要吃東西，那食物這個東西就很神奇……</span></div>
+<p class="s soft">三行過去了，還沒看到「你的」味道。</p>
+<div class="card s"><span class="tag t-fix">好開場</span><span class="orig">在光線昏黃的粉色格子地板，冰冰的牆貼著我的背，要在不被其他來游泳池的居民發現的情況下，打開很吵、很黏的袋子。</span></div>
+</section>
+
+<section class="mwb-page" data-sec="結尾">
+<div class="eye">結尾</div>
+<h2>結尾三不要</h2>
+<div class="card s left"><span class="tag t-orig">只重述題目</span><span class="orig">而這頓晚餐就是我記憶中的味道！</span></div>
+<div class="card s left"><span class="tag t-orig">空泛的總結</span><span class="orig">人一生吃過很多食物，記憶中的味道，是很棒的回憶、感動。</span></div>
+<div class="card s left"><span class="tag t-orig">另起新話題</span>最後一段突然寫起別的事</div>
+</section>
+
+<section class="mwb-page">
+<h2>好結尾：回答「我明白了什麼」</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">所以記憶中的味道，總是讓人感到放鬆，以及抒發心情。</span></div>
+<p class="s">「讓人」是誰？放鬆什麼？→ 換成<b>你自己</b>和<b>那一件事</b>。</p>
+<div class="card s"><span class="tag t-fix">寫得好</span><span class="orig">沒有阿公煮的麵，也沒有家人聚在一起閒話的聲音，我想這才是記憶中最懷念的味道。</span></div>
+</section>
+
+<!-- ===== 問題1 ===== -->
+<section class="mwb-page" data-sec="問題 1：視角人稱">
+<div class="eye">問題 1</div>
+<h2>全篇只能有一個「我」</h2>
+<div class="card s left">寫到一半，突然對讀者說「<b>你</b>」</div>
+<div class="card s left">阿嬤一下「她」、一下「<b>他</b>」，食物也寫成「他」</div>
+<div class="card s left">前面「阿嬤」，後面變「奶奶」、變「<b>祂</b>」</div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 1</div>
+<h2>突然冒出來的「你」</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">你是否對食物有著特別的回憶呢？我最愛的是我爸做的番茄炒蛋。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">說到食物的回憶，我最難忘的是爸爸做的番茄炒蛋。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 1</div>
+<h2>結尾突然換人說話</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">即使這份味道已經不能再出現在你的生命中，它仍能在你遇到挫折時，給予你力量。</span></div>
+<div class="card s"><span class="tag t-why">問題在哪</span>前三段都是「我」和阿嬤，最後一段全變成「你」。</div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">即使這個味道不會再出現在我的生命裡，它仍能在我遇到挫折時，給我力量。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 1</div>
+<h2>他、她、它，分清楚</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">回去之前我還去抱了外婆，跟<span class="s strike">他</span>說我們要走了。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">……跟<b>她</b>說我們要走了。</span></div>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">它不是大眾所知道的炒飯，它是<span class="s strike">他</span>用滿滿的愛做出來的。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">……是<b>爸爸</b>用滿滿的愛炒出來的。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 1</div>
+<h2>寫完自己檢查</h2>
+<ol>
+<li class="s left">把全文的「你」圈出來：真的需要對讀者說話嗎？</li>
+<li class="s left">男生用「他」、女生用「她」、東西用「它」。</li>
+<li class="s left">稱呼從頭到尾只用一種：阿嬤就是阿嬤。</li>
+</ol>
+</section>
+
+<!-- ===== 問題2 ===== -->
+<section class="mwb-page" data-sec="問題 2：空泛">
+<div class="eye">問題 2・四班最普遍</div>
+<h2>香，是什麼香？<br>美味，是什麼味？</h2>
+<p class="s"><span class="chip">很香</span><span class="chip">超級好吃</span><span class="chip">香氣四溢</span><span class="chip">色香味俱全</span></p>
+<p class="s"><span class="chip">讚不絕口</span><span class="chip">齒頰留香</span><span class="chip">人間天堂</span><span class="chip">說不出的味道</span></p>
+<p class="s big">這些詞不是不能用，<br>是<b>不能只用它</b>。</p>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 2</div>
+<h2>寫具體的四個技巧</h2>
+<div class="card s left"><b>說出香的來源</b>：麻油煸薑的辛香、醬油炒到微焦的香</div>
+<div class="card s left"><b>寫口感的過程</b>：先脆，咬開後肉汁湧出，最後留下胡椒的辣</div>
+<div class="card s left"><b>用對比</b>：看起來清澈，喝起來卻很濃</div>
+<div class="card s left"><b>寫動作</b>：戳破半熟蛋，讓蛋黃流到麵上</div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 2</div>
+<h2>五感詞庫</h2>
+<table>
+<tr class="s left"><td><b>聞</b></td><td>焦香、蒜香、薑的辛辣、藥材的苦香</td></tr>
+<tr class="s left"><td><b>嚐</b></td><td>鹹中帶甜、回甘、微酸、辣到舌頭發麻</td></tr>
+<tr class="s left"><td><b>口感</b></td><td>酥、脆、Q 彈、黏牙、燙口、粒粒分明</td></tr>
+<tr class="s left"><td><b>看</b></td><td>醬色發亮、紅橘色湯汁、浮著油花、冒白煙</td></tr>
+<tr class="s left"><td><b>聽</b></td><td>油鍋滋滋響、鍋鏟碰鍋、湯咕嘟咕嘟</td></tr>
+</table>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 2</div>
+<h2>改寫示範：桂圓糯米粥</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">桂圓糯米粥味道<span class="s strike">很香</span>，小時候放學都希望阿嬤煮桂圓糯米粥。</span></div>
+<div class="card s"><span class="tag t-demo">老師示範</span><span class="demo">阿嬤一掀開鍋蓋，先冒出米酒的酒香，接著是桂圓煮開後帶點焦糖的甜。粥熬得很稠，湯匙插下去，會慢慢倒向一邊。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 2</div>
+<h2>改寫示範：麻油雞</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">麻油雞的<span class="s strike">香氣濃厚</span>，剛端上桌味道就<span class="s strike">撲鼻而來</span>，我已經能想像放進嘴裡會有<span class="s strike">多麼美味</span>了。</span></div>
+<div class="card s"><span class="tag t-demo">老師示範</span><span class="demo">麻油雞一端上桌，薑片被麻油煸到捲邊的辛香先衝進鼻子，接著才是米酒的甜。湯面浮著一層金黃的油，我還沒夾肉，口水就先冒出來了。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 2</div>
+<h2>改寫示範：滷雞腿</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">她做的滷雞腿<span class="s strike">很香很多汁</span>，肉吃進去時在我嘴巴裡化開，還有股<span class="s strike">甜甜的味道</span>。</span></div>
+<div class="card s"><span class="tag t-demo">老師示範</span><span class="demo">她滷的雞腿醬色深得發亮，一咬下去，肉汁沿著骨頭流出來。鹹裡帶著冰糖的甜，還有一點八角的香。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 2</div>
+<h2>「說不出來」就拆開說</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">那吃起來微辣帶點鹹，會有股<span class="s strike">不知道怎麼形容的香味</span>撲鼻。</span></div>
+<ol>
+<li class="s left">最先聞到什麼？</li>
+<li class="s left">吃進嘴裡的第一個味道？</li>
+<li class="s left">吞下去之後，留下什麼？</li>
+</ol>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 2</div>
+<h2>同學寫得好的句子</h2>
+<div class="card s"><span class="orig">那外皮恰到好處的脆，裡面的肉則是軟嫩軟嫩的，搭配著些許的鹽和煎魚時的煎香。</span></div>
+<p class="s soft">脆、嫩、鹽、煎香——沒有一個「好吃」。</p>
+<div class="card s"><span class="orig">中間還會再加一顆蛋黃還是液體的半熟蛋，我喜歡戳破它，讓蛋黃流到每根糊糊的麵條上。</span></div>
+<p class="s soft">有動作，有狀態，看得到也想吃。</p>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 2</div>
+<h2>不完美，反而最真實</h2>
+<div class="card s"><span class="orig">媽媽每次端出來的湯都非常清澈，但喝起來的味道卻是濃的。</span></div>
+<div class="card s"><span class="orig">裡面只有稀飯，聞起來也沒什麼味道，但是吃起來卻很溫暖。</span></div>
+<div class="card s"><span class="orig">雖然蔥和鹽都放太多了，但我永遠都不會介意。</span></div>
+</section>
+
+<!-- ===== 問題3 ===== -->
+<section class="mwb-page" data-sec="問題 3：詞不達意">
+<div class="eye">問題 3</div>
+<h2>想得很好，<br>卻沒寫清楚</h2>
+<div class="row">
+<div class="card s pop">詞語搭配不當</div>
+<div class="card s pop">成語用錯</div>
+<div class="card s pop">缺字、轉折接錯</div>
+<div class="card s pop">一句塞太多</div>
+<div class="card s pop">關鍵情節一句帶過</div>
+</div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 3・搭配不當</div>
+<h2>眼淚從哪裡流下來？</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">爸爸的牛肉麵一端上餐桌，我的眼淚就不自覺的<span class="s strike">從嘴角流下來</span>。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">爸爸的牛肉麵一端上桌，我的眼眶就不自覺地紅了。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 3・搭配不當</div>
+<h2>苦的是菜，還是心？</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">也因為這樣，我覺得<span class="s strike">吃起來有一點的苦</span>，知道這些菜是外婆花時間培育出的食物。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">所以吃的時候，我心裡有一點酸，因為我知道這些菜是外婆一點一點種出來的。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 3・成語用錯</div>
+<h2>沒把握的成語，就用白話</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">我的情五味雜陳要上加霜。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">我的心情五味雜陳，簡直是雪上加霜。</span></div>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">從外表看起來平凡無期，但實際喝了一口後發現裡面驚為天人。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">外表平凡無奇，喝了一口，才發現別有一番滋味。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 3・缺字</div>
+<h2>好道理，差一個字</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">從那時起我才知道不是那道菜有多好吃是因為那時一起飯的人。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">從那時起我才知道，<b>重要的</b>不是那道菜有多好吃，<b>而是</b>當時一起<b>吃</b>飯的人。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 3・一句塞太多</div>
+<h2>一句，只講一件事</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">甜的味道是我早上去山上跑不見時被樹枝劃傷的傷口我媽媽幫我擦藥時的感覺。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">甜的味道，是我在山上走失、被樹枝劃傷，媽媽幫我擦藥時的感覺。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 3・情節交代不清</div>
+<h2>最重要的事，最該慢慢寫</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">有一天回來的時候，她不小心跟別人出了車禍，就走了。</span></div>
+<p class="s">全篇最重的一件事，只用了一句。讀者還沒反應過來，事情就結束了。</p>
+<p class="s big">那天是什麼樣子？誰告訴你的？<br>那時你在做什麼？</p>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 3</div>
+<h2>改病句三步驟</h2>
+<div class="card s left"><div class="num">1</div><b>讀出聲</b>：卡住、要換氣的地方，就是病句</div>
+<div class="card s left"><div class="num">2</div><b>找主詞和動詞</b>：「誰」「做了什麼」？</div>
+<div class="card s left"><div class="num">3</div><b>一句一件事</b>：太長就切開</div>
+</section>
+
+<!-- ===== 問題4 ===== -->
+<section class="mwb-page" data-sec="問題 4：冗詞贅字">
+<div class="eye">問題 4</div>
+<h2>一句話能講完的，<br>不要寫三行</h2>
+<div class="row">
+<div class="card s pop">同一個詞反覆</div>
+<div class="card s pop">同一個意思說兩次</div>
+<div class="card s pop">口頭禪堆疊</div>
+</div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 4・同一個詞反覆</div>
+<h2>幾碗湯？</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">這碗湯存在我的童年，湯對我不只是一碗湯，那是我回憶從前的一碗湯。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">這碗湯存在我的童年。對我來說，它不只是一碗湯，更是回到從前的入口。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 4・同一個意思說兩次</div>
+<h2>懷念，說了幾次？</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">它代表的意義是懷念，因為我阿公已經過世了，<span class="s strike">所以我很想念他，它的意義才會是懷念</span>。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">它代表懷念，因為阿公已經過世了。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 4・口頭禪堆疊</div>
+<h2>「每次如果……的話」</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">但<span class="s strike">每次如果</span>我阿嬤有煮肉燥<span class="s strike">的話</span>，我<span class="s strike">都</span>不用怕回家沒有東西吃。</span></div>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">只要阿嬤煮了肉燥，我回家就不怕沒東西吃。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 4</div>
+<h2>刪字三步驟，實際做一次</h2>
+<div class="card s"><span class="orig">小時候，吃到一種<span class="s strike">令人，感到</span>心情暢快的肉粽，<span class="s strike">讓我覺得這個味道，可以每天品嘗一下這個味道，</span>讓我每天都想要吃肉粽。</span></div>
+<div class="card s"><span class="tag t-fix">結果</span><span class="fix">小時候吃到一顆讓人心情暢快的肉粽，從此我每天都想吃。</span></div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">問題 4</div>
+<h2>寫完請刪</h2>
+<p class="s"><span class="chip x">然後</span><span class="chip x">就是</span><span class="chip x">的話</span><span class="chip x">那個</span><span class="chip x">真的</span><span class="chip x">非常非常</span></p>
+<p class="s big">同一句出現兩次的名詞，<br>第二次改成「它」「她」，或直接省略。</p>
+</section>
+
+<!-- ===== 標點 ===== -->
+<section class="mwb-page" data-sec="標點斷句">
+<div class="eye">還要注意・標點</div>
+<h2>一逗到底，讀的人會喘</h2>
+<p class="s big">四個班有一半以上的作文，<br>有一句話<b>逗號用了八次以上</b>才出現句號。</p>
+<p class="s">規則只有一條：<b>一件事說完，就用句號。</b></p>
+</section>
+
+<section class="mwb-page">
+<div class="eye">標點</div>
+<h2>這一句，有幾件事？</h2>
+<div class="card s"><span class="orig">我的爸爸是原住民，阿公阿嬤住在台東，每次過年，我們家都會回去一次，去到台東，最期待的事是吃阿嬤煮的那一大桶糯米飯，它跟其他地方的糯米飯不同，它更甜，而且那一桶是為我而煮的……</span></div>
+<p class="s"><span class="chip">家人在台東</span><span class="chip">過年回去</span><span class="chip">最期待糯米飯</span><span class="chip">它特別甜</span><span class="chip">只為我煮</span></p>
+</section>
+
+<section class="mwb-page">
+<div class="eye">標點</div>
+<h2>切開之後</h2>
+<div class="card s"><span class="tag t-fix">這樣改</span><span class="fix">我的爸爸是原住民，阿公阿嬤住在台東。每年過年，我們家都會回去一次。</span></div>
+<div class="card s"><span class="fix">去到台東，我最期待的是阿嬤煮的那一大桶糯米飯。它比別的地方的糯米飯更甜，而且那一桶，是只為我煮的。</span></div>
+<p class="s soft">字幾乎沒改，只是加了句號，就清楚多了。</p>
+</section>
+
+<!-- ===== 篇幅 ===== -->
+<section class="mwb-page" data-sec="篇幅與時間">
+<div class="eye">還要注意・篇幅</div>
+<h2>寫不完，比寫不好更吃虧</h2>
+<p class="s big">有三十篇不到 300 字，<br>好幾篇停在半句。</p>
+<p class="s">這些作文大多只拿到 4～10 分，<b>扣得比文筆差還多</b>。</p>
+</section>
+
+<section class="mwb-page">
+<div class="eye">篇幅</div>
+<h2>600 字，這樣分配</h2>
+<div class="bars">
+<div class="s left" style="width:16%">開頭 80</div>
+<div class="s left main" style="width:60%">當時的場景 250</div>
+<div class="s left" style="width:22%">轉折 100</div>
+<div class="s left" style="width:18%">現在 80</div>
+<div class="s left" style="width:20%">體悟 90</div>
+</div>
+</section>
+
+<section class="mwb-page">
+<div class="eye">時間</div>
+<h2>考試時間這樣用</h2>
+<div class="card s left"><div class="num">5 分</div>先列骨架：寫哪一個味道？轉折是什麼？想通什麼？</div>
+<div class="card s left"><div class="num">中段</div>寫到第三段時看一次時間</div>
+<div class="card s left"><div class="num">最後 5 分</div>一定留給結尾，再快速檢查錯字</div>
+</section>
+
+<!-- ===== 口語 ===== -->
+<section class="mwb-page" data-sec="口語化">
+<div class="eye">還要注意・口語</div>
+<h2>作文不是聊天</h2>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">如果再加上香菇裡滷汁的話，就真的<span class="s strike">好吃得要死</span>了。</span></div>
+<div class="card s"><span class="tag t-orig">同學原句</span><span class="orig">再加上肉燥一起吃，我真的覺得<span class="s strike">超好吃的</span>。</span></div>
+<p class="s">「要死」「超」「爆」，換成<b>寫出來的味道</b>。</p>
+</section>
+
+<!-- ===== 錯字 ===== -->
+<section class="mwb-page" data-sec="常見錯字">
+<div class="eye">錯字</div>
+<h2>四班最常錯的字（上）</h2>
+<table>
+<tr class="s left"><td><span class="chip x">在也、在吃一次</span></td><td>→ <b>再</b>也、<b>再</b>吃一次</td></tr>
+<tr class="s left"><td><span class="chip x">以經、己經</span></td><td>→ <b>已</b>經</td></tr>
+<tr class="s left"><td><span class="chip x">小時侯、小時後</span></td><td>→ 小時<b>候</b></td></tr>
+<tr class="s left"><td><span class="chip x">覺的</span></td><td>→ 覺<b>得</b></td></tr>
+</table>
+</section>
+
+<section class="mwb-page">
+<div class="eye">錯字</div>
+<h2>四班最常錯的字（下）</h2>
+<table>
+<tr class="s left"><td><span class="chip x">念念不望、忘不悼</span></td><td>→ 念念不<b>忘</b>、忘不<b>掉</b></td></tr>
+<tr class="s left"><td><span class="chip x">因該、敢覺</span></td><td>→ <b>應</b>該、<b>感</b>覺</td></tr>
+<tr class="s left"><td><span class="chip x">鹼香、味口</span></td><td>→ <b>鹹</b>香、<b>胃</b>口</td></tr>
+<tr class="s left"><td><span class="chip x">必竟、義意</span></td><td>→ <b>畢</b>竟、<b>意義</b></td></tr>
+</table>
+</section>
+
+<!-- ===== 形式 ===== -->
+<section class="mwb-page" data-sec="下次的規定">
+<div class="eye">下次開始</div>
+<h2>這三項，下次起列入評分</h2>
+<div class="card s pop"><div class="num">500 字</div>字數要足</div>
+<div class="card s pop"><div class="num">抄題目</div>第一行寫上題目</div>
+<div class="card s pop"><div class="num">黑筆</div>全篇用黑筆</div>
+</section>
+
+<!-- ===== 檢查表 ===== -->
+<section class="mwb-page" data-sec="A+ 檢查表">
+<div class="eye">交卷前</div>
+<h2>A+ 檢查表（內容）</h2>
+<ul class="check">
+<li class="s left">只寫<b>一個</b>味道，寫深了</li>
+<li class="s left">有「當時」和「現在」</li>
+<li class="s left">至少一個具體場景</li>
+<li class="s left">「香」「好吃」後面，都寫出是什麼香、什麼味</li>
+<li class="s left">想通了一件<b>具體</b>的事</li>
+</ul>
+</section>
+
+<section class="mwb-page">
+<div class="eye">交卷前</div>
+<h2>A+ 檢查表（文字）</h2>
+<ul class="check">
+<li class="s left">全篇只有一個「我」，沒有突然的「你」</li>
+<li class="s left">他、她、它用對了</li>
+<li class="s left">一件事說完就用句號</li>
+<li class="s left">刪掉重複的詞和口頭禪</li>
+<li class="s left">開頭不套話，結尾不重述題目</li>
+<li class="s left">錯字表上的字都檢查過</li>
+</ul>
+</section>
+
+<section class="mwb-page">
+<h1 class="s pop">下一篇，<br>寫出只有你寫得出來的味道。</h1>
+</section>
+
+<div class="hint" id="mwbHint">點一下繼續 ▸</div>
+</div>
+<div class="mwb-nav">
+<button id="mwbPrev" type="button">◂ 上一頁</button>
+<span id="mwbNum"></span>
+<button id="mwbNext" type="button">下一頁 ▸</button>
+</div>
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('mwb'),stage=document.getElementById('mwbStage'),
+      pages=[].slice.call(root.querySelectorAll('.mwb-page')),
+      bar=document.getElementById('mwbBar'),num=document.getElementById('mwbNum'),
+      hint=document.getElementById('mwbHint'),toc=document.getElementById('mwbToc'),
+      prevB=document.getElementById('mwbPrev'),nextB=document.getElementById('mwbNext'),cur=0;
+  pages.forEach(function(p,i){
+    if(p.dataset.sec){var o=document.createElement('option');o.value=i;o.textContent=p.dataset.sec;toc.appendChild(o);}
+  });
+  function steps(){return [].slice.call(pages[cur].querySelectorAll('.s'));}
+  function hidden(){return steps().filter(function(e){return !e.classList.contains('on');});}
+  function ui(){
+    num.textContent=(cur+1)+' / '+pages.length;
+    bar.style.width=((cur+1)/pages.length*100)+'%';
+    prevB.disabled=cur===0;
+    nextB.disabled=cur===pages.length-1&&hidden().length===0;
+    hint.classList.toggle('off',hidden().length===0);
+    var sec=0;[].slice.call(toc.options).forEach(function(o){if(+o.value<=cur)sec=o.value;});toc.value=sec;
+  }
+  function show(i,back){
+    pages[cur].classList.remove('act','back');
+    cur=Math.max(0,Math.min(pages.length-1,i));
+    var p=pages[cur];void p.offsetWidth;
+    p.classList.add('act');if(back)p.classList.add('back');
+    steps().forEach(function(e){e.classList.toggle('on',!!back);});
+    if(history.replaceState)history.replaceState(null,'','#p'+(cur+1));
+    ui();
+  }
+  function next(){var h=hidden();if(h.length){h[0].classList.add('on');ui();}else if(cur<pages.length-1)show(cur+1);}
+  function prev(){if(cur>0)show(cur-1,true);}
+  stage.addEventListener('click',next);
+  nextB.addEventListener('click',function(e){e.stopPropagation();if(cur<pages.length-1)show(cur+1);else next();});
+  prevB.addEventListener('click',function(e){e.stopPropagation();prev();});
+  toc.addEventListener('change',function(){show(+toc.value);});
+  document.addEventListener('keydown',function(e){
+    if(e.target.tagName==='SELECT')return;
+    if(['ArrowRight',' ','Enter','PageDown'].indexOf(e.key)>=0){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();prev();}
+  });
+  var sx=null;
+  stage.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+  stage.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(dx>60){prev();}else if(dx<-60&&cur<pages.length-1){show(cur+1);}});
+  /* 嵌在國文教學網（蓋版 iframe）時：顯示「✕ 回網站」，按了或按 Esc 送 lbClose 讓網站關掉 */
+  if(window.parent!==window){
+    var cb=document.getElementById('mwbClose');cb.hidden=false;
+    var bye=function(){window.parent.postMessage({lbClose:1},'*');};
+    cb.addEventListener('click',function(e){e.stopPropagation();bye();});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')bye();});
+    document.body.style.padding='10px';
+  }
+  var m=location.hash.match(/^#p(\d+)$/);
+  show(m?(+m[1]-1):0);
+})();
+</script>
+</body>
+</html>
