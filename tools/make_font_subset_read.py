@@ -26,6 +26,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'dk', '*.html')) + glob.glob(os.pat
     chars.update(c for c in io.open(f, encoding='utf-8').read() if ord(c) > 0x2E7F)
 chars.update('，。、；：「」『』！？（）《》〈〉—…─．‧·○□①②③④⑤⑥⑦⑧⑨⑩')
 chars.update(chr(c) for c in range(0x20, 0x7F))            # 英數
+chars.update('ˊˇˋ˙')                                       # 12/8 注音聲調（U+02xx，不在上面 >0x2E7F 的範圍）
 text = ''.join(sorted(chars))
 for w, name in (('R', 'r'), ('B', 'b')):
     opt = subset.Options(); opt.flavor = 'woff2'; opt.layout_features = ['*']; opt.name_IDs = ['*']; opt.notdef_outline = True
