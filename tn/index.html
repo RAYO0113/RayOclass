@@ -343,6 +343,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
 .top .btn{padding:2px 9px;font-size:13px}
 .top .mnb{padding:0 9px;font-size:17px;line-height:24px;font-weight:700}
 .top .wnx{display:none}
+#swtip{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:60;max-width:86vw;padding:8px 16px;border-radius:20px;background:rgba(0,0,0,.72);color:#fff;font-size:15px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .2s}#swtip.on{opacity:1}
 #menu{position:fixed;top:calc(var(--toph,34px) + 4px);right:6px;left:6px;max-width:460px;margin-left:auto;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:10px 12px;max-height:calc(100vh - var(--toph,34px) - 16px);overflow:auto}
 #menu.hide{display:none}
 .mn-live{font-size:13px;color:var(--mut);margin-bottom:4px}
@@ -1381,6 +1382,46 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
 
   /* ── 互動 ── */
   function followBack() { S.follow = true; S.cls = true; render(); scrollTo(0, 0); poll(); wake(); }
+  /* 12/9（老師：「講稿加一個左右滑動可翻頁的功能」）：手指往左滑＝下一頁、往右滑＝上一頁。
+     畫卷頁照步驟表前後一步；其他頁照籤頁順序（長卷、畫卷頁不算，同 V280 listNext）。滑了就切成「自己翻」，要回平板按「↩ 跟回平板」。
+     不算滑動：從螢幕左右邊緣 24px 內開始（讓 iOS 的返回手勢）、在可左右捲的表格／選單／籤頁／輸入框裡、斜滑或太慢。 */
+  function listPrev(L, id) {
+    if (!L || !id) return null;
+    var list = pageList(L).filter(function (a) { return !/^(yf|hj):/.test(a.id); });
+    for (var i = 1; i < list.length; i++) if (list[i].id === id) return { id: list[i - 1].id, t: list[i - 1].h };
+    return null;
+  }
+  function swipeGo(dir) {
+    var raw = S.follow && S.pos ? S.pos.id : S.viewId, id = splitId(raw).id, k = S.follow && S.pos ? S.pos.k : S.viewK, L = lessonOf(k);
+    var T = /^hj:/.test(id) ? (dir > 0 ? nextOf(L, id) : prevOf(L, id)) : (dir > 0 ? listNext(L, id) : listPrev(L, id));
+    if (!T && !id && dir > 0 && L) { var f = pageList(L).filter(function (a) { return !/^(yf|hj):/.test(a.id); })[0]; if (f) T = { id: f.id, t: f.h }; }   /* 在本課總提醒（還沒選頁）往左滑＝第一頁 */
+    if (!T || !T.id) { swipeTip(dir > 0 ? '已經是最後一頁' : '已經是第一頁'); return; }
+    tabGo(T.id); swipeTip((dir > 0 ? '下一頁 ▸ ' : '◂ 上一頁 ') + (T.t || ''));
+  }
+  var swT = null;
+  function swipeTip(t) {
+    var e = $('swtip'); if (!e) { e = document.createElement('div'); e.id = 'swtip'; document.body.appendChild(e); }
+    e.textContent = t; e.classList.add('on'); clearTimeout(swT); swT = setTimeout(function () { e.classList.remove('on'); }, 1400);
+  }
+  (function () {
+    var x0 = 0, y0 = 0, t0 = 0, ok = false;
+    function hscroll(el) { for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 4) { var o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
+    document.addEventListener('touchstart', function (e) {
+      ok = false; if (e.touches.length !== 1) return;
+      var t = e.touches[0], el = e.target;
+      if (t.clientX < 24 || t.clientX > innerWidth - 24) return;
+      if (el.closest && el.closest('input,textarea,select,#menu,#tabs,#tdraw,.cv')) return;
+      if ($('app') && $('app').classList.contains('hide')) return;
+      if (hscroll(el)) return;
+      x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); ok = true;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!ok) return; ok = false;
+      var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Date.now() - t0 > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+      swipeGo(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
   $('backf').onclick = followBack;
   function togPrev() { PREV = !PREV; try { localStorage.setItem('tn_prev_v2', PREV ? '1' : '0'); } catch (e) {} render(); }
   $('prev').onclick = togPrev; $('wnx').onclick = togPrev;
@@ -1443,7 +1484,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V289', TN_DATE = '2026-12-09';
+  var TN_VER = 'V290', TN_DATE = '2026-12-09';
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
