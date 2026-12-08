@@ -29,7 +29,7 @@
     var f = document.createElement('iframe');
     f.className = 'wk-hj-frame'; f.title = '課文畫卷'; f.setAttribute('allow', 'fullscreen');
     f.style.cssText = 'width:100%;height:100%;border:0;display:block';
-    f.src = 'hj/index.html?l=' + key + (want ? '&go=' + encodeURIComponent(want) : '');   /* V268：直接開在這一段的看畫，不再先送卷首再跳（手機會閃一下） */
+    f.src = 'hj/index.html?l=' + key + '&v=' + encodeURIComponent(window.APP_VERSION || '') + (want ? '&go=' + encodeURIComponent(want) : '');   /* 12/9：帶版號，上線後不讀到舊畫卷 */   /* V268：直接開在這一段的看畫，不再先送卷首再跳（手機會閃一下） */
     box.appendChild(f);
     (document.fullscreenElement || document.body).appendChild(box);
     /* 畫卷第一次回報位置（剛載入＝卷首）時，跳到這一段的看畫 */

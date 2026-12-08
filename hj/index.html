@@ -234,7 +234,8 @@ body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留
 const KEY = (new URLSearchParams(location.search).get('l') || 'changgan').replace(/[^\w-]/g, '');
 const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('載不到 ' + src)); document.head.appendChild(s); });
 const fail = m => { document.body.innerHTML = `<p style="padding:2em">${m}</p>`; };
-load(`lessons/${KEY}.js`).then(() => load(`../data/lessons/${window.HJ.file}.js`)).then(start).catch(e => { console.error(e); fail(e.message); });
+const VQ = (v => v ? '?v=' + encodeURIComponent(v) : '')(new URLSearchParams(location.search).get('v') || new URLSearchParams(location.search).get('t'));   /* 12/9：平板、手機都用同一版（剛上線時不讀到舊的設定檔） */
+load(`lessons/${KEY}.js${VQ}`).then(() => load(`../data/lessons/${window.HJ.file}.js${VQ}`)).then(start).catch(e => { console.error(e); fail(e.message); });
 
 function start() {
 const ERR = [], cerr = console.error; console.error = (...a) => { ERR.push(a.join(' ')); cerr.apply(console, a); };   /* 自我檢查用：收集建卷時報的錯（?selftest=1，見 tools/hj_check.py） */
@@ -549,6 +550,7 @@ const hv2Of = x => {
 };
 function openExt(id, arrive) {
   /* 12/8：type 'page'＝設定檔自己帶的補充頁 { type:'page', name:'標題', body:'HTML' }（PPT 有、課檔沒有、太長放不進直書旁批的補充） */
+  window.__pickGo = null;
   const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : x.type === 'frame' ? { head: x.name, body: `<p>${x.desc || ''}</p>${MIR ? '<p>（平板上全螢幕播放互動頁）</p>' : `<button class="tool frmGo" data-src="${x.src}">▶ 開啟${x.name}</button>`}` } : null;
   $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name + (x.sub ? '（' + x.sub + '）' : '') : '補充：' + (sp ? sp.head : x.type === 'pick' ? x.name : x.box);
   $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet').classList.add('on');
@@ -578,15 +580,21 @@ function openExt(id, arrive) {
     /* 12/9：type 'pick'＝設定檔自己帶的選擇練習（老師：代詞性助詞「相」要有挑戰題）。
        { type:'pick', name:'標題', body:'題前說明 HTML（可省）', ask:'每題上方的小字', kinds:['你','我',…], qs:[{ t:'題目 HTML', a:'答案', why:'答對後顯示的說明' }], hint:'答錯時的提示' }
        題序照設定檔（老師上課好對照、不洗牌）；答對顯示 why，按「下一題」才往下（老師可以停下來講） */
-    const QS = x.qs; let i = 0; const res = []; delete B.dataset.lock;   /* 答對後沒按下一題就離開，再回來要能作答 */
+    /* 12/9 老師：「講稿沒同步」→ 平板換題、答對時送 hjSub（子代號 q<題號>、q<題號>ok、qend），手機鏡像跟著跳到同一題、講稿寫「平板：挑戰第 N 題」 */
+    const QS = x.qs; let i = 0; const res = []; delete B.dataset.lock;
+    const tellQ = sub => { if (!MIR && window.parent !== window) window.parent.postMessage({ hjSub: { l: KEY, id: sid(STEPS[st.i]), sub } }, '*'); };
     B.innerHTML = `${x.body ? `<div class="sup">${x.body}</div>` : ''}<div class="qz"><div class="qq" id="qq"></div><div class="ks">${x.kinds.map(k => `<button>${k}</button>`).join('')}</div><div class="fb" id="qf"></div><div class="dots" id="qd"></div></div>`;
+    const dots = () => { $('#qd').innerHTML = QS.map((_, k) => `<i class="${res[k] || ''}${k === i ? ' cur' : ''}"></i>`).join(''); };
     const dr = () => { const q = QS[i]; $('#qq').innerHTML = q ? `<small>第 ${i + 1}／${QS.length} 題・${x.ask || ''}</small>${q.t}` : `完成！答對 ${res.filter(r => r === 'ok').length}／${QS.length} 題`;
-      $$('.ks button', B).forEach(b => { b.className = ''; b.disabled = !q; }); $('#qf').innerHTML = ''; $('#qd').innerHTML = QS.map((_, k) => `<i class="${res[k] || ''}${k === i ? ' cur' : ''}"></i>`).join(''); };
-    $$('.ks button', B).forEach(b => b.onclick = () => { const q = QS[i]; if (!q || B.dataset.lock) return;
-      if (b.textContent === q.a) { b.classList.add('ok'); res[i] = res[i] || 'ok'; B.dataset.lock = 1; $('#qd').innerHTML = QS.map((_, k) => `<i class="${res[k] || ''}${k === i ? ' cur' : ''}"></i>`).join('');
-        $('#qf').innerHTML = `<span class="pk-ok">✔ ${q.why}</span><button class="tool pk-nx">${i === QS.length - 1 ? '看成績' : '下一題 ▶'}</button>`;
-        $('.pk-nx', B).onclick = () => { delete B.dataset.lock; i++; dr(); }; }
-      else { res[i] = 'no'; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); $('#qf').textContent = x.hint || '再想想。'; $('#qd').innerHTML = QS.map((_, k) => `<i class="${res[k] || ''}${k === i ? ' cur' : ''}"></i>`).join(''); } });
+      $$('.ks button', B).forEach(b => { b.className = ''; b.disabled = !q; }); $('#qf').innerHTML = ''; dots(); };
+    const okShow = () => { const q = QS[i]; $$('.ks button', B).forEach(b => b.classList.toggle('ok', b.textContent === q.a)); dots();
+      $('#qf').innerHTML = `<span class="pk-ok">✔ ${q.why}</span>${MIR ? '' : `<button class="tool pk-nx">${i === QS.length - 1 ? '看成績' : '下一題 ▶'}</button>`}`;
+      if (!MIR) $('.pk-nx', B).onclick = () => { delete B.dataset.lock; i++; dr(); tellQ(i < QS.length ? 'q' + (i + 1) : 'qend'); }; };
+    $$('.ks button', B).forEach(b => b.onclick = () => { const q = QS[i]; if (!q || B.dataset.lock || MIR) return;
+      if (b.textContent === q.a) { res[i] = res[i] || 'ok'; B.dataset.lock = 1; okShow(); tellQ('q' + (i + 1) + 'ok'); }
+      else { res[i] = 'no'; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); $('#qf').textContent = x.hint || '再想想。'; dots(); } });
+    /* 鏡像（手機）：v276 收到子代號 q… 時呼叫 */
+    window.__pickGo = sub => { const m = /^q(\d+)(ok)?$/.exec(sub); if (sub === 'qend') { i = QS.length; dr(); $('#qq').textContent = '平板上 ' + QS.length + ' 題已做完'; return; } if (!m) return; i = Math.min(+m[1] - 1, QS.length - 1); dr(); if (m[2]) okShow(); };
     dr();
   } else if (x.type === 'tableBlank') {
     const R = rows(box(x.box)); let bl = x.blank;
@@ -754,6 +762,7 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
     if (!sub) return;
     let el = null;
     const one = String(sub).split('+')[0], m = /^(\d+-\d+)\.(\w+)$/.exec(one);
+    if (/^q(\d+(ok)?|end)$/.test(one)) { if (window.__pickGo) window.__pickGo(one); return; }   /* 12/9 挑戰題換題 */
     if (m) el = document.querySelector(`.lw[data-l="${m[1]}"] .an[data-t="${m[2]}"]`);
     else if (/^hb/.test(one)) el = document.querySelector(`.rk-blank[data-n="${one.slice(2)}"]`);
     else if (one === 'ans') el = document.querySelector('.card .ans:not(.off)') || document.querySelector('.card .ans');
