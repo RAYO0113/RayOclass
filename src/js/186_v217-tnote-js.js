@@ -81,12 +81,15 @@
   function send() {
     if (jget(OFF_K, 0) == 1 || !pw() || typeof wkKey === 'undefined') return;
     if (document.hidden) return;   /* V268：背景分頁（另一個分頁、別台忘了關的）不送，才不會把手機拉走；回到前景時 visibilitychange 會補送 */
-    var k = wkKey;
+    var k = wkKey, zw = window.V217TN_ZW ? window.V217TN_ZW() : null;   /* 12/9：作文檢討（211）開著＝送它的位置，不必在某一課 */
+    var pos;
+    if (zw) pos = { k: String(k || ''), i: 0, n: 0, id: zw.id, h: zw.h };
+    else {
     if (!k || typeof wkSlides === 'undefined' || !wkSlides.length) return;
     var s = wkSlides[wkIdx];
     var id = sidN(s); if (curLi >= 0 && s && s.type === 'textpage') id += '#' + curLi;   /* V219：點到第幾句（手機捲到那句） */
     if (curTag) id += curTag;   /* V231 */
-    var pos = { k: String(k), i: wkIdx, n: wkSlides.length, id: id, h: head(s) };
+    pos = { k: String(k), i: wkIdx, n: wkSlides.length, id: id, h: head(s) };
     /* V258：長卷頁（type yf）的代號與頁名由 196 提供（yf:<長卷頁代號>#<第幾步>） */
     var ext = null; try { ext = window.V217TN_EXT ? window.V217TN_EXT(s) : null; } catch (e) {}
     if (ext && ext.id) { pos.id = String(ext.id); if (ext.h) pos.h = String(ext.h); }
@@ -94,6 +97,7 @@
        長卷、畫卷頁不接（畫卷由手機照步驟表自己算）。代號太長就只送下一頁名稱（~開頭，手機只顯示名稱、不預覽） */
     else if (wkSlides[wkIdx + 1]) { var nxs = wkSlides[wkIdx + 1], nid = sidN(nxs), hh = pos.h.slice(0, 26);
       pos.h = hh + '⟫' + (nid.length <= 79 - hh.length - 1 ? nid : ('~' + head(nxs)).slice(0, 79 - hh.length - 1)); }
+    }
     var sig = JSON.stringify(pos);
     if (sig === lastSent) return;
     if (busy) { again = true; return; }

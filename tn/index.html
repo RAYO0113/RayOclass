@@ -38,6 +38,8 @@ body.nxon #yfm,body.nxon #hjm{height:36vh}
 /* V259 課文畫卷鏡像＋那一步的講稿 */
 #hjm{height:46vh;border-bottom:2px solid var(--line);background:#f3e6c8;overflow:hidden}
 #hjm iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
+#zwm{height:52vh;border-bottom:2px solid var(--line);background:#efe8de;overflow:hidden}
+#zwm iframe{width:100%;height:100%;border:0;display:block}
 .hjsc .it{margin:0 0 10px;line-height:1.8;overflow-wrap:anywhere}.hjsc .hjt{font-size:19px;font-weight:700;letter-spacing:.06em}
 .hjsc .hjans{color:var(--wb);font-weight:600}.hjsc ol{margin:4px 0 0;padding-left:1.4em}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
@@ -449,6 +451,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   </div>
   <div id="yfm" class="hide"></div>
   <div id="hjm" class="hide"></div>
+  <div id="zwm" class="hide"></div>
   <div id="nxm" class="hide"><div id="nxmh"></div><div id="nxmb"></div></div>
   <main id="main"></main>
   <div id="nxpane" class="hide"></div>
@@ -1035,6 +1038,29 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     hjSend();
   }
   window.addEventListener('message', function (e) { if (HM.f && e.source === HM.f.contentWindow && e.data && e.data.hjReady) { HM.ready = true; hjSend(); } });
+  /* ── 12/9（老師：「作文沒掛到講稿裡去」）作文檢討講義（zw/<代號>.html，網站蓋版開）──
+     平板送 zwr:<代號>:<頁>#<出到第幾條>。上半：同一份講義鏡像（?mirror=1，只建一次，換頁送 {zwCmd:'go', p, s}；載好送 zwReady＋總頁數）；
+     亮的是平板已經出的條目、淡的是還沒出的、紅框是剛出的那條。下半：說明（作文檢討沒有另寫講稿）。不用解鎖（內容跟投影一樣）。 */
+  var ZM = { f: null, d: '', ready: false, on: false, p: 1, s: 0, n: 0 };
+  function zwSend() { if (ZM.on && ZM.ready && ZM.f && ZM.f.contentWindow) ZM.f.contentWindow.postMessage({ zwCmd: 'go', p: ZM.p, s: ZM.s }, '*'); }
+  function zwMirror(o) {
+    var box = $('zwm'); ZM.on = !!o; box.classList.toggle('hide', !o);
+    if (!o) return;
+    ZM.p = o.p; ZM.s = o.s;
+    if (!ZM.f || ZM.d !== o.d) {
+      if (ZM.f) ZM.f.remove();
+      var f = document.createElement('iframe'); f.title = '作文檢討'; f.tabIndex = -1;
+      f.src = '../zw/' + encodeURIComponent(o.d) + '.html?mirror=1&t=' + TN_VER; box.appendChild(f); ZM.f = f; ZM.d = o.d; ZM.ready = false;
+    }
+    zwSend();
+  }
+  window.addEventListener('message', function (e) { if (ZM.f && e.source === ZM.f.contentWindow && e.data && e.data.zwReady) { ZM.ready = true; ZM.n = +e.data.n || 0; zwSend(); } });
+  function zwPage(id) {
+    var m = /^zwr:([\w-]+):(\d+)$/.exec(id || ''); if (!m) return null;
+    var t = '作文檢討　第 ' + m[2] + ' 頁' + (ZM.d === m[1] && ZM.n ? '／共 ' + ZM.n + ' 頁' : '');
+    if (S.follow && S.pos && splitId(S.pos.id).id === id && S.pos.h) t = String(S.pos.h).split('⟫')[0];   /* 平板送的頁名（作文檢討　章節（頁/總頁）） */
+    return { t: t, h: '<div class="empty">作文檢討講義：上面是平板的同一頁。亮的＝已經出的條目，淡的＝還沒出，紅框＝剛出的那一條。<br>往左右滑可以自己翻頁（切成自己翻）。</div>', zw: { d: m[1], p: +m[2] } };
+  }
   function hjOf(k) { var o = D && D.hj; if (!o) return null; for (var c in o) if (o[c] && o[c].lesson === k) return { code: c, d: o[c] }; return null; }
   function hjNote(d, st) {
     var base = st.replace(/\/(?:a|note|mean)$/, ''), n = (d.notes || {})[base], h = '';
@@ -1064,7 +1090,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   function pageBody(L, id) {
     var A = anchorOf(L, id);
     var P = (L && /^seg:/.test(id)) ? pageOf(L.k, id.slice(4)) : null;
-    var X = L ? (practice(L.k, id) || extraPage(L.k, id) || yfPage(L.k, id) || hjPage(L.k, id)) : null;   /* V223：課後習題／習作／A卷頁；V232：補充、說明頁；V258：長卷頁；V259：畫卷 */
+    var X = zwPage(id) || (L ? (practice(L.k, id) || extraPage(L.k, id) || yfPage(L.k, id) || hjPage(L.k, id)) : null);   /* 12/9：作文檢討不屬於哪一課 */   /* V223：課後習題／習作／A卷頁；V232：補充、說明頁；V258：長卷頁；V259：畫卷 */
     var h = '';
     if (P) {
       h += segHTML(L, A, P);
@@ -1183,6 +1209,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     YM.a = (sp.tag || '').charAt(0) === '@' ? sp.tag.slice(1) : ''; HM.sub = '';   /* V276 */
     yfMirror(X && X.yf ? { key: X.yf, step: sp.li } : null);
     hjMirror(X && X.hj ? X.hj : null);   /* V259 */
+    zwMirror(X && X.zw ? { d: X.zw.d, p: X.zw.p, s: sp.li < 0 ? 999 : sp.li } : null);   /* 12/9：自己翻（沒有 #條數）＝整頁全亮 */
     $('wls').textContent = L ? L.name : '';
     $('wpg').textContent = B.t || (S.follow && S.pos ? (S.pos.h || '（這頁）') + (lessonOf(S.pos.k) ? '' : '　（這課還沒有講稿）') : '本課總提醒');
     /* V268（老師 11/25「手機講稿加上預覽模式，我想先知道下一頁是什麼」）：標題下一行寫「下一頁 ▸ …」；開了「預覽」，本頁講稿下面接著放下一頁的講稿 */
@@ -1393,6 +1420,8 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   }
   function swipeGo(dir) {
     var raw = S.follow && S.pos ? S.pos.id : S.viewId, id = splitId(raw).id, k = S.follow && S.pos ? S.pos.k : S.viewK, L = lessonOf(k);
+    var zm = /^zwr:([\w-]+):(\d+)$/.exec(id), zp = zm ? +zm[2] + dir : 0;   /* 12/9：作文檢討頁照頁碼翻 */
+    if (zm) { if (zp < 1 || (ZM.n && zp > ZM.n)) { swipeTip(dir > 0 ? '已經是最後一頁' : '已經是第一頁'); return; } tabGo('zwr:' + zm[1] + ':' + zp); swipeTip((dir > 0 ? '下一頁 ▸ ' : '◂ 上一頁 ') + '第 ' + zp + ' 頁'); return; }
     var T = /^hj:/.test(id) ? (dir > 0 ? nextOf(L, id) : prevOf(L, id)) : (dir > 0 ? listNext(L, id) : listPrev(L, id));
     if (!T && !id && dir > 0 && L) { var f = pageList(L).filter(function (a) { return !/^(yf|hj):/.test(a.id); })[0]; if (f) T = { id: f.id, t: f.h }; }   /* 在本課總提醒（還沒選頁）往左滑＝第一頁 */
     if (!T || !T.id) { swipeTip(dir > 0 ? '已經是最後一頁' : '已經是第一頁'); return; }

@@ -13349,12 +13349,15 @@ try {
   function send() {
     if (jget(OFF_K, 0) == 1 || !pw() || typeof wkKey === 'undefined') return;
     if (document.hidden) return;   /* V268：背景分頁（另一個分頁、別台忘了關的）不送，才不會把手機拉走；回到前景時 visibilitychange 會補送 */
-    var k = wkKey;
+    var k = wkKey, zw = window.V217TN_ZW ? window.V217TN_ZW() : null;   /* 12/9：作文檢討（211）開著＝送它的位置，不必在某一課 */
+    var pos;
+    if (zw) pos = { k: String(k || ''), i: 0, n: 0, id: zw.id, h: zw.h };
+    else {
     if (!k || typeof wkSlides === 'undefined' || !wkSlides.length) return;
     var s = wkSlides[wkIdx];
     var id = sidN(s); if (curLi >= 0 && s && s.type === 'textpage') id += '#' + curLi;   /* V219：點到第幾句（手機捲到那句） */
     if (curTag) id += curTag;   /* V231 */
-    var pos = { k: String(k), i: wkIdx, n: wkSlides.length, id: id, h: head(s) };
+    pos = { k: String(k), i: wkIdx, n: wkSlides.length, id: id, h: head(s) };
     /* V258：長卷頁（type yf）的代號與頁名由 196 提供（yf:<長卷頁代號>#<第幾步>） */
     var ext = null; try { ext = window.V217TN_EXT ? window.V217TN_EXT(s) : null; } catch (e) {}
     if (ext && ext.id) { pos.id = String(ext.id); if (ext.h) pos.h = String(ext.h); }
@@ -13362,6 +13365,7 @@ try {
        長卷、畫卷頁不接（畫卷由手機照步驟表自己算）。代號太長就只送下一頁名稱（~開頭，手機只顯示名稱、不預覽） */
     else if (wkSlides[wkIdx + 1]) { var nxs = wkSlides[wkIdx + 1], nid = sidN(nxs), hh = pos.h.slice(0, 26);
       pos.h = hh + '⟫' + (nid.length <= 79 - hh.length - 1 ? nid : ('~' + head(nxs)).slice(0, 79 - hh.length - 1)); }
+    }
     var sig = JSON.stringify(pos);
     if (sig === lastSent) return;
     if (busy) { again = true; return; }
@@ -14779,7 +14783,13 @@ try {
   var LIST = [['memory-taste', '〈記憶中的味道〉從審題到 A+']];
   var BOX = 'zw-review-box';
 
-  function close() { var b = document.getElementById(BOX); if (b) b.remove(); window.focus(); }
+  /* 12/9（老師：「作文沒掛到講稿裡去」）：講義每翻一頁／出一條送 zwStep，這裡記下來；186 送位置時先問 V217TN_ZW()，
+     有就送 zwr:<代號>:<頁>#<出到第幾條>（手機講稿上半放同一頁鏡像）。關掉講義就清掉，手機回到原本的課。 */
+  var ZW = null;
+  window.V217TN_ZW = function () { if (!ZW || !document.getElementById(BOX)) return null;
+    return { id: ('zwr:' + ZW.d + ':' + ZW.p + '#' + ZW.s).slice(0, 80), h: ('作文檢討　' + (ZW.sec || '') + '（' + ZW.p + '/' + ZW.n + '）').slice(0, 60) }; };
+  function tnNow() { if (window.V217TN && window.V217TN.now) window.V217TN.now(); }
+  function close() { var b = document.getElementById(BOX); if (b) b.remove(); window.focus(); if (ZW) { ZW = null; tnNow(); } }
   window.zwReviewOpen = function (code) {
     if (document.getElementById(BOX)) return;
     var box = document.createElement('div');
@@ -14796,6 +14806,11 @@ try {
   window.addEventListener('message', function (e) {
     var b = document.getElementById(BOX);
     if (b && e.data && e.data.lbClose && (e.origin === location.origin || e.origin === 'null')) close();
+    var f = b && b.querySelector('iframe'), z = e.data && e.data.zwStep;
+    if (z && f && e.source === f.contentWindow) {
+      ZW = { d: String(z.d || '').replace(/[^\w-]/g, ''), p: +z.p || 1, n: +z.n || 0, s: +z.s || 0, sec: String(z.sec || '').replace(/[#@~⟫⟪|]/g, '').slice(0, 30) };
+      tnNow();
+    }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById(BOX)) close(); });
 

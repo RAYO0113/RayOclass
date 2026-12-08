@@ -64,6 +64,7 @@
 .mwb .s.left{transform:translateX(-46px)}
 .mwb .s.stamp{transform:scale(1.7) rotate(-6deg)}
 .mwb .s.on{opacity:1;transform:none}
+body.mir{padding:0!important}body.mir .mwb-top,body.mir .mwb-nav,body.mir .hint{display:none!important}body.mir .mwb .s{opacity:.3;transform:none;transition:none}body.mir .mwb .s.on{opacity:1}body.mir .mwb .s.zwcur{outline:3px solid #b03a2e;outline-offset:3px;border-radius:4px}body.mir .mwb-page{min-height:0;padding:16px 18px}
 .mwb .s.strike{opacity:1;transform:none;background-image:linear-gradient(#c0392b,#c0392b);background-repeat:no-repeat;background-position:0 58%;background-size:0 3px;transition:background-size .6s,color .6s}
 .mwb .s.strike.on{background-size:100% 3px;color:#b5a79c}
 .mwb-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:#f3ebe0;font-size:17px}
@@ -661,6 +662,10 @@
       bar=document.getElementById('mwbBar'),num=document.getElementById('mwbNum'),
       hint=document.getElementById('mwbHint'),toc=document.getElementById('mwbToc'),
       prevB=document.getElementById('mwbPrev'),nextB=document.getElementById('mwbNext'),cur=0;
+  /* 12/9（老師：「作文沒掛到講稿裡去」）：嵌在網站時每次翻頁／出一條，送 zwStep {d:代號, p:第幾頁, n:總頁數, s:這頁出到第幾條, sec:章節} 給網站，網站轉給手機講稿。
+     ?mirror=1＝手機講稿上半的鏡像：不能點、不送；收到 {zwCmd:'go', p, s} 就翻到那頁，已出的條目正常顯示、還沒出的淡淡的、剛出的那條框紅 */
+  var MIR=/[?&]mirror=1/.test(location.search),CODE=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
+  if(MIR)document.body.classList.add('mir');
   pages.forEach(function(p,i){
     if(p.dataset.sec){var o=document.createElement('option');o.value=i;o.textContent=p.dataset.sec;toc.appendChild(o);}
   });
@@ -673,6 +678,7 @@
     nextB.disabled=cur===pages.length-1&&hidden().length===0;
     hint.classList.toggle('off',hidden().length===0);
     var sec=0;[].slice.call(toc.options).forEach(function(o){if(+o.value<=cur)sec=o.value;});toc.value=sec;
+    if(!MIR&&window.parent!==window){var so=toc.options[toc.selectedIndex];window.parent.postMessage({zwStep:{d:CODE,p:cur+1,n:pages.length,s:steps().length-hidden().length,sec:so?so.textContent:''}},'*');}
   }
   function show(i,back){
     pages[cur].classList.remove('act','back');
@@ -683,21 +689,28 @@
     if(history.replaceState)history.replaceState(null,'','#p'+(cur+1));
     ui();
   }
-  function next(){var h=hidden();if(h.length){h[0].classList.add('on');ui();}else if(cur<pages.length-1)show(cur+1);}
-  function prev(){if(cur>0)show(cur-1,true);}
+  function next(){if(MIR)return;var h=hidden();if(h.length){h[0].classList.add('on');ui();}else if(cur<pages.length-1)show(cur+1);}
+  function prev(){if(MIR)return;if(cur>0)show(cur-1,true);}
   stage.addEventListener('click',next);
-  nextB.addEventListener('click',function(e){e.stopPropagation();if(cur<pages.length-1)show(cur+1);else next();});
+  nextB.addEventListener('click',function(e){e.stopPropagation();if(MIR)return;if(cur<pages.length-1)show(cur+1);else next();});
   prevB.addEventListener('click',function(e){e.stopPropagation();prev();});
   toc.addEventListener('change',function(){show(+toc.value);});
   document.addEventListener('keydown',function(e){
-    if(e.target.tagName==='SELECT')return;
+    if(MIR||e.target.tagName==='SELECT')return;
     if(['ArrowRight',' ','Enter','PageDown'].indexOf(e.key)>=0){e.preventDefault();next();}
     else if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();prev();}
   });
   var sx=null;
   stage.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
-  stage.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(dx>60){prev();}else if(dx<-60&&cur<pages.length-1){show(cur+1);}});
+  stage.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(MIR)return;if(dx>60){prev();}else if(dx<-60&&cur<pages.length-1){show(cur+1);}});
   /* 嵌在國文教學網（蓋版 iframe）時：顯示「✕ 回網站」，按了或按 Esc 送 lbClose 讓網站關掉 */
+  if(MIR){
+    window.addEventListener('message',function(e){var d=e.data;if(!d||d.zwCmd!=='go')return;
+      if(+d.p-1!==cur)show(+d.p-1);var st=steps(),n=Math.max(0,Math.min(st.length,+d.s||0));
+      st.forEach(function(x,i){x.classList.toggle('on',i<n);x.classList.toggle('zwcur',i===n-1);});
+      if(st[n-1])try{st[n-1].scrollIntoView({block:'nearest'});}catch(er){}});
+    show(0);window.parent.postMessage({zwReady:1,n:pages.length},'*');return;
+  }
   if(window.parent!==window){
     var cb=document.getElementById('mwbClose');cb.hidden=false;
     var bye=function(){window.parent.postMessage({lbClose:1},'*');};
