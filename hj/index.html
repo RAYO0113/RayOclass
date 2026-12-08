@@ -205,7 +205,8 @@ body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留
   <header><span class="logo" id="logo">課文畫卷</span><nav id="nav"></nav><span class="sp"></span>
     <button class="tool" id="bPeek" title="看畫（P）：把字卡收起來，看整幅畫；再按一次回字卡">看畫</button>
     <button class="tool" id="bMode" title="細讀：每一句依序出注釋字義、句意修辭／通讀：只出課文，其餘點了才出現">細讀</button>
-    <button class="tool" id="bSm" title="字小一點">A−</button><button class="tool" id="bLg" title="字大一點">A＋</button>
+    <button class="tool" id="bPen" title="畫筆：在畫卷上畫線、螢光、橡皮擦（Esc 關）">✎ 筆</button>
+    <button class="tool" id="bSm" title="點開的字小一點">A−</button><button class="tool" id="bLg" title="點開的字大一點">A＋</button>
     <button class="tool" id="bNight" title="日／夜">☾</button>
     <button class="tool" id="bFull" title="全螢幕">⛶</button>
     <button class="tool" id="bClose" hidden>✕ 回課文</button></header>
@@ -562,7 +563,11 @@ $('#bMode').onclick = e => { st.fast = !st.fast; e.currentTarget.textContent = s
 $('#bNight').onclick = e => { e.currentTarget.classList.toggle('on', document.body.classList.toggle('night')); setImgs(); };
 const relayout = () => { view.classList.add('jump'); fit(); draw(); requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove('jump'))); };
 const setZoom = z => { zoom = Math.max(.75, Math.min(1.5, Math.round(z * 100) / 100)); document.documentElement.style.setProperty('--zoom', zoom); try { localStorage.setItem('hj_zoom', zoom); } catch (e) {} relayout(); };
-$('#bSm').onclick = () => setZoom(zoom - .1); $('#bLg').onclick = () => setZoom(zoom + .1);
+/* 12/8（老師：「畫卷不能調字體大小，課文原文 OK，但點開的字都有點太小」）：A−／A＋ 改成只調「點開的字」（--anz：旁批、提問回答卡、講義空格卡、補充頁），課文 .col 不動。
+   舊 setZoom 與 hj_zoom 保留：課文仍照老師原本存的 hj_zoom 大小，只是按鈕不再改它。預設 1.15，範圍 .8～1.8，每按 ±.1，存 localStorage 'hj_anz'。鏡像（手機講稿）維持 1 */
+let anz = 1.15; try { const v = parseFloat(localStorage.getItem('hj_anz')); if (v) anz = v; } catch (e) {}
+const setAnz = z => { anz = Math.max(.8, Math.min(1.8, Math.round(z * 100) / 100)); document.documentElement.style.setProperty('--anz', MIR ? 1 : anz); try { localStorage.setItem('hj_anz', anz); } catch (e) {} relayout(); };
+$('#bSm').onclick = () => setAnz(anz - .1); $('#bLg').onclick = () => setAnz(anz + .1);
 $('#bFull').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); else document.exitFullscreen && document.exitFullscreen(); };
 $('#shX').onclick = closeSheet; $('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
 const flip = (k, t) => { (st.ov[k] = st.ov[k] || {})[t] = !layerOn(k, t); };
@@ -601,7 +606,7 @@ addEventListener('resize', relayout);
 addEventListener('message', e => { const d = e.data; if (!d || d.hjCmd !== 'go') return; const j = STEPS.findIndex(s => sid(s) === d.id); if (j >= 0 && j !== st.i) go(j);
   if (MIR && j >= 0 && STEPS[j].t !== 'ext' && $('#sheet').classList.contains('on')) closeSheet(); });   /* 鏡像是跳的：離開補充互動就收起整頁紙 */
 addEventListener('hashchange', () => { const x = location.hash.slice(1); if (/^\d+$/.test(x) && +x !== st.i) go(+x); });
-document.documentElement.style.setProperty('--zoom', zoom);
+document.documentElement.style.setProperty('--zoom', zoom); document.documentElement.style.setProperty('--anz', MIR ? 1 : anz);   /* 12/8：點開的字倍率 */
 setImgs();
 const begin = () => { fit(); const h = location.hash.slice(1), g0 = QS.get('go'), gi = g0 ? STEPS.findIndex(s => sid(s) === g0) : -1;   /* ?go=步驟代號：教學網站從課文頁開畫卷時直接開在那一段（11/25） */
   st.i = gi >= 0 ? gi : /^\d+$/.test(h) ? Math.min(+h, STEPS.length - 1) : 0; st.last = st.i;
@@ -631,6 +636,22 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
 }, 600));
 }
 </script>
+<style id="v290-hj-pen-css">
+/* 12/8（老師：「點開的字都有點太小」）：點開的字（旁批、提問回答卡、講義空格卡、補充頁）乘 --anz（預設 1.15，A−／A＋ 調整）；課文 .col、段題、題簽不變。印章標籤 .tg 是 .an 的 em，跟著等比 */
+:root{--anz:1.15}
+.an{font-size:calc(1em * var(--anz,1))}
+.card{font-size:calc(1em * var(--anz,1))}
+.card.hbc{font-size:calc(var(--rk-t-l) * var(--anz,1))}
+#sheet .pp{font-size:calc(1em * var(--anz,1))}
+/* 12/8（老師：「畫卷沒有筆」）：畫卷內建畫筆。canvas 固定蓋在 #view 範圍（header／footer 不被蓋到），開筆才收 pointer；工具列浮在 footer 上方 */
+#penCv{position:fixed;z-index:25;touch-action:none;pointer-events:none;display:none}
+#penCv.on{pointer-events:auto;cursor:crosshair}
+#penBar{position:fixed;z-index:30;right:.6em;display:none;flex-wrap:wrap;gap:.35em;align-items:center;justify-content:center;max-width:calc(100vw - 1.2em);padding:.3em .5em;font-size:calc(var(--rk-fs) * .6);background:rgba(var(--rk-paper),.94);border:1.5px solid var(--rk-gold);border-radius:var(--rk-r);box-shadow:3px 4px 0 var(--rk-shadow)}
+#penBar.on{display:flex}
+#penBar .sw{display:inline-block;width:1.1em;height:1.1em;border-radius:50%;vertical-align:-.2em;margin-right:.3em;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+#penBar .sw.hl{border-radius:var(--rk-r-s);width:1.5em;height:.8em;vertical-align:-.05em}
+@media (max-width:760px){ #penBar{left:.4em;right:.4em;font-size:calc(var(--rk-fs) * .72)} #penBar .tool{padding:.15em .45em} }
+</style>
 <style id="v276-hj-sub-css">body.mir .hjmcur{outline:3px solid var(--rk-zhu);outline-offset:2px;border-radius:var(--rk-r-s)}</style>
 <script id="v276-hj-sub-js">
 /* V276（老師 12/1「畫卷或長卷加入更多代號，不管是課堂紀錄或手機講稿，我都需要更精準的紀錄與跟隨」）
@@ -682,6 +703,71 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
     if (el) { el.classList.add('hjmcur'); try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (er) {} }
   }
   addEventListener('message', e => { const d = e.data; if (!isMir || !d || d.hjCmd !== 'go') return; const sub = d.sub || ''; setTimeout(() => mark(sub), 150); setTimeout(() => mark(sub), 700); });
+})();
+</script>
+<script id="v290-hj-pen-js">
+/* 12/8（老師：「畫卷沒有筆」）：畫卷內建畫筆。網站的畫筆在蓋滿全畫面的 iframe 底下用不到，所以畫卷自己帶一支。
+   做法：只用 HJ_DEBUG（STEPS／st／sid），不改主程式。一個固定在 #view 範圍的 canvas（#penCv，z 25，補充頁 #sheet 是 20，所以畫在補充頁上也行）；
+   開筆＝canvas 收 pointer（touch-action:none，滑鼠／手指／Apple Pencil 都畫），關筆＝pointer-events:none，筆跡仍顯示，header／footer 與鍵盤 ←→ 照常。
+   筆跡依步驟代號（sid）分開存：補充頁打開時鍵 sid+'/sheet'；存記憶體＋sessionStorage 'hj_ink_'+課代號（重新整理還在、關分頁就沒）；座標存成相對 canvas 寬高的比例，視窗改變照比例重畫。
+   換步：監看 #pg（每一步 draw 都會改它的文字）與 #sheet 的 class。Esc 先關筆（window capture，搶在主程式的 Esc＝回卷首之前）。 */
+(function () {
+  const QS = new URLSearchParams(location.search); if (QS.has('mirror')) return;
+  const KEY = (QS.get('l') || 'changgan').replace(/[^\w-]/g, ''), SK = 'hj_ink_' + KEY;
+  const $ = s => document.querySelector(s), D = () => window.HJ_DEBUG;
+  let ink = {}; try { ink = JSON.parse(sessionStorage.getItem(SK) || '{}') || {}; } catch (e) { ink = {}; }
+  const save = () => { try { sessionStorage.setItem(SK, JSON.stringify(ink)); } catch (e) {} };
+  const cv = document.createElement('canvas'); cv.id = 'penCv'; document.body.appendChild(cv);
+  const bar = document.createElement('div'); bar.id = 'penBar';
+  bar.innerHTML = '<button class="tool" data-t="r"><i class="sw" style="--c:var(--rk-zhu)"></i>紅</button><button class="tool" data-t="b"><i class="sw" style="--c:var(--rk-pi-zy)"></i>藍</button>' +
+    '<button class="tool" data-t="k"><i class="sw" style="--c:var(--rk-ink)"></i>黑</button><button class="tool" data-t="h"><i class="sw hl" style="--c:color-mix(in srgb,var(--rk-gold) 70%,transparent)"></i>螢光</button>' +
+    '<button class="tool" data-t="e">橡皮擦</button><button class="tool" data-a="clr">清除本步</button><button class="tool" data-a="x">關閉</button>';
+  document.body.appendChild(bar);
+  const ctx = cv.getContext('2d'); let open = false, tool = 'r', cur = null, W = 1, Hh = 1;
+  const key = () => { const d = D(); if (!d) return ''; return d.sid(d.STEPS[d.st.i]) + ($('#sheet').classList.contains('on') ? '/sheet' : ''); };
+  const NEED = { r: ['--rk-zhu', 3], b: ['--rk-pi-zy', 3], k: ['--rk-ink', 3], h: [null, 18] };
+  const colOf = c => c === 'h' ? 'rgba(255,214,0,.42)' : getComputedStyle(document.documentElement).getPropertyValue(NEED[c][0]).trim() || '#a8352a';
+  function place() { const v0 = $('#view').getBoundingClientRect(), f = $('footer').getBoundingClientRect();
+    /* 12/8 主對話修：補充頁開著時，畫布從補充頁標題列下緣開始，「✎ 筆」「✕ 回畫卷」不被畫布蓋住 */
+    const h3 = $('#sheet').classList.contains('on') && $('#sheet h3'), t0 = h3 ? Math.max(v0.top, h3.getBoundingClientRect().bottom) : v0.top;
+    const v = { left: v0.left, top: t0, width: v0.width, height: v0.bottom - t0 };
+    Object.assign(cv.style, { left: v.left + 'px', top: v.top + 'px', width: v.width + 'px', height: v.height + 'px' });
+    const dpr = window.devicePixelRatio || 1; W = Math.max(1, Math.round(v.width)); Hh = Math.max(1, Math.round(v.height));
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); bar.style.bottom = (innerHeight - f.top + 6) + 'px'; }
+  function stroke(s) { const P = s.p; if (!P.length) return; ctx.save(); ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = colOf(s.c); ctx.lineWidth = s.w; ctx.beginPath();
+    const X = q => q[0] * W, Y = q => q[1] * Hh; ctx.moveTo(X(P[0]), Y(P[0]));
+    if (P.length === 1) ctx.lineTo(X(P[0]) + .1, Y(P[0])); else { for (let i = 1; i < P.length - 1; i++) { const mx = (X(P[i]) + X(P[i + 1])) / 2, my = (Y(P[i]) + Y(P[i + 1])) / 2; ctx.quadraticCurveTo(X(P[i]), Y(P[i]), mx, my); } ctx.lineTo(X(P[P.length - 1]), Y(P[P.length - 1])); }
+    ctx.stroke(); ctx.restore(); }
+  function render() { place(); ctx.clearRect(0, 0, W, Hh); (ink[key()] || []).forEach(stroke); if (cur && !cur.erase) stroke(cur); }
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  function erase(e) { const L = ink[key()] || [], q = pt(e), px = q[0] * W, py = q[1] * Hh; let hit = -1;
+    for (let i = L.length - 1; i >= 0 && hit < 0; i--) { const s = L[i], r = s.w / 2 + 10;
+      for (let j = 0; j < s.p.length; j++) { const a = s.p[j], b = s.p[j + 1] || a, ax = a[0] * W, ay = a[1] * Hh, bx = b[0] * W, by = b[1] * Hh, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)), ex = ax + t * dx - px, ey = ay + t * dy - py; if (ex * ex + ey * ey <= r * r) { hit = i; break; } } }
+    if (hit >= 0) { L.splice(hit, 1); save(); render(); } }
+  cv.addEventListener('pointerdown', e => { if (!open || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    if (tool === 'e') { cur = { erase: 1 }; erase(e); return; }
+    cur = { c: tool, w: NEED[tool][1], p: [pt(e)] }; render(); });
+  cv.addEventListener('pointermove', e => { if (!cur) return; e.preventDefault();
+    if (cur.erase) { erase(e); return; }
+    (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(x => { const q = pt(x), l = cur.p[cur.p.length - 1]; if (Math.abs(q[0] - l[0]) * W + Math.abs(q[1] - l[1]) * Hh > 1.5) cur.p.push(q); }); render(); });
+  const end = e => { if (!cur) return; if (!cur.erase) { const k = key(); (ink[k] = ink[k] || []).push(cur); save(); } cur = null; render(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  function sync() { cv.classList.toggle('on', open); bar.classList.toggle('on', open); $('#bPen').classList.toggle('on', open); $('#bPen2').classList.toggle('on', open); $$b().forEach(b => b.classList.toggle('on', b.dataset.t === tool)); cv.style.display = 'block'; render(); }
+  const $$b = () => [...bar.querySelectorAll('[data-t]')];
+  bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.t) tool = b.dataset.t; else if (b.dataset.a === 'clr') { delete ink[key()]; save(); } else if (b.dataset.a === 'x') open = false; sync(); });
+  $('#bPen').onclick = () => { open = !open; sync(); };
+  /* 補充頁 #sheet 蓋住整個畫面（含 header），header 的筆鈕點不到 → 補充頁標題列也放一顆 */
+  const shP = document.createElement('button'); shP.className = 'tool'; shP.id = 'bPen2'; shP.textContent = '✎ 筆'; shP.onclick = () => { open = !open; sync(); }; $('#shX').before(shP);
+  window.addEventListener('keydown', e => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); open = false; sync(); } }, true);
+  new MutationObserver(render).observe($('#pg'), { childList: true, characterData: true, subtree: true });
+  new MutationObserver(() => { render(); setTimeout(render, 450); }).observe($('#sheet'), { attributes: true, attributeFilter: ['class'] });   /* 補充頁有開場動畫，動畫完再量一次標題列 */
+  addEventListener('resize', () => setTimeout(render, 50));
+  addEventListener('load', () => setTimeout(sync, 800));
+  window.HJ_PEN = { ink, key, render, get open() { return open; } };
+  cv.style.display = 'block';
 })();
 </script>
 </body>
