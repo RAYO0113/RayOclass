@@ -638,7 +638,11 @@ const begin = () => { fit(); const h = location.hash.slice(1), g0 = QS.get('go')
   for (let j = st.i; j >= 0; j--) if (TEXT.includes(STEPS[j].t)) { st.seg = STEPS[j].p; break; }
   draw(); requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove('jump')));
   if (MIR && window.parent !== window) window.parent.postMessage({ hjReady: 1 }, '*'); };   /* 鏡像畫好了：外層（手機講稿）這時再送 hjCmd 才不會丟 */
-(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(begin);
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { begin(); begun = true; });
+/* 12/8 晚（老師截圖：第一段「修辭」章、「折花門前劇」凸出字卡）：字卡寬度是畫完當下量的（fixAn），
+   粗體等字重常在畫完後才開始下載，載完字變寬、字卡沒重算 → 每次有字型載完就重排一次。補充頁開著時只修字卡寬，不重畫補充頁（免得點開的空格被收回） */
+let begun = false;
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (!begun) return; if ($('#sheet').classList.contains('on')) fixAn(); else relayout(); });
 window.HJ_DEBUG = { STEPS, LN, CARDS, go, st, sid };
 /* ───────── 自我檢查：網址加 &selftest=1，把每一步走一遍，結果寫在 <pre id="selftest">（tools/hj_check.py 會讀） ───────── */
 if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => {
