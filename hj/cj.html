@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一葉扁舟下三巴：長江水路</title>
+<!-- 〈長干行〉長江水路互動（2026-12-08 老師要：Gemini 版改成適合平板橫放、放在畫卷最後；老師 12/8 定：海拔查證、照片只用可授權的）
+     開法：hj/cj.html（畫卷 extras type 'frame' 從最後一步全螢幕打開；單獨開也可以）。iPad 11 橫放（1194×834）為主。
+     ・詩句、注釋、語譯：照課檔 data/lessons/30.js（課本）；課本以外的說法標「另有一說」（老師 12/8 規則）
+     ・地理數字都有出處（見頁尾「資料來源」）；長卷的高低是示意，不照比例
+     ・照片：維基共享資源，CC 授權或公有領域，作者與授權標在照片上；檔案在 img/hj/changgan/cj/
+     ・山水用 canvas 畫：靜態的山、城、村先畫在幾張離屏畫布（每 1600 單位一張），水、船、霧、鳥、猿每格重畫 -->
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:rgb(var(--rk-paper));color:var(--rk-ink);font-family:var(--rk-ming);-webkit-text-size-adjust:100%}
+body{font-size:calc(var(--rk-fs) * .6 * var(--cz,1))}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:rgb(var(--rk-paper)) var(--rk-grain)}
+/* 頁首 */
+header{display:flex;align-items:center;gap:.5em;padding:.35em .7em;border-bottom:1px solid var(--rk-line);background:rgba(var(--rk-paper),.92)}
+.logo{color:var(--rk-seal-ink);background:var(--rk-seal);border-radius:var(--rk-r-seal);box-shadow:inset 0 0 0 1.5px rgba(251,239,220,.55);padding:.05em .45em;font-weight:700;letter-spacing:.12em;transform:rotate(-2deg);white-space:nowrap}
+h1{margin:0;font-size:1.15em;letter-spacing:.08em;white-space:nowrap}
+h1 small{font-size:.62em;color:var(--rk-mute);letter-spacing:.04em;margin-left:.6em;font-weight:400}
+.sp{flex:1}
+.tool{border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.8);border-radius:var(--rk-r);padding:.18em .7em;white-space:nowrap;font-weight:700}
+.tool.on{background:var(--rk-zhu);border-color:var(--rk-zhu);color:rgb(var(--rk-paper))}
+.seg2{display:inline-flex;border:1.5px solid var(--rk-line);border-radius:var(--rk-r);overflow:hidden}
+.seg2 button{border:0;background:none;padding:.18em .65em;font-weight:700;color:var(--rk-mute)}
+.seg2 button.on{background:var(--rk-hb);color:rgb(var(--rk-paper))}
+.seg2 button.on.fl{background:var(--rk-zhu)}
+/* 主體：左畫右說明 */
+main{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);min-height:0}
+#left{display:grid;grid-template-rows:1fr auto;min-height:0;border-right:1px solid var(--rk-line)}
+#stage{position:relative;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:.5em;top:.5em;display:flex;flex-direction:column;gap:.25em;pointer-events:none;max-width:70%}
+.hud .nm{align-self:flex-start;background:rgba(var(--rk-paper),.9);border:1px solid var(--rk-gold);border-radius:var(--rk-r);padding:.15em .6em;font-weight:700;font-size:1.15em;letter-spacing:.1em;box-shadow:0 2px 6px var(--rk-shadow)}
+.hud .nm small{font-size:.62em;color:var(--rk-mute);font-weight:400;letter-spacing:.03em;margin-left:.5em}
+.hud .chips{display:flex;flex-wrap:wrap;gap:.25em}
+.chip{background:rgba(var(--rk-paper),.88);border:1px solid var(--rk-line);border-radius:var(--rk-r-s);padding:0 .45em;font-size:.78em;white-space:nowrap}
+.chip b{color:var(--rk-pi-nt)}
+.chip.fl{border-color:var(--rk-zhu);color:var(--rk-zhu);font-weight:700}
+.hint{position:absolute;right:.5em;bottom:.45em;font-size:.68em;color:var(--rk-mute);background:rgba(var(--rk-paper),.8);border-radius:var(--rk-r-s);padding:0 .45em;pointer-events:none}
+.zoom{position:absolute;right:.5em;top:.5em;display:flex;flex-direction:column;gap:.25em}
+.zoom button{width:2em;height:2em;border-radius:50%;border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.88);font-weight:700;padding:0}
+/* 剖面圖 */
+#prof{height:6.6em;border-top:1px solid var(--rk-line);background:rgba(var(--rk-paper),.7);position:relative}
+#prof svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#prof .cap{position:absolute;left:.5em;top:.15em;font-size:.68em;color:var(--rk-mute);pointer-events:none}
+/* 右欄 */
+aside{display:grid;grid-template-rows:auto 1fr;min-height:0;background:rgba(255,251,240,.35)}
+.tabs{display:flex;gap:.2em;padding:.4em .5em 0;border-bottom:1px solid var(--rk-line)}
+.tabs button{border:1px solid var(--rk-line);border-bottom:0;background:rgba(var(--rk-paper),.6);border-radius:var(--rk-r) var(--rk-r) 0 0;padding:.2em .8em;font-weight:700;color:var(--rk-mute);position:relative;top:1px}
+.tabs button.on{background:rgb(var(--rk-paper));color:var(--rk-ink)}
+.tabs button.on::after{content:'';position:absolute;left:.6em;right:.6em;top:0;height:3px;background:var(--c,var(--rk-zhu))}
+#pane{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:.6em .8em 1.2em;line-height:1.75}
+.anim{animation:in .35s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(.4em)}}
+.verse{font-size:1.5em;font-weight:700;letter-spacing:.12em;line-height:1.6;margin:.1em 0 .4em;-webkit-text-stroke:.02em currentColor}
+.verse .k{color:var(--rk-zhu);border-bottom:2px dashed var(--rk-zhu);cursor:pointer}
+.verse .k.on{background:color-mix(in srgb,var(--rk-zhu) 12%,transparent);border-bottom-style:solid}
+.seg-tag{display:inline-block;font-size:.72em;color:var(--rk-mute);border:1px solid var(--rk-line);border-radius:var(--rk-r-s);padding:0 .45em;margin-right:.3em}
+.box{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:0 var(--rk-r-s) var(--rk-r-s) 0;padding:.35em .6em;margin:.45em 0}
+.box .t{display:inline-block;font-size:.72em;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:var(--rk-r-s);padding:0 .4em;margin-right:.4em;line-height:1.5;vertical-align:.1em}
+.box b{color:var(--c)}
+.nt{--c:var(--rk-pi-nt)} .yi{--c:var(--rk-pi-yi)} .bu{--c:var(--rk-pi-bu)} .zy{--c:var(--rk-pi-zy)} .rh{--c:var(--rk-pi-rh)}
+.pop{outline:2px solid var(--c);animation:in .3s ease-out}
+.geo h3,.lit h3{margin:.2em 0 .3em;font-size:1.12em;letter-spacing:.08em}
+.geo ul{margin:.2em 0;padding-left:1.1em}
+.geo li{margin:.3em 0}
+.geo li b{color:var(--rk-pi-zy)}
+.meter{display:flex;align-items:center;gap:.5em;margin:.2em 0 .5em;font-size:.85em}
+.meter .bar{flex:1;height:.55em;border-radius:var(--rk-r-s);background:var(--rk-line);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rk-hb),var(--rk-zhu));transition:width .5s}
+.src{font-size:.7em;color:var(--rk-mute)}
+.ph{margin:.2em 0 .8em}
+.ph figure{margin:0;position:relative;border:1px solid var(--rk-line);border-radius:var(--rk-r);overflow:hidden;cursor:zoom-in;background:var(--rk-line)}
+.ph img{display:block;width:100%;height:auto}
+.ph .cr{position:absolute;right:0;bottom:0;font-size:.62em;color:var(--rk-seal-ink);background:rgba(16,18,26,.55);padding:0 .45em;border-radius:var(--rk-r-s) 0 0 0}
+.ph .ttl{font-weight:700;margin:.3em 0 0}
+.ph .ttl small{font-weight:400;color:var(--rk-mute);font-size:.75em;margin-left:.4em}
+.ph p{margin:.15em 0 0}
+/* 頁尾：站別 */
+footer{display:flex;align-items:center;gap:.4em;padding:.35em .6em calc(.35em + env(safe-area-inset-bottom));border-top:1px solid var(--rk-line);background:rgba(var(--rk-paper),.94)}
+#sts{display:flex;gap:.25em;flex:1;min-width:0;overflow-x:auto}
+#sts button{border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.7);border-radius:var(--rk-r);padding:.12em .55em;white-space:nowrap;font-weight:700;color:var(--rk-mute)}
+#sts button.on{border-color:var(--rk-zhu);color:var(--rk-zhu);background:color-mix(in srgb,var(--rk-zhu) 8%,rgb(var(--rk-paper)))}
+#sts button i{font-style:normal;font-size:.78em;margin-right:.25em}
+.nx{background:var(--rk-seal);border:0;color:var(--rk-seal-ink);border-radius:var(--rk-r-seal);padding:.2em .9em;font-weight:700;box-shadow:inset 0 0 0 1.5px rgba(251,239,220,.5),0 2px 5px rgba(0,0,0,.2);white-space:nowrap}
+.nx:disabled{opacity:.4}
+/* 浮層：路線圖、照片放大、字詞、資料來源 */
+.ov{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.6);padding:2.5vh 2.5vw}
+.ov.on{display:flex}
+.ov .pp{margin:auto;max-width:100%;max-height:100%;overflow:auto;background:rgb(var(--rk-paper)) var(--rk-grain);border:3px double var(--rk-mute);border-radius:var(--rk-r);padding:.5em 1em 1em;animation:in .3s ease-out}
+.ov h3{margin:0 0 .3em;display:flex;align-items:center;gap:.5em;font-size:1.1em;letter-spacing:.08em}
+.ov h3 span{flex:1}
+#mapB svg{display:block;width:min(88vw,62em);height:auto}
+#lbB img{display:block;max-width:90vw;max-height:72vh;margin:0 auto;border-radius:var(--rk-r-s)}
+#lbB p{max-width:60em;margin:.4em auto 0}
+#kwB{max-width:34em;font-size:1.1em}
+#srcB{max-width:52em;font-size:.85em}
+#srcB li{margin:.25em 0}
+body.inframe #bClose{display:inline-block}
+#bClose{display:none}
+@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)} #left{border-right:0;border-bottom:1px solid var(--rk-line)} h1 small{display:none}}
+@media (prefers-reduced-motion:reduce){.anim,.pop,.ov .pp{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="logo">長干行</span>
+    <h1>一葉扁舟下三巴<small>長江水路・國文 × 地理</small></h1>
+    <span class="sp"></span>
+    <span class="seg2" role="group" aria-label="季節水位"><button id="bDry" class="on">枯水期（冬）</button><button id="bFl" class="fl">五月洪水期</button></span>
+    <button class="tool" id="bAll" title="把整條水路縮成一張，看地勢落差">全程</button>
+    <button class="tool" id="bMap">路線圖</button>
+    <button class="tool" id="bSm" title="字小一點">A−</button><button class="tool" id="bLg" title="字大一點">A＋</button>
+    <button class="tool" id="bClose">✕ 回畫卷</button>
+  </header>
+  <main>
+    <section id="left">
+      <div id="stage">
+        <canvas id="cv"></canvas>
+        <div class="hud"><div class="nm" id="hNm"></div><div class="chips" id="hCh"></div></div>
+        <div class="zoom"><button id="zIn" title="放大">＋</button><button id="zOut" title="縮小">−</button></div>
+        <div class="hint">手指拖曳可以左右看；點上面的地名牌可以跳站</div>
+      </div>
+      <div id="prof"><div class="cap">水位剖面（示意，不照比例）・數字是各站實測水位</div><svg id="pf" preserveAspectRatio="none"></svg></div>
+    </section>
+    <aside>
+      <div class="tabs" id="tabs"><button data-t="lit" style="--c:var(--rk-zhu)">詩句</button><button data-t="geo" style="--c:var(--rk-pi-zy)">地理</button><button data-t="ph" style="--c:var(--rk-pi-yi)">實景</button></div>
+      <div id="pane"></div>
+    </aside>
+  </main>
+  <footer>
+    <button class="nx" id="bPrev">◀ 上一站</button>
+    <div id="sts"></div>
+    <button class="nx" id="bNext">下一站 ▶</button>
+    <button class="tool" id="bAuto">▶ 自動航行</button>
+    <button class="tool" id="bSrc">資料來源</button>
+  </footer>
+</div>
+<div class="ov" id="map"><div class="pp"><h3><span>長江水路路線圖（示意）：三巴 → 長干里</span><button class="tool" data-x>✕</button></h3><div id="mapB"></div></div></div>
+<div class="ov" id="lb"><div class="pp"><h3><span id="lbT"></span><button class="tool" data-x>✕</button></h3><div id="lbB"></div></div></div>
+<div class="ov" id="kw"><div class="pp"><h3><span id="kwT"></span><button class="tool" data-x>✕</button></h3><div id="kwB"></div></div></div>
+<div class="ov" id="srcO"><div class="pp"><h3><span>資料來源</span><button class="tool" data-x>✕</button></h3><div id="srcB"></div></div></div>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+if (window.parent !== window) document.body.classList.add('inframe');
+
+/* ───────── 資料 ───────── */
+/* 照片：維基共享資源（2026-12-08 下載、轉 webp） */
+const PH = {
+  peak: { f: 'peak', t: '奉節：三峽之巔俯瞰瞿塘峽口', by: 'Zhaojundong', lic: 'CC BY-SA 4.0', yr: '2024', file: '重庆奉节-三峡之巅 Peak of the Three Gorges.jpg',
+    cap: '從奉節的山頂往東看，長江在群山間轉進瞿塘峽。奉節古屬巴東郡，是「三巴」的東界，再往下游就進三峽。' },
+  qutang: { f: 'qutang', t: '瞿塘峽夔門', by: 'Tan Wei Liang Byorn', lic: 'CC BY 3.0', yr: '2009', file: 'Qutang Gorge on Changjiang.jpg',
+    cap: '兩岸絕壁對峙，像一道門，叫「夔門」。這是三峽大壩蓄水以後拍的，水面比唐代高很多，灩澦堆也早已炸除。' },
+  tow: { f: 'qutang_tow', t: '瞿塘峽裡的縴道（1980）', by: 'Ion Tichy', lic: 'CC BY-SA 4.0', yr: '1980', file: 'Tow path inside Qutang Gorge.jpg',
+    cap: '三峽蓄水以前的老照片：江水黃濁湍急，崖壁下鑿出縴道，讓縴夫拉船逆流上行。上水難、下水快，所以思婦盼的是丈夫「下」三巴。' },
+  wuOld: { f: 'wu_thomson', t: '巫峽（清末）', by: 'John Thomson', lic: '公有領域', yr: '1898 年以前', file: 'WU-SHAN GORGE, PROVINCE OF SZECHUAN.jpg',
+    cap: '一百多年前的巫峽：兩岸山峰層層疊疊，江面在谷底。《水經注》說三峽「重巖疊嶂，隱天蔽日」，在谷底仰頭聽猿啼，彷彿從天上傳來。' },
+  wu: { f: 'wu', t: '巫峽', by: 'Fredlyfish4', lic: 'CC BY-SA 4.0', yr: '2016', file: 'Wu Gorge 2016 6.jpg',
+    cap: '今日巫峽，山勢綿長秀麗（蓄水後水位較高）。' },
+  xiling: { f: 'xiling2', t: '西陵峽', by: 'Fredlyfish4', lic: 'CC BY-SA 4.0', yr: '2016', file: 'Xiling Gorge 2016 3.jpg',
+    cap: '三峽最東、最長的一段。古時灘多水急，船過西陵峽、出了宜昌南津關，江面就豁然開朗。' },
+  anqing: { f: 'anqing', t: '安慶的長江', by: 'Glabb', lic: '公有領域', yr: '2012', file: 'Anqing Yangtze River Bridge.JPG',
+    cap: '長風沙在今安徽安慶。這裡已是長江下游，江面寬闊、水流平緩（照片裡是今日的長江大橋）。' },
+  nanjing: { f: 'nanjing', t: '南京城南與秦淮河（空拍）', by: 'Wanderingchina', lic: 'CC BY 4.0', yr: '2023', file: 'Aerial panorama of Nanjing South and the Qinhuai River. December 2023.jpg',
+    cap: '古長干里在今南京城南、秦淮河一帶。課本說長干「居民多以行船從商為業」，丈夫遠行經商，就是從這裡出發。' }
+};
+/* 六站。x＝長卷上的位置（示意）；課本＝課檔 30.js 原文與注釋 */
+const ST = [
+  { id: 'sanba', n: '三巴', now: '今重慶與四川東部一帶', x: 620, step: '第二級階梯', flow: '中', v: 55, vf: 75,
+    seg: '第六段', verse: '{早晚}{下三巴}，預{將}書報家。',
+    kw: { '早晚': ['nt', '早晚', '何時。', '課本注釋'], '下三巴': ['nt', '下三巴', '從三巴順流而下。三巴，巴郡、巴東郡、巴西郡的總稱，在今四川省東部一帶。', '課本注釋'], '將': ['nt', '將', '把。', '課本注釋'] },
+    more: [['bu', '另有一說', '「早晚」是偏義複詞，偏用「早」的意思，問丈夫早一點是何時。']],
+    tr: '你何時才從三巴順流而下，請先捎封書信回家。',
+    link: '丈夫在長江上游的三巴做生意。長江西高東低，從三巴回長干是<b>順流而下</b>，所以詩裡用「下」。她只問「何時」回來，還要丈夫先寫信，好提早出門去迎。',
+    geo: ['三巴在<b>中國地勢的第二級階梯</b>（四川盆地東緣），長江從這裡往東流向第三級階梯的平原，一路順流而下。',
+      '重慶寸灘站實測的枯水最低水位約 <b>158 公尺</b>（1987 年）；出了三峽的宜昌，同樣是枯水期只剩 <b>約 41 公尺</b>（2006 年）。重慶到宜昌，江面落差一百多公尺。',
+      '夏季汛期水位暴漲：寸灘 2020 年洪峰達 <b>191 公尺</b>，比枯水最低高了 30 多公尺。'],
+    photos: ['peak'] },
+  { id: 'qutang', n: '瞿塘峽・灩澦堆', now: '今重慶奉節縣東', x: 1470, step: '第二級階梯・峽谷', flow: '湍急', v: 85, vf: 98,
+    seg: '第四段', verse: '十六君遠行，{瞿塘}{灩澦堆}。{五月不可觸}，猿聲天上哀。',
+    kw: { '瞿塘': ['nt', '瞿塘', '長江三峽之一，在今四川省奉節縣東。', '課本注釋'], '灩澦堆': ['nt', '灩澦堆', '瞿塘峽口的大礁石。原本矗立江心，夏季江水高漲時隱沒水中，船行此處容易觸礁沉沒，非常危險，今已炸平。', '課本注釋'],
+      '五月不可觸': ['yi', '五月不可觸', '五月江水暴漲，灩澦堆幾乎全隱沒在水中，行船時要更小心，千萬不可靠近它啊！', '課本語譯'] },
+    more: [['bu', '補充', '舟人歌謠：「灩澦大如馬，瞿塘不可下。」（老師 PPT 第四段）枯水時巨石露出水面，看得到才躲得開；夏天水漲把它淹沒，變成看不見的暗礁。']],
+    tr: '十六歲時你離家遠行，路過那瞿塘峽口的險灘灩澦堆。',
+    link: '<b>按上面的「五月洪水期」</b>：江水一漲，灩澦堆就沉到水面下，只剩漩渦。丈夫的船要從這裡經過，她最擔心的就是這塊看不見的石頭。',
+    geo: ['瞿塘峽西起奉節<b>白帝城</b>，全長<b>約 8 公里</b>，是三峽最短的一段；江面最窄處<b>不到 100 公尺</b>。峽口赤甲山、白鹽山對峙，稱為<b>夔門</b>，有「夔門天下雄」之稱。',
+      '灩澦堆是瞿塘峽口江心的巨石。1959 年 11 月測得長 <b>40 公尺</b>、高出水面 <b>26 公尺</b>，同年 <b>12 月 12 日炸除</b>。',
+      '峽谷窄，水沒有地方散開，汛期水位一漲就是好幾十公尺，水流也更急（上一站寸灘的洪枯差 30 多公尺）。'],
+    photos: ['qutang', 'tow'] },
+  { id: 'wu', n: '巫峽', now: '今重慶巫山至湖北巴東', x: 2560, step: '第二級階梯・峽谷', flow: '急', v: 75, vf: 90,
+    seg: '第四段', verse: '五月不可觸，{猿聲天上哀}。',
+    kw: { '猿聲天上哀': ['nt', '猿聲天上哀', '猿猴哀淒的叫聲彷彿從天上傳來。', '課本注釋'] },
+    more: [['bu', '補充', '北魏 酈道元《水經．江水注》：「巴東三峽巫峽長，猿鳴三聲淚沾裳。」（老師 PPT 第四段）'],
+      ['rh', '想一想', '為什麼猿聲會從「天上」傳來？看看長卷裡的巫峽：山有多高、江在哪裡。']],
+    tr: '三峽兩岸山中猿猴哀淒的叫聲，彷彿從天上傳來。',
+    link: '人在江上，兩岸山峰高聳入雲，猿在高處啼叫，聽起來就像從天上落下來。這是思婦想像丈夫一路的險境與孤單。',
+    geo: ['巫峽橫切巫山，長<b>約 45 公里</b>。兩岸有<b>巫山十二峰</b>，以神女峰最有名，「巫峽秀」。',
+      '《水經注》形容三峽「自非亭午夜分，不見曦月」：山高谷深，正午、半夜才看得到太陽和月亮。',
+      '峽谷是河流長期往下切割形成的：岩層堅硬的地方，河流只能往下侵蝕，就切出又深又窄的谷。'],
+    photos: ['wuOld', 'wu'] },
+  { id: 'xiling', n: '西陵峽・出南津關', now: '今湖北秭歸至宜昌', x: 3620, step: '第二級 → 第三級階梯', flow: '急 → 緩', v: 80, vf: 92,
+    seg: '補充', verse: '朝辭白帝彩雲間，千里江陵一日還。兩岸猿聲啼不住，輕舟已過萬重山。',
+    poem: '李白〈早發白帝城〉（老師 PPT 第四段）',
+    kw: {},
+    more: [['bu', '補充', '《水經注》：「有時朝發白帝，暮到江陵，其間千二百里，雖乘奔御風，不以疾也。」順流而下，一天就能從白帝城到江陵。']],
+    link: '同一條水路，上水要靠縴夫一步一步拉，下水卻「千里江陵一日還」。思婦盼丈夫「下三巴」，盼的就是這樣快的回程。',
+    geo: ['長江三峽西起奉節白帝城、東到<b>宜昌南津關</b>，全長<b>約 193 公里</b>，由瞿塘峽、巫峽、西陵峽組成。',
+      '西陵峽長<b>約 66 公里</b>，是三峽最長的一段，古時灘多水急。',
+      '出了南津關，山地結束，進入長江中下游平原（<b>第三級階梯</b>）。江面變寬、坡度變小，水流慢下來，泥沙也容易沉積。'],
+    photos: ['xiling', 'tow'] },
+  { id: 'cfs', n: '長風沙', now: '今安徽安慶', x: 4900, step: '第三級階梯・平原', flow: '緩', v: 30, vf: 45,
+    seg: '第六段', verse: '{相}迎{不道}遠，直至{長風沙}。',
+    kw: { '相': ['nt', '相', '代詞性助詞，你。', '課本注釋'], '不道': ['nt', '不道', '不論。', '課本注釋'], '長風沙': ['nt', '長風沙', '在今安徽省安慶市，距離長干里約七百里。', '課本注釋'] },
+    more: [['bu', '另有一說', '「不道」的「道」解作說、計較：不說路遠、不計較路遠。']],
+    tr: '我會不辭路途遙遠，從長干到長風沙迎接你回來。',
+    link: '長風沙在長干里的<b>上游</b>約七百里。丈夫順流而下，她卻要<b>逆流而上</b>去迎他。路越遠，越見得她盼歸心切。',
+    geo: ['長江下游江面寬闊、水流平緩，兩岸是沖積平原。',
+      '漢口在宜昌下游六百多公里，2022 年枯水時水位約 <b>17 公尺</b>；越往下游，江面越低、越平。',
+      '在平原上逆流行船比在三峽容易，但七百里路，仍要走上好些日子。'],
+    photos: ['anqing'] },
+  { id: 'cgl', n: '長干里', now: '今南京城南', x: 5960, step: '第三級階梯・下游', flow: '緩', v: 22, vf: 35,
+    seg: '第一段・第五段', verse: '同居{長干里}，兩小無嫌猜。<br>{門前遲行跡}，一一生綠苔。',
+    kw: { '長干里': ['nt', '長干', '古金陵里巷名，居民多以行船從商為業。', '課本題解'], '門前遲行跡': ['nt', '門前遲行跡', '指夫婦以往在門前留下的足跡。遲，久，此處有「舊」的意思。', '課本注釋'] },
+    more: [],
+    tr: '以往我們一起在門前留下的足跡，一一長滿綠色苔蘚。',
+    link: '整首詩的「現在」就在這裡：她守在長干里的家門前。丈夫在上游的三巴，七百里外是長風沙，再往上才是三峽和灩澦堆。水路有多長，思念就有多長。',
+    geo: ['南京在長江下游，離出海口不遠，地勢低平：南京站的警戒水位是 <b>8.7 公尺</b>，2020 年大洪水的洪峰也只有 <b>約 10 公尺</b>。',
+      '對照上游重慶寸灘枯水時就有 158 公尺，可以看出長江「西高東低」的落差。',
+      '秦淮河從城南流過再入長江，自古商旅往來，船運發達。'],
+    photos: ['nanjing'] }
+];
+/* 剖面圖上的實測水位（不同年份，只看大致高低） */
+const GAUGE = [
+  { x: 620, m: 158, t: '重慶寸灘 158 m', s: '1987 枯水最低' },
+  { x: 3880, m: 41, t: '宜昌 41 m', s: '2006 同期最低' },
+  { x: 4400, m: 17, t: '漢口 17 m', s: '2022 同期最低' },
+  { x: 5960, m: 10, t: '南京 約 10 m', s: '2020 洪峰 10.05' }
+];
+const SRC = [
+  '課文、注釋、語譯：翰林版課本〈長干行〉（本站課檔）；「另有一說」：老師自製 PPT〈L7 樂府詩選-長干行 RAY〉。',
+  '三峽全長 193 公里、西起白帝城東至南津關、瞿塘峽約 8 公里與江面寬度、「夔門天下雄」、《水經注》引文：維基百科「長江三峽」「瞿塘峽」條。',
+  '巫峽約 45 公里、西陵峽約 66 公里：旅遊與百科資料（攜程、買購網等）綜合。',
+  '灩澦堆 1959 年 11 月測得長 40 米、高出水面 26 米，1959 年 12 月 12 日炸除：維基百科「灧澦堆」條。',
+  '重慶寸灘站最低水位 158.08 米（1987-03-15）：大紀元 2007-02-26 轉引《重慶晨報》；寸灘 2020 年洪峰 191.41 米：鳳凰網。',
+  '宜昌站 2006 年 8 月水位 40.97 米（1877 年有紀錄以來同期最低）：新浪新聞、中國水利網 2006-08。',
+  '漢口站 2022-08-15 水位 17.22 米：人民網 2022-08-19。',
+  '南京站警戒水位 8.70 米、2020 年 7 月水位 10.05 米：揚子晚報、新浪新聞。',
+  '各站水位為各站水尺讀數，年份、季節與基面不完全相同，只用來看長江上下游的大致落差。長卷的高低、距離是示意，不照比例。',
+  '照片（維基共享資源）：' + Object.values(PH).map(p => `「${p.file}」${p.by}，${p.lic}`).join('；') + '。'
+];
+
+/* ───────── 山水長卷 ───────── */
+const W = 6400, H = 1000;
+/* 山水畫用色（色票以外，只在這一行） */
+const C = { sky0: '#dcd2bd', sky1: '#f3ecdc', far: '#8fa7a0', mid0: '#3f6358', mid1: '#7f9c8a', clf0: '#4a3b2c', clf1: '#8c6a47', clf2: '#a99a85', ink: '#2a2521', pine: '#2f4a35', wat0: '#5f8e8a', wat1: '#2f5a5e', watP: '#8fb1a6', mud: '#8a6d45', earth0: '#e0d3b4', earth1: '#bfa983', flood: '#a07a3c', sand: '#d9c39a', roof: '#4c4f55', wall: '#efe6d2', wood: '#6b4a2b', sail: '#c9a46a', foam: '#ffffff', reed: '#9a8a52', willow: '#7c9a5a', sun: '#f0cd62', red: '#a8352a' };   /* rk-allow：山水畫用色 */
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const ca = (h, a = 1) => { const [r, g, b] = hex(h); return `rgba(${r},${g},${b},${a})`; };
+const rnd = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sm = t => t * t * (3 - 2 * t);
+/* 江面高度（y 越大越低）。f＝洪水比例 0～1 */
+const GZ0 = 1250, GZ1 = 3780, PL = 4080;   /* 峽谷起點、南津關、平原起點 */
+function sY(x, f = 0) {
+  let y;
+  if (x < GZ0) y = 452 + x / GZ0 * 26;
+  else if (x < GZ1) y = 478 + sm((x - GZ0) / (GZ1 - GZ0)) * 200 + Math.sin(x / 90) * 2;
+  else if (x < PL) y = 678 + sm((x - GZ1) / (PL - GZ1)) * 52;
+  else y = 730 + (x - PL) / (W - PL) * 14;
+  const lift = x < GZ0 ? 40 : x < GZ1 ? 74 : x < PL ? lerp(74, 22, (x - GZ1) / (PL - GZ1)) : 22;
+  return y - lift * f;
+}
+const bedY = x => sY(x) + (x < GZ0 ? 95 : x < GZ1 ? 120 : x < PL ? 100 : 80) + Math.sin(x / 140) * 6;
+/* 平滑雜訊 */
+function noise(seed, oct = 4) { const r = rnd(seed), P = Array.from({ length: oct }, (_, i) => ({ f: .0018 * 2 ** i * (0.8 + r() * .5), a: 1 / 1.9 ** i, p: r() * 99 })); const s = P.reduce((t, p) => t + p.a, 0); return x => P.reduce((t, p) => t + p.a * Math.sin(x * p.f + p.p), 0) / s; }
+/* 山的輪廓：給高度函式，產生點列 */
+function ridge(x0, x1, top, seed, jag = 10, stepX = 8) { const n = noise(seed), r = rnd(seed + 7), pts = []; for (let x = x0; x <= x1; x += stepX) pts.push([x, top(x, n(x)) + (r() - .5) * jag]); return pts; }
+/* 一座山體（含皴、苔點、樹） */
+function mountain(ctx, pts, base, c0, c1, o = {}) {
+  const r = rnd(o.seed || 1), minY = Math.min(...pts.map(p => p[1]));
+  ctx.save();
+  const g = ctx.createLinearGradient(0, minY, 0, base); g.addColorStop(0, ca(c0, o.a0 ?? .95)); g.addColorStop(.55, ca(c1, o.a1 ?? .75)); g.addColorStop(1, ca(C.sky1, 0));
+  ctx.beginPath(); ctx.moveTo(pts[0][0], base); pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.lineTo(pts[pts.length - 1][0], base); ctx.closePath();
+  ctx.fillStyle = g; ctx.fill();
+  if (o.cun !== false) { ctx.clip();
+    /* 披麻皴：從稜線往下的細長墨線 */
+    ctx.lineCap = 'round';
+    for (let i = 0; i < pts.length; i += o.cunGap || 2) { const [x, y] = pts[i], L = 30 + r() * (o.cunLen || 110), sl = (r() - .5) * .5;
+      ctx.strokeStyle = ca(C.ink, .06 + r() * .1); ctx.lineWidth = .6 + r() * 1.4;
+      ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.bezierCurveTo(x + sl * 20, y + L * .35, x + sl * 40 + (r() - .5) * 10, y + L * .7, x + sl * 50, y + L); ctx.stroke(); }
+    /* 斧劈皴：峭壁用 */
+    if (o.axe) for (let i = 0; i < o.axe; i++) { const x = o.ax0 + r() * (o.ax1 - o.ax0), y = minY + r() * (base - minY) * .75, L = 40 + r() * 140;
+      ctx.strokeStyle = ca(i % 3 ? C.ink : C.clf2, .1 + r() * .16); ctx.lineWidth = 1 + r() * 3.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (r() - .5) * 18, y + L); ctx.stroke(); }
+    /* 雲霧遮住山腳：o.fade＝[從稜線往下幾單位開始淡, 淡多長]，跟著每一段稜線走（不會有接縫）；沒給就整座山一起淡 */
+    if (o.fade) { const [f0, fl] = o.fade; for (let i = 0; i < pts.length - 1; i++) { const [xa, ya] = pts[i], xb = pts[i + 1][0], mg = ctx.createLinearGradient(0, ya + f0, 0, ya + f0 + fl);
+      mg.addColorStop(0, ca(C.sky1, 0)); mg.addColorStop(1, ca(C.sky1, o.mist ?? .9)); ctx.fillStyle = mg; ctx.fillRect(xa - .5, ya + f0, xb - xa + 1, base - ya); } }
+    else { const mg = ctx.createLinearGradient(0, base - (base - minY) * .45, 0, base); mg.addColorStop(0, ca(C.sky1, 0)); mg.addColorStop(1, ca(C.sky1, o.mist ?? .85));
+      ctx.fillStyle = mg; ctx.fillRect(pts[0][0], minY, pts[pts.length - 1][0] - pts[0][0], base - minY); }
+    /* 岩縫：峭壁上的橫向裂紋與崖上草木 */
+    if (o.ledge) for (let i = 0; i < o.ledge; i++) { const x = o.ax0 + r() * (o.ax1 - o.ax0), y = minY + 20 + r() * (base - minY) * .7, L = 12 + r() * 40;
+      ctx.strokeStyle = ca(C.ink, .25 + r() * .25); ctx.lineWidth = 1 + r() * 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + L / 2, y + (r() - .5) * 6, x + L, y + (r() - .3) * 8); ctx.stroke();
+      if (r() < .5) { ctx.fillStyle = ca(C.pine, .7); for (let j = 0; j < 4; j++) { ctx.beginPath(); ctx.ellipse(x + j * 4 + r() * 4, y - 2 - r() * 3, 2.5 + r() * 2, 1.6, 0, 0, 7); ctx.fill(); } } }
+  }
+  ctx.restore();
+  /* 稜線加深 */
+  ctx.save(); ctx.strokeStyle = ca(C.ink, o.edge ?? .35); ctx.lineWidth = o.edgeW || 1.6; ctx.lineJoin = 'round';
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.restore();
+  /* 苔點 */
+  if (o.moss) for (let i = 0; i < pts.length; i += 3) if (r() < o.moss) { const [x, y] = pts[i]; ctx.fillStyle = ca(C.ink, .45 + r() * .3); ctx.beginPath(); ctx.ellipse(x + (r() - .5) * 6, y + 2 + r() * 6, 1.5 + r() * 2.2, 1 + r() * 1.4, r(), 0, 7); ctx.fill(); }
+  if (o.trees) for (let i = 0; i < pts.length; i += 4) if (r() < o.trees) pine(ctx, pts[i][0], pts[i][1] + 3, .5 + r() * .6, r);
+}
+function pine(ctx, x, y, s, r = Math.random) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = ca(C.ink, .8); ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(3, -18, -1, -38); ctx.stroke();
+  for (let k = 0; k < 4; k++) { const yy = -12 - k * 7.5, w = 15 - k * 3; ctx.fillStyle = ca(C.pine, .82); ctx.beginPath(); ctx.ellipse((k % 2 ? 3 : -3), yy, w, 3.6, (k % 2 ? .1 : -.1), 0, 7); ctx.fill();
+    ctx.strokeStyle = ca(C.ink, .5); ctx.lineWidth = .8; for (let j = -w; j < w; j += 3) { ctx.beginPath(); ctx.moveTo(j + (k % 2 ? 3 : -3), yy - 2); ctx.lineTo(j + (k % 2 ? 3 : -3) + 1.5, yy + 2.5); ctx.stroke(); } }
+  ctx.restore();
+}
+function willow(ctx, x, y, s, r) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.strokeStyle = ca(C.wood, .9); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-4, -25, 2, -48); ctx.stroke();
+  ctx.lineWidth = 1; for (let i = 0; i < 26; i++) { const a = -48 + r() * 14, bx = (r() - .5) * 46; ctx.strokeStyle = ca(C.willow, .55 + r() * .35);
+    ctx.beginPath(); ctx.moveTo(bx * .3, a); ctx.quadraticCurveTo(bx, a + 4, bx + (r() - .5) * 6, a + 26 + r() * 22); ctx.stroke(); }
+  ctx.restore();
+}
+function house(ctx, x, y, w, h, r) {
+  ctx.fillStyle = ca(C.wall, .97); ctx.fillRect(x, y - h, w, h); ctx.strokeStyle = ca(C.ink, .55); ctx.lineWidth = 1; ctx.strokeRect(x, y - h, w, h);
+  ctx.fillStyle = ca(C.wood, .8); ctx.fillRect(x + w * .42, y - h * .62, w * .16, h * .62);
+  /* 瓦頂：屋脊平直、兩端屋簷起翹 */
+  const rh = h * .5, ey = y - h; ctx.fillStyle = ca(C.roof, .94); ctx.beginPath(); ctx.moveTo(x - 10, ey - 4); ctx.quadraticCurveTo(x - 2, ey + 1, x + 6, ey - rh); ctx.lineTo(x + w - 6, ey - rh);
+  ctx.quadraticCurveTo(x + w + 2, ey + 1, x + w + 10, ey - 4); ctx.lineTo(x + w + 4, ey + 2); ctx.lineTo(x - 4, ey + 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = ca(C.ink, .8); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + 2, ey - rh - 1); ctx.lineTo(x + w - 2, ey - rh - 1); ctx.stroke();   /* 屋脊 */
+  ctx.lineWidth = .7; ctx.strokeStyle = ca(C.wall, .35); for (let k = x + 4; k < x + w - 2; k += 4) { ctx.beginPath(); ctx.moveTo(k, ey - rh + 1); ctx.lineTo(k + (k - x - w / 2) * .25, ey); ctx.stroke(); }   /* 瓦壟 */
+}
+function monkey(ctx, x, y, s, flip) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); ctx.fillStyle = ca(C.ink, .85); ctx.strokeStyle = ca(C.ink, .85); ctx.lineCap = 'round';
+  ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(-6, -18, -4, -30); ctx.stroke();   /* 長臂攀枝 */
+  ctx.beginPath(); ctx.ellipse(1, 0, 4.2, 6.5, .3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(-1, -8, 3.3, 0, 7); ctx.fill();
+  ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(3, 2); ctx.quadraticCurveTo(12, 6, 13, 14); ctx.moveTo(0, 5); ctx.lineTo(-1, 13); ctx.moveTo(3, 5); ctx.lineTo(5, 12); ctx.stroke();
+  ctx.restore();
+}
+function vlabel(ctx, x, y, t, sz, col, box) {   /* 直書地名牌 */
+  ctx.save(); ctx.font = `700 ${sz}px RayGenRyuRead, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const h = t.length * sz * 1.08 + sz * .5, w = sz * 1.5;
+  if (box) { ctx.fillStyle = ca(C.wall, .9); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(x - w / 2, y, w, h); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = .8; ctx.beginPath(); ctx.rect(x - w / 2 + 3, y + 3, w - 6, h - 6); ctx.stroke(); }
+  ctx.fillStyle = col; [...t].forEach((c, i) => ctx.fillText(c, x, y + sz * .78 + i * sz * 1.08));
+  ctx.restore(); return { x: x - w / 2, y, w, h };
+}
+/* 靜態畫面（只畫一次，切成幾張離屏畫布） */
+/* 整條水路的山勢高低（山頂 y）：三巴丘陵 → 峽谷高山 → 出南津關降成平原低丘 */
+const PROF = x => x < 1150 ? 300 - Math.sin(x / 210) * 30 : x < 1450 ? lerp(300, 250, (x - 1150) / 300) : x < GZ1 ? 190 + Math.sin(x / 170) * 25 : x < PL ? lerp(200, 560, sm((x - GZ1) / (PL - GZ1))) : 585 - Math.sin(x / 300) * 18;
+const MTN = (() => {
+  const L = [];
+  /* 三層遠近：遠層淡青灰、中層青綠、近層墨綠帶松；每層山腳都漸淡成霧（空氣遠近） */
+  const lay = [[-10, C.far, C.far, .5, .25, 101, 6, .12, 0], [90, C.mid1, C.far, .75, .4, 202, 5, .25, .05], [190, C.mid0, C.mid1, .92, .6, 303, 4, .4, .14]];
+  /* 一座座山峰：每層隨機排峰（位置、寬窄、高矮都不同），取最高者當稜線，峰與峰之間自然形成山坳 */
+  const hk = x => x < 1150 ? 150 : x < GZ1 ? 230 : x < PL ? lerp(200, 50, (x - GZ1) / (PL - GZ1)) : 45;
+  lay.forEach(([dy, c0, c1, a0, a1, sd, jag, edge, trees], k) => {
+    const r = rnd(sd), PK = [], n = noise(sd + 1, 5), dens = [190, 150, 120][k];
+    for (let c = -100; c < W + 100; c += dens * (.45 + r())) PK.push({ c, w: dens * (.7 + r() * 1.1), h: hk(c) * (.45 + r() * .7) * (1 - k * .15) });
+    const pts = ridge(-20, W + 20, x => { let m = 0; for (const p of PK) { const t = (x - p.c) / p.w; if (t > -1 && t < 1) { const v = p.h * Math.pow(1 - t * t, 1.3); if (v > m) m = v; } } return PROF(x) + dy + 120 - m - n(x) * 14; }, sd, jag, 8);
+    L.push({ pts, base: 900, c0, c1, o: { seed: sd, a0, a1, cunGap: k ? 2 : 7, cunLen: k ? 120 : 45, edge, moss: k === 2 ? .45 : k ? .15 : 0, trees, mist: .96, fade: k === 2 ? [40, 200] : [20, 170] } });
+  });
+  /* 白帝城山頭 */
+  L.push({ pts: ridge(1180, 1430, (x) => 420 - Math.sin((x - 1180) / 250 * Math.PI) * 70, 23, 4, 6), base: 560, c0: C.mid0, c1: C.mid1, o: { seed: 6, moss: .6, trees: .4 } });
+  /* 夔門：赤甲山（上游）、白鹽山（下游）兩道絕壁 */
+  /* 絕壁輪廓：近乎垂直的兩側，頂上起伏 */
+  const cliff = (a, b, top, seed) => { const r = rnd(seed), P = [[a, 640]]; for (let y = 600; y > top + 40; y -= 24) P.push([a + (600 - y) * .04 + (r() - .5) * 10, y]);
+    for (let x = a + 22; x < b - 22; x += 9) P.push([x, top + Math.sin((x - a) / (b - a) * Math.PI) * -18 + (r() - .5) * 12 + 10]);
+    for (let y = top + 40; y < 640; y += 24) P.push([b - (600 - y) * .04 + (r() - .5) * 10, y]); P.push([b, 640]); return P; };
+  const CL = { axe: 140, cunGap: 1, cunLen: 200, moss: .8, mist: .85, edge: .7, edgeW: 2.4, ledge: 40, fade: [260, 220], trees: .08 };
+  L.push({ pts: cliff(1395, 1560, 90, 8), base: 660, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 8, ax0: 1395, ax1: 1560 } });
+  L.push({ pts: cliff(1650, 1850, 64, 9), base: 660, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 9, ax0: 1650, ax1: 1850 } });
+  /* 瞿塘峽其餘峭壁 */
+  L.push({ pts: ridge(1840, 2150, (x, n) => 170 - n * 60 + (x - 1840) * .2, 27, 14, 6), base: 700, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 10, axe: 70, ax0: 1840, ax1: 2150, ledge: 20, trees: .15 } });
+  /* 巫山十二峰：尖峰層疊 */
+  for (let k = 0; k < 12; k++) { const cx = 2170 + k * 72 + (k % 3) * 14, ht = 150 + ((k * 37) % 5) * 24, w = 90 + (k % 4) * 18, sub = noise(140 + k, 3);
+    L.push({ pts: ridge(cx - w, cx + w, x => { const t = (x - cx) / w; return 660 - (660 - ht) * Math.pow(Math.max(0, 1 - t * t), 1.1) - sub(x * 3) * 14; }, 40 + k, 4, 5), base: 900, c0: k % 2 ? C.mid0 : C.pine, c1: C.mid1, o: { seed: 41 + k, moss: .55, trees: .14, mist: .95, fade: [70, 230] } }); }
+  /* 神女峰：細長石柱 */
+  L.push({ pts: [[2582, 210], [2588, 120], [2594, 96], [2602, 92], [2608, 118], [2612, 210]], base: 300, c0: C.clf0, c1: C.clf1, o: { seed: 70, cun: false, edge: .7 } });
+  /* 西陵峽：嶙峋 */
+  L.push({ pts: ridge(3020, 3830, (x, n) => 250 - n * 120 + Math.abs(Math.sin(x / 70)) * -40 + (x - 3020) * .12, 77, 22, 6), base: 720, c0: C.clf0, c1: C.mid1, o: { seed: 12, axe: 70, ax0: 3020, ax1: 3830, moss: .45, trees: .14, mist: .8 } });
+  return L;
+})();
+function paintStatic(ctx) {
+  /* 天與紙 */
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, C.sky0); g.addColorStop(.6, C.sky1); g.addColorStop(1, C.earth0);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const sg = ctx.createRadialGradient(5600, 170, 4, 5600, 170, 130); sg.addColorStop(0, ca(C.sun, .7)); sg.addColorStop(1, ca(C.sun, 0)); ctx.fillStyle = sg; ctx.fillRect(5400, 0, 400, 380);
+  /* 天上長條雲帶 */
+  const rc = rnd(77); for (let i = 0; i < 34; i++) { const x = rc() * W, y = 60 + rc() * 300, w = 160 + rc() * 340; const cg = ctx.createRadialGradient(x, y, 2, x, y, w);
+    cg.addColorStop(0, ca(C.foam, .5)); cg.addColorStop(1, ca(C.foam, 0)); ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(x, y, w, 10 + rc() * 12, 0, 0, 7); ctx.fill(); }
+  /* 平原遠方的淡山（江南丘陵） */
+  mountain(ctx, ridge(PL - 200, W + 20, (x, n) => 470 - n * 70 - Math.max(0, Math.sin(x / 230)) * 50, 555, 5, 10), 900, C.far, C.far, { seed: 555, a0: .32, a1: .14, cun: false, edge: .12 });
+  MTN.forEach(m => mountain(ctx, m.pts, m.base, m.c0, m.c1, m.o));
+  const r = rnd(99);
+  /* 瀑布（巫峽）：從崖上流下 */
+  [2235, 2410, 2700, 2880].forEach((x, i) => { const y1 = sY(x) + 4, y0 = y1 - 150 - i * 20; const wg = ctx.createLinearGradient(0, y0, 0, y1); wg.addColorStop(0, ca(C.foam, .85)); wg.addColorStop(1, ca(C.foam, .15));
+    ctx.strokeStyle = wg; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y0); ctx.bezierCurveTo(x + 3, y0 + 60, x - 3, y1 - 80, x + 2, y1); ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 5, y0 + 20); ctx.lineTo(x + 6, y1); ctx.stroke(); });
+  /* 猿：掛在崖邊斜出的老松枝頭（巫峽、瞿塘峽） */
+  [[2300, 1.5], [2470, 1.3, 1], [2760, 1.4], [3110, 1.2, 1], [1960, 1.2]].forEach(([x, s, f]) => { const y = sY(x) - 120;
+    ctx.fillStyle = ca(C.clf0, .9); ctx.beginPath(); ctx.ellipse(x + (f ? 34 : -34), y + 4, 26, 9, 0, 0, 7); ctx.fill();   /* 崖石 */
+    ctx.strokeStyle = ca(C.ink, .85); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + (f ? 30 : -30), y); ctx.quadraticCurveTo(x + (f ? 10 : -10), y - 20, x + (f ? -22 : 22), y - 26); ctx.stroke();
+    pine(ctx, x + (f ? 28 : -28), y - 2, .8, r); monkey(ctx, x + (f ? -14 : 14), y - 2, s, f); });
+  /* 白帝城：山頂殿宇 */
+  const bx = 1290, by = 362; ctx.fillStyle = ca(C.wall); ctx.fillRect(bx - 34, by - 18, 68, 18);
+  ctx.fillStyle = ca(C.red, .85); ctx.fillRect(bx - 26, by - 16, 52, 14);
+  ctx.fillStyle = ca(C.roof); ctx.beginPath(); ctx.moveTo(bx - 46, by - 18); ctx.quadraticCurveTo(bx, by - 46, bx + 46, by - 18); ctx.quadraticCurveTo(bx, by - 30, bx - 46, by - 18); ctx.fill();
+  for (let i = 0; i < 14; i++) { ctx.strokeStyle = ca(C.ink, .45); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx - 60 + i * 7, by + 4 + i * 6); ctx.lineTo(bx - 52 + i * 7, by + 4 + i * 6); ctx.stroke(); }   /* 石階 */
+  pine(ctx, bx - 58, by + 2, .9, r); pine(ctx, bx + 56, by, 1, r);
+  /* 縴道（瞿塘峽壁上的橫線） */
+  ctx.strokeStyle = ca(C.ink, .35); ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(1660, sY(1660) - 34); ctx.lineTo(2100, sY(2100) - 30); ctx.stroke(); ctx.setLineDash([]);
+  /* 南津關：階梯分界 */
+  ctx.strokeStyle = ca(C.red, .55); ctx.setLineDash([10, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(GZ1 + 40, 180); ctx.lineTo(GZ1 + 40, 860); ctx.stroke(); ctx.setLineDash([]);
+  /* 平原：田畦、柳、村落 */
+  for (let x = PL; x < W; x += 70 + r() * 60) { const y = sY(x) - 16 - r() * 50; ctx.strokeStyle = ca(C.willow, .45); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 60, y - 4); ctx.stroke(); }
+  for (let x = PL + 60; x < W; x += 110 + r() * 160) willow(ctx, x, sY(x) - 6, .7 + r() * .5, r);
+  /* 長風沙：沙洲與蘆葦 */
+  ctx.fillStyle = ca(C.sand, .95); ctx.beginPath(); ctx.moveTo(4700, sY(4700) + 2); ctx.quadraticCurveTo(4900, sY(4900) - 26, 5120, sY(5120) + 2); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 90; i++) { const x = 4720 + r() * 380, y = sY(x) - 2 - Math.max(0, 22 - Math.abs(x - 4910) / 9) * r(); ctx.strokeStyle = ca(C.reed, .8); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 3, y - 14, x + 7 + r() * 5, y - 24 - r() * 12); ctx.stroke(); }
+  /* 長干里：屋宇、碼頭 */
+  [[5800, 34, 26], [5848, 42, 30], [5902, 30, 24], [5944, 46, 34], [6000, 36, 26], [6050, 44, 30], [6110, 32, 24], [6150, 40, 30]].forEach(([x, w, h], i) => house(ctx, x, sY(x) - 22 - (i % 3) * 22, w, h, r));
+  ctx.fillStyle = ca(C.wood, .9); ctx.fillRect(5870, sY(5870) - 6, 120, 6); for (let x = 5875; x < 5990; x += 20) ctx.fillRect(x, sY(x) - 6, 4, 22);
+  willow(ctx, 5780, sY(5780) - 20, 1.1, r); willow(ctx, 6200, sY(6200) - 24, 1.2, r);
+  /* 門前的思婦（第五段：守在門前） */
+  const wx = 5958, wy = sY(5958) - 22; ctx.fillStyle = ca(C.red, .85); ctx.beginPath(); ctx.moveTo(wx - 5, wy); ctx.lineTo(wx + 5, wy); ctx.lineTo(wx + 2, wy - 16); ctx.lineTo(wx - 2, wy - 16); ctx.fill();
+  ctx.fillStyle = ca(C.ink, .9); ctx.beginPath(); ctx.arc(wx, wy - 19, 3.2, 0, 7); ctx.fill();
+  /* 河床以下：地層剖面 */
+  ctx.beginPath(); ctx.moveTo(0, bedY(0)); for (let x = 0; x <= W; x += 20) ctx.lineTo(x, bedY(x)); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+  const eg = ctx.createLinearGradient(0, 560, 0, H); eg.addColorStop(0, C.earth0); eg.addColorStop(1, C.earth1); ctx.fillStyle = eg; ctx.fill();
+  ctx.save(); ctx.clip(); for (let k = 0; k < 7; k++) { ctx.strokeStyle = ca(C.ink, .08 + (k % 2) * .05); ctx.lineWidth = 1 + (k % 3); ctx.beginPath();
+    for (let x = 0; x <= W; x += 30) { const y = bedY(x) + 22 + k * 30 + Math.sin(x / 210 + k) * 9; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
+  /* 平原河床的淤積泥沙 */
+  for (let i = 0; i < 520; i++) { const x = GZ1 + r() * (W - GZ1), y = bedY(x) + r() * 18; ctx.fillStyle = ca(C.mud, .25 + r() * .4); ctx.beginPath(); ctx.arc(x, y, .8 + r() * 2.2, 0, 7); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = ca(C.ink, .5); ctx.lineWidth = 2; ctx.beginPath(); for (let x = 0; x <= W; x += 20) x ? ctx.lineTo(x, bedY(x)) : ctx.moveTo(x, bedY(x)); ctx.stroke();
+}
+
+/* ───────── 畫布、鏡頭 ───────── */
+const cv = $('#cv'), cx = cv.getContext('2d'), stage = $('#stage');
+let DPR = 1, VW = 0, VH = 0, TILES = [], TS = 1600, TSC = 1;
+const st = { i: 0, f: 0, fT: 0, boat: ST[0].x, cam: ST[0].x, camT: ST[0].x, zoom: 1, zT: 1, all: false, drag: null, auto: null, tab: 'lit', t: 0, user: 0 };
+const zoneZ = x => x < GZ0 ? 1.12 : x < GZ1 ? 1 : x < PL ? lerp(1, 1.5, (x - GZ1) / (PL - GZ1)) : 1.5;   /* 平原地勢低、景物小：鏡頭自動拉近 */
+function scaleOf() { return st.all ? Math.min(VW / W, VH / 560) : VH / 700 * st.zoom * zoneZ(st.cam); }
+function camY() { return st.all ? 540 : sY(st.cam, st.f) - .16 * VH / scaleOf(); }   /* 江面放在畫面約三分之二高 */
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); VW = stage.clientWidth; VH = stage.clientHeight; cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  if (!VW || !VH) return;   /* 畫卷收起互動頁時 iframe 是 display:none，大小是 0：不重做底圖 */
+  const want = Math.min(1.6, VH / 640 * 1.6 * DPR);
+  if (Math.abs(want - TSC) > .15 || !TILES.length) { TSC = want; buildTiles(); }
+  drawProfile();
+}
+function buildTiles() {
+  TILES = [];
+  for (let x0 = 0; x0 < W; x0 += TS) { const c = document.createElement('canvas'); c.width = Math.ceil(TS * TSC); c.height = Math.ceil(H * TSC);
+    const g = c.getContext('2d'); g.setTransform(TSC, 0, 0, TSC, -x0 * TSC, 0); paintStatic(g); TILES.push({ x0, c }); }
+}
+/* 動態元素 */
+const R = rnd(2024);
+const STREAK = Array.from({ length: 260 }, () => ({ x: R() * W, d: R(), l: 14 + R() * 30, a: .25 + R() * .45 }));
+const MIST = Array.from({ length: 26 }, () => ({ x: GZ0 + R() * (GZ1 - GZ0 + 300), y: 260 + R() * 260, rx: 90 + R() * 130, ry: 14 + R() * 16, v: .1 + R() * .25, a: .25 + R() * .3 }));
+const GEESE = Array.from({ length: 7 }, (_, i) => ({ dx: i * 18, dy: Math.abs(i - 3) * 9 }));
+const REEFS = [[3220, 9], [3330, 7], [3460, 11], [3590, 8], [2050, 7]];
+const YY = 1600;   /* 灩澦堆的位置：夔門口江心 */
+function speedAt(x) { return x < GZ0 ? .9 : x < GZ1 ? 1.9 : x < PL ? 1.2 : .55; }
+function drawWater(ctx, x0, x1) {
+  const f = st.f, t = st.t;
+  ctx.beginPath(); ctx.moveTo(x0, sY(x0, f)); for (let x = x0; x <= x1; x += 10) ctx.lineTo(x, sY(x, f) + Math.sin(x / 37 + t * 2) * 1.2);
+  for (let x = x1; x >= x0; x -= 20) ctx.lineTo(x, bedY(x)); ctx.closePath();
+  const g = ctx.createLinearGradient(0, 400, 0, 820); g.addColorStop(0, ca(f > .5 ? C.flood : C.watP, .92)); g.addColorStop(.4, ca(f > .5 ? C.flood : C.wat0, .9)); g.addColorStop(1, ca(C.wat1, .97));
+  ctx.fillStyle = g; ctx.fill();
+  /* 水面亮線 */
+  ctx.strokeStyle = ca(C.foam, .55); ctx.lineWidth = 2; ctx.beginPath(); for (let x = x0; x <= x1; x += 10) { const y = sY(x, f) + Math.sin(x / 37 + t * 2) * 1.2; x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
+  /* 流水紋：速度依地勢 */
+  STREAK.forEach(s => { s.x += speedAt(s.x) * (1 + f * .8) * 1.4; if (s.x > W) s.x -= W; if (s.x < x0 - 60 || s.x > x1 + 60) return;
+    const top = sY(s.x, f), y = top + 6 + s.d * (bedY(s.x) - top - 14); ctx.strokeStyle = ca(C.foam, s.a * (1 - s.d * .6)); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(s.x, y); ctx.quadraticCurveTo(s.x + s.l * .5, y - 2, s.x + s.l * (1 + f * .5), y); ctx.stroke(); });
+}
+function drawYanyu(ctx) {
+  const f = st.f, top = sY(YY, f), dry = sY(YY, 0);
+  /* 巨石：枯水時高出水面（嶙峋的不規則石塊，帶稜面與裂紋） */
+  ctx.save(); const RK = [[-46, 60], [-44, 8], [-38, -14], [-30, -22], [-24, -40], [-12, -44], [-6, -52], [6, -50], [14, -42], [24, -38], [30, -24], [38, -18], [42, 2], [46, 60]];
+  ctx.beginPath(); RK.forEach(([a, b], i) => i ? ctx.lineTo(YY + a, dry + b) : ctx.moveTo(YY + a, dry + b)); ctx.closePath();
+  const rg = ctx.createLinearGradient(YY - 40, dry - 50, YY + 40, dry + 30); rg.addColorStop(0, C.clf2); rg.addColorStop(.45, C.clf1); rg.addColorStop(1, C.clf0); ctx.fillStyle = rg; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = ca(C.ink, .22); ctx.beginPath(); ctx.moveTo(YY + 6, dry - 50); ctx.lineTo(YY + 14, dry - 42); ctx.lineTo(YY + 30, dry - 24); ctx.lineTo(YY + 46, dry + 60); ctx.lineTo(YY + 4, dry + 60); ctx.closePath(); ctx.fill();   /* 背光面 */
+  ctx.strokeStyle = ca(C.ink, .45); ctx.lineWidth = 1.3; [[-30, -20, -24, 30], [-10, -42, -16, 10], [4, -46, 8, 20], [20, -36, 26, 40], [-38, -6, -20, -2], [10, -14, 34, -10]].forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(YY + a, dry + b); ctx.lineTo(YY + c, dry + d); ctx.stroke(); });
+  ctx.fillStyle = ca(C.pine, .6); [[-20, -38], [-4, -50], [18, -40]].forEach(([a, b]) => { ctx.beginPath(); ctx.ellipse(YY + a, dry + b, 5, 2, 0, 0, 7); ctx.fill(); });
+  ctx.restore(); ctx.strokeStyle = ca(C.ink, .8); ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+  /* 洪水：水蓋過石頭，畫半透明水層與漩渦 */
+  if (f > .02) { ctx.save(); ctx.beginPath(); ctx.rect(YY - 60, top, 120, dry + 70 - top); ctx.fillStyle = ca(C.mud, .82 * f); ctx.fill(); ctx.restore();
+    for (let k = 0; k < 3; k++) { const ph = (st.t * 1.6 + k * 2.1) % 6.28; ctx.strokeStyle = ca(C.foam, .7 * f); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(YY + (k - 1) * 34, top + 6, 10 + k * 4 + Math.sin(ph) * 3, 4, 0, ph, ph + 4.6); ctx.stroke(); } }
+  else { /* 枯水：石邊激起白浪 */ for (let k = 0; k < 8; k++) { const a = (st.t * 3 + k) % 1; ctx.fillStyle = ca(C.foam, .7 * (1 - a)); ctx.beginPath(); ctx.arc(YY - 40 - a * 22, top - 2 - Math.sin(k) * 4, 2 + a * 3, 0, 7); ctx.fill(); } }
+}
+function drawReefs(ctx) { REEFS.forEach(([x, s]) => { const top = sY(x, st.f), dry = sY(x, 0); if (st.f < .5) { ctx.fillStyle = ca(C.clf0, .9); ctx.beginPath(); ctx.ellipse(x, dry + 2, s * 2.2, s, 0, Math.PI, 0); ctx.fill(); }
+  for (let k = 0; k < 5; k++) { const a = (st.t * 2.4 + k * .2 + x) % 1; ctx.fillStyle = ca(C.foam, .6 * (1 - a)); ctx.beginPath(); ctx.arc(x - s * 2 - a * 20, top - 1, 1.5 + a * 2.5, 0, 7); ctx.fill(); } }); }
+function drawBoat(ctx) {
+  const x = st.boat, y = sY(x, st.f), sl = Math.atan2(sY(x + 20, st.f) - sY(x - 20, st.f), 40), bob = Math.sin(st.t * 2.4) * 2.2 + (x > GZ0 && x < GZ1 ? Math.sin(st.t * 5.3) * 1.5 : 0);
+  ctx.save(); ctx.translate(x, y - 2 + bob); ctx.rotate(sl * .8 + Math.sin(st.t * 1.7) * .02); ctx.scale(1.35, 1.35);
+  /* 船身 */
+  ctx.fillStyle = ca(C.wood); ctx.beginPath(); ctx.moveTo(-44, -10); ctx.quadraticCurveTo(-40, 6, -20, 8); ctx.lineTo(26, 8); ctx.quadraticCurveTo(44, 4, 50, -12); ctx.lineTo(40, -6); ctx.lineTo(-38, -6); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = ca(C.ink, .8); ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = ca(C.sun, .6); ctx.beginPath(); ctx.moveTo(-38, -2); ctx.lineTo(40, -2); ctx.stroke();
+  /* 篷 */
+  ctx.fillStyle = ca(C.reed, .95); ctx.beginPath(); ctx.moveTo(-26, -6); ctx.quadraticCurveTo(-12, -26, 4, -6); ctx.closePath(); ctx.fill(); ctx.strokeStyle = ca(C.ink, .6); ctx.stroke();
+  for (let k = -22; k < 2; k += 5) { ctx.beginPath(); ctx.moveTo(k, -7); ctx.lineTo(k + 2, -18 + Math.abs(k + 11) * .5); ctx.stroke(); }
+  /* 桅與帆（席帆、橫竹） */
+  ctx.strokeStyle = ca(C.ink, .9); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(14, -6); ctx.lineTo(14, -78); ctx.stroke();
+  const sw = Math.sin(st.t * 1.3) * 2; ctx.fillStyle = ca(C.sail, .95); ctx.beginPath(); ctx.moveTo(15, -74); ctx.quadraticCurveTo(40 + sw, -50, 38 + sw, -14); ctx.lineTo(15, -14); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = ca(C.wood, .9); ctx.lineWidth = 1; for (let k = 0; k < 6; k++) { const yy = -70 + k * 11; ctx.beginPath(); ctx.moveTo(15, yy); ctx.lineTo(15 + (24 + sw) * Math.min(1, (yy + 78) / 40), yy + 2); ctx.stroke(); }
+  /* 船夫撐篙 */
+  ctx.fillStyle = ca(C.ink, .9); ctx.beginPath(); ctx.arc(34, -22, 3.2, 0, 7); ctx.fill(); ctx.fillRect(31.5, -19, 5, 12);
+  ctx.strokeStyle = ca(C.wood, 1); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(30, -26); ctx.lineTo(48, 22); ctx.stroke();
+  /* 船尾舵 */
+  ctx.fillStyle = ca(C.wood, .9); ctx.fillRect(-48, -8, 6, 14);
+  ctx.restore();
+  /* 尾浪 */
+  ctx.strokeStyle = ca(C.foam, .55); ctx.lineWidth = 1.5; for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(x - 66 - k * 14, y + 2 + k); ctx.quadraticCurveTo(x - 58 - k * 12, y - 2, x - 48, y + 3); ctx.stroke(); }
+}
+let PLAQ = [];
+function drawLabels(ctx, s) {
+  PLAQ = [];
+  const sz = clamp(26 / s * .55, 20, 46);
+  ST.forEach((d, i) => { const y = Math.min(sY(d.x, st.f) - (d.x > PL ? 200 : 250), d.x > PL ? 480 : 300); const b = vlabel(ctx, d.x + (i === 1 ? -150 : 0), i === 1 ? 140 : y - (d.n.length > 3 ? 60 : 0), d.n.replace(/・/g, ''), sz, i === st.i ? C.red : C.ink, true); PLAQ.push({ i, ...b }); });
+  ctx.save(); ctx.font = `700 ${sz * .8}px RayGenRyuRead, serif`; ctx.textAlign = 'center'; ctx.fillStyle = ca(C.ink, .8);
+  ctx.fillText('灩澦堆', YY, sY(YY, 0) - 70); ctx.fillText('夔門', 1600, 70); ctx.fillText('赤甲山', 1465, 60); ctx.fillText('白鹽山', 1740, 48); ctx.fillText('白帝城', 1290, 300); ctx.fillText('神女峰', 2598, 78);
+  ctx.fillStyle = ca(C.red, .8); ctx.fillText('南津關', GZ1 + 40, 168);
+  ctx.font = `700 ${sz * .62}px RayGenRyuRead, serif`; ctx.fillStyle = ca(C.ink, .7);
+  ctx.fillText('◀ 第二級階梯', GZ1 - 120, 210); ctx.fillText('第三級階梯 ▶', GZ1 + 200, 210);
+  if (st.f > .5) { ctx.fillStyle = ca(C.red, .95); ctx.fillText('五月水漲：灩澦堆沒入水中', YY + 60, sY(YY, st.f) - 110); }
+  ctx.restore();
+}
+function frame() {
+  if (!VW || !VH) { requestAnimationFrame(frame); return; }
+  st.t += 1 / 60;
+  st.f += (st.fT - st.f) * .06; st.zoom += (st.zT - st.zoom) * .12;
+  const tgt = ST[st.i].x, d = tgt - st.boat; st.boat += clamp(d * .03, -9 * speedAt(st.boat), 9 * speedAt(st.boat)); if (Math.abs(d) < .5) st.boat = tgt;
+  if (!st.drag && performance.now() - st.user > 2500) st.camT = st.boat;
+  st.cam += (st.camT - st.cam) * .09;
+  const s = scaleOf(), cxw = st.all ? W / 2 : st.cam, cyw = camY();
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = C.sky1; cx.fillRect(0, 0, VW, VH);
+  cx.setTransform(DPR * s, 0, 0, DPR * s, DPR * (VW / 2 - cxw * s), DPR * (VH / 2 - cyw * s));
+  const x0 = cxw - VW / 2 / s - 40, x1 = cxw + VW / 2 / s + 40;
+  TILES.forEach(t => { if (t.x0 + TS < x0 || t.x0 > x1) return; cx.drawImage(t.c, t.x0, 0, TS + 1 / TSC, H); });
+  /* 霧 */
+  MIST.forEach(m => { m.x += m.v; if (m.x > GZ1 + 300) m.x = GZ0 - 200; if (m.x + m.rx < x0 || m.x - m.rx > x1) return; const g = cx.createRadialGradient(m.x, m.y, 2, m.x, m.y, m.rx);
+    g.addColorStop(0, ca(C.foam, m.a)); g.addColorStop(1, ca(C.foam, 0)); cx.fillStyle = g; cx.beginPath(); cx.ellipse(m.x, m.y, m.rx, m.ry * 2.2, 0, 0, 7); cx.fill(); });
+  drawYanyu(cx);
+  drawWater(cx, Math.max(0, x0), Math.min(W, x1));
+  drawReefs(cx);
+  if (Math.abs(st.boat - YY) < 900 || st.all) { /* 灩澦堆在水下的部分（洪水時看得到暗影） */ }
+  drawBoat(cx);
+  /* 雁（平原） */
+  const gx = (4300 + st.t * 30) % 2200 + 4200, gy = 300 + Math.sin(st.t) * 8; cx.strokeStyle = ca(C.ink, .7); cx.lineWidth = 1.6;
+  GEESE.forEach(g => { const x = gx - g.dx, y = gy + g.dy, w = Math.sin(st.t * 6 + g.dx) * 3; cx.beginPath(); cx.moveTo(x - 7, y - w); cx.quadraticCurveTo(x - 3, y - 2, x, y); cx.quadraticCurveTo(x + 3, y - 2, x + 7, y - w); cx.stroke(); });
+  /* 猿聲：在巫峽時一圈圈往上 */
+  if (st.i === 2 || st.all) for (let k = 0; k < 3; k++) { const a = (st.t * .5 + k / 3) % 1; cx.strokeStyle = ca(C.ink, .5 * (1 - a)); cx.lineWidth = 2; cx.beginPath(); cx.arc(2484, sY(2470) - 130, 14 + a * 120, -2.4, -.7); cx.stroke(); }
+  drawLabels(cx, s);
+  /* 剖面圖上的船 */
+  const pb = $('#pfBoat'); if (pb) pb.setAttribute('cx', (st.boat / W * 1000).toFixed(1)), pb.setAttribute('cy', profY(st.boat).toFixed(1));
+  const pv = $('#pfView'); if (pv) { pv.setAttribute('x', (x0 / W * 1000).toFixed(1)); pv.setAttribute('width', ((x1 - x0) / W * 1000).toFixed(1)); }
+  requestAnimationFrame(frame);
+}
+
+/* ───────── 剖面圖 ───────── */
+const profY = x => 18 + (sY(x, 0) - 440) / 320 * 72;
+function drawProfile() {
+  const sv = $('#pf'); sv.setAttribute('viewBox', '0 0 1000 110');
+  let d = 'M0 ' + profY(0); for (let x = 0; x <= W; x += 40) d += ` L${(x / W * 1000).toFixed(1)} ${profY(x).toFixed(1)}`;
+  const area = d + ' L1000 110 L0 110 Z';
+  sv.innerHTML = `<rect id="pfView" y="0" height="110" fill="var(--rk-hb)" opacity=".08"/>
+    <path d="${area}" fill="var(--rk-pi-zy)" opacity=".18"/><path d="${d}" fill="none" stroke="var(--rk-pi-zy)" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
+    <line x1="${(GZ1 + 40) / W * 1000}" x2="${(GZ1 + 40) / W * 1000}" y1="0" y2="110" stroke="var(--rk-zhu)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+    ${ST.map((s, i) => `<g class="pst" data-i="${i}" style="cursor:pointer"><line x1="${s.x / W * 1000}" x2="${s.x / W * 1000}" y1="${profY(s.x)}" y2="106" stroke="var(--rk-line)" vector-effect="non-scaling-stroke"/></g>`).join('')}
+    ${GAUGE.map(g => `<circle cx="${g.x / W * 1000}" cy="${profY(g.x)}" r="4" fill="var(--rk-zhu)" vector-effect="non-scaling-stroke"/>`).join('')}
+    <circle id="pfBoat" r="6" fill="var(--rk-seal-ink)" stroke="var(--rk-zhu)" stroke-width="3" vector-effect="non-scaling-stroke"/>`;
+  /* 文字用 HTML 疊上去（SVG 拉伸會把字壓扁） */
+  $$('#prof .gl').forEach(e => e.remove());
+  GAUGE.forEach(g => { const e = document.createElement('div'); e.className = 'gl'; e.innerHTML = `<b>${g.t}</b><br><small>${g.s}</small>`;
+    Object.assign(e.style, { position: 'absolute', left: `calc(${g.x / W * 100}% ${g.x > 5000 ? '- 7.5em' : '+ .3em'})`, top: `calc(${profY(g.x) / 110 * 100}% ${g.m > 100 ? '+ .1em' : g.m === 17 ? '+ .3em' : '- 2.6em'})`, fontSize: '.62em', lineHeight: '1.25', color: 'var(--rk-zhu)', pointerEvents: 'none', whiteSpace: 'nowrap', background: 'rgba(var(--rk-paper),.75)', padding: '0 .3em', borderRadius: 'var(--rk-r-s)' });
+    $('#prof').appendChild(e); });
+}
+$('#prof').addEventListener('click', e => { const r = $('#prof').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W; let bi = 0; ST.forEach((s, i) => { if (Math.abs(s.x - x) < Math.abs(ST[bi].x - x)) bi = i; }); go(bi); });
+
+/* ───────── 右欄 ───────── */
+const esc = s => s;
+function verseHtml(d) { return d.verse.replace(/\{([^}]+)\}/g, (_, w) => `<span class="k" data-k="${w}">${w}</span>`); }
+function renderPane() {
+  const d = ST[st.i], P = $('#pane'); $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === st.tab));
+  if (st.tab === 'lit') {
+    P.innerHTML = `<div class="lit anim"><span class="seg-tag">${d.seg}</span>${d.poem ? `<span class="seg-tag">${d.poem}</span>` : ''}
+      <div class="verse">${verseHtml(d)}</div>
+      <div id="kwBox"></div>
+      ${d.tr ? `<div class="box yi"><span class="t">語譯</span>${d.tr}</div>` : ''}
+      <div class="box zy"><span class="t">對照水路</span>${d.link}</div>
+      ${d.more.map(m => `<div class="box ${m[0]}"><span class="t">${m[1]}</span>${m[2]}</div>`).join('')}
+      ${Object.keys(d.kw).length ? '<p class="src">點紅色虛線的字詞，看課本注釋。</p>' : ''}</div>`;
+    $$('.verse .k', P).forEach(k => k.onclick = () => { const v = d.kw[k.dataset.k]; if (!v) return; const on = !k.classList.contains('on'); $$('.verse .k', P).forEach(y => y.classList.remove('on'));
+      $('#kwBox').innerHTML = on ? `<div class="box ${v[0]} pop"><span class="t">${v[3]}</span><b>${v[1]}</b>：${v[2]}</div>` : ''; k.classList.toggle('on', on); });
+  } else if (st.tab === 'geo') {
+    const v = st.fT ? d.vf : d.v;
+    P.innerHTML = `<div class="geo anim"><h3>${d.n}<small class="src">　${d.now}</small></h3>
+      <div class="meter"><span>流速</span><span class="bar"><i style="width:${v}%"></i></span><b>${d.flow}${st.fT ? '（汛期更急）' : ''}</b></div>
+      <ul>${d.geo.map(g => `<li>${g}</li>`).join('')}</ul>
+      <p class="src">長卷的高低、距離是示意，不照比例；數字的出處按右下「資料來源」。</p></div>`;
+  } else {
+    P.innerHTML = `<div class="anim">${d.photos.map(k => { const p = PH[k]; return `<div class="ph"><figure data-p="${k}"><img src="../img/hj/changgan/cj/${p.f}.webp" alt="${p.t}" loading="lazy"><span class="cr">${p.by}・${p.lic}</span></figure>
+      <p class="ttl">${p.t}<small>${p.yr}</small></p><p>${p.cap}</p></div>`; }).join('')}<p class="src">點照片可以放大。照片來自維基共享資源，作者與授權標在照片右下。</p></div>`;
+    $$('figure', P).forEach(f => f.onclick = () => openLb(f.dataset.p));
+  }
+}
+function renderHud() {
+  const d = ST[st.i];
+  $('#hNm').innerHTML = `${d.n}<small>${d.now}</small>`;
+  $('#hCh').innerHTML = `<span class="chip">地勢 <b>${d.step}</b></span><span class="chip">水流 <b>${d.flow}</b></span>${st.fT ? '<span class="chip fl">五月洪水期：水位暴漲</span>' : ''}`;
+  $$('#sts button').forEach((b, i) => b.classList.toggle('on', i === st.i));
+  $('#bPrev').disabled = st.i === 0; $('#bNext').disabled = st.i === ST.length - 1;
+}
+function go(i) { st.i = clamp(i, 0, ST.length - 1); st.user = 0; st.all = false; $('#bAll').classList.remove('on'); renderHud(); renderPane(); }
+
+/* ───────── 浮層 ───────── */
+function openOv(id) { $('#' + id).classList.add('on'); }
+$$('.ov').forEach(o => { o.onclick = e => { if (e.target === o || e.target.closest('[data-x]')) o.classList.remove('on'); }; });
+function openLb(k) { const p = PH[k]; $('#lbT').textContent = p.t + '（' + p.yr + '）';
+  $('#lbB').innerHTML = `<img src="../img/hj/changgan/cj/${p.f}.webp" alt="${p.t}"><p>${p.cap}</p><p class="src">${p.by}，${p.lic}，維基共享資源「${p.file}」</p>`; openOv('lb'); }
+function drawMap() {
+  /* 經緯度 → 圖上位置（示意） */
+  const P = [['重慶', 106.55, 29.56], ['奉節', 109.46, 31.02], ['巫山', 109.88, 31.07], ['巴東', 110.34, 31.04], ['秭歸', 110.98, 30.83], ['宜昌', 111.29, 30.69], ['江陵', 112.19, 30.35], ['岳陽', 113.13, 29.37], ['武漢', 114.3, 30.59], ['九江', 116.0, 29.71], ['安慶', 117.05, 30.52], ['南京', 118.78, 32.04]];
+  const X = l => (l - 106) / 13.2 * 960 + 20, Y = b => (32.8 - b) / 4 * 420 + 20;
+  const path = 'M' + P.map(p => X(p[1]).toFixed(1) + ' ' + Y(p[2]).toFixed(1)).join(' L');
+  const stIdx = { '重慶': 0, '奉節': 1, '巫山': 2, '宜昌': 3, '安慶': 4, '南京': 5 }, nm = { '奉節': '瞿塘峽（奉節）', '巫山': '巫峽（巫山）', '宜昌': '南津關（宜昌）', '安慶': '長風沙（安慶）', '南京': '長干里（南京）', '重慶': '三巴（重慶一帶）' };
+  $('#mapB').innerHTML = `<svg viewBox="0 0 1000 460">
+    <rect x="0" y="0" width="1000" height="460" fill="var(--rk-card)"/>
+    <rect x="${X(109.4)}" y="10" width="${X(111.35) - X(109.4)}" height="440" fill="var(--rk-pi-nt)" opacity=".08"/>
+    <text x="${(X(109.4) + X(111.35)) / 2}" y="34" text-anchor="middle" font-size="18" fill="var(--rk-pi-nt)" font-weight="700">三峽（約 193 公里）</text>
+    <text x="${X(107.2)}" y="${Y(31.9)}" font-size="18" fill="var(--rk-mute)">第二級階梯</text><text x="${X(114.8)}" y="${Y(31.9)}" font-size="18" fill="var(--rk-mute)">第三級階梯</text>
+    <path d="${path}" fill="none" stroke="var(--rk-pi-zy)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/>
+    <path d="${path}" fill="none" stroke="var(--rk-pi-zy)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M${X(118.78)} ${Y(32.04) + 20} C ${X(118)} ${Y(31.2)}, ${X(117.5)} ${Y(30.9)}, ${X(117.05) + 10} ${Y(30.52) + 22}" fill="none" stroke="var(--rk-zhu)" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#ah)"/>
+    <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--rk-zhu)"/></marker></defs>
+    <text x="${X(117.9)}" y="${Y(31.1) + 44}" font-size="17" fill="var(--rk-zhu)" font-weight="700" text-anchor="middle">逆流相迎約七百里</text>
+    ${P.map(p => { const k = stIdx[p[0]], on = k === st.i; return `<g><circle cx="${X(p[1])}" cy="${Y(p[2])}" r="${k != null ? 8 : 4}" fill="${k != null ? (on ? 'var(--rk-zhu)' : 'var(--rk-seal-ink)') : 'var(--rk-mute)'}" stroke="var(--rk-zhu)" stroke-width="${k != null ? 3 : 0}"/>
+      <text x="${X(p[1])}" y="${Y(p[2]) + (k != null && k % 2 ? 30 : -14)}" text-anchor="middle" font-size="${k != null ? 19 : 14}" font-weight="${k != null ? 700 : 400}" fill="${on ? 'var(--rk-zhu)' : 'var(--rk-ink)'}">${nm[p[0]] || p[0]}</text></g>`; }).join('')}
+    <text x="980" y="448" text-anchor="end" font-size="13" fill="var(--rk-mute)">依今日城市經緯度描出的示意路線，河道彎曲已簡化</text>
+  </svg>`;
+}
+
+/* ───────── 操作 ───────── */
+$('#sts').innerHTML = ST.map((s, i) => `<button><i>${'①②③④⑤⑥'[i]}</i>${s.n}</button>`).join('');
+$$('#sts button').forEach((b, i) => b.onclick = () => { stopAuto(); go(i); });
+$('#bPrev').onclick = () => { stopAuto(); go(st.i - 1); }; $('#bNext').onclick = () => { stopAuto(); go(st.i + 1); };
+$$('#tabs button').forEach(b => b.onclick = () => { st.tab = b.dataset.t; renderPane(); });
+const setFl = on => { st.fT = on ? 1 : 0; $('#bDry').classList.toggle('on', !on); $('#bFl').classList.toggle('on', on); renderHud(); if (st.tab === 'geo') renderPane(); };
+$('#bDry').onclick = () => setFl(false); $('#bFl').onclick = () => setFl(true);
+$('#bAll').onclick = () => { st.all = !st.all; $('#bAll').classList.toggle('on', st.all); };
+$('#bMap').onclick = () => { drawMap(); openOv('map'); };
+$('#bSrc').onclick = () => { $('#srcB').innerHTML = '<ul>' + SRC.map(s => `<li>${s}</li>`).join('') + '</ul>'; openOv('srcO'); };
+$('#bClose').onclick = () => { window.parent.postMessage({ cjClose: 1 }, '*'); };
+$('#zIn').onclick = () => { st.zT = clamp(st.zT * 1.25, .6, 2.4); st.all = false; $('#bAll').classList.remove('on'); };
+$('#zOut').onclick = () => { st.zT = clamp(st.zT / 1.25, .6, 2.4); };
+let cz = 1; try { cz = parseFloat(localStorage.getItem('cj_cz')) || 1; } catch (e) {}
+const setCz = z => { cz = clamp(Math.round(z * 10) / 10, .8, 1.6); document.documentElement.style.setProperty('--cz', cz); try { localStorage.setItem('cj_cz', cz); } catch (e) {} drawProfile(); };
+$('#bSm').onclick = () => setCz(cz - .1); $('#bLg').onclick = () => setCz(cz + .1); setCz(cz);
+function stopAuto() { if (st.auto) { clearInterval(st.auto); st.auto = null; $('#bAuto').textContent = '▶ 自動航行'; $('#bAuto').classList.remove('on'); } }
+$('#bAuto').onclick = () => { if (st.auto) return stopAuto(); if (st.i === ST.length - 1) go(0); $('#bAuto').textContent = '⏸ 停止'; $('#bAuto').classList.add('on');
+  st.auto = setInterval(() => { if (st.i >= ST.length - 1) return stopAuto(); go(st.i + 1); }, 9000); };
+/* 拖曳看長卷；點地名牌跳站 */
+stage.addEventListener('pointerdown', e => { if (e.target.closest('.zoom')) return; st.drag = { x: e.clientX, c: st.camT, moved: 0 }; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', e => { if (!st.drag) return; const dx = e.clientX - st.drag.x; st.drag.moved = Math.max(st.drag.moved, Math.abs(dx)); if (st.all) return;
+  st.camT = clamp(st.drag.c - dx / scaleOf(), 0, W); st.user = performance.now(); });
+stage.addEventListener('pointerup', e => { const d = st.drag; st.drag = null; if (!d || d.moved > 6) return;
+  const r = stage.getBoundingClientRect(), s = scaleOf(), cxw = st.all ? W / 2 : st.cam, wx = (e.clientX - r.left - VW / 2) / s + cxw, wy = (e.clientY - r.top - VH / 2) / s + camY();
+  const hit = PLAQ.find(p => wx >= p.x - 10 && wx <= p.x + p.w + 10 && wy >= p.y - 10 && wy <= p.y + p.h + 10); if (hit) { stopAuto(); go(hit.i); } });
+stage.addEventListener('pointercancel', () => { st.drag = null; });
+document.addEventListener('keydown', e => { if ($$('.ov.on').length) { if (e.key === 'Escape') $$('.ov.on').forEach(o => o.classList.remove('on')); return; }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); stopAuto(); go(st.i + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stopAuto(); go(st.i - 1); }
+  else if (e.key === 'Escape' && document.body.classList.contains('inframe')) $('#bClose').click(); });
+new ResizeObserver(() => resize()).observe(stage);
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { resize(); go(0); requestAnimationFrame(frame); });
+window.CJ_DEBUG = { st, ST, go };
+</script>
+</body>
+</html>

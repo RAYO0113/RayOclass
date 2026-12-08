@@ -165,6 +165,8 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 #cap:empty{opacity:0}
 #cap i{font-style:normal;display:inline-flex;align-items:center;gap:.35em;font-weight:700;margin:0 .5em} #cap i::before{content:'';width:.8em;height:.8em;border-radius:50%;background:var(--c)}
 /* ── 整頁紙：補充互動 ── */
+#frm{position:fixed;inset:0;z-index:40;display:none;background:rgb(var(--rk-paper))}#frm.on{display:block}#frm iframe{width:100%;height:100%;border:0;display:block}
+#sheet .frmGo{font-size:1.1em;margin:.6em 0}
 #sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.55);padding:2vh 2vw}
 #sheet.on{display:flex}
 #sheet .pp{--c:var(--rk-pi-bu);margin:auto;width:min(38em,100%);max-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:rgb(var(--rk-paper));border:3px double var(--rk-mute);border-radius:var(--rk-r);padding:.5em 1em 1em;line-height:1.7;animation:sheet .45s cubic-bezier(.3,1.3,.5,1) both}
@@ -221,6 +223,7 @@ body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留
   <footer><button class="tool" id="bPrev">← 上一步</button><span class="pg" id="pg"></span><button class="nx" id="bNext">下一步 ▸</button><button class="tool" id="bPen" title="畫筆：在畫卷上畫線、螢光、橡皮擦（Esc 關）">✎ 筆</button><!-- 12/8 老師：筆放在下一步右邊 -->
     <span class="sp"></span><span class="lgs" title="點一下：這一句的這一類全部打開／收起"><span class="lg" data-kd="nt" style="--c:var(--rk-pi-nt)">注釋</span><span class="lg" data-kd="zy" style="--c:var(--rk-pi-zy)">字義</span><span class="lg" data-kd="yi" style="--c:var(--rk-pi-yi)">句意</span><span class="lg" data-kd="rh" style="--c:var(--rk-pi-rh)">修辭</span><span class="lg" data-kd="bu" style="--c:var(--rk-pi-bu)">補充</span><span class="lg" style="--c:var(--rk-hb)">講義空格</span></span></footer>
 </div>
+<div id="frm"><iframe title="互動頁"></iframe></div>
 <div id="sheet"><div class="pp"><h3><span id="shT"></span><button class="tool" id="shX">✕ 回畫卷</button></h3><div id="shB"></div></div></div>
 <script>
 'use strict';
@@ -494,7 +497,7 @@ function draw() {
     : s.t === 'pian' && TP[s.p].xi ? `<button class="tool xib" data-p="${s.p}">段析</button>`
     : s.t === 'all' ? TP.map((q, i) => `<i style="--c:${(PANS[i] || {}).c || 'var(--rk-mute)'}">${q.seg}　${q.pian}</i>`).join('→') : '';
   if (roll.classList.contains('rows')) overviewRows();   /* 圖例填好才量得到它的高度 */
-  if (s.t === 'ext') openExt(s.id); else if ($('#sheet').classList.contains('on') && fresh) closeSheet();
+  if (s.t === 'ext') openExt(s.id, st.i !== st.last); else { closeFrame(); if ($('#sheet').classList.contains('on') && fresh) closeSheet(); }   /* 互動頁只在剛進這一步時自動開（重排版、調字級不會再跳出來） */
   $$('#nav button').forEach(b => b.classList.toggle('on', +b.dataset.p === (s.p === 'end' ? -2 : s.p == null ? (s.t === 'all' ? -2 : -1) : s.p)));
   $('#bPeek').classList.toggle('on', st.peek); $('#bPeek').disabled = !(inText || inCard);
   $('#pg').textContent = (st.i + 1) + ' / ' + STEPS.length; $('#bPrev').disabled = st.i === 0;
@@ -514,7 +517,12 @@ const box = label => { const b = ALL.flatMap(p => p.boxes || []).find(x => x.lab
 const supOf = label => { const b = ((L.extras || {}).supplement || []).find(x => x.label === label); if (!b) throw new Error('課檔沒有這個補充頁：' + label); return b; };
 /* 段析（課檔 textPages[].xi）：段旨那一步的圖例列出「段析」鈕，點了才打開（同注釋，預設收起） */
 function openXi(pi) { $('#shT').textContent = '段析：' + TP[pi].seg; $('#sheet .pp').classList.remove('rh'); $('#shB').innerHTML = `<div class="sup">${TP[pi].xi}</div>`; $('#sheet').classList.add('on'); }
-function closeSheet() { $('#sheet').classList.remove('on'); }
+function closeSheet() { $('#sheet').classList.remove('on'); closeFrame(); }
+/* 12/8：type 'frame'＝全螢幕開另一個互動頁（hj/ 底下的 html，例如 cj.html 長江水路）。設定檔寫 { type:'frame', name:'標題', src:'cj.html', desc:'說明' }。
+   到這一步：整頁紙放說明＋「開啟」鈕，並直接全螢幕打開；互動頁按「✕ 回畫卷」送 {cjClose:1} 收起，回到整頁紙（可再開）。鏡像（手機講稿）只放說明，不載入 */
+function openFrame(src) { const f = $('#frm'), ifr = $('iframe', f); if (ifr.getAttribute('src') !== src) ifr.setAttribute('src', src); f.classList.add('on'); }
+function closeFrame() { $('#frm').classList.remove('on'); }
+addEventListener('message', e => { if (e.data && e.data.cjClose) closeFrame(); });
 function rows(html) { /* 補充框表格 → 列（處理 rowspan） */
   const t = document.createElement('template'); t.innerHTML = html; const out = [], carry = {};
   $$('tr', t.content).forEach(tr => { const cells = $$('td', tr); if (!cells.length) return; const r = []; let c = 0, k = 0;
@@ -536,11 +544,12 @@ const hv2Of = x => {
   const body = `<div class="hvp">補充講義 ${x.page}</div>` + secs.map(s => `<h4 class="hvh">${s.title}</h4>` + s.blocks.map(b => b[0] === 'table' ? tbl(b[2]) : '').join('')).join('');
   return { head: x.name, body };
 };
-function openExt(id) {
+function openExt(id, arrive) {
   /* 12/8：type 'page'＝設定檔自己帶的補充頁 { type:'page', name:'標題', body:'HTML' }（PPT 有、課檔沒有、太長放不進直書旁批的補充） */
-  const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : null;
+  const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : x.type === 'frame' ? { head: x.name, body: `<p>${x.desc || ''}</p>${MIR ? '<p>（平板上全螢幕播放互動頁）</p>' : `<button class="tool frmGo" data-src="${x.src}">▶ 開啟${x.name}</button>`}` } : null;
   $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name : '補充：' + (sp ? sp.head : x.box);
   $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet').classList.add('on');
+  if (x.type === 'frame' && !MIR && arrive) openFrame(x.src);
   if (sp) B.innerHTML = `<div class="sup">${sp.body.replace(/(<img[^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1../')}</div>`;   /* 課檔的補充頁（11/25）：圖的路徑是網站根目錄起算，這裡在 hj/ 底下要加 ../ */
   else if (x.type === 'rhetQuiz') {
     const R = rows(box(x.box)), def = ($('div', R.t) || {}).textContent || '';
@@ -594,6 +603,7 @@ const setAnz = z => { anz = Math.max(.8, Math.min(1.8, Math.round(z * 100) / 100
 $('#bSm').onclick = () => setAnz(anz - .1); $('#bLg').onclick = () => setAnz(anz + .1);
 $('#bFull').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); else document.exitFullscreen && document.exitFullscreen(); };
 $('#shX').onclick = closeSheet; $('#sheet').onclick = e => { if (MIR) return; if (e.target.id === 'sheet') return closeSheet();
+  const fg = e.target.closest('.frmGo'); if (fg) return openFrame(fg.dataset.src);
   const hb = e.target.closest('.rk-blank'); if (hb) { if (hb.classList.contains('on')) hb.classList.remove('on', 'tip'); else showBlank(hb); } };   /* 12/8：補充頁裡的講義空格（hv2）也能點開 */
 const flip = (k, t) => { (st.ov[k] = st.ov[k] || {})[t] = !layerOn(k, t); };
 view.addEventListener('click', e => {
@@ -621,6 +631,7 @@ view.addEventListener('click', e => {
 document.addEventListener('keydown', e => { const k = e.key;
   if (MIR) return;
   if (k === 'p' || k === 'P') { if (!$('#bPeek').disabled) $('#bPeek').click(); return; }
+  if ($('#frm').classList.contains('on')) { if (k === 'Escape') closeFrame(); return; }
   if ($('#sheet').classList.contains('on') && k === 'Escape') { closeSheet(); return; }
   if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); next(); }
   else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
