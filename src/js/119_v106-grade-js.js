@@ -123,10 +123,11 @@
   function zeroReady(it, n) { return isTrans(it) ? n >= TRANS_MIN : n > 0; }   /* n＝這份考卷有分數的人數 */
   function summary(cls, seat, td) {
     var w = weights(cls), by = {}, has = {};
-    if (w.zeroMissing) D.scores.forEach(function (s) { if (s.raw != null) has[s.item] = (has[s.item] || 0) + 1; });   /* 10/22 老師：全班都沒有分數的考卷（還沒登、重複建的）不算 0；同學生頁不顯示（Code.gs mSummary_ 同規則） */
+    D.scores.forEach(function (s) { if (s.raw != null) has[s.item] = (has[s.item] || 0) + 1; });   /* V285：鎖住的也要用，一律算 */   /* 10/22 老師：全班都沒有分數的考卷（還沒登、重複建的）不算 0；同學生頁不顯示（Code.gs mSummary_ 同規則） */
     itemsOf(cls).forEach(function (it) {
       var sc = scoreOf(it.id, seat), f = finalOf(it, sc, td);
       if (f == null && w.zeroMissing && zeroReady(it, has[it.id] || 0) && it.late && it.due && !(sc && sc.sub) && lateOf(it, sc, td) > 0) f = 0;
+      else if (f == null && lockedItem(it) && zeroReady(it, has[it.id] || 0) && !(sc && sc.sub)) f = 0;   /* V285：一段／二段鎖住，沒交的（含請假沒補）一律 0 */
       if (f != null) (by[it.type] = by[it.type] || []).push(f);
     });
     var t = {}; Object.keys(by).forEach(function (k) { t[k] = avg(by[k]); });
@@ -383,6 +384,7 @@
       '<span class="gr-muted">' + (it.due ? '期限 ' + md(it.due) + (it.late ? (PEN ? '（遲交每上課日 −' + PEN + '）' : '（遲交暫不扣分）') : '（不扣遲交）') : '無期限') +
       '　已登記 ' + fins.length + '/' + st.length + (fins.length ? '　平均 ' + r1(avg(fins)) : '') + '</span>' +
       '<button class="gr-btn" data-g="b10|' + it.id + '" title="這份考卷已交（或有分數）的人，訂正加分一次設成 +10；其他分數再個別手動調整">已交的訂正 +10</button>' +   /* v110 */
+      (it.type === 'A卷' ? '<button class="gr-btn" data-g="tchkall|' + it.id + '" title="有分數、還沒核對的，全部記成老師核對過">✓ 老師全部核對</button>' : '') +   /* V285 */
       (function () { var n = D.log.filter(function (l) { return l.item === it.id && l.old !== ''; }).length;   /* gr-5 */
         return '<button class="gr-btn' + (n ? ' gr-chgb' : '') + '" data-g="hist|' + it.id + '|0">📜 修改紀錄' + (n ? '（' + n + '）' : '') + '</button>'; })() +
       '<button class="gr-btn' + (S.vo && S.vo.item === it.id ? ' pri' : '') + '" data-g="vo|' + it.id + '" title="說「5號14分」登分，念完核對再一起寫入">🎤 語音登分</button>' +
@@ -421,7 +423,22 @@
     return '<tr data-row="' + id + '" class="' + (c.raw != null || c.sub ? 'done' : '') + '"><td>' + s.seat + '</td><td class="nm">' + esc(s.name) + (who ? '<small class="gr-who">' + who + '</small>' : '') + '</td>' +
       '<td class="' + cg('raw') + '"><input class="gr-sc" type="text" inputmode="decimal" data-g="raw|' + id + '" value="' + (c.raw == null ? '' : c.raw) + '"></td>' +
       (isExam(it) ? '<td class="' + cg('ess') + '"><input class="gr-sc" type="text" inputmode="decimal" data-g="ess|' + id + '" value="' + (c.ess == null ? '' : c.ess) + '"></td>' : '') +
-      '<td class="' + cg('sub') + '">' + sub + '</td><td class="' + cg('leave') + '">' + lv + '</td><td>' + late + '</td><td class="' + cg('bonus') + '">' + bo + '</td><td class="fin">' + (f == null ? (isExam(it) && c.raw != null ? '<span class="gr-muted">作文待登</span>' : '') : r1(f)) + '</td></tr>';
+      '<td class="' + cg('sub') + '">' + sub + '</td><td class="' + cg('leave') + '">' + lv + '</td><td>' + late + '</td><td class="' + cg('bonus') + '">' + bo + '</td><td class="fin">' + (f == null ? (isExam(it) && c.raw != null ? '<span class="gr-muted">作文待登</span>' : '') : r1(f)) + tchkBtn(it, c, id) + '</td></tr>';
+  }
+  /* V285（12/8 老師：冷一孝只有一位小老師，登記和檢查同一人）：A卷 老師自己核對——只寫 chk 欄（後台 put 只更新有送的欄位，不動分數） */
+  function tchkBtn(it, c, id) {
+    if (it.type !== 'A卷' || c.raw == null) return '';
+    var t = /^老師@/.test(c.chk || '');
+    return ' <button class="gr-x gr-tchk' + (t ? ' on' : '') + '" data-g="tchk|' + id + '" title="' + (t ? '取消老師核對' : '老師核對過') + '">' + (t ? '✓核' : '核對') + '</button>';
+  }
+  function tchkSet(item, seats, on) {
+    var it = itemById(item); if (!it || !seats.length) return;
+    var v = on ? '老師@' + new Date().toISOString() : '';
+    flush();
+    save('scores', seats.map(function (seat) { return { item: item, cls: it.cls, seat: seat, chk: v }; }), on ? '老師核對 ' + seats.length + ' 人' : '已取消核對').then(function () {
+      seats.forEach(function (seat) { var c = scoreOf(item, seat); if (c) c.chk = v; });
+      if (seats.length === 1) refreshRow(item, seats[0]); else render();
+    }).catch(function () {});
   }
   /* ── gr-24 約補考 ── */
   var WD = '日一二三四五六';
@@ -471,7 +488,7 @@
     var open = '<div class="opn"><b>🍱 開放中午申請</b>' + (opn.length ? opn.map(function (d) { return '<span class="gr-mkd">' + esc(mkDayLbl(d)) + '</span>'; }).join('') : '<span class="gr-muted">沒有開放</span>') +
       '<button class="gr-btn" data-g="mkopen">' + (S.mkset ? '收起' : '設定') + '</button></div>';
     if (S.mkset) open += '<div class="opn set"><span class="gr-muted">點日期開或關（學生在學霸網只看得到開著的中午，當天 12 點後不能再選當天）：</span>' +
-      mkNextDays(10).map(function (d) { var on = D.mkopen.indexOf(d) >= 0; return '<button class="gr-chip' + (on ? ' on' : '') + '" data-g="mkday|' + d + '">' + (on ? '✓ ' : '') + esc(mkDayLbl(d)) + '</button>'; }).join('') +
+      mkNextDays(10).filter(function (d) { return d <= MK_LAST; }).map(function (d) { var on = D.mkopen.indexOf(d) >= 0; return '<button class="gr-chip' + (on ? ' on' : '') + '" data-g="mkday|' + d + '">' + (on ? '✓ ' : '') + esc(mkDayLbl(d)) + '</button>'; }).join('') +
       (opn.length ? '<button class="gr-btn warn" data-g="mkclose">全部關閉</button>' : '') + '</div>';
     var req = rqs.length ? '<div class="rq"><b>📝 學生申請（待確認）</b>' + rqs.map(function (p) {
       return '<span class="gr-mkr"><button class="gr-mkp" data-g="mkgo|' + esc(p.it.cls) + '|' + p.it.id + '">' + esc(p.it.cls) + ' ' + p.m.seat + '號' + (p.name ? ' ' + esc(p.name) : '') + '・' + esc(itemLabel(p.it)) + '・' + esc(mkWhen(p.m)) + '</button>' +
@@ -489,13 +506,14 @@
     return h + req + open + '</div>';
   }
   var MK_PER = ['1', '2', '3', '4', '5', '6', '7', '8', '午休', '放學後'];
+  var MK_LAST = '2026-12-16';   /* V285（12/8 老師）：約補考最晚只到 12/16（三）；學生線上申請後台同樣擋（Code.gs MK_LAST） */
   function mkFormHTML() {
     var q = S.mk, it = itemById(q.item); if (!it) return '';
     var st = roster(it.cls).filter(function (s) { return s.seat === q.seat; })[0];
     return '<div class="gr-hist"><div class="gr-hbox gr-mkbox"><div class="gr-h"><h4>📅 約補考　' + esc(it.cls) + ' ' + q.seat + '號 ' + esc(st ? st.name : '') + '</h4>' +
       '<span class="gr-sp" style="flex:1"></span><button class="gr-btn" data-g="mkx">關閉</button></div>' +
       '<p class="gr-muted" style="margin:0 0 8px">' + esc(itemLabel(it)) + '</p>' +
-      '<div class="gr-row"><label class="k">日期</label><input type="date" id="gr-mkd" value="' + esc(q.date) + '"></div>' +
+      '<div class="gr-row"><label class="k">日期</label><input type="date" id="gr-mkd" max="' + MK_LAST + '" value="' + esc(q.date) + '"><span class="gr-muted">最晚 ' + esc(mkDayLbl(MK_LAST)) + '</span></div>' +
       '<div class="gr-row"><label class="k">時間</label><select id="gr-mkp">' + MK_PER.map(function (p) { return '<option value="' + p + '"' + (q.period === p ? ' selected' : '') + '>' + mkPer(p) + '</option>'; }).join('') + '</select></div>' +
       '<div class="gr-row"><label class="k">備註</label><input type="text" id="gr-mkn" value="' + esc(q.note) + '" placeholder="（可空白）" style="flex:1"></div>' +
       '<div class="gr-row"><button class="gr-btn pri" data-g="mksave">儲存</button>' + (q.id ? '<button class="gr-btn warn" data-g="mkdel|' + q.id + '">取消約定</button>' : '') + '</div>' +
@@ -505,13 +523,14 @@
     var it = itemById(item); if (!it) return;
     var m = mkOf(item, seat), td = today();
     S.mk = m ? { id: m.id, item: item, seat: seat, date: m.date, period: m.period, note: m.note }
-      : { id: '', item: item, seat: seat, date: nextLesson(it.cls, td) || nextSchoolDay(td), period: curPeriod(it.cls) ? String(curPeriod(it.cls)) : '1', note: '' };
+      : { id: '', item: item, seat: seat, date: (function (d) { return d > MK_LAST ? MK_LAST : d; })(nextLesson(it.cls, td) || nextSchoolDay(td)), period: curPeriod(it.cls) ? String(curPeriod(it.cls)) : '1', note: '' };
     render();
   }
   function mkSave() {
     var q = S.mk, it = itemById(q.item); if (!it) return;
     var d = (document.getElementById('gr-mkd') || {}).value, p = (document.getElementById('gr-mkp') || {}).value || '', n = ((document.getElementById('gr-mkn') || {}).value || '').trim();
     if (!d) { alert('請選日期'); return; }
+    if (d > MK_LAST) { alert('約補考最晚只能約到 ' + mkDayLbl(MK_LAST)); return; }   /* V285（12/8 老師） */
     var row = { id: q.id || uid('mk'), cls: it.cls, seat: q.seat, item: q.item, date: d, period: p, note: n, created: new Date().toISOString() };
     save('makeups', [row], '已約補考 ' + mkWhen(row)).then(function () {
       var i = -1; D.makeups.forEach(function (m, j) { if (m.id === row.id) i = j; });
@@ -986,13 +1005,17 @@
      缺交規則同單份考卷畫面：過期限（lateOf > 0）、沒分數、沒繳交日。全班都沒分數（L1～L3 未滿 10 人有分數）＝還沒登分，不算缺交（同 zeroReady）。 */
   /* 12/8 老師：一段前（L1～L3）的成績鎖起來——小老師頁不能再登補交／補考；投影不列缺交，直接寫「未繳交 0 分」（登記頁照樣可改）。
      規則：課次只有 L1～L3 → 鎖；沒標課次的看日期（考試日／期限在一段最後一天以前）；段考、態度不算。同 t/index.html lockedItem。 */
-  var LOCK_TO = '2026-10-16';
-  function lockedItem(it) {
-    if (!it || isExam(it) || it.type === '態度') return false;
-    var L = String(it.lessons || '').split(',').filter(Boolean).map(Number);
-    if (L.length) return L.every(function (n) { return n >= 1 && n <= 3; });
-    var d = it.issued || it.due || ''; return !!d && d <= LOCK_TO;
+  /* V285（12/8 老師）：二段（L4～L6）比照辦理，12/11（五）23:00 鎖。第幾段：有課次看最大課次（≤3 一段、≤6 二段）；沒課次看考試日／期限。
+     同 Code.gs mStage_／mLocked_（gr-28）、t/index.html，三處要一起改。 */
+  var LOCK1_TO = '2026-10-16', LOCK1_AT = Date.UTC(2026, 11, 7, 16, 0, 0), LOCK2_TO = '2026-11-26', LOCK2_AT = Date.UTC(2026, 11, 11, 15, 0, 0);   /* 一段 12/8 起鎖、二段 12/11 23:00 鎖（台灣時間） */
+  function stageOf(it) {
+    if (!it || isExam(it) || it.type === '態度') return 0;
+    var L = lesNums(it);
+    if (L.length) { var mx = Math.max.apply(null, L); return mx <= 3 ? 1 : mx <= 6 ? 2 : 0; }
+    var d = it.issued || it.due || '';
+    return !d ? 0 : d <= LOCK1_TO ? 1 : d <= LOCK2_TO ? 2 : 0;
   }
+  function lockedItem(it) { var g = stageOf(it), t = Date.now(); return (g === 1 && t >= LOCK1_AT) || (g === 2 && t >= LOCK2_AT); }
   function projStat(it, st, td) {
     var o = { miss: [], leave: 0, done: 0, wait: 0, graded: 0, n: st.length };
     st.forEach(function (s) {
@@ -1835,6 +1858,12 @@
       else if (t === 'leaveon') patchScore(q[0], seat, { leave: sd });
       else patchScore(q[0], seat, { leave: '' });
     }
+    else if (t === 'tchk') { var tq = v.split('|'), tc = scoreOf(tq[0], +tq[1]); if (tc) tchkSet(tq[0], [+tq[1]], !/^老師@/.test(tc.chk || '')); }   /* V285 */
+    else if (t === 'tchkall') {
+      var tw = roster(S.cls).filter(function (s) { var c = scoreOf(v, s.seat); return c && c.raw != null && !/^老師@/.test(c.chk || ''); }).map(function (s) { return s.seat; });
+      if (!tw.length) { alert('有分數的都已經老師核對過了。'); return; }
+      if (confirm('把有分數、還沒核對的 ' + tw.length + ' 人記成「老師核對過」？\n（座號 ' + tw.join('、') + '）')) tchkSet(v, tw, true);
+    }
     else if (t === 'b10') {   /* v110：已交的訂正 +10 */
       var who = roster(S.cls).filter(function (s) { var c = scoreOf(v, s.seat); return c && (c.raw != null || c.sub) && (c.bonus || 0) !== 10; });
       if (!itemById(v)) return;
@@ -1973,6 +2002,18 @@
     return save('points', [p], (p.delta > 0 ? '+1 ' : '−1 ') + cls + ' ' + seat + '號').then(function () { return p; }, function (e) {
       D.points = D.points.filter(function (x) { return x.id !== p.id; }); S.undo = S.undo.filter(function (x) { return x !== p.id; }); qpPing(); throw e; });
   }
+  /* V285：上課倒數彈窗用（210_v285-dl2-pop-js.js）——某班二段考卷還沒交的座號（沒分數、沒繳交日；全班都沒分數的不列） */
+  window.V106GR.dl2 = {
+    at: LOCK2_AT,
+    miss: function (cls) {
+      if (!S.loaded || !(S.admin || isDemo())) return null;
+      var st = roster(cls), has = {};
+      D.scores.forEach(function (s) { if (s.raw != null) has[s.item] = (has[s.item] || 0) + 1; });
+      return itemsOf(cls).filter(function (it) { return stageOf(it) === 2 && zeroReady(it, has[it.id] || 0); }).map(function (it) {
+        return { t: itemLabel(it), seats: st.filter(function (s) { var c = scoreOf(it.id, s.seat); return !(c && (c.raw != null || c.sub)); }).map(function (s) { return s.seat; }) };
+      }).filter(function (x) { return x.seats.length; });
+    }
+  };
   window.V106GR.qp = {
     ready: function () { return S.loaded; }, loading: function () { return S.loading; }, err: function () { return S.loadErr; },
     canWrite: function () { return S.admin || isDemo(); },
