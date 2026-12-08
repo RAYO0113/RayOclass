@@ -175,6 +175,7 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 #sheet table{border-collapse:collapse;width:100%;margin:.3em 0}
 #sheet th,#sheet td{border:1px solid var(--rk-line);padding:.3em .55em;vertical-align:top;text-align:left}
 #sheet th{background:color-mix(in srgb,var(--c) 10%,rgba(var(--rk-paper),.9));color:var(--c);white-space:nowrap}
+#sheet .hvp{display:inline-block;font-size:var(--rk-t-xs);color:var(--rk-hb);border:1px solid var(--rk-hb);border-radius:var(--rk-r-s);padding:0 .5em;margin:.1em 0 .2em} #sheet .hvh{margin:.7em 0 .1em;font-size:.95em;color:var(--c)} #sheet td[rowspan]{vertical-align:middle} #sheet .rk-blank{cursor:pointer;white-space:nowrap} #sheet td.nw1{white-space:nowrap} #sheet .hvt{overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y} #sheet .hvt table{width:100%;min-width:22em} @media (max-width:600px){#sheet .hvt{font-size:.72em}}
 #sheet tr.hl td{background:color-mix(in srgb,var(--rk-zhu) 9%,transparent)} #sheet tr.hl td:first-child{box-shadow:inset 4px 0 0 var(--rk-zhu)}
 /* 12/8 直式注音（老師：「注音符號的第幾聲都會跑掉」）：符號由上往下直排、不旋轉；二三四聲放在最後一個符號右邊，輕聲放在最上面。
    旁批的「字音」（zyRuby 產生）和補充頁課檔裡的 .tp-ruby 共用這一套；聲調字已收進源流明體子集，跟著 A＋／A－、夜間模式走 */
@@ -522,9 +523,22 @@ function rows(html) { /* 補充框表格 → 列（處理 rowspan） */
     out.push(r); });
   return { out, t: t.content };
 }
+/* 12/8：type 'hv2'＝執行時讀課檔 handoutV2 的幾節（補充講義的表），不另抄。設定檔寫 { type:'hv2', name:'標題', page:'P.81', titles:['一、形近字', …] }。
+   講義的空格（jy-cir 圈號＋jy-blank）改成畫卷的講義空格 .rk-blank（圈號照講義、data-p＝頁碼，點了才出現）；
+   表格中空白的格子＝講義上合併的格（左邊各格也是空白才算），改回 rowspan */
+const hv2Of = x => {
+  const secs = x.titles.map(t => { const s = (L.handoutV2 || []).find(h => h.title === t); if (!s) throw new Error('課檔 handoutV2 沒有這一節：' + t); return s; });
+  const bl = h => h.replace(/<span class="jy-cir">([^<]*)<\/span><span class="jy-blank"[^>]*><span class="jy-blank-ph">[^<]*<\/span><span class="jy-blank-ans">([^<]*)<\/span><\/span>/g,
+    (_, n, a) => `<span class="rk-blank" data-n="${n}" data-p="${x.page}">${a}</span>`);
+  const tbl = rs => { const [hd, ...R] = rs, cont = R.map(r => { let c = true; return r.map(v => (c = c && v === '')); });
+    return `<div class="hvt"><table><tr>${hd.map(h => `<th>${h}</th>`).join('')}</tr>${R.map((r, i) => `<tr>${r.map((v, j) => { if (i && cont[i][j]) return '';
+      let n = 1; while (i + n < R.length && cont[i + n][j]) n++; return `<td${n > 1 ? ` rowspan="${n}"` : ''}${strip(v).length <= 6 ? ' class="nw1"' : ''}>${bl(v)}</td>`; }).join('')}</tr>`).join('')}</table></div>`; };   /* 手機上表比紙寬：包一層可左右滑 */
+  const body = `<div class="hvp">補充講義 ${x.page}</div>` + secs.map(s => `<h4 class="hvh">${s.title}</h4>` + s.blocks.map(b => b[0] === 'table' ? tbl(b[2]) : '').join('')).join('');
+  return { head: x.name, body };
+};
 function openExt(id) {
   /* 12/8：type 'page'＝設定檔自己帶的補充頁 { type:'page', name:'標題', body:'HTML' }（PPT 有、課檔沒有、太長放不進直書旁批的補充） */
-  const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : null;
+  const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : null;
   $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name : '補充：' + (sp ? sp.head : x.box);
   $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet').classList.add('on');
   if (sp) B.innerHTML = `<div class="sup">${sp.body.replace(/(<img[^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1../')}</div>`;   /* 課檔的補充頁（11/25）：圖的路徑是網站根目錄起算，這裡在 hj/ 底下要加 ../ */
@@ -579,7 +593,8 @@ let anz = 1.15; try { const v = parseFloat(localStorage.getItem('hj_anz')); if (
 const setAnz = z => { anz = Math.max(.8, Math.min(1.8, Math.round(z * 100) / 100)); document.documentElement.style.setProperty('--anz', MIR ? 1 : anz); try { localStorage.setItem('hj_anz', anz); } catch (e) {} relayout(); };
 $('#bSm').onclick = () => setAnz(anz - .1); $('#bLg').onclick = () => setAnz(anz + .1);
 $('#bFull').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); else document.exitFullscreen && document.exitFullscreen(); };
-$('#shX').onclick = closeSheet; $('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+$('#shX').onclick = closeSheet; $('#sheet').onclick = e => { if (MIR) return; if (e.target.id === 'sheet') return closeSheet();
+  const hb = e.target.closest('.rk-blank'); if (hb) { if (hb.classList.contains('on')) hb.classList.remove('on', 'tip'); else showBlank(hb); } };   /* 12/8：補充頁裡的講義空格（hv2）也能點開 */
 const flip = (k, t) => { (st.ov[k] = st.ov[k] || {})[t] = !layerOn(k, t); };
 view.addEventListener('click', e => {
   if (MIR) return;
