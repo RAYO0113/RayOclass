@@ -23,3 +23,6 @@
 #v106-gr table.gr-all td.l { color:#2e5a7a; font-weight:700; }
 #v106-gr table.gr-all td.k { color:#b03a2e; font-weight:700; }
 #v106-gr table.gr-all tr.bad td.seat { color:#b03a2e; }
+/* 12/8 一段前鎖住的考卷：未繳交 0 分（同缺交的紅） */
+#v106-gr .gr-wc.zero { border-color:#b03a2e; border-left-color:#b03a2e; background:rgba(176,58,46,.07); }
+#v106-gr .gr-wc.zero .v, #v106-gr .gr-wc.zero .s { color:#b03a2e; }

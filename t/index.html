@@ -310,6 +310,14 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
   /* 10/20：老師從日曆建的註釋小考，期限＝下一節國文課，考試日要看 issued（日曆那天） */
   function exDay(it) { return (TEST[it.type] && it.issued) || it.due || ''; }
   function leaveDay(it) { var td = S.d.today, x = exDay(it); return x && x <= td ? x : td; }   /* 請假那天預設＝考試日／期限 */
+  /* 12/8 老師：一段前（L1～L3）的成績鎖起來，不開放補交、補考。課次只有 L1～L3 → 鎖；沒標課次看日期（一段最後一天以前）。同成績系統 lockedItem */
+  var LOCK_TO = '2026-10-16';
+  function lockedItem(it) {
+    if (!it || /^[一二三]段$/.test(it.type) || it.type === '態度') return false;
+    var L = String(it.lessons || '').split(',').filter(Boolean).map(Number);
+    if (L.length) return L.every(function (n) { return n >= 1 && n <= 3; });
+    var d = it.issued || it.due || ''; return !!d && d <= LOCK_TO;
+  }
   function total(o) { return o && o.raw !== '' && o.raw !== '✓' ? +o.raw + (+o.bonus || 0) : ''; }
 
   function homeHTML() {
@@ -319,6 +327,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     if (!its.length) h += '<p class="mut">還沒有' + (S.mode === 'reg' ? '，按下面「＋ 新增」建一份。' : '人新增。') + '</p>';
     its.forEach(function (it) {
       var s = stat(it), dueP = it.due && it.due < S.d.today;
+      if (lockedItem(it)) { h += '<button class="it" data-a="item|' + esc(it.id) + '" style="opacity:.6"><span class="t">🔒 ' + esc(itemName(it)) + '</span><small>一段前的成績已鎖住，不能再登記</small></button>'; return; }   /* 12/8 */
       h += '<button class="it" data-a="item|' + esc(it.id) + '"><span class="t">' + esc(itemName(it)) + '</span>' +
         '<small>' + (exDay(it) ? (TEST[it.type] ? '考試 ' : '期限 ') + md(exDay(it)) + '　' : '') + '已交 ' + s.got + '/' + s.n +
         (s.miss.length ? '　<span class="' + (dueP ? 'miss' : '') + '">未交 ' + s.miss.length + '</span>' : '　<span class="okc">全交</span>') +
@@ -351,6 +360,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     var s = stat(it), o = opt(it), h = '<button class="btn" data-a="home">← 回列表</button>' +
       '<h2 style="margin-top:10px"><span class="tag">' + esc(TYPE_NAME[it.type] || it.type) + '</span>' + esc(itemName(it)) + '</h2>' +
       '<p class="mut">' + (exDay(it) ? (TEST[it.type] ? '考試 ' : '期限 ') + md(exDay(it)) + (it.late ? '' : '（不算遲交）') : '沒有期限') + '　已交 ' + s.got + '/' + s.n + '</p>';
+    if (lockedItem(it)) return h + '<div class="missbox"><b>🔒 一段前的成績已經鎖住</b><br>不能再登記分數、補交或補考。有問題請直接找老師。</div>';   /* 12/8 老師 */
     h += s.miss.length ? '<div class="missbox">' + missIn(s) + '</div>'
       : '<div class="missbox" style="background:var(--okbg)"><span class="okc">全部都交了 ✓</span></div>';
     if (S.mode === 'chk') return h + chkHTML(it);
@@ -734,6 +744,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
       readNew(); var f = S.newF, q = f.type === '註釋小考';
       if (q && !f.les) { toast('請選第幾課', true); return; }
       if (q && !f.q1) { toast('請填第一題考什麼', true); return; }
+      if (lockedItem({ type: f.type, lessons: f.les ? String(f.les) : '', issued: f.date })) { toast('一段前（L1～L3）的成績已經鎖住，不能再新增', true); return; }   /* 12/8 */
       var title = q ? '' : (f.title || (f.les ? 'L' + f.les + ' ' : '') + TYPE_NAME[f.type]);
       var send = function (force) {
         api({ action: 'tNew', cls: S.cls, type: f.type, lessons: f.les, q1: f.q1, title: title, date: f.date, force: force ? 1 : 0 }).then(function (r) {

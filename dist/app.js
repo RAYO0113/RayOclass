@@ -6639,6 +6639,15 @@ try {
   /* V259（老師 11/16「還沒點下去就知道哪張缺交幾個人」）：投影預設＝考卷卡片牆（每張寫缺幾人，缺最多排前面，點了才看座號格）；
      另有「全班總覽」（座號 × 考卷）。只有座號、人數、✓／缺／假，不顯示分數、姓名、身份別。
      缺交規則同單份考卷畫面：過期限（lateOf > 0）、沒分數、沒繳交日。全班都沒分數（L1～L3 未滿 10 人有分數）＝還沒登分，不算缺交（同 zeroReady）。 */
+  /* 12/8 老師：一段前（L1～L3）的成績鎖起來——小老師頁不能再登補交／補考；投影不列缺交，直接寫「未繳交 0 分」（登記頁照樣可改）。
+     規則：課次只有 L1～L3 → 鎖；沒標課次的看日期（考試日／期限在一段最後一天以前）；段考、態度不算。同 t/index.html lockedItem。 */
+  var LOCK_TO = '2026-10-16';
+  function lockedItem(it) {
+    if (!it || isExam(it) || it.type === '態度') return false;
+    var L = String(it.lessons || '').split(',').filter(Boolean).map(Number);
+    if (L.length) return L.every(function (n) { return n >= 1 && n <= 3; });
+    var d = it.issued || it.due || ''; return !!d && d <= LOCK_TO;
+  }
   function projStat(it, st, td) {
     var o = { miss: [], leave: 0, done: 0, wait: 0, graded: 0, n: st.length };
     st.forEach(function (s) {
@@ -6646,6 +6655,12 @@ try {
       if (c && c.raw != null) o.graded++;
       if (has) o.done++; else if (L) o.miss.push(s.seat); else if (c && c.leave) o.leave++; else o.wait++;
     });
+    if (lockedItem(it)) {   /* 12/8：一段前鎖住——沒分數也沒交的（含請假沒補）一律未繳交 0 分 */
+      o.lock = 1; o.zero = st.filter(function (s) { var c = scoreOf(it.id, s.seat); return !(c && (c.raw != null || c.sub)); }).map(function (s) { return s.seat; });
+      o.miss = []; o.leave = 0; o.wait = 0; o.due = true; o.ready = zeroReady(it, o.graded);
+      o.st = !o.ready ? 'nog' : o.zero.length ? 'zero' : 'ok';
+      return o;
+    }
     o.due = !!(it.late && it.due && it.due < td);   /* 已過期限 */
     o.ready = zeroReady(it, o.graded);              /* 已經登過分 */
     o.st = !o.due ? 'open' : !o.ready ? 'nog' : o.miss.length ? 'miss' : 'ok';
@@ -6654,7 +6669,7 @@ try {
   function projWallHTML(its, st, td) {
     var rows = its.filter(function (it) { return it.type !== '態度'; }).map(function (it, i) { return { it: it, s: projStat(it, st, td), i: i }; });
     if (!rows.length) return '<p class="gr-muted">這班還沒有考卷。</p>';
-    var rank = { miss: 0, nog: 1, open: 2, ok: 3 };
+    var rank = { miss: 0, nog: 1, open: 2, zero: 3, ok: 4 };
     rows.sort(function (a, b) { return rank[a.s.st] - rank[b.s.st] || b.s.miss.length - a.s.miss.length || a.i - b.i; });
     var tot = rows.filter(function (r) { return r.s.st === 'miss'; });
     var h = '<p class="gr-wsum">' + (tot.length ? '<span class="late">有 ' + tot.length + ' 張考卷還有人沒交</span>' : '<span class="pos">過期限的考卷都交齊了</span>') + '<span class="gr-muted">　點卡片看是哪幾號</span></p><div class="gr-wall">';
@@ -6662,25 +6677,27 @@ try {
       var it = r.it, s = r.s, big, sub;
       if (s.st === 'miss') { big = '缺 ' + s.miss.length + ' 人'; sub = s.miss.slice(0, 12).join('、') + (s.miss.length > 12 ? '…' : '') + ' 號'; }
       else if (s.st === 'ok') { big = '全到'; sub = s.leave ? '請假待補 ' + s.leave + ' 人' : ''; }
+      else if (s.st === 'zero') { big = '0 分 ' + s.zero.length + ' 人'; sub = '未繳交：' + s.zero.slice(0, 12).join('、') + (s.zero.length > 12 ? '…' : '') + ' 號'; }   /* 12/8 一段前鎖住 */
       else if (s.st === 'nog') { big = '還沒登分'; sub = '已過期限'; }
       else { big = '已交 ' + s.done + '／' + s.n; sub = it.due ? '還沒到期限' : '沒有期限'; }
       if (s.st === 'miss' && s.leave) sub += '　請假待補 ' + s.leave + ' 人';
-      h += '<button type="button" class="gr-wc ' + s.st + '" data-g="pi|' + esc(it.id) + '"><span class="t">' + esc(itemLabel(it)) + '</span>' +
+      h += '<button type="button" class="gr-wc ' + s.st + '" data-g="pi|' + esc(it.id) + '"><span class="t">' + (s.lock ? '🔒 ' : '') + esc(itemLabel(it)) + '</span>' +
         '<span class="d">' + (it.due ? '期限 ' + md(it.due) : '') + '</span><span class="v">' + big + '</span><span class="s">' + sub + '</span></button>';
     });
     return h + '</div>';
   }
   function projAllHTML(its, st, td) {
     var cols = its.filter(function (it) { return it.type !== '態度'; }).map(function (it) { return { it: it, s: projStat(it, st, td) }; })
-      .filter(function (c) { return c.s.st === 'miss' || c.s.st === 'ok'; })
+      .filter(function (c) { return c.s.st === 'miss' || c.s.st === 'ok' || c.s.st === 'zero'; })
       .sort(function (a, b) { return a.it.due < b.it.due ? -1 : a.it.due > b.it.due ? 1 : 0; });
     if (!cols.length) return '<p class="gr-muted">還沒有「過了期限、已經登分」的考卷。</p>';
-    var h = '<p class="gr-wsum"><span class="gr-muted">只列過了期限、已經登分的考卷。紅＝缺交，藍＝請假待補。</span></p><div class="gr-allw"><table class="gr-t gr-all"><thead><tr><th>座號</th>' +
+    var h = '<p class="gr-wsum"><span class="gr-muted">只列過了期限、已經登分的考卷。紅＝缺交（一段前的考卷寫 0＝未繳交 0 分），藍＝請假待補。</span></p><div class="gr-allw"><table class="gr-t gr-all"><thead><tr><th>座號</th>' +
       cols.map(function (c) { return '<th><span>' + esc(itemLabel(c.it)) + '</span><small>' + md(c.it.due) + '</small></th>'; }).join('') + '<th>缺</th></tr></thead><tbody>';
     st.forEach(function (s) {
       var k = 0, tds = cols.map(function (c) {
         var sc = scoreOf(c.it.id, s.seat), has = sc && (sc.raw != null || sc.sub);
         if (has) return '<td class="y">✓</td>';
+        if (c.s.lock) { k++; return '<td class="x">0</td>'; }   /* 12/8 一段前鎖住：未繳交 0 分 */
         if (lateOf(c.it, sc, td)) { k++; return '<td class="x">缺</td>'; }
         return sc && sc.leave ? '<td class="l">假</td>' : '<td></td>';
       }).join('');
@@ -6768,10 +6785,11 @@ try {
         esc(itemLabel(it)) + (it.due ? '（期限 ' + md(it.due) + '）' : '') + '</option>'; }).join('') + '</select></div>';
       var it = itemById(S.projItem);
       if (!it) return h + '<p class="gr-muted">這班還沒有考卷。</p></div></div>';
-      var miss = [], cards = '';
+      var miss = [], cards = '', lk = lockedItem(it) && zeroReady(it, st.filter(function (s) { var c = scoreOf(it.id, s.seat); return c && c.raw != null; }).length);
       st.forEach(function (s) {
         var c = scoreOf(it.id, s.seat), L = lateOf(it, c, td), f = finalOf(it, c, td), has = c && (c.raw != null || c.sub);
-        if (!has) {
+        if (!has && lk) { miss.push(s.seat); cards += '<div class="gr-card miss"><b>' + s.seat + '</b><div class="v">0 分</div><div class="s"><span class="late">未繳交</span></div></div>'; }   /* 12/8 一段前鎖住 */
+        else if (!has) {
           if (L) miss.push(s.seat);
           cards += '<div class="gr-card' + (L ? ' miss' : '') + '"><b>' + s.seat + '</b><div class="v">' + (L ? '未交' : (leaveOf(c).k === '考' ? '未補考' : '—')) + '</div><div class="s">' + (L ? '<span class="late">逾期' + L + '天' + penTxt(L) + '</span>' : (c && c.leave ? (leaveOf(c).k === '考' ? '考試請假' : '請假') : '')) + '</div></div>';
         } else {
@@ -6780,7 +6798,8 @@ try {
         }
       });
       h += '<p style="font-size:17px;margin:4px 0 10px">' + (it.due ? '期限 <b>' + md(it.due) + '</b>　' : '') +
-        (miss.length ? '<span class="late">未交（已逾期）：' + miss.join('、') + '</span>' : '<span class="pos">沒有逾期未交</span>') + '</p>';
+        (lk ? (miss.length ? '<span class="late">🔒 未繳交 0 分：' + miss.join('、') + '</span>' : '<span class="pos">🔒 全部都有成績</span>')
+          : miss.length ? '<span class="late">未交（已逾期）：' + miss.join('、') + '</span>' : '<span class="pos">沒有逾期未交</span>') + '</p>';
       return h + '<div class="gr-cards">' + cards + '</div></div></div>';
     }
     h += '<button class="gr-btn" data-g="revall">' + (S.revealAll ? '全部遮起來' : '全部顯示') + '</button><span class="gr-muted">點格子才顯示</span></div>';
@@ -14671,7 +14690,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V283';
+  window.APP_VERSION = 'V284';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();

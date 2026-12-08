@@ -8313,6 +8313,9 @@ iframe.wk-yf-frame { position: absolute; display: none; border: 0; margin: 0; pa
 #v106-gr table.gr-all td.l { color:#2e5a7a; font-weight:700; }
 #v106-gr table.gr-all td.k { color:#b03a2e; font-weight:700; }
 #v106-gr table.gr-all tr.bad td.seat { color:#b03a2e; }
+/* 12/8 一段前鎖住的考卷：未繳交 0 分（同缺交的紅） */
+#v106-gr .gr-wc.zero { border-color:#b03a2e; border-left-color:#b03a2e; background:rgba(176,58,46,.07); }
+#v106-gr .gr-wc.zero .v, #v106-gr .gr-wc.zero .s { color:#b03a2e; }
 /* ════ src/css/195_v272-proj-dk-css.css ════ */
 /* V272（11/27）投影「段考進退步」：四班互比表＋本班增減長條圖（上綠＝進步、下紅＝退步）＋明細表 */
 #v106-gr .gr-dk .up { color:#2f6b3a; }
