@@ -181,7 +181,32 @@ window.HJ = {
             + '<p><b>猿聲天上哀</b>　北魏 酈道元《水經．江水注》：「巴東三峽巫峽長，猿鳴三聲淚沾裳。」<br>李白〈早發白帝城〉：「朝辭白帝彩雲間，千里江陵一日還。兩岸猿聲啼不住，輕舟已過萬重山。」</p>',
           noteSrc: '老師自製 PPT〈L7 樂府詩選-長干行 RAY〉第四段 slide75、76、78，照錄' }],
     /* 12/8：筆法統整圖（老師 12/8 定）：六段排成時間軸，上方分過去／想像遠方／眼前／未來。出處：課檔修辭、補充講義 L7 文本透視鏡、老師 PPT 問題與討論1（寓情於景） */
-    5: [{ type: 'rhetQuiz', box: '修辭說明：示現', name: '示現', sub: '課文', kinds: ['追述', '預言', '懸想'], from: 'lesson', pick: 12,
+    /* 12/9 老師：「接著做代詞性助詞，要有說明、範例以及挑戰題目 10 題」（12/8 定：拉出來特別講，放第六段「相迎不道遠」之後）。
+       說明照課檔 A卷第 6 題題幹（單向＝一方對他方；互相＝雙方）；例句照補充講義 P.81「一字多音」與 PPT slide99～101；
+       挑戰題：PPT slide95 的 11 題扣掉例句用過的（實不相瞞、相煎何太急、兒童相見）剩 8 題，答案照 slide95 轉圖確認；
+       另加 2 題互相：相看兩不厭（課檔 A卷第 6 題 D）、道不同不相為謀（PPT 自我評量 slide152） */
+    5: [{ type: 'page', name: '代詞性助詞「相」（一）：觀念',
+          body: '<div style="font-size:.62em"><p style="margin:0 0 .4em">「相」讀<b>ㄒㄧㄤ</b>時，先看動作的方向：</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:.6em"><div style="border:1px solid var(--rk-line);border-top:.3em solid var(--rk-pi-nt);border-radius:var(--rk-r-s);background:var(--rk-card);padding:.5em .7em"><div style="font-weight:700;color:var(--rk-pi-nt)">雙向</div><div style="font-size:1.5em;font-weight:700;margin:.1em 0">互相</div><div>雙方彼此對對方做</div><div style="margin-top:.3em;color:var(--rk-mute)">例：守望「相」助</div></div><div style="border:1px solid var(--rk-line);border-top:.3em solid var(--rk-zhu);border-radius:var(--rk-r-s);background:var(--rk-card);padding:.5em .7em"><div style="font-weight:700;color:var(--rk-zhu)">單向（代詞性助詞）</div><div style="font-size:1.5em;font-weight:700;margin:.1em 0">你、我、他</div><div>一方對另一方做</div><div style="margin-top:.3em;color:var(--rk-mute)">例：「相」迎不道遠</div></div></div><p style="margin:.6em 0 .2em"><b>判斷兩步</b></p><p style="margin:0">① 是兩邊都在做，還是只有一邊對另一邊做？<br>② 單向的話，把「相」換成你、我、他，放到動作後面讀讀看，讀得通的就是。</p><p style="margin:.6em 0 0;font-size:.85em;color:var(--rk-mute)">小提醒：讀ㄒㄧㄤˋ的不是這一類：「相」夫教子（輔佐）、長「相」、福「相」（容貌、外形）、人不可貌「相」（察看、判斷）。</p></div>',
+          noteSrc: '課檔 A卷第 6 題題幹（單向＝一方對他方；互相＝雙方）、老師 PPT slide102（讀ㄒㄧㄤˋ）' },
+        { type: 'page', name: '代詞性助詞「相」（二）：例句',
+          body: '<div style="font-size:.62em"><table><tr><th>意思</th><th>例句</th><th>換換看</th></tr><tr><td style="white-space:nowrap;font-weight:700">你</td><td>「相」迎不道遠，直至長風沙</td><td>迎接「你」</td></tr><tr><td style="white-space:nowrap;font-weight:700">你</td><td>實不「相」瞞</td><td>不瞞「你」</td></tr><tr><td style="white-space:nowrap;font-weight:700">我</td><td>本是同根生，「相」煎何太急<br><small>曹植〈七步詩〉</small></td><td>煎熬「我」</td></tr><tr><td style="white-space:nowrap;font-weight:700">我</td><td>兒童「相」見不「相」識，笑問客從何處來<br><small>賀知章〈回鄉偶書〉</small></td><td>看見「我」、不認識「我」</td></tr><tr><td style="white-space:nowrap;font-weight:700">互相</td><td>守望「相」助、兩地「相」思<br>好鳥「相」鳴，嚶嚶成韻<small>（吳均〈與宋元思書〉）</small></td><td>彼此</td></tr></table><p style="margin:.3em 0 0;font-size:.8em;color:var(--rk-mute)">例句出自補充講義 P.81「一字多音」與老師 PPT。</p></div>',
+          noteSrc: '補充講義 P.81 一字多音、老師 PPT slide99～101' },
+        { type: 'pick', name: '代詞性助詞「相」（三）：挑戰 10 題', ask: '這個「相」是指誰？還是互相？', kinds: ['你', '我', '他', '互相'],
+          hint: '再想想：是兩邊互相做，還是一方對另一方？單向就把「相」換成你、我、他讀讀看。',
+          qs: [
+            { t: '有事<em class="hx">相</em>煩，敬請回覆', a: '你', why: '單向：有事麻煩「你」' },
+            { t: '移船<em class="hx">相</em>近邀<em class="hx">相</em>見', a: '他', why: '單向：把船移近「他」，邀「他」見面' },
+            { t: '<em class="hx">相</em>看兩不厭，只有敬亭山（李白〈獨坐敬亭山〉）', a: '互相', why: '雙向：能夠互相對看兩不厭倦的，只有敬亭山' },
+            { t: '拔刀<em class="hx">相</em>助', a: '我', why: '單向：拔刀幫助「我」' },
+            { t: '素不<em class="hx">相</em>識', a: '你', why: '單向：向來不認識「你」' },
+            { t: '以禮<em class="hx">相</em>待', a: '他', why: '單向：以禮對待「他」' },
+            { t: '道不同，不<em class="hx">相</em>為謀（《論語．衛靈公》）', a: '互相', why: '雙向：思想志趣不相同，就無法一起討論或共事' },
+            { t: '刮目<em class="hx">相</em>看', a: '他', why: '單向：擦亮眼睛看「他」' },
+            { t: '反唇<em class="hx">相</em>譏', a: '他', why: '單向：回嘴譏諷「他」' },
+            { t: '以身<em class="hx">相</em>許', a: '他', why: '單向：把自己許給「他」' }],
+          tip: '答案：1.有事相煩，敬請回覆＝你 / 2.移船相近邀相見＝他 / 3.相看兩不厭，只有敬亭山（李白〈獨坐敬亭山〉）＝互相 / 4.拔刀相助＝我 / 5.素不相識＝你 / 6.以禮相待＝他 / 7.道不同，不相為謀（《論語．衛靈公》）＝互相 / 8.刮目相看＝他 / 9.反唇相譏＝他 / 10.以身相許＝他',
+          noteSrc: '單向 8 題的答案照老師 PPT slide95（轉圖確認）；互相 2 題：課檔 A卷第 6 題 (D)、PPT 自我評量 slide152' },
+        { type: 'rhetQuiz', box: '修辭說明：示現', name: '示現', sub: '課文', kinds: ['追述', '預言', '懸想'], from: 'lesson', pick: 12,
           note: '「十六君遠行」四句歷來有兩種說法：黃慶萱《修辭學》以「想像」為準，判為懸想示現；黃麗貞《實用修辭學》以時間為準（過去＝追述、未來＝預言、現在＝懸想），判為追述示現。本課課檔標「示現(懸想)」。',
           noteSrc: '本課課檔各句修辭標的示現類型；兩說依老師自製 PPT〈L7 樂府詩選-長干行 RAY〉第四段（slide70～72）。12/8 老師要從第一段移到第六段' },
         { type: 'page', name: '筆法統整：時間軸',

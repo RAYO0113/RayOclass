@@ -196,7 +196,7 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 .qz .qq small{display:block;font-size:.55em;color:var(--rk-mute);font-weight:400}
 .qz .ks{display:flex;gap:.5em;margin:.5em 0;flex-wrap:wrap} .qz .ks button{flex:1;min-width:5em;border:2px solid var(--c);background:rgba(var(--rk-paper),.9);color:var(--c);border-radius:var(--rk-r);padding:.3em;font-weight:700}
 .qz .ks button.ok{background:var(--rk-ok);border-color:var(--rk-ok);color:var(--rk-seal-ink);animation:bump .45s cubic-bezier(.3,1.6,.5,1)} .qz .ks button.no{background:var(--rk-no);border-color:var(--rk-no);color:var(--rk-seal-ink);animation:shake .35s}
-.qz .fb{min-height:1.6em;color:var(--rk-mute)} .qz .dots{display:flex;gap:.25em;flex-wrap:wrap}
+.qz .fb{min-height:1.6em;color:var(--rk-mute)} .qz .hx{color:var(--rk-zhu);font-style:normal} .qz .pk-ok{color:var(--rk-ink,inherit);margin-right:.6em} .qz .pk-nx{margin-left:auto} .qz .fb:has(.pk-nx){display:flex;align-items:center;flex-wrap:wrap;gap:.3em} .qz .dots{display:flex;gap:.25em;flex-wrap:wrap}
 .qz .dots i{width:.55em;height:.55em;border-radius:50%;background:var(--rk-line)} .qz .dots i.ok{background:var(--rk-ok)} .qz .dots i.no{background:var(--rk-no)} .qz .dots i.cur{outline:2px solid var(--c);outline-offset:2px}
 .tb-ctl{display:flex;gap:.4em;align-items:center;flex-wrap:wrap;color:var(--rk-mute)}
 td.blk{cursor:pointer;color:transparent;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 12%,transparent) 0 .5em,transparent .5em 1em)}
@@ -550,7 +550,7 @@ const hv2Of = x => {
 function openExt(id, arrive) {
   /* 12/8：type 'page'＝設定檔自己帶的補充頁 { type:'page', name:'標題', body:'HTML' }（PPT 有、課檔沒有、太長放不進直書旁批的補充） */
   const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : x.type === 'frame' ? { head: x.name, body: `<p>${x.desc || ''}</p>${MIR ? '<p>（平板上全螢幕播放互動頁）</p>' : `<button class="tool frmGo" data-src="${x.src}">▶ 開啟${x.name}</button>`}` } : null;
-  $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name + (x.sub ? '（' + x.sub + '）' : '') : '補充：' + (sp ? sp.head : x.box);
+  $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name + (x.sub ? '（' + x.sub + '）' : '') : '補充：' + (sp ? sp.head : x.type === 'pick' ? x.name : x.box);
   $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet').classList.add('on');
   if (x.type === 'frame' && !MIR && arrive) openFrame(x.src);
   if (sp) B.innerHTML = `<div class="sup">${sp.body.replace(/(<img[^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1../')}</div>`;   /* 課檔的補充頁（11/25）：圖的路徑是網站根目錄起算，這裡在 hj/ 底下要加 ../ */
@@ -573,6 +573,20 @@ function openExt(id, arrive) {
     $$('.ks button', B).forEach(b => b.onclick = () => { const q = QS[i]; if (!q || B.dataset.lock) return;
       if (b.textContent === q.a) { b.classList.add('ok'); res[i] = res[i] || 'ok'; $('#qf').textContent = '✔ ' + q.a + x.name; B.dataset.lock = 1; setTimeout(() => { delete B.dataset.lock; i++; $('#qf').textContent = ''; dr(); }, 1100); }
       else { res[i] = 'no'; $('#qf').textContent = '再想想：事情是過去的、未來的，還是此刻想像中的？'; dr(); $$('.ks button', B).find(y => y.textContent === b.textContent).classList.add('no'); } });
+    dr();
+  } else if (x.type === 'pick') {
+    /* 12/9：type 'pick'＝設定檔自己帶的選擇練習（老師：代詞性助詞「相」要有挑戰題）。
+       { type:'pick', name:'標題', body:'題前說明 HTML（可省）', ask:'每題上方的小字', kinds:['你','我',…], qs:[{ t:'題目 HTML', a:'答案', why:'答對後顯示的說明' }], hint:'答錯時的提示' }
+       題序照設定檔（老師上課好對照、不洗牌）；答對顯示 why，按「下一題」才往下（老師可以停下來講） */
+    const QS = x.qs; let i = 0; const res = []; delete B.dataset.lock;   /* 答對後沒按下一題就離開，再回來要能作答 */
+    B.innerHTML = `${x.body ? `<div class="sup">${x.body}</div>` : ''}<div class="qz"><div class="qq" id="qq"></div><div class="ks">${x.kinds.map(k => `<button>${k}</button>`).join('')}</div><div class="fb" id="qf"></div><div class="dots" id="qd"></div></div>`;
+    const dr = () => { const q = QS[i]; $('#qq').innerHTML = q ? `<small>第 ${i + 1}／${QS.length} 題・${x.ask || ''}</small>${q.t}` : `完成！答對 ${res.filter(r => r === 'ok').length}／${QS.length} 題`;
+      $$('.ks button', B).forEach(b => { b.className = ''; b.disabled = !q; }); $('#qf').innerHTML = ''; $('#qd').innerHTML = QS.map((_, k) => `<i class="${res[k] || ''}${k === i ? ' cur' : ''}"></i>`).join(''); };
+    $$('.ks button', B).forEach(b => b.onclick = () => { const q = QS[i]; if (!q || B.dataset.lock) return;
+      if (b.textContent === q.a) { b.classList.add('ok'); res[i] = res[i] || 'ok'; B.dataset.lock = 1; $('#qd').innerHTML = QS.map((_, k) => `<i class="${res[k] || ''}${k === i ? ' cur' : ''}"></i>`).join('');
+        $('#qf').innerHTML = `<span class="pk-ok">✔ ${q.why}</span><button class="tool pk-nx">${i === QS.length - 1 ? '看成績' : '下一題 ▶'}</button>`;
+        $('.pk-nx', B).onclick = () => { delete B.dataset.lock; i++; dr(); }; }
+      else { res[i] = 'no'; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); $('#qf').textContent = x.hint || '再想想。'; $('#qd').innerHTML = QS.map((_, k) => `<i class="${res[k] || ''}${k === i ? ' cur' : ''}"></i>`).join(''); } });
     dr();
   } else if (x.type === 'tableBlank') {
     const R = rows(box(x.box)); let bl = x.blank;
