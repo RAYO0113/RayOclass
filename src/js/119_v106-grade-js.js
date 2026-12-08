@@ -406,9 +406,10 @@
     var late = L ? '<span class="late">' + (c.sub ? '遲' : '逾期') + L + '天' + penTxt(L) + '</span>' : '';
     if (!late && lo.k === '考' && c.raw == null) late = '<span class="late">未補考</span>';   /* v110 */
     /* gr-24（11/19 老師）約補考：沒分數、且考試請假或已過期限 → 📅 約補考；已約 → 顯示日期節次，點了改、✕ 取消 */
+    /* 12/8 老師：約補考只開放大卷（A卷）；其他考卷不出現按鈕，已約的舊約定照樣顯示可取消 */
     var mk = mkOf(it.id, s.seat), rq = mk ? null : mkReqOf(it.id, s.seat);
     if (c.raw == null && rq && rq.st === 'req') lv += '<span class="gr-mk req">📝 申請 ' + esc(mkWhen(rq)) + '<button class="gr-btn pri" data-g="mkok|' + rq.id + '">同意</button><button class="gr-x" data-g="mkno|' + rq.id + '" title="不同意">✕</button></span>';   /* gr-25 */
-    else if (c.raw == null && (mk || lo.k === '考' || (it.due && it.due < td))) lv += mk
+    else if (c.raw == null && (mk || (it.type === 'A卷' && (lo.k === '考' || (it.due && it.due < td))))) lv += mk
       ? '<span class="gr-mk' + (mk.date < td ? ' over' : '') + '"><button class="gr-x" data-g="mk|' + id + '" title="改約定">📅 ' + esc(mkWhen(mk)) + '</button><button class="gr-x" data-g="mkdel|' + mk.id + '" title="取消約定">✕</button></span>'
       : '<button class="gr-btn gr-mkb" data-g="mk|' + id + '">📅 約補考</button>';
     var bo = '<select data-g="bonus|' + id + '">' + [0,1,2,3,4,5,6,7,8,9,10].map(function (n) { return '<option value="' + n + '"' + ((c.bonus || 0) === n ? ' selected' : '') + '>' + (n ? '+' + n : '—') + '</option>'; }).join('') + '</select>';
