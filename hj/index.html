@@ -278,7 +278,8 @@ function lianHtml(p, pi, li) {
   const note = n => { const t = p.notes[n - p.noteStart]; if (!t) throw new Error(`第 ${pi + 1} 段找不到注釋 ${n}`); return { n, w: t[0], d: t[1] }; };
   const plain = chars.map(x => x.c).join('');
   /* 設定檔的字義（zy）：課檔這一句已經用 {g:} 標了同一個字，就不再重複出（11/25：課檔 11/19 補了 24 處字義，和設定檔重疊） */
-  const zy = (ZY[k0] || []).filter(([w]) => !gl.some(g => g.w === w)).map(([w, d]) => ({ kind: '字義', cls: 'zy', w, d }));
+  /* 12/8（老師：課本為主，PPT 說法用「另有一說：」補充）：zy 第三格可寫類別（'補充'、'字音'…），寫了就當紫色補充旁批，標籤用那個類別；不寫＝字義 */
+  const zy = (ZY[k0] || []).filter(([w, , k]) => k || !gl.some(g => g.w === w)).map(([w, d, k]) => ({ kind: k || '字義', cls: k ? 'bu' : 'zy', w, d }));
   zy.forEach(z => { if (!plain.includes(z.w)) console.error(`字義「${z.w}」在 ${k0} 這一句找不到`); });
   /* 11/25 第二版（老師：「句意、字義不能做成不一樣顏色的字，然後我點一下可以開關嗎？修辭也是」）：
      注釋、字義、補充、句意、修辭全部預設收起；課文上用顏色標出它們管的字（字義藍、補充紫、修辭紅、句意綠；注釋照舊赭線＋圈號），
@@ -288,7 +289,7 @@ function lianHtml(p, pi, li) {
   const rng = f => { const ks = chars.map((x, i) => f(x) ? i : -1).filter(i => i >= 0); return ks.length ? { a: ks[0], n: ks[ks.length - 1] - ks[0] + 1 } : null; };
   [...new Set(chars.filter(x => x.n).map(x => x.n))].forEach(n => IT.push({ id: 'nt' + n, kd: 'nt', ...rng(x => x.n === n) }));
   gl.forEach((g, i) => { const r = rng(x => x.g === i); if (r) IT.push({ id: 'g' + i, kd: g.cls, ...r }); });
-  zy.forEach((z, i) => { const a = plain.indexOf(z.w); if (a >= 0) IT.push({ id: 'z' + i, kd: 'zy', a, n: z.w.length }); });
+  zy.forEach((z, i) => { const a = plain.indexOf(z.w); if (a >= 0) IT.push({ id: 'z' + i, kd: z.cls, a, n: z.w.length }); });
   MEANS(line).forEach(([, c], j) => { const a = c ? plain.indexOf(c) : -1; IT.push({ id: 'm' + j, kd: 'yi', a, n: c ? c.length : 0, whole: !c || c === plain || a < 0 }); });
   (line.rhet || []).forEach((r, j) => { const h = r[1], q = rqOf(h, plain), a0 = plain.indexOf(q), m = /<b class='rq-hi'>([^<]*)<\/b>/.exec(h);
     const a = m && a0 >= 0 ? a0 + strip(h.slice(0, m.index)).length : a0, n = m ? m[1].length : q.length;
@@ -507,7 +508,8 @@ function rows(html) { /* 補充框表格 → 列（處理 rowspan） */
   return { out, t: t.content };
 }
 function openExt(id) {
-  const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : null;
+  /* 12/8：type 'page'＝設定檔自己帶的補充頁 { type:'page', name:'標題', body:'HTML' }（PPT 有、課檔沒有、太長放不進直書旁批的補充） */
+  const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : null;
   $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name : '補充：' + (sp ? sp.head : x.box);
   $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet').classList.add('on');
   if (sp) B.innerHTML = `<div class="sup">${sp.body.replace(/(<img[^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1../')}</div>`;   /* 課檔的補充頁（11/25）：圖的路徑是網站根目錄起算，這裡在 hj/ 底下要加 ../ */
