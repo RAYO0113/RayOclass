@@ -144,11 +144,14 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 .card.act{opacity:1;transform:none;filter:none;pointer-events:auto}
 .card small.k{display:block;font-size:var(--rk-t-xs);letter-spacing:.25em;color:var(--rk-mute)}
 .card .q{font-weight:700;font-size:var(--rk-t-l);line-height:1.6}
+/* 12/8 老師：「答案太長」→ 回答翻出來時，題目與選項縮小讓位，回答盡量一個畫面放得下 */
+.card:has(.ans:not(.off)) .q{font-size:calc(var(--rk-t-l) * .78)}.card:has(.ans:not(.off)) .opts{font-size:.85em}
 .card .ans{margin-top:.6em;padding:.35em .9em;font-size:var(--rk-t-l);line-height:1.7;border-left:4px solid var(--rk-yi-bd);background:var(--rk-yi-bg);color:var(--rk-yi);border-radius:0 var(--rk-r) var(--rk-r) 0}
 .card .ans.off{display:none}
 .card .ans:not(.off){animation:rise .55s cubic-bezier(.3,1.4,.5,1)}
 @keyframes rise{from{opacity:0;transform:translateY(.8em) scale(.9)}}
 .card .ans b{margin-right:.5em}
+.card .ans ul{margin:.1em 0;padding-left:1.2em}.card .ans li{margin:.15em 0}.card .ans li b{margin-right:.3em}
 .card.hbc{--c:var(--rk-hb);font-size:var(--rk-t-l)} .card.hbc small.k{font-size:.45em;display:flex;align-items:center;gap:.6em} .card.hbc .rk-hp{letter-spacing:.05em} .card.hbc .hbl{margin-top:.5em}   /* 空格上方要留位置給「✎ 填進講義」提示 */
 .opts{display:grid;gap:.4em;margin-top:.5em}
 .opts button{text-align:left;border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.9);border-radius:var(--rk-r);padding:.1em .7em}
@@ -547,17 +550,18 @@ const hv2Of = x => {
 function openExt(id, arrive) {
   /* 12/8：type 'page'＝設定檔自己帶的補充頁 { type:'page', name:'標題', body:'HTML' }（PPT 有、課檔沒有、太長放不進直書旁批的補充） */
   const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : x.type === 'frame' ? { head: x.name, body: `<p>${x.desc || ''}</p>${MIR ? '<p>（平板上全螢幕播放互動頁）</p>' : `<button class="tool frmGo" data-src="${x.src}">▶ 開啟${x.name}</button>`}` } : null;
-  $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name : '補充：' + (sp ? sp.head : x.box);
+  $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name + (x.sub ? '（' + x.sub + '）' : '') : '補充：' + (sp ? sp.head : x.box);
   $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet').classList.add('on');
   if (x.type === 'frame' && !MIR && arrive) openFrame(x.src);
   if (sp) B.innerHTML = `<div class="sup">${sp.body.replace(/(<img[^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1../')}</div>`;   /* 課檔的補充頁（11/25）：圖的路徑是網站根目錄起算，這裡在 hj/ 底下要加 ../ */
   else if (x.type === 'rhetQuiz') {
     const R = rows(box(x.box)), def = ($('div', R.t) || {}).textContent || '';
-    /* 題目：補充框表裡的例句（類型＝那一列），加上本課標了這種修辭的句子 */
-    const Q = [];
-    R.out.forEach(r => { const kind = x.kinds.find(k => strip(r[0]).includes(k)); if (!kind) return; const t = document.createElement('template'); t.innerHTML = r[2] || '';
+    /* 題目：補充框表裡的例句（類型＝那一列），加上本課標了這種修辭的句子。
+       12/8 老師：第一段先練「學過的句子」，課文版移到第六段 → x.qs＝設定檔自己給的題目 [{ t, a, src }]（只出這些）；x.from:'lesson'＝只出本課句子 */
+    const Q = x.qs ? x.qs.map(q => ({ ...q })) : [];
+    if (!x.qs && x.from !== 'lesson') R.out.forEach(r => { const kind = x.kinds.find(k => strip(r[0]).includes(k)); if (!kind) return; const t = document.createElement('template'); t.innerHTML = r[2] || '';
       $$('li', t.content).forEach(li => Q.push({ t: li.textContent.trim(), a: kind, src: '補充框例句' })); });
-    Object.values(LN).forEach(d => (d.line.rhet || []).forEach(r => { const m = new RegExp(x.name + '\\((.+?)\\)').exec(r[0]); if (m && x.kinds.includes(m[1])) Q.push({ t: rqOf(r[1], d.plain), a: m[1], src: '本課' }); }));
+    if (!x.qs) Object.values(LN).forEach(d => (d.line.rhet || []).forEach(r => { const m = new RegExp(x.name + '\\((.+?)\\)').exec(r[0]); if (m && x.kinds.includes(m[1])) Q.push({ t: rqOf(r[1], d.plain), a: m[1], src: '本課' }); }));
     const seen = new Set(), QS = Q.filter(q => !seen.has(q.t) && seen.add(q.t)).sort(() => Math.random() - .5).slice(0, x.pick || 8);
     B.innerHTML = `<div class="def"><b>定義</b>　${def.replace(/^定義[：:]\s*/, '')}</div>
       <table><tr><th>類型</th><th>說明</th></tr>${R.out.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table>
