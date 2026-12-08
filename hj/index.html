@@ -131,6 +131,8 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 .an.nt{--c:var(--rk-pi-nt)} .an.zy{--c:var(--rk-pi-zy)} .an.mean{--c:var(--rk-pi-yi)} .an.rhet{--c:var(--rk-pi-rh)} .an.bu{--c:var(--rk-pi-bu);font-weight:700}
 .an .tg{border-radius:var(--rk-r-seal);box-shadow:inset 0 0 0 1.5px rgba(var(--rk-paper),.55)}   /* 11/25 老師：印章都轉正（原本各歪幾度） */   /* 注釋、字義、句意、修辭、補充的標籤都是一方小印（老師 11/17），各歪一點點才像手蓋的 */
 .an.nt{--tilt:3deg} .an.zy{--tilt:-2deg} .an.mean{--tilt:2deg} .an.bu{--tilt:-3deg}
+/* 12/8：句意框裡的紫色加強說明（設定檔 my）；顏色同補充旁批，字級同句意，另起一行 */
+.an .my{display:block;margin-top:.45em;color:var(--rk-pi-bu);font-weight:700}
 .an.pop .tg{animation:seal .6s cubic-bezier(.3,1.5,.5,1) .15s both}
 @keyframes seal{from{opacity:0;transform:scale(2.2)}}
 .an.rhet.act{box-shadow:0 0 0 2px var(--rk-pi-rh)}
@@ -318,7 +320,9 @@ function lianHtml(p, pi, li) {
     return `<span class="col">${h}</span>${nH}${gH}`;
   }).join('');
   /* 句意（mean／mean2／mean3）、修辭在整句最左邊 */
-  const mean = MEANS(line).map(([m, c], j) => { const t = IT.find(x => x.id === 'm' + j); return anH(t, 'mean', `${c && !t.whole ? `<span class="q">「${c}」</span>` : ''}${m}`, '句意'); }).join('');
+  /* 12/8：設定檔 my（鍵＝'段-句'，同 zy）＝句意框裡的紫色加強說明，加在這一句「最後一個」句意框尾端；沒設 my 的課完全不變 */
+  const my = (H.my || {})[k0], nm = MEANS(line).length;
+  const mean = MEANS(line).map(([m, c], j) => { const t = IT.find(x => x.id === 'm' + j); return anH(t, 'mean', `${c && !t.whole ? `<span class="q">「${c}」</span>` : ''}${m}${my && j === nm - 1 ? `<span class="my">${my}</span>` : ''}`, '句意'); }).join('');
   const rhet = (line.rhet || []).map((r, j) => { const t = IT.find(x => x.id === 'r' + j), q = rqOf(r[1], plain), sh = (line.rhetShort || [])[j];
     return anH(t, 'rhet', `<b>${r[0]}</b>${q !== plain ? `<span class="q">「${q}」</span>` : ''}${sh ? `<span class="q">${sh}</span>` : ''}`, '修辭'); }).join('');
   return html + mean + rhet;

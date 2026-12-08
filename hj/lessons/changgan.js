@@ -29,19 +29,40 @@ window.HJ = {
      下面標 12/8 的都照 PPT 原文（_claude/暫存/20261116_長干行畫軸/new_ppt_text.txt），出處寫在每筆後面的註解。
      既有的字義放前面、新的接在後面，舊的旁批代號（例 1-0.z0）不變。 */
   zy: {
-    '0-1': [['遶', 'ㄖㄠˋ', '字音']],                 /* 12/8 PPT slide53、56 注音；補充講義 P.81 形近字同 */
+    '0-1': [['遶', 'ㄖㄠˋ', '字音'],                 /* 12/8 PPT slide53、56 注音；補充講義 P.81 形近字同 */
+            ['郎', '女子對丈夫或情人的愛稱，此指兒時的男伴'],   /* 12/8 老師提供的〈長干行〉補充 */
+            ['竹馬', '把竹竿當馬騎的兒童遊戲'],   /* 12/8 老師提供的〈長干行〉補充 */
+            ['青梅', '成語「青梅竹馬」出自這兩句。', '補充']],   /* 12/8 老師提供的〈長干行〉補充 */
     '1-0': [['開', '展露笑顏'], ['為', '成為'],   /* 「為」：老師 11/17 確認清單加的 */
-            ['十四', '第二、三、四段運用「時間軸線」十四、十五、十六，來表達女子心理隨著關係的改變，逐漸增強的堅貞情感。', '補充']],   /* 12/8 PPT slide61 第二段段旨 ◎ */
-    '1-1': [['回', '回頭']],
-    '2-1': [['豈', '哪裡、怎麼']],
+            ['十四', '第二、三、四段運用「時間軸線」十四、十五、十六，來表達女子心理隨著關係的改變，逐漸增強的堅貞情感。', '補充'],   /* 12/8 PPT slide61 第二段段旨 ◎ */
+            ['君', '對丈夫的尊稱']],   /* 12/8 老師提供的〈長干行〉補充 */
+    '1-1': [['回', '回頭'],
+            ['千', '虛數，極言呼喚次數之多。', '補充']],   /* 12/8 老師提供的〈長干行〉補充 */
+    '2-1': [['豈', '哪裡、怎麼'],
+            ['豈上望夫臺', '伏筆：此時越自信不會分離，越反襯後文丈夫遠行、獨守空閨的淒涼。', '補充']],   /* 12/8 老師提供的〈長干行〉補充 */
     '3-0': [['十六君遠行', '由新婦轉化為思婦，對遠行丈夫的叮嚀。', '補充'],   /* 12/8 PPT slide69 */
-            ['瞿', 'ㄑㄩˊ', '字音'], ['灩澦', 'ㄧㄢˋ　ㄩˋ', '字音']],   /* 12/8 PPT slide69、74、75 注音。灩澦堆、猿聲的長補充放不進直書旁批，改放第四段讀完後的補充頁（extras） */
+            ['瞿', 'ㄑㄩˊ', '字音'], ['灩澦', 'ㄧㄢˋ　ㄩˋ', '字音'],
+            ['遠行', '出遠門經商（長干居民多以行船從商為業）。', '補充']],   /* 12/8 PPT slide69、74、75 注音。灩澦堆、猿聲的長補充放不進直書旁批，改放第四段讀完後的補充頁（extras） */
     '3-1': [['觸', '接近']],            /* 第四段 PPT slide77「五月不可觸」：觸，接近，此指接近灩澦堆 */
-    '4-0': [['遲', '另有一說：「徘徊」、「逗留」，意為：門前有丈夫臨別時，徘徊、逗留所留下的足跡。', '補充']],   /* 12/8 PPT slide84；課本注釋⑬：遲，久，此處有「舊」的意思 */
+    '4-0': [['遲', '另有一說：「徘徊」、「逗留」，意為：門前有丈夫臨別時，徘徊、逗留所留下的足跡。', '補充'],
+            ['一一', '兼有空間蔓延與時間累積的意涵，彷彿相思日日堆疊。', '補充']],   /* 12/8 老師提供的〈長干行〉補充；後半出自老師 PPT 問題與討論1 */   /* 12/8 PPT slide84；課本注釋⑬：遲，久，此處有「舊」的意思 */
     '4-1': [['落葉秋風早', '因淒涼孤寂的相思之情，看到蕭瑟秋景，就感覺秋風提早到來。', '補充']],   /* 12/8 PPT slide81 */
-    '4-3': [['坐', '另有一說：作「深」解，張相《詩詞曲語辭匯釋》卷四云：「坐，甚辭，猶深也……坐愁，猶云深愁也。」或作「空、徒然」解。', '補充']],   /* 12/8 PPT slide91「坐」另有二說；課本注釋⑭：坐，因為 */
-    '5-0': [['書', '書信在此兼有「報平安」與「探歸期」兩層涵義。', '補充']],   /* 12/8 PPT slide94 */
+    '4-3': [['坐', '另有一說：作「深」解，張相《詩詞曲語辭匯釋》卷四云：「坐，甚辭，猶深也……坐愁，猶云深愁也。」或作「空、徒然」解。', '補充'],   /* 12/8 PPT slide91「坐」另有二說；課本注釋⑭：坐，因為 */
+            ['此', '指苔深、葉落、蝴蝶雙飛的景象']],   /* 12/8 老師提供的〈長干行〉補充 */
+    '5-0': [['書', '書信在此兼有「報平安」與「探歸期」兩層涵義。', '補充'],
+            ['預', '事先'],   /* 12/8 老師提供的〈長干行〉補充 */
+            ['下', '順流而下：長江由西向東流，從上游的三巴回長干是順流。', '補充']],   /* 12/8 老師提供的〈長干行〉補充 */   /* 12/8 PPT slide94 */
     '5-1': [['道', '另有一說：「認為」。', '補充']]   /* 12/8 PPT slide103 義辨、補充講義 P.81 一詞多義都作「認為」；課本注釋⑱：不道，不論 */
+  },
+
+  /* 句意框裡的紫色加強說明（引擎 12/8 新增）：鍵＝'段-句'，同 zy；加在這一句最後一個句意框尾端，顏色同補充旁批。12/8 老師定。
+     出處：老師提供的〈長干行〉補充（4-1 後一句出自老師 PPT 問題與討論1） */
+  my: {
+    '1-1': '「向暗壁」是躲開丈夫的目光，羞怯到不敢面對。',
+    '2-0': '十四「羞顏未嘗開」→十五「始展眉」：從羞怯轉為歡欣。',
+    '3-1': '全詩情感由喜轉悲的轉折點。',
+    '4-1': '雙關：也暗含捨不得掃去丈夫留下的足跡。這兩句寓情於景，不直接寫愁，離愁已觸目可見。',
+    '5-1': '以七百里遠路相迎，用路遠襯出情深。'
   },
 
   /* 講義空格：每段讀完時出現的「段落透視」卡。{答案} 是空格（點了才揭曉）。句子照講義原文 */
@@ -137,6 +158,10 @@ window.HJ = {
           body: '<p><b>灩澦堆</b>　白帝城下瞿塘峽入口處的江中心，有一塊巨石，名叫灩澦堆。冬季灩澦堆出水長約三十米，寬約二十米，高達四十米，夏季水漲時則幾乎沒入水中，石的周圍水勢險急，激成漩渦，形成多股紊亂的水流。古代船工駕船至此，不知順著哪股水流過去才安全，猶豫不決，因此也作「猶豫堆」。</p>'
             + '<p>從晉代起，舟人流傳著這樣的歌謠：<br>「灩澦大如象，瞿塘不可上。<br>　灩澦大如牛，瞿塘不可留。<br>　灩澦大如馬，瞿塘不可下。<br>　灩澦大如襆，瞿塘不可觸。<br>　灩澦大如龜，瞿塘不可窺。<br>　灩澦大如鱉，瞿塘行舟絕。」</p>'
             + '<p><b>猿聲天上哀</b>　北魏 酈道元《水經．江水注》：「巴東三峽巫峽長，猿鳴三聲淚沾裳。」<br>李白〈早發白帝城〉：「朝辭白帝彩雲間，千里江陵一日還。兩岸猿聲啼不住，輕舟已過萬重山。」</p>',
-          noteSrc: '老師自製 PPT〈L7 樂府詩選-長干行 RAY〉第四段 slide75、76、78，照錄' }]
+          noteSrc: '老師自製 PPT〈L7 樂府詩選-長干行 RAY〉第四段 slide75、76、78，照錄' }],
+    /* 12/8：筆法統整圖（老師 12/8 定）：六段排成時間軸，上方分過去／想像遠方／眼前／未來。出處：課檔修辭、補充講義 L7 文本透視鏡、老師 PPT 問題與討論1（寓情於景） */
+    5: [{ type: 'page', name: '筆法統整：時間軸',
+          body: '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4em;min-width:36em;font-size:.64em"><div style="grid-column:1/4;text-align:center;font-weight:700;padding:.2em 0;color:var(--rk-pi-nt);border-bottom:.2em solid var(--rk-pi-nt)">過去</div><div style="grid-column:4/5;text-align:center;font-weight:700;padding:.2em 0;color:var(--rk-pi-yi);border-bottom:.2em solid var(--rk-pi-yi)">想像遠方</div><div style="grid-column:5/6;text-align:center;font-weight:700;padding:.2em 0;color:var(--rk-pi-zy);border-bottom:.2em solid var(--rk-pi-zy)">眼前</div><div style="grid-column:6/7;text-align:center;font-weight:700;padding:.2em 0;color:var(--rk-pi-rh);border-bottom:.2em solid var(--rk-pi-rh)">未來</div><div style="border:1px solid var(--rk-line);border-top:.3em solid var(--rk-pi-nt);border-radius:var(--rk-r-s);background:var(--rk-card);padding:.4em .35em;text-align:center"><div style="font-weight:700;color:var(--rk-pi-nt)">第一段</div><div style="font-weight:700;margin:.2em 0">覆額（兒時）</div><div>兩小無猜</div><div style="margin-top:.35em;font-weight:700;color:var(--rk-zhu)">追述示現</div></div><div style="border:1px solid var(--rk-line);border-top:.3em solid var(--rk-pi-nt);border-radius:var(--rk-r-s);background:var(--rk-card);padding:.4em .35em;text-align:center"><div style="font-weight:700;color:var(--rk-pi-nt)">第二段</div><div style="font-weight:700;margin:.2em 0">十四（初嫁）</div><div>羞顏未嘗開</div><div style="margin-top:.35em;font-weight:700;color:var(--rk-zhu)">追述示現</div></div><div style="border:1px solid var(--rk-line);border-top:.3em solid var(--rk-pi-nt);border-radius:var(--rk-r-s);background:var(--rk-card);padding:.4em .35em;text-align:center"><div style="font-weight:700;color:var(--rk-pi-nt)">第三段</div><div style="font-weight:700;margin:.2em 0">十五（情深）</div><div>願同塵與灰</div><div style="margin-top:.35em;font-weight:700;color:var(--rk-zhu)">追述示現</div></div><div style="border:1px solid var(--rk-line);border-top:.3em solid var(--rk-pi-yi);border-radius:var(--rk-r-s);background:var(--rk-card);padding:.4em .35em;text-align:center"><div style="font-weight:700;color:var(--rk-pi-yi)">第四段</div><div style="font-weight:700;margin:.2em 0">十六（遠行）</div><div>懸想三峽險途</div><div style="margin-top:.35em;font-weight:700;color:var(--rk-zhu)">懸想示現</div></div><div style="border:1px solid var(--rk-line);border-top:.3em solid var(--rk-pi-zy);border-radius:var(--rk-r-s);background:var(--rk-card);padding:.4em .35em;text-align:center"><div style="font-weight:700;color:var(--rk-pi-zy)">第五段</div><div style="font-weight:700;margin:.2em 0">現在（八月秋）</div><div>苔深、葉落、蝶雙飛</div><div style="margin-top:.35em;font-weight:700;color:var(--rk-zhu)">寓情於景</div></div><div style="border:1px solid var(--rk-line);border-top:.3em solid var(--rk-pi-rh);border-radius:var(--rk-r-s);background:var(--rk-card);padding:.4em .35em;text-align:center"><div style="font-weight:700;color:var(--rk-pi-rh)">第六段</div><div style="font-weight:700;margin:.2em 0">未來（盼歸）</div><div>相迎至長風沙</div><div style="margin-top:.35em;font-weight:700;color:var(--rk-zhu)">預言示現</div></div></div></div><p style="font-size:.75em;color:var(--rk-mute);margin:.6em 0 0">第四段另有一說判為追述示現（見第一段示現說明）。</p>',
+          noteSrc: '課檔修辭、補充講義 L7 文本透視鏡、老師 PPT 問題與討論1（寓情於景）；12/8 老師定' }]
   }
 };
