@@ -26,7 +26,7 @@ h1 small{font-size:.62em;color:var(--rk-mute);letter-spacing:.04em;margin-left:.
 .tool{border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.8);border-radius:var(--rk-r);padding:.18em .7em;white-space:nowrap;font-weight:700}
 .tool.on{background:var(--rk-zhu);border-color:var(--rk-zhu);color:rgb(var(--rk-paper))}
 .seg2{display:inline-flex;border:1.5px solid var(--rk-line);border-radius:var(--rk-r);overflow:hidden}
-.seg2 button{border:0;background:none;padding:.18em .65em;font-weight:700;color:var(--rk-mute)}
+.seg2 button{white-space:nowrap;border:0;background:none;padding:.18em .65em;font-weight:700;color:var(--rk-mute)}
 .seg2 button.on{background:var(--rk-hb);color:rgb(var(--rk-paper))}
 .seg2 button.on.fl{background:var(--rk-zhu)}
 /* 主體：左畫右說明 */
@@ -43,6 +43,7 @@ main{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);min-heigh
 .chip b{color:var(--rk-pi-nt)}
 .chip.fl{border-color:var(--rk-zhu);color:var(--rk-zhu);font-weight:700}
 .hint{position:absolute;right:.5em;bottom:.45em;font-size:.68em;color:var(--rk-mute);background:rgba(var(--rk-paper),.8);border-radius:var(--rk-r-s);padding:0 .45em;pointer-events:none}
+#bApe{position:absolute;left:.5em;bottom:.45em;font-size:.8em}#bApe.on{background:var(--rk-zhu);color:rgb(var(--rk-paper));border-color:var(--rk-zhu)}
 .zoom{position:absolute;right:.5em;top:.5em;display:flex;flex-direction:column;gap:.25em}
 .zoom button{width:2em;height:2em;border-radius:50%;border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.88);font-weight:700;padding:0}
 /* 剖面圖 */
@@ -114,7 +115,8 @@ body.inframe #bClose{display:inline-block}
     <span class="logo">長干行</span>
     <h1>一葉扁舟下三巴<small>長江水路・國文 × 地理</small></h1>
     <span class="sp"></span>
-    <span class="seg2" role="group" aria-label="季節水位"><button id="bDry" class="on">枯水期（冬）</button><button id="bFl" class="fl">五月洪水期</button></span>
+    <span class="seg2" role="group" aria-label="航行方向"><button id="bUp" title="十六君遠行：從長干里逆流而上到三巴">◀ 去程</button><button id="bDn" class="on" title="早晚下三巴：從三巴順流而下回長干里">回程 ▶</button></span>
+    <span class="seg2" role="group" aria-label="季節水位"><button id="bDry" class="on" title="冬季枯水期">枯水期</button><button id="bFl" class="fl" title="五月洪水期">五月洪水</button></span>
     <button class="tool" id="bAll" title="把整條水路縮成一張，看地勢落差">全程</button>
     <button class="tool" id="bMap">路線圖</button>
     <button class="tool" id="bSm" title="字小一點">A−</button><button class="tool" id="bLg" title="字大一點">A＋</button>
@@ -126,6 +128,7 @@ body.inframe #bClose{display:inline-block}
         <canvas id="cv"></canvas>
         <div class="hud"><div class="nm" id="hNm"></div><div class="chips" id="hCh"></div></div>
         <div class="zoom"><button id="zIn" title="放大">＋</button><button id="zOut" title="縮小">−</button></div>
+        <button class="tool" id="bApe" title="播放長臂猿的叫聲（野外錄音）">🔊 聽猿聲</button>
         <div class="hint">手指拖曳可以左右看；點上面的地名牌可以跳站</div>
       </div>
       <div id="prof"><div class="cap">水位剖面（示意，不照比例）・數字是各站實測水位</div><svg id="pf" preserveAspectRatio="none"></svg></div>
@@ -254,6 +257,7 @@ const SRC = [
   '漢口站 2022-08-15 水位 17.22 米：人民網 2022-08-19。',
   '南京站警戒水位 8.70 米、2020 年 7 月水位 10.05 米：揚子晚報、新浪新聞。',
   '各站水位為各站水尺讀數，年份、季節與基面不完全相同，只用來看長江上下游的大致落差。長卷的高低、距離是示意，不照比例。',
+  '猿聲錄音：維基共享資源「Hoolock Gibbon Call.ogg」，Chinmayisk，CC BY-SA 4.0（印度阿薩姆 Hoollongapar 長臂猿保護區的白眉長臂猿；本頁剪取其中 15 秒並調整音量）。三峽的猿今天已經絕跡，白眉長臂猿現今仍分布到中國雲南。',
   '照片（維基共享資源）：' + Object.values(PH).map(p => `「${p.file}」${p.by}，${p.lic}`).join('；') + '。'
 ];
 
@@ -337,6 +341,39 @@ function house(ctx, x, y, w, h, r) {
   ctx.strokeStyle = ca(C.ink, .8); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + 2, ey - rh - 1); ctx.lineTo(x + w - 2, ey - rh - 1); ctx.stroke();   /* 屋脊 */
   ctx.lineWidth = .7; ctx.strokeStyle = ca(C.wall, .35); for (let k = x + 4; k < x + w - 2; k += 4) { ctx.beginPath(); ctx.moveTo(k, ey - rh + 1); ctx.lineTo(k + (k - x - w / 2) * .25, ey); ctx.stroke(); }   /* 瓦壟 */
 }
+/* 12/8 老師：「猴子看不出來」→ 改畫長臂猿：單手吊在枝頭擺盪，長臂、無尾、臉圈淺色；叫的時候仰頭張嘴。畫在動態層 */
+const APES = [[2300, 1.3, 0, 0, 0], [2470, 1.15, 1, 1, 1], [2760, 1.25, 0, 0, 0], [3110, 1.1, 1, 1, 1], [1960, 1.1, 0, 1, 0]];   /* x、大小、左右、毛色（0 黑、1 淡黃）、姿勢（0 吊枝、1 蹲崖石） */
+function gibbon(ctx, ax, ay, s, f, fur, ph, call, sit) {
+  /* 長臂猿的樣子：手臂比身體長很多、沒有尾巴、膝蓋縮到胸前、圓頭、臉圈和身體不同色。
+     hang＝單手吊枝、身體擺盪，另一手往前伸（臂行）；sit＝蹲在崖石上，長臂垂下。叫的時候仰頭張嘴 */
+  const body = fur ? ca(C.sail, 1) : ca(C.ink, .95), face = fur ? ca(C.ink, .85) : ca(C.sand, 1), edge = ca(C.ink, .8);
+  ctx.save(); ctx.translate(ax, ay); ctx.scale(f ? -s : s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const head = (hx, hy, r0) => { ctx.save(); ctx.translate(hx, hy); ctx.rotate(r0 + (call ? -.6 : 0));
+    ctx.fillStyle = body; ctx.beginPath(); ctx.arc(0, 0, 6.4, 0, 7); ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = .7; ctx.stroke();
+    ctx.fillStyle = face; ctx.beginPath(); ctx.ellipse(-2.6, .8, 3.8, 4.4, 0, 0, 7); ctx.fill();   /* 臉圈 */
+    ctx.fillStyle = fur ? ca(C.sand, 1) : ca(C.ink, 1); ctx.beginPath(); ctx.arc(-3.8, -.6, .9, 0, 7); ctx.arc(-1.2, -.6, .9, 0, 7); ctx.fill();
+    if (!fur) { ctx.strokeStyle = ca(C.foam, 1); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-5.2, -2.6); ctx.lineTo(-.2, -2.6); ctx.stroke(); }   /* 白眉 */
+    if (call) { ctx.fillStyle = ca(C.red, .95); ctx.beginPath(); ctx.ellipse(-2.6, 3.2, 1.4, 1.6 + Math.abs(Math.sin(st.t * 9)) * 1.2, 0, 0, 7); ctx.fill(); }
+    ctx.restore(); };
+  if (sit) {
+    const br = Math.sin(st.t * 1.2 + ph) * .04; ctx.rotate(br);
+    ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, -14, 7.5, 11, -.1, 0, 7); ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = .7; ctx.stroke();   /* 蹲坐的身體 */
+    ctx.strokeStyle = body; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-3, -6); ctx.lineTo(-9, -2); ctx.lineTo(-4, 0); ctx.stroke();   /* 縮起的腿 */
+    ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(-3, -20); ctx.quadraticCurveTo(-12, -6, -10, 14); ctx.stroke();   /* 長臂垂到石下 */
+    ctx.beginPath(); ctx.moveTo(3, -20); ctx.quadraticCurveTo(12, -8, 8, 6); ctx.stroke();
+    head(-2, -29, 0);
+  } else {
+    const sw = Math.sin(st.t * 1.4 + ph) * .32; ctx.rotate(sw);
+    ctx.fillStyle = ca(C.ink, .9); ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, 7); ctx.fill();   /* 抓枝的手 */
+    ctx.strokeStyle = body; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-3, 14, 1, 28); ctx.stroke();   /* 吊著的長臂（比身體長） */
+    const reach = Math.sin(st.t * 1.4 + ph + 1.2);
+    ctx.beginPath(); ctx.moveTo(4, 30); ctx.quadraticCurveTo(-8 - reach * 4, 22 - reach * 6, -22 - reach * 6, 12 - reach * 8); ctx.stroke();   /* 另一手往前伸，準備抓下一枝 */
+    ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(5, 39, 6.5, 10.5, .25, 0, 7); ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = .7; ctx.stroke();   /* 身體（沒有尾巴） */
+    ctx.strokeStyle = body; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.moveTo(6, 47); ctx.lineTo(-2, 44); ctx.lineTo(1, 51); ctx.moveTo(9, 47); ctx.lineTo(3, 50); ctx.lineTo(7, 55); ctx.stroke();   /* 膝蓋縮到胸前 */
+    head(-3, 26, .15);
+  }
+  ctx.restore();
+}
 function monkey(ctx, x, y, s, flip) {
   ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); ctx.fillStyle = ca(C.ink, .85); ctx.strokeStyle = ca(C.ink, .85); ctx.lineCap = 'round';
   ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(-6, -18, -4, -30); ctx.stroke();   /* 長臂攀枝 */
@@ -407,7 +444,7 @@ function paintStatic(ctx) {
   [[2300, 1.5], [2470, 1.3, 1], [2760, 1.4], [3110, 1.2, 1], [1960, 1.2]].forEach(([x, s, f]) => { const y = sY(x) - 120;
     ctx.fillStyle = ca(C.clf0, .9); ctx.beginPath(); ctx.ellipse(x + (f ? 34 : -34), y + 4, 26, 9, 0, 0, 7); ctx.fill();   /* 崖石 */
     ctx.strokeStyle = ca(C.ink, .85); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + (f ? 30 : -30), y); ctx.quadraticCurveTo(x + (f ? 10 : -10), y - 20, x + (f ? -22 : 22), y - 26); ctx.stroke();
-    pine(ctx, x + (f ? 28 : -28), y - 2, .8, r); monkey(ctx, x + (f ? -14 : 14), y - 2, s, f); });
+    pine(ctx, x + (f ? 28 : -28), y - 2, .8, r); });   /* 猿本身畫在動態層（gibbon），會擺盪、叫 */
   /* 白帝城：山頂殿宇 */
   const bx = 1290, by = 362; ctx.fillStyle = ca(C.wall); ctx.fillRect(bx - 34, by - 18, 68, 18);
   ctx.fillStyle = ca(C.red, .85); ctx.fillRect(bx - 26, by - 16, 52, 14);
@@ -445,7 +482,7 @@ function paintStatic(ctx) {
 /* ───────── 畫布、鏡頭 ───────── */
 const cv = $('#cv'), cx = cv.getContext('2d'), stage = $('#stage');
 let DPR = 1, VW = 0, VH = 0, TILES = [], TS = 1600, TSC = 1;
-const st = { i: 0, f: 0, fT: 0, boat: ST[0].x, cam: ST[0].x, camT: ST[0].x, zoom: 1, zT: 1, all: false, drag: null, auto: null, tab: 'lit', t: 0, user: 0 };
+const st = { dir: 'down', ape: 0, i: 0, f: 0, fT: 0, boat: ST[0].x, cam: ST[0].x, camT: ST[0].x, zoom: 1, zT: 1, all: false, drag: null, auto: null, tab: 'lit', t: 0, user: 0 };
 const zoneZ = x => x < GZ0 ? 1.12 : x < GZ1 ? 1 : x < PL ? lerp(1, 1.5, (x - GZ1) / (PL - GZ1)) : 1.5;   /* 平原地勢低、景物小：鏡頭自動拉近 */
 function scaleOf() { return st.all ? Math.min(VW / W, VH / 560) : VH / 700 * st.zoom * zoneZ(st.cam); }
 function camY() { return st.all ? 540 : sY(st.cam, st.f) - .16 * VH / scaleOf(); }   /* 江面放在畫面約三分之二高 */
@@ -504,7 +541,7 @@ function drawReefs(ctx) { REEFS.forEach(([x, s]) => { const top = sY(x, st.f), d
   for (let k = 0; k < 5; k++) { const a = (st.t * 2.4 + k * .2 + x) % 1; ctx.fillStyle = ca(C.foam, .6 * (1 - a)); ctx.beginPath(); ctx.arc(x - s * 2 - a * 20, top - 1, 1.5 + a * 2.5, 0, 7); ctx.fill(); } }); }
 function drawBoat(ctx) {
   const x = st.boat, y = sY(x, st.f), sl = Math.atan2(sY(x + 20, st.f) - sY(x - 20, st.f), 40), bob = Math.sin(st.t * 2.4) * 2.2 + (x > GZ0 && x < GZ1 ? Math.sin(st.t * 5.3) * 1.5 : 0);
-  ctx.save(); ctx.translate(x, y - 2 + bob); ctx.rotate(sl * .8 + Math.sin(st.t * 1.7) * .02); ctx.scale(1.35, 1.35);
+  ctx.save(); ctx.translate(x, y - 2 + bob); ctx.rotate(sl * .8 + Math.sin(st.t * 1.7) * .02); const up = st.dir === 'up'; ctx.scale(up ? -1.35 : 1.35, 1.35);   /* 去程船頭朝上游（左） */
   /* 船身 */
   ctx.fillStyle = ca(C.wood); ctx.beginPath(); ctx.moveTo(-44, -10); ctx.quadraticCurveTo(-40, 6, -20, 8); ctx.lineTo(26, 8); ctx.quadraticCurveTo(44, 4, 50, -12); ctx.lineTo(40, -6); ctx.lineTo(-38, -6); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = ca(C.ink, .8); ctx.lineWidth = 1.2; ctx.stroke(); ctx.strokeStyle = ca(C.sun, .6); ctx.beginPath(); ctx.moveTo(-38, -2); ctx.lineTo(40, -2); ctx.stroke();
@@ -521,8 +558,21 @@ function drawBoat(ctx) {
   /* 船尾舵 */
   ctx.fillStyle = ca(C.wood, .9); ctx.fillRect(-48, -8, 6, 14);
   ctx.restore();
-  /* 尾浪 */
-  ctx.strokeStyle = ca(C.foam, .55); ctx.lineWidth = 1.5; for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(x - 66 - k * 14, y + 2 + k); ctx.quadraticCurveTo(x - 58 - k * 12, y - 2, x - 48, y + 3); ctx.stroke(); }
+  /* 尾浪（在船尾那一側） */
+  const sg = up ? -1 : 1; ctx.strokeStyle = ca(C.foam, .55); ctx.lineWidth = 1.5; for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(x - sg * (66 + k * 14), y + 2 + k); ctx.quadraticCurveTo(x - sg * (58 + k * 12), y - 2, x - sg * 48, y + 3); ctx.stroke(); }
+  /* 去程在峽裡：縴夫在岸壁縴道上拉船（上水難） */
+  if (up && x > GZ0 - 150 && x < GZ1 + 60) {
+    const mx = x - 14 * 1.35, my = y - 2 + bob - 70 * 1.35, n = 5, walk = Math.abs(st.boat - ST[st.i].x) > 1;
+    const tx = k => x - 190 - k * 30, ty = k => sY(tx(k), st.f) - 46;
+    ctx.strokeStyle = ca(C.wood, .9); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(mx, my); ctx.quadraticCurveTo((mx + tx(0)) / 2, (my + ty(0)) / 2 + 14, tx(0) + 4, ty(0) - 14); ctx.lineTo(tx(n - 1) + 4, ty(n - 1) - 14); ctx.stroke();
+    ctx.fillStyle = ca(C.clf1, .95); ctx.beginPath(); ctx.moveTo(tx(n - 1) - 40, ty(n - 1) + 8); for (let k = n - 1; k >= 0; k--) ctx.lineTo(tx(k), ty(k) + 8); ctx.lineTo(x - 150, ty(0) + 8);
+    ctx.lineTo(x - 150, ty(0) + 15); for (let k = 0; k < n; k++) ctx.lineTo(tx(k), ty(k) + 16); ctx.lineTo(tx(n - 1) - 40, ty(n - 1) + 16); ctx.closePath(); ctx.fill();   /* 崖壁上鑿出的縴道 */
+    ctx.strokeStyle = ca(C.ink, .9); ctx.fillStyle = ca(C.ink, .9); ctx.lineCap = 'round';
+    for (let k = 0; k < n; k++) { const px = tx(k), py = ty(k), g = walk ? Math.sin(st.t * 6 + k * 1.3) * 5 : 0;
+      ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(px + 6, py - 18); ctx.lineTo(px, py - 4); ctx.moveTo(px, py - 4); ctx.lineTo(px - 6 + g, py + 8); ctx.moveTo(px, py - 4); ctx.lineTo(px + 6 - g, py + 8);   /* 身體前傾、雙腳 */
+      ctx.moveTo(px + 4, py - 14); ctx.lineTo(px + 6, py - 8); ctx.stroke();   /* 手拉縴繩 */
+      ctx.beginPath(); ctx.arc(px + 2, py - 21, 3, 0, 7); ctx.fill(); }   /* 頭 */
+  }
 }
 let PLAQ = [];
 function drawLabels(ctx, s) {
@@ -541,7 +591,7 @@ function frame() {
   if (!VW || !VH) { requestAnimationFrame(frame); return; }
   st.t += 1 / 60;
   st.f += (st.fT - st.f) * .06; st.zoom += (st.zT - st.zoom) * .12;
-  const tgt = ST[st.i].x, d = tgt - st.boat; st.boat += clamp(d * .03, -9 * speedAt(st.boat), 9 * speedAt(st.boat)); if (Math.abs(d) < .5) st.boat = tgt;
+  const tgt = ST[st.i].x, d = tgt - st.boat; const vmax = st.dir === 'up' ? 4.2 / speedAt(st.boat) : 9 * speedAt(st.boat); st.boat += clamp(d * .03, -vmax, vmax);   /* 12/8：去程逆流，水越急走越慢 */ if (Math.abs(d) < .5) st.boat = tgt;
   if (!st.drag && performance.now() - st.user > 2500) st.camT = st.boat;
   st.cam += (st.camT - st.cam) * .09;
   const s = scaleOf(), cxw = st.all ? W / 2 : st.cam, cyw = camY();
@@ -560,8 +610,11 @@ function frame() {
   /* 雁（平原） */
   const gx = (4300 + st.t * 30) % 2200 + 4200, gy = 300 + Math.sin(st.t) * 8; cx.strokeStyle = ca(C.ink, .7); cx.lineWidth = 1.6;
   GEESE.forEach(g => { const x = gx - g.dx, y = gy + g.dy, w = Math.sin(st.t * 6 + g.dx) * 3; cx.beginPath(); cx.moveTo(x - 7, y - w); cx.quadraticCurveTo(x - 3, y - 2, x, y); cx.quadraticCurveTo(x + 3, y - 2, x + 7, y - w); cx.stroke(); });
-  /* 猿聲：在巫峽時一圈圈往上 */
-  if (st.i === 2 || st.all) for (let k = 0; k < 3; k++) { const a = (st.t * .5 + k / 3) % 1; cx.strokeStyle = ca(C.ink, .5 * (1 - a)); cx.lineWidth = 2; cx.beginPath(); cx.arc(2484, sY(2470) - 130, 14 + a * 120, -2.4, -.7); cx.stroke(); }
+  /* 長臂猿：吊在枝頭擺盪；在巫峽站或正在播猿聲時仰頭叫，叫聲一圈圈往上（猿聲天上哀） */
+  const calling = st.ape || st.i === 2;
+  APES.forEach(([x, sc, f, fur, sit], k) => { if (x < x0 - 200 || x > x1 + 200) return; const y = sY(x) - 120, ax = sit ? x + (f ? 30 : -30) : x + (f ? -16 : 16), ay = sit ? y - 3 : y - 25, cl = calling && (st.ape || k < 3) && Math.sin(st.t * 1.1 + k * 2.1) > -.4;
+    gibbon(cx, ax, ay, sc, f, fur, k * 1.7, cl, sit);
+    if (cl) for (let j = 0; j < 3; j++) { const a = (st.t * .55 + j / 3 + k * .21) % 1; cx.strokeStyle = ca(C.ink, .45 * (1 - a)); cx.lineWidth = 2; cx.beginPath(); cx.arc(ax + (f ? 6 : -6), ay + 14, 12 + a * 110, -2.5, -.65); cx.stroke(); } });
   drawLabels(cx, s);
   /* 剖面圖上的船 */
   const pb = $('#pfBoat'); if (pb) pb.setAttribute('cx', (st.boat / W * 1000).toFixed(1)), pb.setAttribute('cy', profY(st.boat).toFixed(1));
@@ -619,10 +672,18 @@ function renderPane() {
 function renderHud() {
   const d = ST[st.i];
   $('#hNm').innerHTML = `${d.n}<small>${d.now}</small>`;
-  $('#hCh').innerHTML = `<span class="chip">地勢 <b>${d.step}</b></span><span class="chip">水流 <b>${d.flow}</b></span>${st.fT ? '<span class="chip fl">五月洪水期：水位暴漲</span>' : ''}`;
-  $$('#sts button').forEach((b, i) => b.classList.toggle('on', i === st.i));
-  $('#bPrev').disabled = st.i === 0; $('#bNext').disabled = st.i === ST.length - 1;
+  $('#hCh').innerHTML = `<span class="chip fl">${st.dir === 'up' ? '去程：逆流而上（十六君遠行）' : '回程：順流而下（早晚下三巴）'}</span><span class="chip">地勢 <b>${d.step}</b></span><span class="chip">水流 <b>${d.flow}</b></span>${st.fT ? '<span class="chip fl">五月洪水期：水位暴漲</span>' : ''}`;
+  $$('#sts button').forEach(b => b.classList.toggle('on', +b.dataset.i === st.i));
+  $('#bPrev').disabled = pos() === 0; $('#bNext').disabled = pos() === ST.length - 1;
 }
+/* 12/8 老師：「要可以逆流而上，他是從長干里過去三巴的」→ 去程（十六君遠行）長干里→三巴，回程（早晚下三巴）三巴→長干里。站序跟著方向 */
+const ORD = () => st.dir === 'up' ? ST.map((_, i) => ST.length - 1 - i) : ST.map((_, i) => i);
+const pos = () => ORD().indexOf(st.i);
+const step = k => go(ORD()[clamp(pos() + k, 0, ST.length - 1)]);
+function renderSts() { $('#sts').innerHTML = ORD().map((i, k) => `<button data-i="${i}"><i>${'①②③④⑤⑥'[k]}</i>${ST[i].n}</button>`).join('');
+  $$('#sts button').forEach(b => b.onclick = () => { stopAuto(); go(+b.dataset.i); }); }
+function setDir(up) { stopAuto(); st.dir = up ? 'up' : 'down'; $('#bUp').classList.toggle('on', up); $('#bDn').classList.toggle('on', !up);
+  renderSts(); const i0 = ORD()[0]; st.boat = st.cam = st.camT = ST[i0].x; go(i0); }
 function go(i) { st.i = clamp(i, 0, ST.length - 1); st.user = 0; st.all = false; $('#bAll').classList.remove('on'); renderHud(); renderPane(); }
 
 /* ───────── 浮層 ───────── */
@@ -653,9 +714,17 @@ function drawMap() {
 }
 
 /* ───────── 操作 ───────── */
-$('#sts').innerHTML = ST.map((s, i) => `<button><i>${'①②③④⑤⑥'[i]}</i>${s.n}</button>`).join('');
-$$('#sts button').forEach((b, i) => b.onclick = () => { stopAuto(); go(i); });
-$('#bPrev').onclick = () => { stopAuto(); go(st.i - 1); }; $('#bNext').onclick = () => { stopAuto(); go(st.i + 1); };
+renderSts();
+$('#bPrev').onclick = () => { stopAuto(); step(-1); }; $('#bNext').onclick = () => { stopAuto(); step(1); };
+$('#bUp').onclick = () => { if (st.dir !== 'up') setDir(true); }; $('#bDn').onclick = () => { if (st.dir !== 'down') setDir(false); };
+/* 猿聲：野外錄音（出處見資料來源）；播放時峽裡的猿都仰頭叫 */
+const APE = new Audio('../img/hj/changgan/cj/gibbon.wav'); APE.preload = 'none';
+const apeOff = () => { st.ape = 0; $('#bApe').classList.remove('on'); $('#bApe').textContent = '🔊 聽猿聲'; };
+APE.addEventListener('ended', apeOff);
+$('#bApe').onclick = () => { if (st.ape) { APE.pause(); APE.currentTime = 0; return apeOff(); }
+  st.ape = 1; $('#bApe').classList.add('on'); $('#bApe').textContent = '⏹ 停止'; APE.currentTime = 0; APE.play().catch(apeOff);
+  if (st.boat < GZ0 - 300 || st.boat > GZ1 + 300) { st.camT = 2470; st.user = performance.now() + 9000; } };   /* 不在峽裡：鏡頭先帶到巫峽看猿 */
+$('#bClose').addEventListener('click', () => { if (st.ape) { APE.pause(); apeOff(); } });
 $$('#tabs button').forEach(b => b.onclick = () => { st.tab = b.dataset.t; renderPane(); });
 const setFl = on => { st.fT = on ? 1 : 0; $('#bDry').classList.toggle('on', !on); $('#bFl').classList.toggle('on', on); renderHud(); if (st.tab === 'geo') renderPane(); };
 $('#bDry').onclick = () => setFl(false); $('#bFl').onclick = () => setFl(true);
@@ -669,8 +738,8 @@ let cz = 1; try { cz = parseFloat(localStorage.getItem('cj_cz')) || 1; } catch (
 const setCz = z => { cz = clamp(Math.round(z * 10) / 10, .8, 1.6); document.documentElement.style.setProperty('--cz', cz); try { localStorage.setItem('cj_cz', cz); } catch (e) {} drawProfile(); };
 $('#bSm').onclick = () => setCz(cz - .1); $('#bLg').onclick = () => setCz(cz + .1); setCz(cz);
 function stopAuto() { if (st.auto) { clearInterval(st.auto); st.auto = null; $('#bAuto').textContent = '▶ 自動航行'; $('#bAuto').classList.remove('on'); } }
-$('#bAuto').onclick = () => { if (st.auto) return stopAuto(); if (st.i === ST.length - 1) go(0); $('#bAuto').textContent = '⏸ 停止'; $('#bAuto').classList.add('on');
-  st.auto = setInterval(() => { if (st.i >= ST.length - 1) return stopAuto(); go(st.i + 1); }, 9000); };
+$('#bAuto').onclick = () => { if (st.auto) return stopAuto(); if (pos() === ST.length - 1) go(ORD()[0]); $('#bAuto').textContent = '⏸ 停止'; $('#bAuto').classList.add('on');
+  st.auto = setInterval(() => { if (pos() >= ST.length - 1) return stopAuto(); step(1); }, st.dir === 'up' ? 12000 : 9000); };   /* 上水慢，每站多停一點 */
 /* 拖曳看長卷；點地名牌跳站 */
 stage.addEventListener('pointerdown', e => { if (e.target.closest('.zoom')) return; st.drag = { x: e.clientX, c: st.camT, moved: 0 }; stage.setPointerCapture(e.pointerId); });
 stage.addEventListener('pointermove', e => { if (!st.drag) return; const dx = e.clientX - st.drag.x; st.drag.moved = Math.max(st.drag.moved, Math.abs(dx)); if (st.all) return;
@@ -680,8 +749,8 @@ stage.addEventListener('pointerup', e => { const d = st.drag; st.drag = null; if
   const hit = PLAQ.find(p => wx >= p.x - 10 && wx <= p.x + p.w + 10 && wy >= p.y - 10 && wy <= p.y + p.h + 10); if (hit) { stopAuto(); go(hit.i); } });
 stage.addEventListener('pointercancel', () => { st.drag = null; });
 document.addEventListener('keydown', e => { if ($$('.ov.on').length) { if (e.key === 'Escape') $$('.ov.on').forEach(o => o.classList.remove('on')); return; }
-  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); stopAuto(); go(st.i + 1); }
-  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stopAuto(); go(st.i - 1); }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); stopAuto(); step(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stopAuto(); step(-1); }
   else if (e.key === 'Escape' && document.body.classList.contains('inframe')) $('#bClose').click(); });
 new ResizeObserver(() => resize()).observe(stage);
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { resize(); go(0); requestAnimationFrame(frame); });
