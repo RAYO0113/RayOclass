@@ -14244,9 +14244,31 @@ try {
     for (var i = 0; i < wkIdx; i++) if (wkSlides[i].type === 'textpage') n++;
     return n;
   }
-  /* 12/9（老師：「畫卷不能快速加分 好麻煩」）：畫卷蓋在最上層，⭐ 加分盤被壓在底下 → 開畫卷時把 ⭐ 和小盤搬進畫卷這一層，關掉再搬回 body */
-  function qpMove(to) { ['qp-pad', 'qp-fab'].forEach(function (id) { var el = document.getElementById(id); if (el && el.parentNode !== to) to.appendChild(el); }); }
-  function close() { qpMove(document.body); var b = document.getElementById(BOX); if (b) b.remove(); window.focus();
+  /* 12/9（老師：「畫卷不能快速加分 好麻煩」）：畫卷蓋在最上層，⭐ 加分盤被壓在底下 → 開畫卷時把 ⭐ 和小盤搬進畫卷這一層，關掉再搬回 body
+     老師同天再說「右邊籤頁也要留／班級進度那個」→ 班級進度籤頁（cls-tab）和拉出的面板（cls-panel）一起搬
+     面板裡的「常用工具」（成績、日曆…）開的視窗也會被畫卷蓋住 → 畫卷開著時，body 新加的或剛變成顯示的視窗都搬進畫卷層；關掉畫卷全部搬回 body */
+  var moved = [], mo = null;
+  function qpMove(to) { ['cls-panel', 'cls-tab', 'qp-pad', 'qp-fab'].forEach(function (id) { var el = document.getElementById(id); if (el && el.parentNode !== to) to.appendChild(el); }); }
+  function liftIn(box, el) {
+    if (!el || el.nodeType !== 1 || el === box || el.parentNode !== document.body || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) return;
+    var cs = getComputedStyle(el); if (cs.display === 'none' || (cs.position !== 'fixed' && cs.position !== 'absolute')) return;
+    moved.push(el); box.appendChild(el);
+  }
+  function watch(box) {
+    if (!window.MutationObserver) return;
+    mo = new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        if (m.type === 'childList') m.addedNodes.forEach(function (n) { liftIn(box, n); });
+        else liftIn(box, m.target);
+      });
+    });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  }
+  function unwatch() {
+    if (mo) { mo.disconnect(); mo = null; }
+    moved.forEach(function (el) { if (el.parentNode && el.parentNode.id === BOX) document.body.appendChild(el); }); moved = [];
+  }
+  function close() { unwatch(); qpMove(document.body); var b = document.getElementById(BOX); if (b) b.remove(); window.focus();
     /* V268（老師 11/25「手機講稿有時候沒跟著平板」）：關掉畫卷後原本不會再送位置，手機一直停在畫卷最後一步 → 關掉就補送目前這一頁 */
     try { if (window.V217TN) window.V217TN.send(); } catch (e) {} }
 
@@ -14264,7 +14286,7 @@ try {
     f.src = 'hj/index.html?l=' + key + '&v=' + encodeURIComponent(window.APP_VERSION || '') + (want ? '&go=' + encodeURIComponent(want) : '');   /* 12/9：帶版號，上線後不讀到舊畫卷 */   /* V268：直接開在這一段的看畫，不再先送卷首再跳（手機會閃一下） */
     box.appendChild(f);
     (document.fullscreenElement || document.body).appendChild(box);
-    qpMove(box);
+    qpMove(box); watch(box);
     /* 畫卷第一次回報位置（剛載入＝卷首）時，跳到這一段的看畫 */
     function first(e) {
       if (e.source !== f.contentWindow || !e.data || !e.data.hjStep) return;
