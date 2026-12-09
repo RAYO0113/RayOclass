@@ -162,7 +162,7 @@
     var r = btn.getBoundingClientRect(), f = document.createElement('div');
     f.className = 'qp-fly ' + (d > 0 ? 'p' : 'm'); f.textContent = d > 0 ? '+1' : '−1';
     f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = r.top + 'px';
-    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 900);
+    (fab.parentNode || document.body).appendChild(f); setTimeout(function () { f.remove(); }, 900);   /* 12/9：畫卷開著時 ⭐ 在畫卷層裡，+1 動畫跟著放那裡 */
   }
 
   function onClick(e) {
