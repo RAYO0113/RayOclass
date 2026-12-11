@@ -72,7 +72,7 @@ details.kd .note .t{font-weight:600}
 .empty{color:var(--mut);text-align:center;padding:18px 0}
 /* V268 下一頁、預覽 */
 .wnx{font-size:13px;color:var(--mut);margin-top:2px;cursor:pointer}.wnx:empty{display:none}.wnx b{color:var(--ink,inherit)}
-.yfsc p.cur{background:var(--pri2);border-radius:6px;outline:2px solid var(--pri);outline-offset:2px}.subc{font-weight:700;color:#fff;background:#e8892b;border-radius:8px;padding:4px 10px;margin:0 0 8px;display:inline-block}.pvp{margin:0 0 12px;opacity:.75;border-bottom:3px dashed var(--line);padding-bottom:6px}.pvp>summary{font-weight:700;color:var(--mut);cursor:pointer}.hjsc .it.cur{outline:3px solid #e8892b;outline-offset:2px;border-radius:6px}
+.yfsc p.cur{background:var(--pri2);border-radius:6px;outline:2px solid var(--pri);outline-offset:2px}.subc{font-weight:700;color:#fff;background:#e8892b;border-radius:8px;padding:4px 10px;margin:0 0 8px;display:inline-block}.pvp{margin:0 0 12px;opacity:.75;border-bottom:3px dashed var(--line);padding-bottom:6px}.pvp>summary{font-weight:700;color:var(--mut);cursor:pointer}.hjsc .it.cur{outline:3px solid #e8892b;outline-offset:2px;border-radius:6px}.subq{font-size:1.35em;margin-top:2px}.tpq.cur{background:#ffe2c2;color:#b5480f;font-weight:700;border-radius:4px;padding:0 3px}
 .nxp{margin-top:18px;border-top:3px dashed var(--line);padding-top:8px;opacity:.92}.nxh{font-weight:700;color:var(--pri);margin:4px 0 8px}
 details>summary{list-style:none}
 details>summary::-webkit-details-marker{display:none}
@@ -1071,7 +1071,8 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     if (n.a) h += it('c-a', ['a', '回答'], '<span class="hjans">' + esc(n.a) + '</span>');
     if (n.tr) h += it('c-t', ['t', '語譯'], '<span class="trx">' + esc(n.tr) + '</span>');
     if (n.hb) h += it('c-a', ['w', '講義空格'], n.hb.map(function (x) { return esc(x).replace(/\{([^}]*)\}/g, '<b class="hjans">$1</b>'); }).join('<br>'));
-    if (n.tip) h += it('c-t', ['s', '提醒'], esc(n.tip));
+    /* 12/11 老師（挑戰題要先看到答案）：提醒是「答案：1.… / 2.…」就一題一行，平板換到第幾題就標出那一題（見 hjChip） */
+    if (n.tip) h += it('c-t', ['s', '提醒'], /^答案：\d+\./.test(n.tip) ? '答案：<br>' + n.tip.slice(3).split(' / ').map(function (x) { var q = /^(\d+)\./.exec(x); return '<span class="tpq"' + (q ? ' data-q="' + q[1] + '"' : '') + '>' + esc(x) + '</span>'; }).join('<br>') : esc(n.tip));
     if (n.note) h += it('c-t', ['s', '說明'], esc(n.note));
     if (n.say) h += '<div class="card note"><div class="say">' + esc(n.say).replace(/\n/g, '<br>') + '</div></div>';
     var src = [n.by ? (n.by === 'Claude' ? 'Claude 草擬' : n.by) : '', n.src || ''].filter(Boolean).join('｜');
@@ -1172,6 +1173,8 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     var c = document.createElement('div'); c.id = 'subc'; c.className = 'subc';
     c.textContent = '▶ 平板點開：' + sub.split('+').map(subName).join('、');
     m.insertBefore(c, m.firstChild);
+    var qn = /(?:^|\+)q(\d+)(ok)?$/.exec(sub), qe = qn && m.querySelector('.tpq[data-q="' + qn[1] + '"]');   /* 12/11：挑戰第 N 題 → 這一題的答案直接放大寫在最上面 */
+    if (qe) { qe.classList.add('cur'); var qa = document.createElement('div'); qa.className = 'subq'; qa.textContent = '答案：' + qe.textContent.replace(/^\d+\./, ''); c.appendChild(qa); }
     var key = /ans$/.test(sub) ? '回答' : /^hb/.test(sub) ? '講義空格' : '', ks = m.querySelectorAll('.hjsc .it .k');
     for (var j = 0; key && j < ks.length; j++) if (ks[j].textContent === key) ks[j].parentNode.classList.add('cur');
     scrollTo(0, 0);
