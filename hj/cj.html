@@ -9,7 +9,7 @@
      ・詩句、注釋、語譯：照課檔 data/lessons/30.js（課本）；課本以外的說法標「另有一說」（老師 12/8 規則）
      ・地理數字都有出處（見頁尾「資料來源」）；長卷的高低是示意，不照比例
      ・照片：維基共享資源，CC 授權或公有領域，作者與授權標在照片上；檔案在 img/hj/changgan/cj/
-     ・瞿塘峽一段用 Gemini 畫的淺絳山水當底（img/hj/changgan/cj/qutang_paint.webp，見 QP），12/11 老師要
+     ・12/11 老師要：預設改「船頭視角」（第一人稱往前看），六站各一張 Gemini 畫的淺絳山水（img/hj/changgan/cj/fp/，見 SC）；「全程」鈕仍是程式畫的側面長卷
      ・山水用 canvas 畫：靜態的山、城、村先畫在幾張離屏畫布（每 1600 單位一張），水、船、霧、鳥、猿每格重畫 -->
 <link rel="stylesheet" href="../tokens.css">
 <style>
@@ -253,7 +253,7 @@ const SRC = [
   '三峽全長 193 公里、西起白帝城東至南津關、瞿塘峽約 8 公里與江面寬度、「夔門天下雄」、《水經注》引文：維基百科「長江三峽」「瞿塘峽」條。',
   '巫峽約 45 公里、西陵峽約 66 公里：旅遊與百科資料（攜程、買購網等）綜合。',
   '灩澦堆 1959 年 11 月測得長 40 米、高出水面 26 米，1959 年 12 月 12 日炸除：維基百科「灧澦堆」條。',
-  '瞿塘峽一段的山水畫：以 Google Gemini（Nano Banana 3）生成的示意圖，不是實景。',
+  '船頭視角的六張山水畫與船、長臂猿：以 Google Gemini（Nano Banana 3）生成的示意圖，不是實景。',
   '重慶寸灘站最低水位 158.08 米（1987-03-15）：大紀元 2007-02-26 轉引《重慶晨報》；寸灘 2020 年洪峰 191.41 米：鳳凰網。',
   '宜昌站 2006 年 8 月水位 40.97 米（1877 年有紀錄以來同期最低）：新浪新聞、中國水利網 2006-08。',
   '漢口站 2022-08-15 水位 17.22 米：人民網 2022-08-19。',
@@ -414,11 +414,10 @@ const MTN = (() => {
     for (let x = a + 22; x < b - 22; x += 9) P.push([x, top + Math.sin((x - a) / (b - a) * Math.PI) * -18 + (r() - .5) * 12 + 10]);
     for (let y = top + 40; y < 640; y += 24) P.push([b - (600 - y) * .04 + (r() - .5) * 10, y]); P.push([b, 640]); return P; };
   const CL = { axe: 140, cunGap: 1, cunLen: 200, moss: .8, mist: .85, edge: .7, edgeW: 2.4, ledge: 40, fade: [260, 220], trees: .08 };
-  /* qp：瞿塘峽水墨畫（QP）載入後，這三道程式畫的峭壁就不畫，改用畫 */
-  L.push({ qp: 1, pts: cliff(1395, 1560, 90, 8), base: 660, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 8, ax0: 1395, ax1: 1560 } });
-  L.push({ qp: 1, pts: cliff(1650, 1850, 64, 9), base: 660, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 9, ax0: 1650, ax1: 1850 } });
+  L.push({ pts: cliff(1395, 1560, 90, 8), base: 660, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 8, ax0: 1395, ax1: 1560 } });
+  L.push({ pts: cliff(1650, 1850, 64, 9), base: 660, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 9, ax0: 1650, ax1: 1850 } });
   /* 瞿塘峽其餘峭壁 */
-  L.push({ qp: 1, pts: ridge(1840, 2150, (x, n) => 170 - n * 60 + (x - 1840) * .2, 27, 14, 6), base: 700, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 10, axe: 70, ax0: 1840, ax1: 2150, ledge: 20, trees: .15 } });
+  L.push({ pts: ridge(1840, 2150, (x, n) => 170 - n * 60 + (x - 1840) * .2, 27, 14, 6), base: 700, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 10, axe: 70, ax0: 1840, ax1: 2150, ledge: 20, trees: .15 } });
   /* 巫山十二峰：尖峰層疊 */
   for (let k = 0; k < 12; k++) { const cx = 2170 + k * 72 + (k % 3) * 14, ht = 150 + ((k * 37) % 5) * 24, w = 90 + (k % 4) * 18, sub = noise(140 + k, 3);
     L.push({ pts: ridge(cx - w, cx + w, x => { const t = (x - cx) / w; return 660 - (660 - ht) * Math.pow(Math.max(0, 1 - t * t), 1.1) - sub(x * 3) * 14; }, 40 + k, 4, 5), base: 900, c0: k % 2 ? C.mid0 : C.pine, c1: C.mid1, o: { seed: 41 + k, moss: .55, trees: .14, mist: .95, fade: [70, 230] } }); }
@@ -428,25 +427,6 @@ const MTN = (() => {
   L.push({ pts: ridge(3020, 3830, (x, n) => 250 - n * 120 + Math.abs(Math.sin(x / 70)) * -40 + (x - 3020) * .12, 77, 22, 6), base: 720, c0: C.clf0, c1: C.mid1, o: { seed: 12, axe: 70, ax0: 3020, ax1: 3830, moss: .45, trees: .14, mist: .8 } });
   return L;
 })();
-/* 12/11 老師：瞿塘峽改用 Gemini（Nano Banana 3）畫的淺絳山水（兩岸峭壁如門、江心灩澦堆）。
-   畫只當底：江水（含五月水漲）、船、霧、猿照舊由程式疊在上面。圖上灩澦堆在寬 44.9%、石腳在高 78%，對齊 YY 與 sY(YY)。
-   四邊淡出成紙色（左右 14%、上 12%），接上前後段程式畫的山。 */
-const QP = { img: new Image(), c: null, w: 1200, rx: .449, ry: .78 };   /* ry .78：枯水時整塊石頭露出水面；五月水漲（抬高 74）剛好淹沒 */
-QP.img.onload = () => {
-  const im = QP.img, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-  g.globalCompositeOperation = 'destination-in';
-  const fx = g.createLinearGradient(0, 0, c.width, 0); fx.addColorStop(0, 'rgba(0,0,0,0)'); fx.addColorStop(.14, '#000'); fx.addColorStop(.86, '#000'); fx.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = fx; g.fillRect(0, 0, c.width, c.height);
-  const fy = g.createLinearGradient(0, 0, 0, c.height); fy.addColorStop(0, 'rgba(0,0,0,0)'); fy.addColorStop(.12, '#000'); fy.addColorStop(1, '#000');
-  g.fillStyle = fy; g.fillRect(0, 0, c.width, c.height);
-  QP.c = c; if (VW && VH) buildTiles();
-};
-QP.img.src = '../img/hj/changgan/cj/qutang_paint.webp';
-function paintQP(ctx) {
-  if (!QP.c) return;
-  const w = QP.w, h = w * QP.c.height / QP.c.width;
-  ctx.drawImage(QP.c, YY - QP.rx * w, sY(YY) - QP.ry * h, w, h);
-}
 function paintStatic(ctx) {
   /* 天與紙 */
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, C.sky0); g.addColorStop(.6, C.sky1); g.addColorStop(1, C.earth0);
@@ -457,8 +437,7 @@ function paintStatic(ctx) {
     cg.addColorStop(0, ca(C.foam, .5)); cg.addColorStop(1, ca(C.foam, 0)); ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(x, y, w, 10 + rc() * 12, 0, 0, 7); ctx.fill(); }
   /* 平原遠方的淡山（江南丘陵） */
   mountain(ctx, ridge(PL - 200, W + 20, (x, n) => 470 - n * 70 - Math.max(0, Math.sin(x / 230)) * 50, 555, 5, 10), 900, C.far, C.far, { seed: 555, a0: .32, a1: .14, cun: false, edge: .12 });
-  MTN.forEach(m => { if (!(m.qp && QP.c)) mountain(ctx, m.pts, m.base, m.c0, m.c1, m.o); });
-  paintQP(ctx);
+  MTN.forEach(m => mountain(ctx, m.pts, m.base, m.c0, m.c1, m.o));
   const r = rnd(99);
   /* 瀑布（巫峽）：從崖上流下 */
   [2235, 2410, 2700, 2880].forEach((x, i) => { const y1 = sY(x) + 4, y0 = y1 - 150 - i * 20; const wg = ctx.createLinearGradient(0, y0, 0, y1); wg.addColorStop(0, ca(C.foam, .85)); wg.addColorStop(1, ca(C.foam, .15));
@@ -505,7 +484,7 @@ function paintStatic(ctx) {
 /* ───────── 畫布、鏡頭 ───────── */
 const cv = $('#cv'), cx = cv.getContext('2d'), stage = $('#stage');
 let DPR = 1, VW = 0, VH = 0, TILES = [], TS = 1600, TSC = 1;
-const st = { dir: 'down', ape: 0, i: 0, f: 0, fT: 0, boat: ST[0].x, cam: ST[0].x, camT: ST[0].x, zoom: 1, zT: 1, all: false, drag: null, auto: null, tab: 'lit', t: 0, user: 0 };
+const st = { dir: 'down', ape: 0, i: 0, f: 0, fT: 0, boat: ST[0].x, cam: ST[0].x, camT: ST[0].x, zoom: 1, zT: 1, all: false, drag: null, auto: null, tab: 'lit', t: 0, user: 0, px: 0, fpFrom: -1, fpX: 0, fpMove: 0 };
 const zoneZ = x => x < GZ0 ? 1.12 : x < GZ1 ? 1 : x < PL ? lerp(1, 1.5, (x - GZ1) / (PL - GZ1)) : 1.5;   /* 平原地勢低、景物小：鏡頭自動拉近 */
 function scaleOf() { return st.all ? Math.min(VW / W, VH / 560) : VH / 700 * st.zoom * zoneZ(st.cam); }
 function camY() { return st.all ? 540 : sY(st.cam, st.f) - .16 * VH / scaleOf(); }   /* 江面放在畫面約三分之二高 */
@@ -545,7 +524,6 @@ function drawWater(ctx, x0, x1) {
 function drawYanyu(ctx) {
   const f = st.f, top = sY(YY, f), dry = sY(YY, 0);
   /* 巨石：枯水時高出水面（嶙峋的不規則石塊，帶稜面與裂紋） */
-  if (!QP.c) { /* 有瞿塘峽水墨畫時，石頭用畫上的；這裡只畫洪水與白浪 */
   ctx.save(); const RK = [[-46, 60], [-44, 8], [-38, -14], [-30, -22], [-24, -40], [-12, -44], [-6, -52], [6, -50], [14, -42], [24, -38], [30, -24], [38, -18], [42, 2], [46, 60]];
   ctx.beginPath(); RK.forEach(([a, b], i) => i ? ctx.lineTo(YY + a, dry + b) : ctx.moveTo(YY + a, dry + b)); ctx.closePath();
   const rg = ctx.createLinearGradient(YY - 40, dry - 50, YY + 40, dry + 30); rg.addColorStop(0, C.clf2); rg.addColorStop(.45, C.clf1); rg.addColorStop(1, C.clf0); ctx.fillStyle = rg; ctx.fill();
@@ -554,7 +532,7 @@ function drawYanyu(ctx) {
   ctx.strokeStyle = ca(C.ink, .45); ctx.lineWidth = 1.3; [[-30, -20, -24, 30], [-10, -42, -16, 10], [4, -46, 8, 20], [20, -36, 26, 40], [-38, -6, -20, -2], [10, -14, 34, -10]].forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(YY + a, dry + b); ctx.lineTo(YY + c, dry + d); ctx.stroke(); });
   ctx.fillStyle = ca(C.pine, .6); [[-20, -38], [-4, -50], [18, -40]].forEach(([a, b]) => { ctx.beginPath(); ctx.ellipse(YY + a, dry + b, 5, 2, 0, 0, 7); ctx.fill(); });
   ctx.restore(); ctx.strokeStyle = ca(C.ink, .8); ctx.lineWidth = 2; ctx.stroke();
-  ctx.restore(); }
+  ctx.restore();
   /* 洪水：水蓋過石頭，畫半透明水層與漩渦 */
   if (f > .02) { ctx.save(); ctx.beginPath(); ctx.rect(YY - 60, top, 120, dry + 70 - top); ctx.fillStyle = ca(C.mud, .82 * f); ctx.fill(); ctx.restore();
     for (let k = 0; k < 3; k++) { const ph = (st.t * 1.6 + k * 2.1) % 6.28; ctx.strokeStyle = ca(C.foam, .7 * f); ctx.lineWidth = 2;
@@ -611,6 +589,135 @@ function drawLabels(ctx, s) {
   if (st.f > .5) { ctx.fillStyle = ca(C.red, .95); ctx.fillText('五月水漲：灩澦堆沒入水中', YY + 60, sY(YY, st.f) - 110); }
   ctx.restore();
 }
+/* ───────── 船頭視角（12/11 老師：「畫都是往前看的，船也改第一人稱，比較厲害」） ─────────
+   每站一張 Gemini 畫的淺絳山水（從船頭往前看）。換站時：舊畫往消失點推近、淡出（船往前開進去），新畫在底下浮現。
+   江水紋、船、長臂猿、縴夫、洪水由程式疊上。座標都用畫的比例（0～1，左上為 0）。
+   vp＝消失點；riv＝江面兩岸在畫面最下緣的位置（江水紋只畫在 vp 到這兩點的三角形裡）；skip＝不畫水紋的框（江心石頭）；
+   fl＝五月洪水漲到的高度；lab＝地名牌 [字, x, y, 大小]；apes＝長臂猿 [x, y, 大小, 左右, 0 吊枝／1 蹲著叫]；tow＝去程縴夫走的岸邊 [起點, 終點]；foam＝礁石邊白浪 */
+const FPD = '../img/hj/changgan/cj/fp/';
+const SC = [
+  { f: 'sanba', vp: [.84, .55], riv: [.0, .55], fl: .8, lab: [['白帝城', .79, .5, .8]], apes: [] },
+  { f: 'qutang', vp: [.5, .7], riv: [.12, .95], skip: [.39, .6, .51, .8], fl: .63, lab: [['夔門', .5, .1, 1], ['赤甲山', .28, .06, .8], ['白鹽山', .72, .04, .8], ['灩澦堆', .447, .49, .9]],
+    apes: [[.27, .5, .075, 0, 0], [.64, .41, .065, 1, 0], [.7, .26, .06, 1, 1]], tow: [[.14, .79], [.34, .745]] },
+  { f: 'wu', vp: [.47, .73], riv: [.05, .97], fl: .7, lab: [['神女峰', .593, .005, .85]],
+    apes: [[.21, .6, .075, 0, 0], [.31, .5, .065, 0, 0], [.67, .4, .065, 1, 0], [.86, .27, .06, 1, 1]], tow: [[.12, .86], [.33, .78]] },
+  { f: 'xiling', vp: [.52, .5], riv: [.02, .92], fl: .66, lab: [['南津關', .52, .26, .9]],
+    apes: [[.17, .52, .07, 0, 0], [.8, .58, .065, 1, 0], [.72, .22, .055, 1, 1]], tow: [[.1, .8], [.35, .73]], foam: [[.315, .87], [.645, .84], [.735, .895]] },
+  { f: 'cfs', vp: [.55, .46], riv: [.0, .58], fl: .66, lab: [['長風沙', .95, .37, .9]], apes: [] },
+  { f: 'cgl', vp: [.47, .5], riv: [.0, .6], fl: .62, lab: [], apes: [] }
+];
+SC.forEach(sc => { sc.im = new Image(); sc.im.decoding = 'async'; sc.im.src = FPD + sc.f + '.webp'; });
+/* 素材：船（從船尾往前看）、長臂猿（吊枝、蹲著叫）；Gemini 畫在白底上，去背成透明 PNG/webp */
+const SPR = { boat: new Image(), apeH: new Image(), apeC: new Image() };
+Object.assign(SPR.boat, { mx: .382, my: .007, wy: .95 }); Object.assign(SPR.apeH, { gx: .08, gy: .03 });   /* 桅頂、吃水線、猿手抓握點（素材圖上的比例） */
+SPR.boat.src = FPD + 'boat.webp'; SPR.apeH.src = FPD + 'ape_hang.webp'; SPR.apeC.src = FPD + 'ape_call.webp';
+const okIm = im => im.complete && im.naturalWidth > 0;
+const fpOn = () => !st.all && SC.every(sc => okIm(sc.im));
+/* 畫 → 螢幕：高度撐滿畫面（cover），消失點放中間，可拖曳左右看（st.px）；z＝往消失點推近的倍數 */
+function fpM(sc, z = 1) {
+  const iw = sc.im.naturalWidth, ih = sc.im.naturalHeight, s0 = Math.max(VH / ih, VW / iw) * st.zoom;
+  const ox0 = clamp(VW / 2 - sc.vp[0] * iw * s0 + st.px, VW - iw * s0, 0), oy0 = VH - ih * s0;
+  const vx = ox0 + sc.vp[0] * iw * s0, vy = oy0 + sc.vp[1] * ih * s0, s = s0 * z;
+  return { s, iw, ih, ox: vx - sc.vp[0] * iw * s, oy: vy - sc.vp[1] * ih * s, P: (fx, fy) => [vx + (fx - sc.vp[0]) * iw * s, vy + (fy - sc.vp[1]) * ih * s] };
+}
+/* 江水紋：從消失點附近出現，越近越大、越快（透視），像船往前開 */
+const RIP = Array.from({ length: 150 }, () => ({ u: R(), t: R(), k: R() }));
+function fpWater(ctx, sc, m, a0) {
+  const f = st.f, mv = st.fpMove, base = .0016 * speedAt(st.boat) * (1 + f * .8) + mv * .006;
+  ctx.save(); ctx.lineCap = 'round';
+  RIP.forEach(r => { r.t += base * (r.t * r.t * 2.2 + .04); if (r.t > 1.04) { r.t = .015 + R() * .05; r.u = R(); r.k = R(); }
+    const t = r.t, bx = lerp(sc.riv[0], sc.riv[1], r.u), fx = lerp(sc.vp[0], bx, t), fy = lerp(sc.vp[1], 1, t);
+    if (sc.skip && fx > sc.skip[0] && fx < sc.skip[2] && fy > sc.skip[1] && fy < sc.skip[3]) return;
+    const [x, y] = m.P(fx, fy), L = (.012 + .05 * t) * m.iw * m.s * (.6 + r.k * .8), a = a0 * Math.min(1, t * 5) * (1 - Math.max(0, t - .85) * 4);
+    if (a <= 0) return;
+    ctx.strokeStyle = ca(f > .5 ? C.clf0 : C.ink, .42 * a); ctx.lineWidth = .7 + 2.4 * t;
+    ctx.beginPath(); ctx.moveTo(x - L / 2, y); ctx.quadraticCurveTo(x - L / 4, y - L * .1, x, y); ctx.quadraticCurveTo(x + L / 4, y + L * .1, x + L / 2, y - L * .02); ctx.stroke();
+    ctx.strokeStyle = ca(C.foam, .5 * a); ctx.lineWidth = .5 + 1.4 * t; ctx.beginPath(); ctx.moveTo(x - L * .3, y + 2 + 3 * t); ctx.lineTo(x + L * .25, y + 2 + 3 * t); ctx.stroke(); });
+  ctx.restore();
+}
+/* 五月洪水：黃濁的江水從下往上漲，漲到 fl（瞿塘峽漲過灩澦堆） */
+function fpFlood(ctx, sc, m) {
+  const f = st.f; if (f < .02) return;
+  const lv = lerp(1.02, sc.fl, f), [, y] = m.P(0, lv), w = VW, t = st.t;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(0, VH); ctx.lineTo(0, y);
+  for (let x = 0; x <= w; x += 16) ctx.lineTo(x, y + Math.sin(x / 40 + t * 2.4) * 2.5 + Math.sin(x / 13 - t * 3) * 1.2);
+  ctx.lineTo(w, VH); ctx.closePath();
+  const g = ctx.createLinearGradient(0, y, 0, VH); g.addColorStop(0, ca(C.flood, .78 * f)); g.addColorStop(1, ca(C.mud, .9 * f)); ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = ca(C.ink, .45 * f); ctx.lineWidth = 1.6; ctx.stroke();
+  /* 漩渦 */
+  for (let k = 0; k < 7; k++) { const ph = (t * 1.3 + k * 1.7) % 6.28, x = (k + .5) / 7 * w + Math.sin(t * .4 + k) * 20, yy = y + 14 + (k % 3) * (VH - y) * .25;
+    ctx.strokeStyle = ca(C.foam, .55 * f); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.ellipse(x, yy, 16 + k % 3 * 6, 5, 0, ph, ph + 4.4); ctx.stroke(); }
+  ctx.restore();
+}
+/* 礁石邊白浪 */
+function fpFoam(ctx, sc, m) {
+  if (!sc.foam || st.f > .5) return;
+  sc.foam.forEach(([fx, fy], j) => { const [x, y] = m.P(fx, fy), s = m.s * m.ih * .012;
+    for (let k = 0; k < 6; k++) { const a = (st.t * 1.8 + k / 6 + j * .3) % 1; ctx.fillStyle = ca(C.foam, .75 * (1 - a)); ctx.beginPath(); ctx.arc(x - s * 3 - a * s * 8 + k * s, y - a * s * 2, s * (.6 + a), 0, 7); ctx.fill(); } });
+}
+/* 長臂猿：吊在枝頭擺盪；蹲著的那隻仰頭叫，叫聲一圈圈往上（猿聲天上哀） */
+function fpApes(ctx, sc, m) {
+  const calling = st.ape || st.i === 2;
+  sc.apes.forEach(([fx, fy, sz, fl, sit], k) => {
+    const [x, y] = m.P(fx, fy), h = sz * m.ih * m.s, cl = sit ? calling || Math.sin(st.t * .7 + k) > .6 : calling && Math.sin(st.t * 1.1 + k * 2.1) > .2;
+    const im = sit ? SPR.apeC : SPR.apeH;
+    ctx.save(); ctx.translate(x, y); if (fl) ctx.scale(-1, 1);
+    if (!sit) { /* 樹枝：從崖邊伸出來 */ ctx.strokeStyle = ca(C.ink, .85); ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2, h * .05);
+      ctx.beginPath(); ctx.moveTo(-h * .7, h * .06); ctx.quadraticCurveTo(-h * .2, -h * .06, h * .25, -h * .02); ctx.stroke();
+      ctx.lineWidth *= .5; ctx.beginPath(); ctx.moveTo(-h * .3, 0); ctx.lineTo(-h * .38, -h * .14); ctx.moveTo(h * .05, -h * .04); ctx.lineTo(h * .14, -h * .16); ctx.stroke();
+      ctx.rotate(Math.sin(st.t * 1.4 + k * 1.7) * .22); }
+    if (okIm(im)) { const w = h * im.naturalWidth / im.naturalHeight; sit ? ctx.drawImage(im, -w / 2, -h, w, h) : ctx.drawImage(im, -w * im.gx, -h * im.gy, w, h); }
+    else { const sc2 = h / 60; ctx.scale(sc2, sc2); gibbon(ctx, 0, sit ? 0 : 0, 1, 0, 0, k * 1.7, cl, sit); }
+    ctx.restore();
+    if (cl) for (let j = 0; j < 3; j++) { const a = (st.t * .55 + j / 3 + k * .21) % 1; ctx.strokeStyle = ca(C.ink, .4 * (1 - a)); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x + (fl ? -h * .1 : h * .1), y - (sit ? h * .85 : h * .3), h * .25 + a * h * 1.6, -2.5, -.65); ctx.stroke(); } });
+}
+/* 船：從船尾往前看，船頭指向消失點；隨浪起伏、左右搖 */
+function fpBoat(ctx, sc, m, tow) {
+  const im = SPR.boat, inG = st.boat > GZ0 && st.boat < GZ1, bob = Math.sin(st.t * 2.2) * VH * .006 + (inG ? Math.sin(st.t * 5.1) * VH * .004 : 0), roll = Math.sin(st.t * 1.6) * (inG ? .035 : .018);
+  const w = Math.min(VW * .4, VH * .62), cxb = VW / 2 + (sc.vp[0] * 0), by = VH + w * .02 + bob;
+  let mast = [VW / 2, VH - w * .55];
+  ctx.save(); ctx.translate(cxb, by); ctx.rotate(roll);
+  if (okIm(im)) { const h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, -w / 2, -h * (im.wy || .92), w, h); mast = [cxb + (im.mx - .5) * w, by - h * ((im.wy || .92) - im.my)]; }
+  else { ctx.fillStyle = ca(C.wood, .95); ctx.beginPath(); ctx.moveTo(-w * .32, 0); ctx.quadraticCurveTo(-w * .3, -w * .18, 0, -w * .34); ctx.quadraticCurveTo(w * .3, -w * .18, w * .32, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = ca(C.ink, .9); ctx.lineWidth = 3; ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -w * .1); ctx.lineTo(0, -w * .55); ctx.stroke(); }
+  ctx.restore();
+  /* 船尾兩道水痕 */
+  ctx.save(); ctx.strokeStyle = ca(C.foam, .6); ctx.lineWidth = 2; for (let k = 0; k < 2; k++) { const sg = k ? 1 : -1; ctx.beginPath(); ctx.moveTo(cxb + sg * w * .28, VH - w * .02); ctx.quadraticCurveTo(cxb + sg * w * .45, VH - w * .01, cxb + sg * w * .6, VH); ctx.stroke(); } ctx.restore();
+  /* 去程在峽裡：縴夫在前方岸邊拉船（上水難） */
+  if (tow && sc.tow) { const [a, b] = sc.tow, n = 5, walk = st.fpMove > .02 || Math.abs(st.boat - ST[st.i].x) > 1;
+    const pts = Array.from({ length: n }, (_, k) => m.P(lerp(a[0], b[0], k / (n - 1)), lerp(a[1], b[1], k / (n - 1)))), hs = m.ih * m.s * .035;
+    ctx.save(); ctx.strokeStyle = ca(C.wood, .9); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mast[0], mast[1]); const p0 = pts[0];
+    ctx.quadraticCurveTo((mast[0] + p0[0]) / 2, (mast[1] + p0[1]) / 2 + hs, p0[0] + hs * .2, p0[1] - hs * .6); pts.forEach(p => ctx.lineTo(p[0] + hs * .2, p[1] - hs * .6)); ctx.stroke();
+    ctx.strokeStyle = ctx.fillStyle = ca(C.ink, .9); ctx.lineCap = 'round';
+    pts.forEach(([px, py], k) => { const s = hs * (1 - k * .08), g = walk ? Math.sin(st.t * 6 + k * 1.3) * s * .25 : 0; ctx.lineWidth = Math.max(1.4, s * .14);
+      ctx.beginPath(); ctx.moveTo(px - s * .1, py - s * .9); ctx.lineTo(px + s * .15, py - s * .25); ctx.lineTo(px - s * .2 + g, py + s * .3); ctx.moveTo(px + s * .15, py - s * .25); ctx.lineTo(px + s * .3 - g, py + s * .3); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px - s * .14, py - s * 1.05, s * .15, 0, 7); ctx.fill(); });
+    ctx.restore(); }
+}
+function fpLabels(ctx, sc, m, al) {
+  if (al <= .02) return; ctx.save(); ctx.globalAlpha = al;
+  const sz = clamp(VH * .034, 15, 30) * cz;
+  sc.lab.forEach(([t, fx, fy, k]) => { const [x, y] = m.P(fx, fy); vlabel(ctx, x, Math.max(4, y), t, sz * k, C.ink, true); });
+  if (st.f > .5 && st.i === 1) { ctx.font = `700 ${sz * .8}px RayGenRyuRead, serif`; ctx.textAlign = 'center'; ctx.fillStyle = ca(C.red, .95); const [x, y] = m.P(.447, sc.fl - .05); ctx.fillText('五月水漲：灩澦堆沒入水中', x, y); }
+  ctx.restore();
+}
+function fpDraw() {
+  const cur = SC[st.i], from = st.fpFrom >= 0 ? SC[st.fpFrom] : null;
+  let p = 1; if (from) { const span = Math.abs(ST[st.i].x - st.fpX); p = span < 1 ? 1 : clamp(Math.abs(st.boat - st.fpX) / span, 0, 1); if (p >= .999) st.fpFrom = -1; }
+  const prevP = st.fpP ?? p; st.fpMove = lerp(st.fpMove || 0, from ? Math.min(1, Math.abs(p - prevP) * 60) : 0, .1); st.fpP = p;
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = C.sky1; cx.fillRect(0, 0, VW, VH);
+  const e = sm(p), mC = fpM(cur, from ? lerp(.82, 1, e) : 1);
+  cx.drawImage(cur.im, mC.ox, mC.oy, mC.iw * mC.s, mC.ih * mC.s);
+  const tow = st.dir === 'up' && st.i >= 1 && st.i <= 3;
+  if (!from || p > .5) { fpFoam(cx, cur, mC); fpApes(cx, cur, mC); }
+  if (from) { const mF = fpM(from, 1 + 1.8 * e); cx.save(); cx.globalAlpha = 1 - sm(clamp((p - .1) / .75, 0, 1)); cx.drawImage(from.im, mF.ox, mF.oy, mF.iw * mF.s, mF.ih * mF.s);
+    if (p <= .5) { fpFoam(cx, from, mF); fpApes(cx, from, mF); } cx.restore(); }
+  const ws = !from || p > .5 ? cur : from, wm = ws === cur ? mC : fpM(from, 1 + 1.8 * e);
+  fpWater(cx, ws, wm, 1); fpFlood(cx, ws, wm);
+  fpBoat(cx, ws, wm, tow && (!from || p > .5));
+  fpLabels(cx, cur, mC, from ? sm(clamp((p - .55) / .45, 0, 1)) : 1);
+}
 function frame() {
   if (!VW || !VH) { requestAnimationFrame(frame); return; }
   st.t += 1 / 60;
@@ -618,14 +725,17 @@ function frame() {
   const tgt = ST[st.i].x, d = tgt - st.boat; const vmax = st.dir === 'up' ? 4.2 / speedAt(st.boat) : 9 * speedAt(st.boat); st.boat += clamp(d * .03, -vmax, vmax);   /* 12/8：去程逆流，水越急走越慢 */ if (Math.abs(d) < .5) st.boat = tgt;
   if (!st.drag && performance.now() - st.user > 2500) st.camT = st.boat;
   st.cam += (st.camT - st.cam) * .09;
+  if (fpOn()) { fpDraw();
+    const pb = $('#pfBoat'); if (pb) pb.setAttribute('cx', (st.boat / W * 1000).toFixed(1)), pb.setAttribute('cy', profY(st.boat).toFixed(1));
+    const pv = $('#pfView'); if (pv) { pv.setAttribute('x', ((st.boat - 300) / W * 1000).toFixed(1)); pv.setAttribute('width', (600 / W * 1000).toFixed(1)); }
+    requestAnimationFrame(frame); return; }
   const s = scaleOf(), cxw = st.all ? W / 2 : st.cam, cyw = camY();
   cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.fillStyle = C.sky1; cx.fillRect(0, 0, VW, VH);
   cx.setTransform(DPR * s, 0, 0, DPR * s, DPR * (VW / 2 - cxw * s), DPR * (VH / 2 - cyw * s));
   const x0 = cxw - VW / 2 / s - 40, x1 = cxw + VW / 2 / s + 40;
   TILES.forEach(t => { if (t.x0 + TS < x0 || t.x0 > x1) return; cx.drawImage(t.c, t.x0, 0, TS + 1 / TSC, H); });
   /* 霧 */
-  const qa = QP.c ? YY - QP.rx * QP.w + 120 : 0, qb = QP.c ? qa + QP.w - 240 : 0;   /* 水墨畫上自己有雲霧：程式的霧不畫在畫的範圍裡，免得蓋成一塊塊白 */
-  MIST.forEach(m => { m.x += m.v; if (m.x > GZ1 + 300) m.x = GZ0 - 200; if (m.x + m.rx < x0 || m.x - m.rx > x1) return; if (m.x + m.rx > qa && m.x - m.rx < qb) return; const g = cx.createRadialGradient(m.x, m.y, 2, m.x, m.y, m.rx);
+  MIST.forEach(m => { m.x += m.v; if (m.x > GZ1 + 300) m.x = GZ0 - 200; if (m.x + m.rx < x0 || m.x - m.rx > x1) return; const g = cx.createRadialGradient(m.x, m.y, 2, m.x, m.y, m.rx);
     g.addColorStop(0, ca(C.foam, m.a)); g.addColorStop(1, ca(C.foam, 0)); cx.fillStyle = g; cx.beginPath(); cx.ellipse(m.x, m.y, m.rx, m.ry * 2.2, 0, 0, 7); cx.fill(); });
   drawYanyu(cx);
   drawWater(cx, Math.max(0, x0), Math.min(W, x1));
@@ -709,7 +819,7 @@ function renderSts() { $('#sts').innerHTML = ORD().map((i, k) => `<button data-i
   $$('#sts button').forEach(b => b.onclick = () => { stopAuto(); go(+b.dataset.i); }); }
 function setDir(up) { stopAuto(); st.dir = up ? 'up' : 'down'; $('#bUp').classList.toggle('on', up); $('#bDn').classList.toggle('on', !up);
   renderSts(); const i0 = ORD()[0]; st.boat = st.cam = st.camT = ST[i0].x; go(i0); }
-function go(i) { st.i = clamp(i, 0, ST.length - 1); st.user = 0; st.all = false; $('#bAll').classList.remove('on'); renderHud(); renderPane(); }
+function go(i) { const ni = clamp(i, 0, ST.length - 1); st.all = false; if (ni !== st.i && fpOn()) { st.fpFrom = st.i; st.fpX = st.boat; st.fpP = 0; st.px = 0; } st.i = ni; st.user = 0; $('#bAll').classList.remove('on'); fpHint(); renderHud(); renderPane(); }
 
 /* ───────── 浮層 ───────── */
 function openOv(id) { $('#' + id).classList.add('on'); }
@@ -753,12 +863,14 @@ $('#bClose').addEventListener('click', () => { if (st.ape) { APE.pause(); apeOff
 $$('#tabs button').forEach(b => b.onclick = () => { st.tab = b.dataset.t; renderPane(); });
 const setFl = on => { st.fT = on ? 1 : 0; $('#bDry').classList.toggle('on', !on); $('#bFl').classList.toggle('on', on); renderHud(); if (st.tab === 'geo') renderPane(); };
 $('#bDry').onclick = () => setFl(false); $('#bFl').onclick = () => setFl(true);
-$('#bAll').onclick = () => { st.all = !st.all; $('#bAll').classList.toggle('on', st.all); };
+$('#bAll').onclick = () => { st.all = !st.all; $('#bAll').classList.toggle('on', st.all); fpHint(); };
+function fpHint() { $('.hint').textContent = st.all ? '側面看整條長江：左高右低，看地勢落差；再按一次「全程」回到船頭' : fpOn() ? '從船頭往前看；手指左右拖曳可以看兩岸' : '手指拖曳可以左右看；點上面的地名牌可以跳站'; }
+SC.forEach(sc => sc.im.addEventListener('load', () => fpHint()));
 $('#bMap').onclick = () => { drawMap(); openOv('map'); };
 $('#bSrc').onclick = () => { $('#srcB').innerHTML = '<ul>' + SRC.map(s => `<li>${s}</li>`).join('') + '</ul>'; openOv('srcO'); };
 $('#bClose').onclick = () => { window.parent.postMessage({ cjClose: 1 }, '*'); };
-$('#zIn').onclick = () => { st.zT = clamp(st.zT * 1.25, .6, 2.4); st.all = false; $('#bAll').classList.remove('on'); };
-$('#zOut').onclick = () => { st.zT = clamp(st.zT / 1.25, .6, 2.4); };
+$('#zIn').onclick = () => { st.zT = clamp(st.zT * 1.25, fpOn() ? 1 : .6, 2.4); st.all = false; $('#bAll').classList.remove('on'); };
+$('#zOut').onclick = () => { st.zT = clamp(st.zT / 1.25, fpOn() ? 1 : .6, 2.4); };
 let cz = 1; try { cz = parseFloat(localStorage.getItem('cj_cz')) || 1; } catch (e) {}
 const setCz = z => { cz = clamp(Math.round(z * 10) / 10, .8, 1.6); document.documentElement.style.setProperty('--cz', cz); try { localStorage.setItem('cj_cz', cz); } catch (e) {} drawProfile(); };
 $('#bSm').onclick = () => setCz(cz - .1); $('#bLg').onclick = () => setCz(cz + .1); setCz(cz);
@@ -766,10 +878,11 @@ function stopAuto() { if (st.auto) { clearInterval(st.auto); st.auto = null; $('
 $('#bAuto').onclick = () => { if (st.auto) return stopAuto(); if (pos() === ST.length - 1) go(ORD()[0]); $('#bAuto').textContent = '⏸ 停止'; $('#bAuto').classList.add('on');
   st.auto = setInterval(() => { if (pos() >= ST.length - 1) return stopAuto(); step(1); }, st.dir === 'up' ? 12000 : 9000); };   /* 上水慢，每站多停一點 */
 /* 拖曳看長卷；點地名牌跳站 */
-stage.addEventListener('pointerdown', e => { if (e.target.closest('.zoom')) return; st.drag = { x: e.clientX, c: st.camT, moved: 0 }; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointerdown', e => { if (e.target.closest('.zoom') || e.target.closest('#bApe')) return; st.drag = { x: e.clientX, c: st.camT, moved: 0, px: st.px }; stage.setPointerCapture(e.pointerId); });
 stage.addEventListener('pointermove', e => { if (!st.drag) return; const dx = e.clientX - st.drag.x; st.drag.moved = Math.max(st.drag.moved, Math.abs(dx)); if (st.all) return;
+  if (fpOn()) { const sc = SC[st.i], iw = sc.im.naturalWidth, s0 = Math.max(VH / sc.im.naturalHeight, VW / iw) * st.zoom, b = VW / 2 - sc.vp[0] * iw * s0; st.px = clamp(st.drag.px + dx, VW - iw * s0 - b, -b); return; }
   st.camT = clamp(st.drag.c - dx / scaleOf(), 0, W); st.user = performance.now(); });
-stage.addEventListener('pointerup', e => { const d = st.drag; st.drag = null; if (!d || d.moved > 6) return;
+stage.addEventListener('pointerup', e => { const d = st.drag; st.drag = null; if (!d || d.moved > 6 || fpOn()) return;
   const r = stage.getBoundingClientRect(), s = scaleOf(), cxw = st.all ? W / 2 : st.cam, wx = (e.clientX - r.left - VW / 2) / s + cxw, wy = (e.clientY - r.top - VH / 2) / s + camY();
   const hit = PLAQ.find(p => wx >= p.x - 10 && wx <= p.x + p.w + 10 && wy >= p.y - 10 && wy <= p.y + p.h + 10); if (hit) { stopAuto(); go(hit.i); } });
 stage.addEventListener('pointercancel', () => { st.drag = null; });
