@@ -227,7 +227,7 @@ body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留
     <span class="sp"></span><span class="lgs" title="點一下：這一句的這一類全部打開／收起"><span class="lg" data-kd="nt" style="--c:var(--rk-pi-nt)">注釋</span><span class="lg" data-kd="zy" style="--c:var(--rk-pi-zy)">字義</span><span class="lg" data-kd="yi" style="--c:var(--rk-pi-yi)">句意</span><span class="lg" data-kd="rh" style="--c:var(--rk-pi-rh)">修辭</span><span class="lg" data-kd="bu" style="--c:var(--rk-pi-bu)">補充</span><span class="lg" style="--c:var(--rk-hb)">講義空格</span></span></footer>
 </div>
 <div id="frm"><iframe title="互動頁"></iframe></div>
-<div id="sheet"><div class="pp"><h3><span id="shT"></span><button class="tool" id="shX">✕ 回畫卷</button></h3><div id="shB"></div></div></div>
+<div id="sheet"><div class="pp"><h3><span id="shT"></span><button class="tool shNv" id="shP">← 上一步</button><button class="nx shNv" id="shN">下一步 ▸</button><button class="tool" id="shX">✕ 回畫卷</button></h3><div id="shB"></div></div></div>
 <script>
 'use strict';
 /* ───────── 載入：設定檔 → 課檔 → 開始 ───────── */
@@ -501,11 +501,11 @@ function draw() {
     : s.t === 'pian' && TP[s.p].xi ? `<button class="tool xib" data-p="${s.p}">段析</button>`
     : s.t === 'all' ? TP.map((q, i) => `<i style="--c:${(PANS[i] || {}).c || 'var(--rk-mute)'}">${q.seg}　${q.pian}</i>`).join('→') : '';
   if (roll.classList.contains('rows')) overviewRows();   /* 圖例填好才量得到它的高度 */
-  if (s.t === 'ext') openExt(s.id, st.i !== st.last); else { closeFrame(); if ($('#sheet').classList.contains('on') && fresh) closeSheet(); }   /* 互動頁只在剛進這一步時自動開（重排版、調字級不會再跳出來） */
+  if (s.t === 'ext') openExt(s.id, st.i !== st.last); else { closeFrame(); if ($('#sheet').classList.contains('on') && st.i !== st.last) closeSheet(); }   /* 12/11：往回翻也收起（補充頁上有上一步了） */   /* 互動頁只在剛進這一步時自動開（重排版、調字級不會再跳出來） */
   $$('#nav button').forEach(b => b.classList.toggle('on', +b.dataset.p === (s.p === 'end' ? -2 : s.p == null ? (s.t === 'all' ? -2 : -1) : s.p)));
   $('#bPeek').classList.toggle('on', st.peek); $('#bPeek').disabled = !(inText || inCard);
   $('#pg').textContent = (st.i + 1) + ' / ' + STEPS.length; $('#bPrev').disabled = st.i === 0;
-  $('#bNext').textContent = st.i < STEPS.length - 1 ? '下一步 ▸' : '完';
+  $('#bNext').textContent = st.i < STEPS.length - 1 ? '下一步 ▸' : '完'; $('#shN').textContent = $('#bNext').textContent; $('#shP').disabled = st.i === 0;
   st.last = st.i; try { history.replaceState(null, '', location.search + '#' + st.i); } catch (e) {}
   tell(s);
 }
@@ -628,7 +628,8 @@ let anz = 1.15; try { const v = parseFloat(localStorage.getItem('hj_anz')); if (
 const setAnz = z => { anz = Math.max(.8, Math.min(1.8, Math.round(z * 100) / 100)); document.documentElement.style.setProperty('--anz', MIR ? 1 : anz); try { localStorage.setItem('hj_anz', anz); } catch (e) {} relayout(); };
 $('#bSm').onclick = () => setAnz(anz - .1); $('#bLg').onclick = () => setAnz(anz + .1);
 $('#bFull').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); else document.exitFullscreen && document.exitFullscreen(); };
-$('#shX').onclick = closeSheet; $('#sheet').onclick = e => { if (MIR) return; if (e.target.id === 'sheet') return closeSheet();
+$('#shX').onclick = closeSheet; $('#shP').onclick = prev; $('#shN').onclick = next;   /* 12/11 老師：「畫卷後面那些補充都沒有下一頁」→ 補充頁整頁蓋住底下的「下一步」，紙上自己也放上一步／下一步 */
+if (MIR) $$('.shNv').forEach(b => b.hidden = true); $('#sheet').onclick = e => { if (MIR) return; if (e.target.id === 'sheet') return closeSheet();
   const fg = e.target.closest('.frmGo'); if (fg) return openFrame(fg.dataset.src);
   const hb = e.target.closest('.rk-blank'); if (hb) { if (hb.classList.contains('on')) hb.classList.remove('on', 'tip'); else showBlank(hb); } };   /* 12/8：補充頁裡的講義空格（hv2）也能點開 */
 const flip = (k, t) => { (st.ov[k] = st.ov[k] || {})[t] = !layerOn(k, t); };
