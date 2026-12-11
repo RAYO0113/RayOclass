@@ -9,6 +9,7 @@
      ・詩句、注釋、語譯：照課檔 data/lessons/30.js（課本）；課本以外的說法標「另有一說」（老師 12/8 規則）
      ・地理數字都有出處（見頁尾「資料來源」）；長卷的高低是示意，不照比例
      ・照片：維基共享資源，CC 授權或公有領域，作者與授權標在照片上；檔案在 img/hj/changgan/cj/
+     ・瞿塘峽一段用 Gemini 畫的淺絳山水當底（img/hj/changgan/cj/qutang_paint.webp，見 QP），12/11 老師要
      ・山水用 canvas 畫：靜態的山、城、村先畫在幾張離屏畫布（每 1600 單位一張），水、船、霧、鳥、猿每格重畫 -->
 <link rel="stylesheet" href="../tokens.css">
 <style>
@@ -252,6 +253,7 @@ const SRC = [
   '三峽全長 193 公里、西起白帝城東至南津關、瞿塘峽約 8 公里與江面寬度、「夔門天下雄」、《水經注》引文：維基百科「長江三峽」「瞿塘峽」條。',
   '巫峽約 45 公里、西陵峽約 66 公里：旅遊與百科資料（攜程、買購網等）綜合。',
   '灩澦堆 1959 年 11 月測得長 40 米、高出水面 26 米，1959 年 12 月 12 日炸除：維基百科「灧澦堆」條。',
+  '瞿塘峽一段的山水畫：以 Google Gemini（Nano Banana 3）生成的示意圖，不是實景。',
   '重慶寸灘站最低水位 158.08 米（1987-03-15）：大紀元 2007-02-26 轉引《重慶晨報》；寸灘 2020 年洪峰 191.41 米：鳳凰網。',
   '宜昌站 2006 年 8 月水位 40.97 米（1877 年有紀錄以來同期最低）：新浪新聞、中國水利網 2006-08。',
   '漢口站 2022-08-15 水位 17.22 米：人民網 2022-08-19。',
@@ -412,10 +414,11 @@ const MTN = (() => {
     for (let x = a + 22; x < b - 22; x += 9) P.push([x, top + Math.sin((x - a) / (b - a) * Math.PI) * -18 + (r() - .5) * 12 + 10]);
     for (let y = top + 40; y < 640; y += 24) P.push([b - (600 - y) * .04 + (r() - .5) * 10, y]); P.push([b, 640]); return P; };
   const CL = { axe: 140, cunGap: 1, cunLen: 200, moss: .8, mist: .85, edge: .7, edgeW: 2.4, ledge: 40, fade: [260, 220], trees: .08 };
-  L.push({ pts: cliff(1395, 1560, 90, 8), base: 660, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 8, ax0: 1395, ax1: 1560 } });
-  L.push({ pts: cliff(1650, 1850, 64, 9), base: 660, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 9, ax0: 1650, ax1: 1850 } });
+  /* qp：瞿塘峽水墨畫（QP）載入後，這三道程式畫的峭壁就不畫，改用畫 */
+  L.push({ qp: 1, pts: cliff(1395, 1560, 90, 8), base: 660, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 8, ax0: 1395, ax1: 1560 } });
+  L.push({ qp: 1, pts: cliff(1650, 1850, 64, 9), base: 660, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 9, ax0: 1650, ax1: 1850 } });
   /* 瞿塘峽其餘峭壁 */
-  L.push({ pts: ridge(1840, 2150, (x, n) => 170 - n * 60 + (x - 1840) * .2, 27, 14, 6), base: 700, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 10, axe: 70, ax0: 1840, ax1: 2150, ledge: 20, trees: .15 } });
+  L.push({ qp: 1, pts: ridge(1840, 2150, (x, n) => 170 - n * 60 + (x - 1840) * .2, 27, 14, 6), base: 700, c0: C.clf0, c1: C.clf1, o: { ...CL, seed: 10, axe: 70, ax0: 1840, ax1: 2150, ledge: 20, trees: .15 } });
   /* 巫山十二峰：尖峰層疊 */
   for (let k = 0; k < 12; k++) { const cx = 2170 + k * 72 + (k % 3) * 14, ht = 150 + ((k * 37) % 5) * 24, w = 90 + (k % 4) * 18, sub = noise(140 + k, 3);
     L.push({ pts: ridge(cx - w, cx + w, x => { const t = (x - cx) / w; return 660 - (660 - ht) * Math.pow(Math.max(0, 1 - t * t), 1.1) - sub(x * 3) * 14; }, 40 + k, 4, 5), base: 900, c0: k % 2 ? C.mid0 : C.pine, c1: C.mid1, o: { seed: 41 + k, moss: .55, trees: .14, mist: .95, fade: [70, 230] } }); }
@@ -425,6 +428,25 @@ const MTN = (() => {
   L.push({ pts: ridge(3020, 3830, (x, n) => 250 - n * 120 + Math.abs(Math.sin(x / 70)) * -40 + (x - 3020) * .12, 77, 22, 6), base: 720, c0: C.clf0, c1: C.mid1, o: { seed: 12, axe: 70, ax0: 3020, ax1: 3830, moss: .45, trees: .14, mist: .8 } });
   return L;
 })();
+/* 12/11 老師：瞿塘峽改用 Gemini（Nano Banana 3）畫的淺絳山水（兩岸峭壁如門、江心灩澦堆）。
+   畫只當底：江水（含五月水漲）、船、霧、猿照舊由程式疊在上面。圖上灩澦堆在寬 44.9%、石腳在高 78%，對齊 YY 與 sY(YY)。
+   四邊淡出成紙色（左右 14%、上 12%），接上前後段程式畫的山。 */
+const QP = { img: new Image(), c: null, w: 1200, rx: .449, ry: .78 };   /* ry .78：枯水時整塊石頭露出水面；五月水漲（抬高 74）剛好淹沒 */
+QP.img.onload = () => {
+  const im = QP.img, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  g.globalCompositeOperation = 'destination-in';
+  const fx = g.createLinearGradient(0, 0, c.width, 0); fx.addColorStop(0, 'rgba(0,0,0,0)'); fx.addColorStop(.14, '#000'); fx.addColorStop(.86, '#000'); fx.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = fx; g.fillRect(0, 0, c.width, c.height);
+  const fy = g.createLinearGradient(0, 0, 0, c.height); fy.addColorStop(0, 'rgba(0,0,0,0)'); fy.addColorStop(.12, '#000'); fy.addColorStop(1, '#000');
+  g.fillStyle = fy; g.fillRect(0, 0, c.width, c.height);
+  QP.c = c; if (VW && VH) buildTiles();
+};
+QP.img.src = '../img/hj/changgan/cj/qutang_paint.webp';
+function paintQP(ctx) {
+  if (!QP.c) return;
+  const w = QP.w, h = w * QP.c.height / QP.c.width;
+  ctx.drawImage(QP.c, YY - QP.rx * w, sY(YY) - QP.ry * h, w, h);
+}
 function paintStatic(ctx) {
   /* 天與紙 */
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, C.sky0); g.addColorStop(.6, C.sky1); g.addColorStop(1, C.earth0);
@@ -435,7 +457,8 @@ function paintStatic(ctx) {
     cg.addColorStop(0, ca(C.foam, .5)); cg.addColorStop(1, ca(C.foam, 0)); ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(x, y, w, 10 + rc() * 12, 0, 0, 7); ctx.fill(); }
   /* 平原遠方的淡山（江南丘陵） */
   mountain(ctx, ridge(PL - 200, W + 20, (x, n) => 470 - n * 70 - Math.max(0, Math.sin(x / 230)) * 50, 555, 5, 10), 900, C.far, C.far, { seed: 555, a0: .32, a1: .14, cun: false, edge: .12 });
-  MTN.forEach(m => mountain(ctx, m.pts, m.base, m.c0, m.c1, m.o));
+  MTN.forEach(m => { if (!(m.qp && QP.c)) mountain(ctx, m.pts, m.base, m.c0, m.c1, m.o); });
+  paintQP(ctx);
   const r = rnd(99);
   /* 瀑布（巫峽）：從崖上流下 */
   [2235, 2410, 2700, 2880].forEach((x, i) => { const y1 = sY(x) + 4, y0 = y1 - 150 - i * 20; const wg = ctx.createLinearGradient(0, y0, 0, y1); wg.addColorStop(0, ca(C.foam, .85)); wg.addColorStop(1, ca(C.foam, .15));
@@ -522,6 +545,7 @@ function drawWater(ctx, x0, x1) {
 function drawYanyu(ctx) {
   const f = st.f, top = sY(YY, f), dry = sY(YY, 0);
   /* 巨石：枯水時高出水面（嶙峋的不規則石塊，帶稜面與裂紋） */
+  if (!QP.c) { /* 有瞿塘峽水墨畫時，石頭用畫上的；這裡只畫洪水與白浪 */
   ctx.save(); const RK = [[-46, 60], [-44, 8], [-38, -14], [-30, -22], [-24, -40], [-12, -44], [-6, -52], [6, -50], [14, -42], [24, -38], [30, -24], [38, -18], [42, 2], [46, 60]];
   ctx.beginPath(); RK.forEach(([a, b], i) => i ? ctx.lineTo(YY + a, dry + b) : ctx.moveTo(YY + a, dry + b)); ctx.closePath();
   const rg = ctx.createLinearGradient(YY - 40, dry - 50, YY + 40, dry + 30); rg.addColorStop(0, C.clf2); rg.addColorStop(.45, C.clf1); rg.addColorStop(1, C.clf0); ctx.fillStyle = rg; ctx.fill();
@@ -530,7 +554,7 @@ function drawYanyu(ctx) {
   ctx.strokeStyle = ca(C.ink, .45); ctx.lineWidth = 1.3; [[-30, -20, -24, 30], [-10, -42, -16, 10], [4, -46, 8, 20], [20, -36, 26, 40], [-38, -6, -20, -2], [10, -14, 34, -10]].forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(YY + a, dry + b); ctx.lineTo(YY + c, dry + d); ctx.stroke(); });
   ctx.fillStyle = ca(C.pine, .6); [[-20, -38], [-4, -50], [18, -40]].forEach(([a, b]) => { ctx.beginPath(); ctx.ellipse(YY + a, dry + b, 5, 2, 0, 0, 7); ctx.fill(); });
   ctx.restore(); ctx.strokeStyle = ca(C.ink, .8); ctx.lineWidth = 2; ctx.stroke();
-  ctx.restore();
+  ctx.restore(); }
   /* 洪水：水蓋過石頭，畫半透明水層與漩渦 */
   if (f > .02) { ctx.save(); ctx.beginPath(); ctx.rect(YY - 60, top, 120, dry + 70 - top); ctx.fillStyle = ca(C.mud, .82 * f); ctx.fill(); ctx.restore();
     for (let k = 0; k < 3; k++) { const ph = (st.t * 1.6 + k * 2.1) % 6.28; ctx.strokeStyle = ca(C.foam, .7 * f); ctx.lineWidth = 2;
@@ -600,7 +624,8 @@ function frame() {
   const x0 = cxw - VW / 2 / s - 40, x1 = cxw + VW / 2 / s + 40;
   TILES.forEach(t => { if (t.x0 + TS < x0 || t.x0 > x1) return; cx.drawImage(t.c, t.x0, 0, TS + 1 / TSC, H); });
   /* 霧 */
-  MIST.forEach(m => { m.x += m.v; if (m.x > GZ1 + 300) m.x = GZ0 - 200; if (m.x + m.rx < x0 || m.x - m.rx > x1) return; const g = cx.createRadialGradient(m.x, m.y, 2, m.x, m.y, m.rx);
+  const qa = QP.c ? YY - QP.rx * QP.w + 120 : 0, qb = QP.c ? qa + QP.w - 240 : 0;   /* 水墨畫上自己有雲霧：程式的霧不畫在畫的範圍裡，免得蓋成一塊塊白 */
+  MIST.forEach(m => { m.x += m.v; if (m.x > GZ1 + 300) m.x = GZ0 - 200; if (m.x + m.rx < x0 || m.x - m.rx > x1) return; if (m.x + m.rx > qa && m.x - m.rx < qb) return; const g = cx.createRadialGradient(m.x, m.y, 2, m.x, m.y, m.rx);
     g.addColorStop(0, ca(C.foam, m.a)); g.addColorStop(1, ca(C.foam, 0)); cx.fillStyle = g; cx.beginPath(); cx.ellipse(m.x, m.y, m.rx, m.ry * 2.2, 0, 0, 7); cx.fill(); });
   drawYanyu(cx);
   drawWater(cx, Math.max(0, x0), Math.min(W, x1));
