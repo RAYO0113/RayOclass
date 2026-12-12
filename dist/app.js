@@ -6662,7 +6662,7 @@ try {
      規則：課次只有 L1～L3 → 鎖；沒標課次的看日期（考試日／期限在一段最後一天以前）；段考、態度不算。同 t/index.html lockedItem。 */
   /* V285（12/8 老師）：二段（L4～L6）比照辦理，12/11（五）23:00 鎖。第幾段：有課次看最大課次（≤3 一段、≤6 二段）；沒課次看考試日／期限。
      同 Code.gs mStage_／mLocked_（gr-28）、t/index.html，三處要一起改。 */
-  var LOCK1_TO = '2026-10-16', LOCK1_AT = Date.UTC(2026, 11, 7, 16, 0, 0), LOCK2_TO = '2026-11-26', LOCK2_AT = Date.UTC(2026, 11, 11, 15, 0, 0);   /* 一段 12/8 起鎖、二段 12/11 23:00 鎖（台灣時間） */
+  var LOCK1_TO = '2026-10-16', LOCK1_AT = Date.UTC(2026, 11, 7, 16, 0, 0), LOCK2_TO = '2026-11-26', LOCK2_AT = Date.UTC(2026, 11, 13, 15, 0, 0);   /* 一段 12/8 起鎖、二段 12/13（日）23:00 鎖（台灣時間；12/12 老師：小老師還沒登完，從 12/11 延到 12/13） */
   function stageOf(it) {
     if (!it || isExam(it) || it.type === '態度') return 0;
     var L = lesNums(it);
@@ -14763,7 +14763,7 @@ try {
    學霸網同一件事另有學生自己的彈窗（stu115）。 */
 (function () {
   var KEY = 'v285_dl2_seen', tries = 0;
-  function at() { return (window.V106GR && V106GR.dl2 && V106GR.dl2.at) || Date.UTC(2026, 11, 11, 15, 0, 0); }
+  function at() { return (window.V106GR && V106GR.dl2 && V106GR.dl2.at) || Date.UTC(2026, 11, 13, 15, 0, 0); }
   function tw(ms) { return new Date(ms + 8 * 3600e3).toISOString().slice(0, 10); }
   function wk(d) { return '日一二三四五六'.charAt(new Date(d + 'T00:00:00Z').getUTCDay()); }
   function md(d) { var a = d.split('-'); return (+a[1]) + '/' + (+a[2]) + '（' + wk(d) + '）'; }
@@ -14854,7 +14854,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V294';
+  window.APP_VERSION = 'V295';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();

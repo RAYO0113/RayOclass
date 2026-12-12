@@ -3,7 +3,7 @@
    學霸網同一件事另有學生自己的彈窗（stu115）。 */
 (function () {
   var KEY = 'v285_dl2_seen', tries = 0;
-  function at() { return (window.V106GR && V106GR.dl2 && V106GR.dl2.at) || Date.UTC(2026, 11, 11, 15, 0, 0); }
+  function at() { return (window.V106GR && V106GR.dl2 && V106GR.dl2.at) || Date.UTC(2026, 11, 13, 15, 0, 0); }
   function tw(ms) { return new Date(ms + 8 * 3600e3).toISOString().slice(0, 10); }
   function wk(d) { return '日一二三四五六'.charAt(new Date(d + 'T00:00:00Z').getUTCDay()); }
   function md(d) { var a = d.split('-'); return (+a[1]) + '/' + (+a[2]) + '（' + wk(d) + '）'; }
