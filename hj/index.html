@@ -107,7 +107,16 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 .lw.fresh .col i{animation:write .5s both;animation-delay:calc(var(--k)*95ms + .5s)}
 @keyframes write{from{opacity:0;transform:translateY(-.3em) scale(1.3);filter:blur(4px)}}
 /* 課文裡有注釋的詞：右邊赭線＋課本注釋編號；有字義的字：右邊藍線；補充：右邊紫線 */
-.nw{border-right:3px solid var(--rk-pi-nt)} .nw sup{font-size:.4em;color:var(--rk-pi-nt);vertical-align:baseline;letter-spacing:0;line-height:1;font-weight:700}
+/* 12/13 老師：「註釋的線拿掉，註釋就點 123 再顯示」→ 不畫赭線，圈號放大成好點的鈕 */
+.nw sup{font-size:.55em;color:var(--rk-pi-nt);vertical-align:baseline;letter-spacing:0;line-height:1;font-weight:700;cursor:pointer;display:inline-block;padding:.12em .1em;border-radius:50%}
+.nw sup:hover{background:color-mix(in srgb,var(--rk-pi-nt) 14%,transparent)}
+/* 補充：起點字前一個紫色「補」，點了開 */
+.col sup.bum{font-size:.45em;font-weight:700;color:rgb(var(--rk-paper));background:var(--rk-pi-bu);border-radius:var(--rk-r-seal);padding:.18em .08em;margin:.1em 0;line-height:1;vertical-align:baseline;display:inline-block;letter-spacing:0;cursor:pointer;-webkit-text-stroke:0}
+/* 修辭：句子前面（直書最右邊）一顆「修辭」鈕；打開時課文旁畫紅線 */
+.lw>.rbtn{flex:none;align-self:flex-start;margin-top:.3em;writing-mode:vertical-rl;font:inherit;font-size:calc(var(--rk-t-xs) * var(--anz,1));font-weight:700;letter-spacing:.15em;line-height:1;padding:.5em .3em;border:2px solid var(--rk-pi-rh);color:var(--rk-pi-rh);background:rgba(var(--rk-paper),.9);border-radius:var(--rk-r-seal);cursor:pointer}
+.lw>.rbtn.on{background:var(--rk-pi-rh);color:rgb(var(--rk-paper))}
+.col i.rl{box-shadow:inset -3px 0 0 var(--rk-pi-rh)}
+.an.rhet.off,.an.rhet.whole.off{display:none}
 .gw{box-shadow:inset -3px 0 0 var(--rk-pi-zy)} .bw{box-shadow:inset -3px 0 0 var(--rk-pi-bu)}
 /* 11/25 第二版：課文上用字的顏色標出旁批管的字，點了開／收（字義藍、補充紫、修辭紅、句意綠） */
 .col i.c-zy{color:var(--rk-pi-zy)} .col i.c-bu{color:var(--rk-pi-bu)} .col i.c-rh{color:var(--rk-pi-rh)} .col i.c-yi{color:var(--rk-pi-yi)}
@@ -166,6 +175,22 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 @keyframes hbpop{from{transform:scale(1.5)}}
 #cap{position:absolute;left:50%;bottom:1.6em;transform:translateX(-50%);z-index:3;background:var(--rk-card);border:1px solid var(--rk-gold);border-radius:var(--rk-r);padding:.15em 1em;font-size:.75em;max-width:94%;text-align:center;box-shadow:3px 4px 0 var(--rk-shadow);transition:opacity .5s}
 #cap:empty{opacity:0}
+/* 12/13 老師：「進度太趕想跳頁的時候很難跳」→ 目錄：每一段的看畫、每一句、段旨、講義、提問、補充都列出來，點一下直接跳 */
+#toc{position:fixed;inset:0;z-index:35;display:none;background:rgba(0,0,0,.5);padding:2vh 2vw}
+#toc.on{display:flex}
+#toc .tp{margin:auto;width:min(60em,100%);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:rgb(var(--rk-paper));border:3px double var(--rk-mute);border-radius:var(--rk-r);padding:.4em 1em 1em;animation:sheet .35s cubic-bezier(.3,1.3,.5,1) both}
+#toc h3{position:sticky;top:0;z-index:1;background:rgb(var(--rk-paper));margin:0;padding:.35em 0;display:flex;align-items:center;gap:.6em;font-size:1em;letter-spacing:.1em}
+#toc h3 span{flex:1} #toc h3 small{font-weight:400;color:var(--rk-mute);letter-spacing:0}
+#toc section{margin:.5em 0 .2em;padding-left:.6em;border-left:4px solid var(--c,var(--rk-mute))}
+#toc h4{margin:.1em 0 .35em;font-size:.9em;color:var(--c,var(--rk-ink));letter-spacing:.08em}
+#toc h4 small{font-weight:400;color:var(--rk-mute);margin-left:.6em;letter-spacing:0}
+#toc .ch{display:flex;flex-wrap:wrap;gap:.35em}
+#toc .ch button{font:inherit;font-size:.82em;border:1.5px solid var(--rk-line);background:var(--rk-card);border-radius:var(--rk-r);padding:.25em .6em;cursor:pointer;color:var(--rk-ink);text-align:left}
+#toc .ch button.ln{font-weight:700}
+#toc .ch button.k-pan{color:var(--rk-mute)} #toc .ch button.k-ask{border-color:var(--rk-pi-yi);color:var(--rk-pi-yi)} #toc .ch button.k-hb{border-color:var(--rk-hb);color:var(--rk-hb)} #toc .ch button.k-ext{border-color:var(--rk-pi-bu);color:var(--rk-pi-bu)} #toc .ch button.k-pian{border-color:var(--rk-gold)}
+#toc .ch button.past{opacity:.55}
+#toc .ch button.cur{opacity:1;background:var(--rk-zhu);border-color:var(--rk-zhu);color:rgb(var(--rk-paper))}
+#pg{cursor:pointer;text-decoration:underline dotted;text-underline-offset:.25em}
 #cap i{font-style:normal;display:inline-flex;align-items:center;gap:.35em;font-weight:700;margin:0 .5em} #cap i::before{content:'';width:.8em;height:.8em;border-radius:50%;background:var(--c)}
 /* ── 整頁紙：補充互動 ── */
 #frm{position:fixed;inset:0;z-index:40;display:none;background:rgb(var(--rk-paper))}#frm.on{display:block}#frm iframe{width:100%;height:100%;border:0;display:block}
@@ -228,11 +253,12 @@ body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留
     <button class="tool" id="bFull" title="全螢幕">⛶</button>
     <button class="tool" id="bClose" hidden>✕ 回課文</button></header>
   <div id="view" class="jump"><div id="roll"></div><div id="stage"></div><div id="cap"></div></div>
-  <footer><button class="tool" id="bPrev">← 上一步</button><span class="pg" id="pg"></span><button class="nx" id="bNext">下一步 ▸</button><button class="tool" id="bPen" title="畫筆：在畫卷上畫線、螢光、橡皮擦（Esc 關）">✎ 筆</button><!-- 12/8 老師：筆放在下一步右邊 -->
+  <footer><button class="tool" id="bPrev">← 上一步</button><span class="pg" id="pg" title="點一下開目錄"></span><button class="nx" id="bNext">下一步 ▸</button><button class="tool" id="bToc" title="目錄：點一下直接跳到任何一句、提問、補充（T）">☰ 目錄</button><button class="tool" id="bPen" title="畫筆：在畫卷上畫線、螢光、橡皮擦（Esc 關）">✎ 筆</button><!-- 12/8 老師：筆放在下一步右邊 -->
     <span class="sp"></span><span class="lgs" title="點一下：這一句的這一類全部打開／收起"><span class="lg" data-kd="nt" style="--c:var(--rk-pi-nt)">注釋</span><span class="lg" data-kd="zy" style="--c:var(--rk-pi-zy)">字義</span><span class="lg" data-kd="yi" style="--c:var(--rk-pi-yi)">句意</span><span class="lg" data-kd="rh" style="--c:var(--rk-pi-rh)">修辭</span><span class="lg" data-kd="bu" style="--c:var(--rk-pi-bu)">補充</span><span class="lg" style="--c:var(--rk-hb)">講義空格</span></span></footer>
 </div>
 <div id="frm"><iframe title="互動頁"></iframe></div>
-<div id="sheet"><div class="pp"><h3><span id="shT"></span><button class="tool shNv" id="shP">← 上一步</button><button class="nx shNv" id="shN">下一步 ▸</button><button class="tool" id="shX">✕ 回畫卷</button></h3><div id="shB"></div></div></div>
+<div id="toc"><div class="tp"><h3><span>目錄<small>　點一下直接跳過去；目前這一步是紅的</small></span><button class="tool" id="tocX">✕ 關閉</button></h3><div id="tocB"></div></div></div>
+<div id="sheet"><div class="pp"><h3><span id="shT"></span><button class="tool shNv" id="shP">← 上一步</button><button class="nx shNv" id="shN">下一步 ▸</button><button class="tool shNv" id="shToc" title="目錄">☰ 目錄</button><button class="tool" id="shX">✕ 回畫卷</button></h3><div id="shB"></div></div></div>
 <script>
 'use strict';
 /* ───────── 載入：設定檔 → 課檔 → 開始 ───────── */
@@ -305,7 +331,7 @@ function lianHtml(p, pi, li) {
   const plain = chars.map(x => x.c).join('');
   /* 設定檔的字義（zy）：課檔這一句已經用 {g:} 標了同一個字，就不再重複出（11/25：課檔 11/19 補了 24 處字義，和設定檔重疊） */
   /* 12/8（老師：課本為主，PPT 說法用「另有一說：」補充）：zy 第三格可寫類別（'補充'、'字音'…），寫了就當紫色補充旁批，標籤用那個類別；不寫＝字義 */
-  const zy = (ZY[k0] || []).filter(([w, , k]) => k || !gl.some(g => g.w === w)).map(([w, d, k]) => ({ kind: k || '字義', cls: k ? 'bu' : 'zy', w, d }));
+  const zy = (ZY[k0] || []).filter(([w, , k]) => k || !gl.some(g => g.w === w)).map(([w, d, k]) => ({ kind: k || '字義', cls: k ? 'bu' : 'zy', w, d, rh: k === '修辭' }));
   zy.forEach(z => { if (!plain.includes(z.w)) console.error(`字義「${z.w}」在 ${k0} 這一句找不到`); });
   /* 12/13 老師：「注音直接放在課文旁，不要跑掉，不要再點開顯示注音」（點開的直排框裡二聲 ˊ 轉向後看起來像四聲）。
      課檔 {g:為|音ㄨㄟˊ，是} 開頭的「音…」、設定檔 zy 類別「字音」的注音 → 直接標在那個字右邊（RD：字的位置 → 注音）；
@@ -324,13 +350,16 @@ function lianHtml(p, pi, li) {
   const rng = f => { const ks = chars.map((x, i) => f(x) ? i : -1).filter(i => i >= 0); return ks.length ? { a: ks[0], n: ks[ks.length - 1] - ks[0] + 1 } : null; };
   [...new Set(chars.filter(x => x.n).map(x => x.n))].forEach(n => IT.push({ id: 'nt' + n, kd: 'nt', ...rng(x => x.n === n) }));
   gl.forEach((g, i) => { const r = rng(x => x.g === i); if (r && g.d) IT.push({ id: 'g' + i, kd: g.cls, ...r }); });
-  zy.forEach((z, i) => { const a = plain.indexOf(z.w); if (a >= 0 && z.d) IT.push({ id: 'z' + i, kd: z.cls, a, n: z.w.length }); });   /* 代號照舊用 zy 原本的序號，只剩注音的不出 */
+  zy.forEach((z, i) => { const a = plain.indexOf(z.w); if (a >= 0 && z.d) IT.push({ id: 'z' + i, kd: z.cls, a, n: z.w.length, rh: z.rh }); });   /* 代號照舊用 zy 原本的序號，只剩注音的不出 */
   MEANS(line).forEach(([, c], j) => { const a = c ? plain.indexOf(c) : -1; IT.push({ id: 'm' + j, kd: 'yi', a, n: c ? c.length : 0, whole: !c || c === plain || a < 0 }); });
   (line.rhet || []).forEach((r, j) => { const h = r[1], q = rqOf(h, plain), a0 = plain.indexOf(q), m = /<b class='rq-hi'>([^<]*)<\/b>/.exec(h);
     const a = m && a0 >= 0 ? a0 + strip(h.slice(0, m.index)).length : a0, n = m ? m[1].length : q.length;
     if (a0 < 0) console.error(`${k0} 修辭引句在課文裡找不到：${q}`);
     IT.push({ id: 'r' + j, kd: 'rh', a, n, whole: q === plain || a0 < 0 }); });
-  const PRI = ['zy', 'bu', 'rh', 'yi'], colorAt = i => PRI.find(kd => IT.some(t => t.kd === kd && !t.whole && i >= t.a && i < t.a + t.n));
+  /* 12/13 老師：「字義句意才改字的顏色」；修辭改成句前「修辭」鈕＋畫線，注釋只點圈號，補充點紫色「補」字 */
+  const PRI = ['zy', 'yi'], colorAt = i => PRI.find(kd => IT.some(t => t.kd === kd && !t.whole && i >= t.a && i < t.a + t.n));
+  const BU = {}; IT.filter(t => t.kd === 'bu' && !t.rh && !t.whole).forEach(t => (BU[t.a] = BU[t.a] || []).push(t.id));   /* 補充：起點那個字前面放一個紫色「補」，點它開 */
+  const RHN = IT.filter(t => t.kd === 'rh' || t.rh).length;
   LN[k0] = { plain, line, gl, zy, items: IT, notes: [...new Set(chars.filter(x => x.n).map(x => x.n))].map(note), chars };
   /* 直書時半形括號會橫躺（老師 11/25 截圖「示現(追述)」）→ 旁批裡的 ( ) 改全形 */
   const anH = (t, cls, body, tg) => `<div class="an ${cls}${t.whole ? ' whole' : ''}" data-t="${t.id}" data-kd="${t.kd}"><span>${tagH(tg)}<span class="bd">${body.replace(/\(/g, '（').replace(/\)/g, '）')}</span></span></div>`;
@@ -342,6 +371,7 @@ function lianHtml(p, pi, li) {
     col.forEach(x => {
       if (x.n !== on) { if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup>${CIRC[x.n - 1] || x.n}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
       const cc = PU.includes(x.c) ? '' : colorAt(k);
+      if (BU[k]) h += BU[k].map(id => `<sup class="bum" data-t="${id}">補</sup>`).join('');
       h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : ''}${cc ? ' c-' + cc : ''}" data-k="${k}" style="--k:${k}">${x.c}${RD[k] ? `<span class="py">${zyRuby(RD[k])}</span>` : ''}</i>`; k++;
     });
     if (on) h += '</span>';
@@ -358,7 +388,7 @@ function lianHtml(p, pi, li) {
   const mean = MEANS(line).map(([m, c], j) => { const t = IT.find(x => x.id === 'm' + j); return anH(t, 'mean', `${c && !t.whole ? `<span class="q">「${c}」</span>` : ''}${m}${my && j === nm - 1 ? `<span class="my">${my}</span>` : ''}`, '句意'); }).join('');
   const rhet = (line.rhet || []).map((r, j) => { const t = IT.find(x => x.id === 'r' + j), q = rqOf(r[1], plain), sh = (line.rhetShort || [])[j];
     return anH(t, 'rhet', `<b>${r[0]}</b>${q !== plain ? `<span class="q">「${q}」</span>` : ''}${sh ? `<span class="q">${sh}</span>` : ''}`, '修辭'); }).join('');
-  return html + mean + rhet;
+  return (RHN ? `<button class="rbtn" type="button" title="這一句的修辭：打開並在課文旁畫線">修辭</button>` : '') + html + mean + rhet;
 }
 /* ── 全螢幕卡：講義空格、提問（補充互動另開整頁紙） ── */
 const CARDS = [], CH = [];   /* CARDS：{id, kind:'hb'|'ask'|'ext', p}；CH：卡片的 HTML */
@@ -482,7 +512,10 @@ function draw() {
     if (on && !w.classList.contains('show')) w.classList.toggle('fresh', fresh && k === curK); if (!on) w.classList.remove('fresh');
     w.classList.toggle('show', on); w.classList.toggle('cur', k === curK);
     $$('.an', w).forEach(a => { a.classList.toggle('off', !layerOn(k, a.dataset.t)); a.classList.toggle('act', a.dataset.r != null && st.rq === k + ':' + a.dataset.r); });
-    $$('.col i', w).forEach(x => x.classList.remove('rq')); });
+    $$('.col i', w).forEach(x => x.classList.remove('rq', 'rl'));
+    const rhs = LN[k].items.filter(t => (t.kd === 'rh' || t.rh) && layerOn(k, t.id)), rb = $('.rbtn', w);
+    if (rb) rb.classList.toggle('on', rhs.length > 0);
+    rhs.forEach(t => { const a = t.whole ? 0 : t.a, n = t.whole ? LN[k].chars.length : t.n; for (let x = a; x < a + n; x++) { const e = $(`i[data-k="${x}"]`, w); if (e && !e.classList.contains('pu')) e.classList.add('rl'); } }); });
   if (st.rq) { const [k, j] = st.rq.split(':'), d = LN[k], h = j[0] === 'm' ? MEANS(d.line)[+j.slice(1)][1] : d.line.rhet[+j.slice(1)][1], q = rqOf(h, d.plain), a0 = d.plain.indexOf(q);
     if (a0 < 0) console.error('修辭引句在課文裡找不到：' + q);
     else { const m = /<b class='rq-hi'>([^<]*)<\/b>/.exec(h), a = m ? a0 + strip(h.slice(0, m.index)).length : a0, n = m ? m[1].length : q.length;
@@ -627,9 +660,35 @@ function openExt(id, arrive) {
 $('#nav').innerHTML = `<button data-p="-1">卷首</button>` + TP.map((p, i) => `<button data-p="${i}">${p.seg}</button>`).join('') + `<button data-p="-2">全卷</button>`;
 $$('#nav button').forEach(b => b.onclick = () => { const p = +b.dataset.p; go(p === -1 ? 0 : p === -2 ? idx(s => s.t === 'all') : idx(s => s.t === 'pan' && s.p === p)); });
 $('#bNext').onclick = next; $('#bPrev').onclick = prev;
+/* ── 目錄（12/13）：照 STEPS 分段列出；提問只列題目那一步（回答在同一張卡上點開） ── */
+const tocLabel = (s, i) => {
+  if (s.t === 'lead') return ['卷首', 'pan'];
+  if (s.t === 'all') return ['全卷', 'pan'];
+  if (s.t === 'pan') return [s.sc ? '看畫 ' + (s.sc + 1) : '看畫', 'pan'];
+  if (s.t === 'line') { const t = LN[s.k].plain.replace(/[「」『』]/g, ''); return [(t.length > 9 ? t.slice(0, 8) + '…' : t), 'ln']; }
+  if (s.t === 'pian') return ['段旨', 'pian'];
+  if (s.t === 'hb') return ['講義空格', 'hb'];
+  if (s.t === 'ask') { const c = CARDS.find(x => x.id === s.id), q = strip(c.a.q); return ['想一想：' + (q.length > 12 ? q.slice(0, 11) + '…' : q), 'ask']; }
+  if (s.t === 'ext') { const x = CARDS.find(y => y.id === s.id).x; return ['補充：' + (x.name || x.label || x.box || ''), 'ext']; }
+  return null; };
+function openToc() {
+  if (MIR) return;
+  const grp = []; let g = null;
+  STEPS.forEach((s, i) => { const lb = tocLabel(s, i); if (!lb) return;
+    const key = s.t === 'lead' || (s.p == null && s.t !== 'all') ? 'lead' : s.t === 'all' || s.p === 'end' ? 'end' : s.p;
+    if (!g || g.key !== key) grp.push(g = { key, list: [] });
+    g.list.push(`<button class="k-${lb[1]}${i === st.i || (STEPS[st.i].t === 'ans' && STEPS[st.i].id === s.id) ? ' cur' : i < st.i ? ' past' : ''}" data-i="${i}">${lb[0]}</button>`); });
+  $('#tocB').innerHTML = grp.map(g => { const p = typeof g.key === 'number' ? TP[g.key] : null;
+    return `<section style="--c:${p ? (PANS[g.key] || {}).c || 'var(--rk-mute)' : 'var(--rk-mute)'}"><h4>${p ? p.seg + `<small>${p.pian || ''}</small>` : g.key === 'lead' ? '卷首' : '全卷・收束'}</h4><div class="ch">${g.list.join('')}</div></section>`; }).join('');
+  $('#toc').classList.add('on');
+  const c = $('#tocB .cur'); if (c) c.scrollIntoView({ block: 'center' }); }
+function closeToc() { $('#toc').classList.remove('on'); }
+$('#bToc').onclick = openToc; $('#shToc').onclick = openToc; $('#pg').onclick = openToc; $('#tocX').onclick = closeToc;
+if (MIR) $('#bToc').hidden = true;
+$('#toc').onclick = e => { if (e.target.id === 'toc') return closeToc(); const b = e.target.closest('[data-i]'); if (!b) return; closeToc(); closeSheet(); go(+b.dataset.i); };
 $('#bMode').hidden = true;   /* 11/25 第二版：旁批都改成點了才開，細讀／通讀沒有差別了 */
 /* 圖例點一下＝目前這一句的這一類全開／全收（11/25） */
-$$('.lg[data-kd]').forEach(g => g.onclick = () => { const s = STEPS[st.i]; if (!s.k || st.peek) return; const kd = g.dataset.kd, ids = LN[s.k].items.filter(t => t.kd === kd).map(t => t.id); if (!ids.length) return;
+$$('.lg[data-kd]').forEach(g => g.onclick = () => { const s = STEPS[st.i]; if (!s.k || st.peek) return; const kd = g.dataset.kd, ids = LN[s.k].items.filter(t => kd === 'rh' ? t.kd === 'rh' || t.rh : kd === 'bu' ? t.kd === 'bu' && !t.rh : t.kd === kd).map(t => t.id); if (!ids.length) return;
   const open = ids.some(t => !layerOn(s.k, t)); ids.forEach(t => (st.ov[s.k] = st.ov[s.k] || {})[t] = open); st.anc = s.k; st.pop = open ? { k: s.k, ids } : null; draw(); st.anc = null; });
 $('#bPeek').onclick = () => { st.peek = !st.peek; draw(); };
 $('#bMode').onclick = e => { st.fast = !st.fast; e.currentTarget.textContent = st.fast ? '通讀' : '細讀'; e.currentTarget.classList.toggle('on', st.fast); if (skip(STEPS[st.i].t)) prev(); else draw(); };
@@ -662,21 +721,25 @@ view.addEventListener('click', e => {
   /* 旁批：點了開／收（11/25 第二版：每一條各自開關） */
   const tog = ts => { const open = ts.some(t => !layerOn(k, t)); ts.forEach(t => (st.ov[k] = st.ov[k] || {})[t] = open); st.anc = k; st.pop = open ? { k, ids: ts } : null; draw(); st.anc = null; };
   if (an) return tog([an.dataset.t]);
-  /* 點課文的字：開／收管這個字、範圍最小的那幾條（注釋、字義、補充、句意、修辭） */
-  const nw = e.target.closest('.nw'); if (nw && !e.target.closest('i[data-k]')) return tog(['nt' + nw.dataset.n]);   /* 點到圈號 */
+  /* 12/13 老師：「點下去打開一堆不是我要講的東西」→ 分開：修辭＝句前「修辭」鈕；注釋＝點圈號；補充＝點紫色「補」；點字只開字義、句意 */
+  if (e.target.closest('.rbtn')) return tog(LN[k].items.filter(t => t.kd === 'rh' || t.rh).map(t => t.id));
+  const bm = e.target.closest('.bum'); if (bm) return tog([bm.dataset.t]);
+  const sp = e.target.closest('.nw > sup'); if (sp) return tog(['nt' + sp.parentElement.dataset.n]);   /* 點到圈號 */
   const ci = e.target.closest('i[data-k]');
-  if (ci) { const i = +ci.dataset.k, hit = LN[k].items.filter(t => !t.whole && i >= t.a && i < t.a + t.n);
+  if (ci) { const i = +ci.dataset.k, hit = LN[k].items.filter(t => !t.whole && (t.kd === 'zy' || t.kd === 'yi') && i >= t.a && i < t.a + t.n);
     if (hit.length) { const m = Math.min(...hit.map(t => t.n)); return tog(hit.filter(t => t.n === m).map(t => t.id)); } }
   /* 沒有標的字：不做事（11/25 起不再下一步） */
 });
 document.addEventListener('keydown', e => { const k = e.key;
   if (MIR) return;
   if (k === 'p' || k === 'P') { if (!$('#bPeek').disabled) $('#bPeek').click(); return; }
+  if ($('#toc').classList.contains('on')) { if (k === 'Escape' || k === 't' || k === 'T') closeToc(); return; }
+  if (k === 't' || k === 'T') { openToc(); return; }
   if ($('#frm').classList.contains('on')) { if (k === 'Escape') closeFrame(); return; }
   if ($('#sheet').classList.contains('on') && k === 'Escape') { closeSheet(); return; }
   if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); next(); }
   else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
-  else if (k === 'Escape') go(0); });
+  else if (k === 'Escape') closeToc(); });   /* 12/13：Esc 原本＝回卷首，退出全螢幕時容易誤按跳走 → 改成只關目錄 */
 if (window.parent !== window) { const b = $('#bClose'); b.hidden = false; b.onclick = () => { window.parent.postMessage({ lbClose: 1 }, '*'); if (window.top !== window.parent) window.top.postMessage({ lbClose: 1 }, '*'); };   /* 11/25 老師：回課文失效 → 上層、最上層都送 */ $('#bFull').hidden = true; }
 addEventListener('resize', relayout);
 /* 外面叫它跳到某一步：{hjCmd:'go', id:'3-1/mean'}（鏡像與教學網站都可用） */
