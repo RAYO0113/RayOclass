@@ -191,6 +191,11 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 .zh .tp-ruby-tone,#sheet .tp-ruby-tone{position:absolute;writing-mode:horizontal-tb;left:100%;bottom:.2em;font-size:.75em;line-height:1}
 .zh .tp-ruby-tone-light,#sheet .tp-ruby-tone-light{left:50%;bottom:auto;top:0;transform:translateX(-50%)}
 .zh:has(>.tp-ruby-tone-light),#sheet .tp-ruby:has(>.tp-ruby-tone-light){padding-top:.6em}
+/* 12/13 課文旁直接標注音（老師：「注音直接放在課文旁，不要跑掉」）：貼在那個字右邊、上下置中，不佔課文的位置、不用點 */
+.col i:has(>.py){position:relative}
+.col:has(i>.py){padding-right:.5em}   /* 有注音的那一行右邊多留位置，注音不碰到右邊那一行 */
+.col i>.py{position:absolute;left:100%;top:50%;transform:translateY(-50%);font-size:.4em;font-weight:400;-webkit-text-stroke:0;letter-spacing:0;line-height:1;pointer-events:none}
+.col i>.py .zh{margin:0 .8em 0 .15em}
 .def{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);padding:.35em .8em;border-radius:0 var(--rk-r) var(--rk-r) 0}
 .qz{margin-top:.6em} .qz .qq{font-size:var(--rk-t-l);font-weight:700;line-height:1.7;padding:.4em .8em;background:var(--rk-card);border:1px solid var(--rk-line);border-radius:var(--rk-r);min-height:3.4em}
 .qz .qq small{display:block;font-size:.55em;color:var(--rk-mute);font-weight:400}
@@ -302,6 +307,15 @@ function lianHtml(p, pi, li) {
   /* 12/8（老師：課本為主，PPT 說法用「另有一說：」補充）：zy 第三格可寫類別（'補充'、'字音'…），寫了就當紫色補充旁批，標籤用那個類別；不寫＝字義 */
   const zy = (ZY[k0] || []).filter(([w, , k]) => k || !gl.some(g => g.w === w)).map(([w, d, k]) => ({ kind: k || '字義', cls: k ? 'bu' : 'zy', w, d }));
   zy.forEach(z => { if (!plain.includes(z.w)) console.error(`字義「${z.w}」在 ${k0} 這一句找不到`); });
+  /* 12/13 老師：「注音直接放在課文旁，不要跑掉，不要再點開顯示注音」（點開的直排框裡二聲 ˊ 轉向後看起來像四聲）。
+     課檔 {g:為|音ㄨㄟˊ，是} 開頭的「音…」、設定檔 zy 類別「字音」的注音 → 直接標在那個字右邊（RD：字的位置 → 注音）；
+     旁批只留解釋（「音」後面沒有解釋的字音旁批就不出）。一個詞多個字的注音用空白隔開（例 'ㄧㄢˋ　ㄩˋ'），字數對不上就報錯 */
+  const RD = {}, ZYG = /^音?((?:˙?[ㄅ-ㄩ]+[ˊˇˋ˙]?[ 　]*)+)(?:[，,、；]\s*|$)/;
+  const takeRd = (w, d, a, src) => { const m = ZYG.exec(d); if (!m || a < 0) return d; const ps = m[1].trim().split(/[ 　]+/);
+    if (ps.length !== w.length) { console.error(`${k0}「${w}」的注音有 ${ps.length} 個、字有 ${w.length} 個（${src}）`); return d; }
+    ps.forEach((z, j) => { RD[a + j] = z; }); return d.slice(m[0].length); };
+  gl.forEach((g, i) => { const a = chars.findIndex(x => x.g === i); if (a >= 0 && chars.filter(x => x.g === i).length === g.w.length) g.d = takeRd(g.w, g.d, a, '課檔'); });
+  zy.forEach(z => { if (z.kind === '字音' || /^音[ㄅ-ㄩ˙]/.test(z.d)) z.d = takeRd(z.w, z.d, plain.indexOf(z.w), '設定檔'); });
   /* 11/25 第二版（老師：「句意、字義不能做成不一樣顏色的字，然後我點一下可以開關嗎？修辭也是」）：
      注釋、字義、補充、句意、修辭全部預設收起；課文上用顏色標出它們管的字（字義藍、補充紫、修辭紅、句意綠；注釋照舊赭線＋圈號），
      點那幾個字＝開／收那一條（同一個字有好幾條時開範圍最小的）。管整句的句意、修辭，句子左邊留一方小印，點印開／收。
@@ -309,8 +323,8 @@ function lianHtml(p, pi, li) {
   const IT = [];   /* { id, kd: nt|zy|bu|yi|rh, a: 起點, n: 字數, whole } */
   const rng = f => { const ks = chars.map((x, i) => f(x) ? i : -1).filter(i => i >= 0); return ks.length ? { a: ks[0], n: ks[ks.length - 1] - ks[0] + 1 } : null; };
   [...new Set(chars.filter(x => x.n).map(x => x.n))].forEach(n => IT.push({ id: 'nt' + n, kd: 'nt', ...rng(x => x.n === n) }));
-  gl.forEach((g, i) => { const r = rng(x => x.g === i); if (r) IT.push({ id: 'g' + i, kd: g.cls, ...r }); });
-  zy.forEach((z, i) => { const a = plain.indexOf(z.w); if (a >= 0) IT.push({ id: 'z' + i, kd: z.cls, a, n: z.w.length }); });
+  gl.forEach((g, i) => { const r = rng(x => x.g === i); if (r && g.d) IT.push({ id: 'g' + i, kd: g.cls, ...r }); });
+  zy.forEach((z, i) => { const a = plain.indexOf(z.w); if (a >= 0 && z.d) IT.push({ id: 'z' + i, kd: z.cls, a, n: z.w.length }); });   /* 代號照舊用 zy 原本的序號，只剩注音的不出 */
   MEANS(line).forEach(([, c], j) => { const a = c ? plain.indexOf(c) : -1; IT.push({ id: 'm' + j, kd: 'yi', a, n: c ? c.length : 0, whole: !c || c === plain || a < 0 }); });
   (line.rhet || []).forEach((r, j) => { const h = r[1], q = rqOf(h, plain), a0 = plain.indexOf(q), m = /<b class='rq-hi'>([^<]*)<\/b>/.exec(h);
     const a = m && a0 >= 0 ? a0 + strip(h.slice(0, m.index)).length : a0, n = m ? m[1].length : q.length;
@@ -328,14 +342,14 @@ function lianHtml(p, pi, li) {
     col.forEach(x => {
       if (x.n !== on) { if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup>${CIRC[x.n - 1] || x.n}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
       const cc = PU.includes(x.c) ? '' : colorAt(k);
-      h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : ''}${cc ? ' c-' + cc : ''}" data-k="${k}" style="--k:${k}">${x.c}</i>`; k++;
+      h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : ''}${cc ? ' c-' + cc : ''}" data-k="${k}" style="--k:${k}">${x.c}${RD[k] ? `<span class="py">${zyRuby(RD[k])}</span>` : ''}</i>`; k++;
     });
     if (on) h += '</span>';
     /* 起點落在這一行的注釋、字義、補充，緊跟在它左邊 */
     const here = t => t.a >= k1 && t.a < k;
     const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${CIRC[n.n - 1] || n.n}${n.w}</b>${n.d}`, '注釋')).join('');
     const gH = IT.filter(t => (t.kd === 'zy' || t.kd === 'bu') && here(t)).map(t => { const g = t.id[0] === 'g' ? gl[+t.id.slice(1)] : zy[+t.id.slice(1)];
-      return anH(t, g.cls, `<b class="w">${g.w}</b>${g.kind === '字音' ? zyRuby(g.d) : g.d}`, g.kind); }).join('');
+      return anH(t, g.cls, `<b class="w">${g.w}</b>${zyRuby(g.d)}`, g.kind); }).join('');   /* 解釋裡另一說的注音（例「一說音ㄙˋ」）也用直式注音 */
     return `<span class="col">${h}</span>${nH}${gH}`;
   }).join('');
   /* 句意（mean／mean2／mean3）、修辭在整句最左邊 */
