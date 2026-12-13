@@ -8364,3 +8364,58 @@ iframe.wk-yf-frame { position: absolute; display: none; border: 0; margin: 0; pa
    198_v260-hj-entry-js 在課文頁按鈕列加的「畫卷 ▸」原本沒有底色（白字透明底）→ 朱紅底、不透明，一眼看得到 */
 .tp-btns .tp-b.tp-b-hj { background: var(--red,#c0392b); color:#fff; opacity:1; font-weight:700; }
 .tp-btns .tp-b.tp-b-hj:hover { background:#a93226; }
+/* ════ src/css/198_v298-nq-pick-css.css ════ */
+/* V298：註釋選考大框（212_v298-nq-pick-js.js）。iPad 11 橫放（1194×834）為主：一次兩頁、直排、頁碼。 */
+#nqpk { position:fixed; inset:0; z-index:100000; background:rgba(30,24,18,.72); display:none; align-items:center; justify-content:center; font-family:"Noto Sans TC",sans-serif; }
+#nqpk.open { display:flex; }
+#nqpk .pk-dlg { width:calc(100vw - 16px); height:calc(100vh - 16px); max-width:1400px; background:#efe6d2; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.5); display:flex; flex-direction:column; overflow:hidden; }
+#nqpk .pk-top { display:flex; align-items:center; gap:8px; padding:9px 14px; background:#3b2f25; color:#f6efe0; flex-wrap:nowrap; min-width:0; }
+#nqpk .pk-t2 { padding-top:0; }
+#nqpk .pk-h { font-family:"Noto Serif TC",serif; font-size:19px; margin:0; letter-spacing:.08em; white-space:nowrap; font-weight:700; }
+#nqpk .pk-c { font-size:13px; background:#5a4636; padding:3px 10px; border-radius:20px; white-space:nowrap; }
+#nqpk .pk-n { width:3.2em; font:inherit; font-size:14px; text-align:center; border:0; border-radius:6px; padding:1px 2px; }
+#nqpk .pk-mode { display:flex; gap:6px; }
+#nqpk .pk-mode button, #nqpk .pk-x { font:inherit; font-size:13.5px; border:1px solid #8a7058; background:#4a3b2e; color:#e9dcc6; padding:6px 10px; border-radius:8px; cursor:pointer; white-space:nowrap; }
+#nqpk .pk-x { background:none; }
+#nqpk .pk-mode button.on { background:#b5402f; border-color:#b5402f; color:#fff; }
+#nqpk .pk-mode button.pen.on { background:#2f6a2a; border-color:#2f6a2a; box-shadow:0 0 0 2px #9fd28f; }
+#nqpk .pk-sp { flex:1; }
+#nqpk .pk-go { font:inherit; font-size:14px; background:#c8962e; color:#2b1d0e; border:0; padding:7px 12px; border-radius:8px; font-weight:700; cursor:pointer; white-space:nowrap; }
+#nqpk .pk-bar { display:flex; visibility:hidden; align-items:center; gap:10px; padding:7px 14px; min-height:46px; box-sizing:border-box; background:#2f6a2a; color:#fff; }   /* 位置一直保留：出現時不擠動頁面 */
+#nqpk .pk-bar.show { visibility:visible; }
+#nqpk:not(.pen) .pk-bar { background:transparent; }
+#nqpk .pk-q { font-size:15px; background:#fff; color:#1d1a16; padding:4px 10px; border-radius:8px; }
+#nqpk .pk-q b { font-family:"Noto Serif TC",serif; font-size:18px; background:#bfe3a8; padding:0 4px; }
+#nqpk .pk-ok { font:inherit; background:#ffe27a; color:#2b1d0e; font-weight:700; padding:7px 14px; border-radius:8px; font-size:15px; border:0; cursor:pointer; }
+#nqpk .pk-b { font:inherit; background:none; color:#fff; border:1px solid #cfe5c6; padding:6px 12px; border-radius:8px; font-size:14px; cursor:pointer; }
+#nqpk .pk-book { flex:1; min-height:0; display:flex; align-items:stretch; padding:10px 6px 12px; }
+#nqpk .pk-pages { flex:1; min-width:0; display:flex; flex-direction:row-reverse; justify-content:center; }
+#nqpk .pk-flip { width:56px; flex:none; border:0; background:none; font-size:26px; color:#6b5640; cursor:pointer; }
+#nqpk .pk-flip.dis { color:#d3c7b2; pointer-events:none; }
+#nqpk .pk-page { position:relative; flex:1 1 0; max-width:560px; min-width:0; background:#fffdf7; border:1px solid #d6c7a6; box-shadow:2px 3px 0 #d9ccb0; display:flex; flex-direction:column; padding:16px 12px 30px; }
+#nqpk .pk-page + .pk-page { border-right:0; box-shadow:inset -14px 0 18px -14px rgba(0,0,0,.25), 2px 3px 0 #d9ccb0; }
+#nqpk .pk-nts { writing-mode:vertical-rl; flex:1; min-height:0; font-size:19px; line-height:1.6; color:#2a241d; overflow:hidden; font-family:"Noto Serif TC",serif; }
+#nqpk .pk-nts.scr { overflow-x:auto; }
+#nqpk .pk-nt { margin-left:7px; padding:8px 3px; border-radius:6px; background:#fbeee4; cursor:pointer; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+#nqpk .pk-nt b { font-size:1.16em; }
+#nqpk .pk-no { display:inline-block; text-combine-upright:all; -webkit-text-combine:horizontal; width:1.5em; height:1.5em; line-height:1.5em; text-align:center; border-radius:50%; background:#b5402f; color:#fff; font-size:.72em; margin-bottom:4px; font-family:"Noto Sans TC",sans-serif; }
+#nqpk .pk-nt.must { background:#fbf0cf; outline:2px solid #c8962e; }
+#nqpk .pk-nt.must .pk-no { background:#c8962e; }
+#nqpk .pk-nt.cut { background:#eef4ea; }
+#nqpk .pk-nt.off { color:#a69d90; background:transparent; }
+#nqpk .pk-nt.off .pk-no { background:#cfc6b8; }
+#nqpk .pk-ch.in, #nqpk .pk-ch.dr { background:#bfe3a8; color:#1d1a16; font-weight:700; }
+#nqpk .pk-ch.out { color:#aaa197; text-decoration:line-through; text-decoration-color:#c9b7a3; }
+#nqpk .pk-nt.off .pk-ch.in { background:none; font-weight:400; color:inherit; }
+#nqpk .pk-zy { color:#8a7d6a; font-size:.8em; }
+#nqpk .pk-tg { font-style:normal; font-size:.62em; padding:5px 2px; border-radius:4px; margin-top:6px; display:inline-block; letter-spacing:.1em; font-family:"Noto Sans TC",sans-serif; }
+#nqpk .pk-tg.off { background:#ddd6cb; color:#7d7466; }
+#nqpk .pk-tg.must { background:#c8962e; color:#fff; }
+#nqpk .pk-pno { position:absolute; bottom:8px; left:0; right:0; text-align:center; font-size:16px; color:#7b6a52; font-family:Georgia,serif; }
+/* 範圍筆拿在手上：正在畫的那條框起來，其他稍淡；整頁不捲動、不選字 */
+#nqpk.pen .pk-pages { touch-action:none; }
+#nqpk.pen .pk-nt:not(.pk-drawing) { opacity:.8; }
+#nqpk .pk-nt.pk-drawing { opacity:1; outline:2.5px dashed #2f6a2a; background:#eef4ea; }
+/* 日曆裡的入口按鈕與小格子的「畫線」記號 */
+.v298-big { font:inherit; font-size:14px; font-weight:700; background:#2f6a2a; color:#fff; border:0; border-radius:8px; padding:6px 14px; margin-right:8px; cursor:pointer; }
+.v298-cb { font-style:normal; font-size:10px; background:#bfe3a8; color:#24501f; border-radius:4px; padding:0 3px; margin-left:2px; }

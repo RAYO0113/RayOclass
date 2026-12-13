@@ -48,6 +48,8 @@
       questionKeys: idx.map(function(i){ return items[i][0] + '|' + items[i][1]; }),
       questions: questions
     };
+    /* V298：只考畫線那段（日曆大框選考）→ 紀錄一起存，125 補答案時照它截（交換改、學霸網訂正都看這個答案） */
+    if (typeof window.nq2CurCut === 'function'){ var ct = window.nq2CurCut(out.questionKeys); if (ct) out.cut = ct; }
     /* V214：聯合小考（註釋＋十三經加分）——184 提供 bonus，照樣是一筆註釋小考紀錄 */
     if (typeof window.nqRecExtra === 'function'){ var ex = window.nqRecExtra(); if (ex && ex.bonus) out.bonus = ex.bonus; }
     return out;
@@ -82,6 +84,7 @@
               questions: rec.questions, classes: classes, createdAt: new Date().toISOString() };
     if (rec.kind) r.kind = rec.kind;   /* V211 */
     if (rec.bonus) r.bonus = rec.bonus;   /* V214：十三經加分題 */
+    if (rec.cut) r.cut = rec.cut;   /* V298：只考畫線那段 */
     var all = load(); all.push(r);
     try { localStorage.setItem(KEY, JSON.stringify(all)); } catch(e){ alert('儲存失敗，可能是瀏覽器限制。'); return; }
     // 班級進度面板：每班各一筆「考試」

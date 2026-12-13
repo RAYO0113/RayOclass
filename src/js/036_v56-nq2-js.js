@@ -157,6 +157,8 @@
   var vmark = {};
   // V143：日曆預排小考帶入的小字詞標記（只用在這一次，不存；同一條註釋以日曆為準）
   var vOver = {};
+  // V298：日曆預排小考帶入的「只考畫線那段」cutOver[i] = 文字（只用在這一次，不存）
+  var cutOver = {};
   function vmOf(i){ return vOver[i] || vmark[i] || {}; }
   function items(){ return D ? D.items : []; }
   function itemKey(it){ return it[0] + '|' + it[1]; }
@@ -202,7 +204,7 @@
   /* ───────── 選題畫面 ───────── */
   function setLesson(L){
     D = buildLesson(L);
-    loadMarks(); vOver = {};
+    loadMarks(); vOver = {}; cutOver = {};
     sel = Array.from(must).sort(byIdx);
     var nos = items().map(function(it){ return it[0]; });
     $('ra').value = nos.length ? Math.min.apply(null, nos) : 1;
@@ -329,6 +331,19 @@
   }
   function pickVariant(i){
     var it = items()[i], vs = D.vars[i];
+    // V298：老師用範圍筆圈了「只考這段」→ 只從圈到的拆題裡挑，答案只顯示圈到的文字
+    var cr = cutOver[i] && window.nqCutCalc ? window.nqCutCalc(it[3], cutOver[i], vs, function(v){ return v[4] === 'whole'; }) : null;
+    if (cr){
+      if (vs && cr.v && cr.v.length){
+        var mu = vMust(i), c = mu ? cr.v.filter(function(x){ return vs[x[0]] === mu; })[0] : null;
+        if (!c) c = cr.v[Math.floor(Math.random() * cr.v.length)];
+        var cv = vs[c[0]];
+        return { w: cv[0], a: cv[1], b: cv[2], ans: esc(c[1]), whole: cv[4] === 'whole' };
+      }
+      if (vs) return { w: vs[0][0], a: vs[0][1], b: vs[0][2], ans: esc(cr.a), whole: true };
+      var at0 = D.pos[i];
+      return { w: it[1], a: at0, b: at0 < 0 ? -1 : at0 + it[1].length, ans: esc(cr.a), whole: false };
+    }
     if (vs){
       // V142：必考小字詞優先；不考的不抽；其餘依「拆題」設定（v108 nq-varmode）挑，挑不到就從可考的隨機
       var v = vMust(i);
@@ -604,6 +619,18 @@
       if (n) vOver[i] = o;
     });
     if (D) render();
+  };
+
+  // V298：日曆「開始小考」用。map = { "註號|詞": 只考的文字 }，套在目前課次，直到換課或重開
+  window.nq2SetCut = function(map){
+    cutOver = {};
+    if (D && map) items().forEach(function(it, i){ var c = map[itemKey(it)]; if (c) cutOver[i] = String(c); });
+  };
+  // V298：小考紀錄（043）存這次用到的範圍：keys＝本次題目的「註號|詞」
+  window.nq2CurCut = function(keys){
+    var o = {}, n = 0; if (!D) return null;
+    items().forEach(function(it, i){ var k = itemKey(it); if (cutOver[i] && keys.indexOf(k) >= 0){ o[k] = cutOver[i]; n++; } });
+    return n ? o : null;
   };
 
   function boot(){ init(); initSideTabHide(); initInk(); }

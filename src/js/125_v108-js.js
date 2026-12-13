@@ -190,6 +190,12 @@
         D = D || bank(r.lesson); if (!D) return;
         var i = findIdx(D, (r.questionKeys || [])[k], q.no); if (i < 0) return;
         var x = answerOf(D, i, q.w);
+        /* V298：這次只考畫線那段 → 答案截成那段 */
+        var ck = r.cut && r.cut[(r.questionKeys || [])[k]];
+        if (ck && window.nqCutCalc) {
+          var cr = window.nqCutCalc(D.items[i][3], ck, D.vars[i], function (v) { return v[4] === 'whole'; });
+          if (cr) { var hit = cr.v && D.vars[i] ? cr.v.filter(function (c) { return D.vars[i][c[0]][0] === q.w; })[0] : null; x.a = hit ? hit[1] : cr.a; }
+        }
         q.a = x.a; q.s = D.items[i][2]; if (x.whole) q.whole = true;
         ch = true;
       });

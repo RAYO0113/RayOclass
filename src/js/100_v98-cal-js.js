@@ -66,7 +66,7 @@
   var view = null;           /* 目前月份第一天 */
   var sel = null;            /* 選取的日期字串 */
   var fCls = get(K.cls, '');  /* 篩選班級，空＝全部 */
-  var form = { cls: [], kind: '考試', item: 'A卷', les: [], note: '', qa: '', qb: '', qn: '5', qmode: 'pick', qs: {}, qvm: {}, qv: -1, qt: '0', qtp: '20' };   /* V214：qt/qtp＝L6 註釋小考加考十三經的格數／分數 */   /* V143：qvm＝小字詞標記 { "註號|詞": { 字詞: must|ex } }，qv＝正在設定的題 */
+  var form = { cls: [], kind: '考試', item: 'A卷', les: [], note: '', qa: '', qb: '', qn: '5', qmode: 'pick', qs: {}, qvm: {}, qcut: {}, qv: -1, qt: '0', qtp: '20' };   /* V298：qcut＝只考的範圍 { "註號|詞": 文字 }（大框選考的範圍筆） */   /* V214：qt/qtp＝L6 註釋小考加考十三經的格數／分數 */   /* V143：qvm＝小字詞標記 { "註號|詞": { 字詞: must|ex } }，qv＝正在設定的題 */
 
   function ensure() {
     var m = document.getElementById('v98-cal'); if (m) return m;
@@ -87,13 +87,14 @@
       else if (t === 'fk') { form.kind = a[1]; render(); }
       else if (t === 'fi') { if (form.item === '十三經小考' && a[1] !== '十三經小考') form.qn = '5'; form.item = a[1]; if (a[1] === '十三經小考') { form.kind = '考試'; form.les = [T13L]; form.qn = String(get('nq-t13-n', 5) || 5); }   /* V213 */
         if (a[1] === '註釋小考') { form.kind = '考試'; form.les = form.les.slice(0, 1); qDefault(); } render(); }
-      else if (t === 'fl') { if (form.item === '十三經小考') return; if (form.item === '註釋小考') { form.les = form.les[0] === +a[1] ? [] : [+a[1]]; form.qa = form.qb = ''; form.qs = {}; form.qvm = {}; form.qv = -1; form.qmode = 'pick'; qDefault(); } else tog(form.les, +a[1]); render(); }
+      else if (t === 'fl') { if (form.item === '十三經小考') return; if (form.item === '註釋小考') { form.les = form.les[0] === +a[1] ? [] : [+a[1]]; form.qa = form.qb = ''; form.qs = {}; form.qvm = {}; form.qcut = {}; form.qv = -1; form.qmode = 'pick'; qDefault(); } else tog(form.les, +a[1]); render(); }
       else if (t === 'add') add();
       else if (t === 'del') del(a[1]);
       else if (t === 'quiz') startQuiz(a[1]);
       else if (t === 'qm') { form.qmode = a[1]; form.qv = -1; render(); }
       else if (t === 'qc') { qTog(+a[1]); render(); }
-      else if (t === 'qx') { form.qs = {}; form.qvm = {}; form.qv = -1; render(); }
+      else if (t === 'qx') { form.qs = {}; form.qvm = {}; form.qcut = {}; form.qv = -1; render(); }
+      else if (t === 'qbig') openBig();   /* V298 */
       else if (t === 'qvs') { qvSet(+a[1], a[2]); render(); }
       else if (t === 'qvx') { form.qv = -1; render(); }
     });
@@ -193,19 +194,41 @@
     var its = quizItems(form.les[0]); if (!its.length) return '';
     var a = +form.qa || 0, b = +form.qb || 9999, np = qKeys('pick').length, nm = qKeys('must').length, nx = qKeys('ex').length;
     var vars = quizVars(form.les[0]), nv = Object.keys(form.qvm).length;
-    var h = '<div class="v98-row v102-qm"><span>點題目＝（可不點，直接隨機抽）</span>' + [['pick', '選題'], ['must', '必考'], ['ex', '不考'], ['vr', '小字詞']].map(function (m) {
+    var h = '<div class="v98-row v102-qm"><button type="button" class="v298-big" data-v98="qbig">📖 開大框選考</button><span>點題目＝（可不點，直接隨機抽）</span>' + [['pick', '選題'], ['must', '必考'], ['ex', '不考'], ['vr', '小字詞']].map(function (m) {
       return '<button type="button" class="v102-m-' + m[0] + (form.qmode === m[0] ? ' on' : '') + '" data-v98="qm|' + m[0] + '">' + m[1] + '</button>';
-    }).join('') + (np + nm + nx + nv ? '<button type="button" data-v98="qx">全部清除</button>' : '') + '</div>';
+    }).join('') + (np + nm + nx + nv + Object.keys(form.qcut).length ? '<button type="button" data-v98="qx">全部清除</button>' : '') + '</div>';
     if (form.qmode === 'vr') h += '<div class="v143-hint">點有「N選1」的題目，指定其中一個小字詞必考，或幾個不考。</div>';
     h += '<div class="v102-qgrid' + (form.qmode === 'vr' ? ' v143-vrm' : '') + '">' + its.map(function (it, i) {
       var st = form.qs[qKey(it)] || '', out = it[0] < a || it[0] > b;
-      return '<button type="button" class="v102-qc' + (st ? ' ' + st : '') + (out && !st ? ' out' : '') + (vars[i] ? ' hv' : '') + (form.qv === i ? ' cur' : '') + '" data-v98="qc|' + i + '" title="' + esc(it[0] + ' ' + it[1]) + '"><b>' + it[0] + '</b><span class="t">' + esc(it[1]) + '</span>' + qvBadge(it, vars[i]) + '</button>';
+      return '<button type="button" class="v102-qc' + (st ? ' ' + st : '') + (out && !st ? ' out' : '') + (vars[i] ? ' hv' : '') + (form.qv === i ? ' cur' : '') + '" data-v98="qc|' + i + '" title="' + esc(it[0] + ' ' + it[1]) + '"><b>' + it[0] + '</b><span class="t">' + esc(it[1]) + '</span>' + qvBadge(it, vars[i]) + (form.qcut[qKey(it)] ? '<i class="v298-cb">畫線</i>' : '') + '</button>';
     }).join('') + '</div>';
     h += qvPanel(its, vars);
     h += '<div class="v102-qsum">' + (np
       ? '自己選了 ' + np + ' 題' + (nm ? '＋必考 ' + nm + ' 題' : '') + '：只考這些題，不再隨機抽。'
-      : '從註' + (form.qa || '?') + '～' + (form.qb || '?') + ' 隨機抽 ' + (form.qn || '?') + ' 題' + (nm ? '，必考 ' + nm + ' 題一定在內' : '') + (nx ? '，不考 ' + nx + ' 題不會抽到' : '') + '。') + (nv ? '指定小字詞 ' + nv + ' 題。' : '') + '</div>';
+      : '從註' + (form.qa || '?') + '～' + (form.qb || '?') + ' 隨機抽 ' + (form.qn || '?') + ' 題' + (nm ? '，必考 ' + nm + ' 題一定在內' : '') + (nx ? '，不考 ' + nx + ' 題不會抽到' : '') + '。') + (nv ? '指定小字詞 ' + nv + ' 題。' : '') + (Object.keys(form.qcut).length ? '只考畫線 ' + Object.keys(form.qcut).length + ' 條。' : '') + '</div>';
     return h;
+  }
+  /* V298：大框選考（212）。考／不考／必考對應 qs 的 ex／must；範圍＝註 qa～qb；確定＝直接加進日曆 */
+  function openBig() {
+    var n = form.les[0], its = quizItems(n); if (!its.length || typeof window.nqPickOpen !== 'function') return;
+    var hasPick = qKeys('pick').length > 0, a = +form.qa || 0, b = +form.qb || 9999, st = {};
+    its.forEach(function (it) {
+      var k = qKey(it), q = form.qs[k];
+      st[k] = q === 'must' ? 'must' : (q === 'ex' || (hasPick && q !== 'pick') || it[0] < a || it[0] > b) ? 'off' : 'on';
+    });
+    window.nqPickOpen({ lesson: QK[n], sub: (sel ? md(sel) + ' ' : '') + (form.cls.length ? form.cls.join('、') : '（還沒選班級）'), n: +form.qn || 5, st: st, cut: form.qcut,
+      onOk: function (r) {
+        var on = its.filter(function (it) { return r.st[qKey(it)] !== 'off'; }), nos = on.map(function (it) { return it[0]; });
+        var lo = Math.min.apply(null, nos), hi = Math.max.apply(null, nos);
+        form.qs = {};
+        its.forEach(function (it) { var k = qKey(it), x = r.st[k];
+          if (x === 'must') form.qs[k] = 'must';
+          else if (x === 'off' && it[0] >= lo && it[0] <= hi) form.qs[k] = 'ex';
+          if (x === 'off') delete form.qvm[k]; });
+        form.qa = String(lo); form.qb = String(hi); form.qn = String(r.n); form.qcut = r.cut; form.qmode = 'pick'; form.qv = -1;
+        if (!valid()) { render(); alert((!sel ? '還沒點日期' : !form.cls.length ? '還沒勾班級' : '題數或範圍不對') + '。剛剛選的都記住了：關掉大框，在日曆補好後按「＋ 加入」。'); return false; }
+        add(); return true;
+      } });
   }
   function qBtn(e) { return (e.item === '註釋小考' || e.item === '十三經小考') && e.quiz ? '<button type="button" class="v100-qgo" data-v98="quiz|' + e.id + '">開始小考</button>' : ''; }
   /* 開始小考：關日曆 → 開註釋小考 → 帶入課次、範圍、題數並抽題（老師按「開始小考」出題） */
@@ -239,7 +262,8 @@
       var c = document.querySelector('#nq2-grid .chip[data-i="' + i + '"]'); if (!c) return;
       if (!!want[qKey(it)] !== c.classList.contains('on')) c.click();
     });
-    if (typeof window.nq2SetVOverlay === 'function') window.nq2SetVOverlay(q.vm || null);   /* V143：這一筆指定的小字詞 */
+    if (typeof window.nq2SetVOverlay === 'function') window.nq2SetVOverlay(q.vm || null);
+    if (typeof window.nq2SetCut === 'function') window.nq2SetCut(q.cut || null);   /* V298：只考畫線那段 */   /* V143：這一筆指定的小字詞 */
     pend = [e.cls]; hookDlg();
     if (typeof window.nq2T13Bonus === 'function') window.nq2T13Bonus(q.t13b ? q.t13b.n : 0, q.t13b ? q.t13b.pts : null);   /* V214：聯合小考 */
     document.getElementById('nq2-bGo').click();   /* V213（老師 11/5）：抽完直接出考卷，不先讓學生看到抽到哪幾題 */
@@ -299,10 +323,11 @@
       if (t13) { a.push({ id: uid(), date: sel, cls: c, kind: '考試', item: form.item, lessons: [T13L], note: form.note.trim(), quiz: { t13: 1, n: +form.qn } }); return; }   /* V213 */
       a.push({ id: uid(), date: sel, cls: c, kind: q ? '考試' : (/檢討$/.test(form.item) ? '檢討' : form.kind), item: form.item, lessons: form.les.slice(), note: form.note.trim(),
         quiz: q ? { a: +form.qa, b: +form.qb, n: +form.qn, pick: qKeys('pick'), must: qKeys('must'), ex: qKeys('ex'), vm: Object.keys(form.qvm).length ? JSON.parse(JSON.stringify(form.qvm)) : undefined,
+          cut: Object.keys(form.qcut).length ? JSON.parse(JSON.stringify(form.qcut)) : undefined,   /* V298 */
           t13b: form.les[0] === T13L && +form.qt > 0 ? { n: Math.min(13, +form.qt), pts: Math.max(0, +form.qtp || 0) } : undefined } : undefined });   /* V214：聯合小考加考十三經 */
     });
     put(K.data, a);
-    form.note = ''; form.les = []; form.qs = {}; form.qvm = {}; form.qv = -1; form.qmode = 'pick';   /* V216：十三經格數（qt）不清掉，一班一班加時每筆都帶得到 */
+    form.note = ''; form.les = []; form.qs = {}; form.qvm = {}; form.qcut = {}; form.qv = -1; form.qmode = 'pick';   /* V216：十三經格數（qt）不清掉，一班一班加時每筆都帶得到 */
     render();
   }
   function del(id) {
