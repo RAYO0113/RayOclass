@@ -1,0 +1,4 @@
+/* V294（老師 12/11：「進入課文長卷的按鈕改成紅色的，現在的根本看不到」）
+   198_v260-hj-entry-js 在課文頁按鈕列加的「畫卷 ▸」原本沒有底色（白字透明底）→ 朱紅底、不透明，一眼看得到 */
+.tp-btns .tp-b.tp-b-hj { background: var(--red,#c0392b); color:#fff; opacity:1; font-weight:700; }
+.tp-btns .tp-b.tp-b-hj:hover { background:#a93226; }

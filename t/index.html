@@ -311,8 +311,8 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
   function exDay(it) { return (TEST[it.type] && it.issued) || it.due || ''; }
   function leaveDay(it) { var td = S.d.today, x = exDay(it); return x && x <= td ? x : td; }   /* 請假那天預設＝考試日／期限 */
   /* 12/8 老師：一段前（L1～L3）的成績鎖起來，不開放補交、補考。課次只有 L1～L3 → 鎖；沒標課次看日期（一段最後一天以前）。同成績系統 lockedItem */
-  /* 12/8 老師再改：二段（L4～L6）比照，12/11（五）23:00 鎖。同成績系統 stageOf／lockedItem、Code.gs mStage_／mLocked_（gr-28，後台也擋） */
-  var LOCK1_TO = '2026-10-16', LOCK1_AT = Date.UTC(2026, 11, 7, 16, 0, 0), LOCK2_TO = '2026-11-26', LOCK2_AT = Date.UTC(2026, 11, 11, 15, 0, 0);
+  /* 12/8 老師再改：二段（L4～L6）比照，12/11（五）23:00 鎖（12/12 老師：延到 12/13（日）23:00）。同成績系統 stageOf／lockedItem、Code.gs mStage_／mLocked_（gr-28，後台也擋） */
+  var LOCK1_TO = '2026-10-16', LOCK1_AT = Date.UTC(2026, 11, 7, 16, 0, 0), LOCK2_TO = '2026-11-26', LOCK2_AT = Date.UTC(2026, 11, 13, 15, 0, 0);
   function lesNums(it) {
     var L = String(it.lessons || '').split(',').filter(Boolean).map(Number), m = /L(\d+)/.exec(it.title || '');
     return L.length ? L : (m ? [m[1].length >= 3 ? +m[1].slice(0, 2) : +m[1]] : []);
@@ -327,8 +327,8 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
   function lockedItem(it) { var g = stageOf(it), t = Date.now(); return (g === 1 && t >= LOCK1_AT) || (g === 2 && t >= LOCK2_AT); }
   function dl2Banner() {   /* 二段還沒鎖：列表上方倒數 */
     if (Date.now() >= LOCK2_AT) return '';
-    var td = S.d && S.d.today || '', n = td ? Math.round((Date.parse('2026-12-11') - Date.parse(td)) / 864e5) : '';
-    return '<div class="missbox"><b>⏰ 二段（L4～L6）補交、補考' + (n > 0 ? '倒數 ' + n + ' 天' : n === 0 ? '最後一天' : '') + '</b><br>同學 12/11（五）放學前交給你；你可以登記到 12/11（五）23:00，之後就鎖住、沒交的算 0 分。</div>';
+    var td = S.d && S.d.today || '', n = td ? Math.round((Date.parse('2026-12-13') - Date.parse(td)) / 864e5) : '';
+    return '<div class="missbox"><b>⏰ 二段（L4～L6）補交、補考' + (n > 0 ? '倒數 ' + n + ' 天' : n === 0 ? '最後一天' : '') + '</b><br>老師重新開放：還沒登記的請在 12/13（日）23:00 前登記完，之後就鎖住、沒交的算 0 分。</div>';
   }
   function total(o) { return o && o.raw !== '' && o.raw !== '✓' ? +o.raw + (+o.bonus || 0) : ''; }
 

@@ -8359,3 +8359,8 @@ iframe.wk-yf-frame { position: absolute; display: none; border: 0; margin: 0; pa
 #v285-dl2 .v285-ok { font-size:clamp(24px, 2.8vw, 34px); color:#2f7d43; font-weight:700; }
 #v285-dl2 .v285-m { font-size:20px; color:#7a6a55; }
 #v285-dl2 .v285-x { margin-top:22px; font-size:26px; padding:12px 48px; border-radius:14px; border:0; background:#b03a2e; color:#fff; font-weight:700; cursor:pointer; }
+/* ════ src/css/197_v294-hj-btn-css.css ════ */
+/* V294（老師 12/11：「進入課文長卷的按鈕改成紅色的，現在的根本看不到」）
+   198_v260-hj-entry-js 在課文頁按鈕列加的「畫卷 ▸」原本沒有底色（白字透明底）→ 朱紅底、不透明，一眼看得到 */
+.tp-btns .tp-b.tp-b-hj { background: var(--red,#c0392b); color:#fff; opacity:1; font-weight:700; }
+.tp-btns .tp-b.tp-b-hj:hover { background:#a93226; }
