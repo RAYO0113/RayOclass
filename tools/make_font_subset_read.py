@@ -24,6 +24,8 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'hj', '*.html')) + glob.glob(os.pat
     chars.update(c for c in io.open(f, encoding='utf-8').read() if ord(c) > 0x2E7F)
 for f in sorted(glob.glob(os.path.join(ROOT, 'dk', '*.html')) + glob.glob(os.path.join(ROOT, 'dk', 'exams', '*.js'))):   # V270：段考檢討（題目、選項、題組文本、詳解）
     chars.update(c for c in io.open(f, encoding='utf-8').read() if ord(c) > 0x2E7F)
+for f in sorted(glob.glob(os.path.join(ROOT, 'zw', '*.html')) + glob.glob(os.path.join(ROOT, 'zw', '*', '*.js'))):   # V300：作文檢討、模擬考檢討（含龍騰白話課文 lt.js）
+    chars.update(c for c in io.open(f, encoding='utf-8').read() if ord(c) > 0x2E7F and ord(c) < 0x1F000)
 chars.update('，。、；：「」『』！？（）《》〈〉—…─．‧·○□①②③④⑤⑥⑦⑧⑨⑩')
 chars.update(chr(c) for c in range(0x20, 0x7F))            # 英數
 chars.update('ˊˇˋ˙')                                       # 12/8 注音聲調（U+02xx，不在上面 >0x2E7F 的範圍）
