@@ -109,6 +109,7 @@ details.kd:not([open])>summary:after{content:" ▸"}
 .k.m{color:#fff;background:#3f7d5c}.k.r{color:#fff;background:#b0563a}.k.t{color:#fff;background:#6d6157}.k.a{color:#fff;background:#3d6aa8}.k.g{color:#fff;background:#b3261e}.k.s{color:#fff;background:#7a5aa6}
 .it .cite{color:var(--mut)}
 .it details>summary{display:inline}
+.mkn details{margin:6px 0;padding:6px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.7}.mkn details>summary{font-weight:700;cursor:pointer}.mkn .src{font-size:12px;color:var(--mut)}
 .it details>summary .more{font-size:12px;color:var(--pri);margin-left:4px}
 .it details[open]>summary .more{display:none}
 .it .long{margin-top:4px;color:var(--mut);font-size:14.5px;border-left:3px solid var(--line);padding-left:8px}
@@ -1057,8 +1058,13 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   window.addEventListener('message', function (e) { if (ZM.f && e.source === ZM.f.contentWindow && e.data && e.data.zwReady) { ZM.ready = true; ZM.n = +e.data.n || 0; zwSend(); } });
   function zwPage(id) {
     var m = /^zwr:([\w-]+):(\d+)$/.exec(id || ''); if (!m) return null;
-    var t = '作文檢討　第 ' + m[2] + ' 頁' + (ZM.d === m[1] && ZM.n ? '／共 ' + ZM.n + ' 頁' : '');
+    var mk = /^mk/.test(m[1]);   /* 12/14 老師代課：模擬考檢討（zw/mk<卷>.html）同一套鏡像，下半放講稿 D.mk[代號].pages[頁] */
+    var t = (mk ? '模擬考檢討' : '作文檢討') + '　第 ' + m[2] + ' 頁' + (ZM.d === m[1] && ZM.n ? '／共 ' + ZM.n + ' 頁' : '');
     if (S.follow && S.pos && splitId(S.pos.id).id === id && S.pos.h) t = String(S.pos.h).split('⟫')[0];   /* 平板送的頁名（作文檢討　章節（頁/總頁）） */
+    if (mk) {
+      var mn = D && D.mk && D.mk[m[1]], mh = mn && mn.pages ? mn.pages[m[2]] : '';
+      return { t: t, h: (mh ? '<div class="mkn">' + mh + '</div>' : (!unlocked ? lockedHTML() : '<div class="empty">這頁沒有講稿</div>')) + '<div class="empty">上面是平板的同一頁；綠框＝已翻開的選項。往左右滑可以自己翻頁。</div>', zw: { d: m[1], p: +m[2] } };
+    }
     return { t: t, h: '<div class="empty">作文檢討講義：上面是平板的同一頁。亮的＝已經出的條目，淡的＝還沒出，紅框＝剛出的那一條。<br>往左右滑可以自己翻頁（切成自己翻）。</div>', zw: { d: m[1], p: +m[2] } };
   }
   function hjOf(k) { var o = D && D.hj; if (!o) return null; for (var c in o) if (o[c] && o[c].lesson === k) return { code: c, d: o[c] }; return null; }
