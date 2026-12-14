@@ -8,7 +8,7 @@
      開法：hj/th.html（畫卷 extras type 'frame' 從第三段最後全螢幕打開；單獨開也可以）。iPad 11 橫放（1194×834）為主。
      ・課文、注釋、語譯：執行時讀課檔 data/lessons/07.js 的 textPages（技高 L09，課本），不另抄；ST[].L 只記第幾段第幾行
      ・「我」那一句是照課本語譯改成漁人口吻，不加課本沒有的情節
-     ・八張山水：Gemini 生成的水墨淡彩示意圖（img/hj/taohua/fp/s1～s8），跟長江水路同一個對話、同一畫風
+     ・九張山水：Gemini 生成的水墨淡彩示意圖（img/hj/taohua/fp/s1～s9；s7～s9 是 12/14 下午重畫的），跟長江水路同一個對話、同一畫風
      ・水紋、落花、洞口的光、霧、記號：canvas 每格畫在圖上 -->
 <link rel="stylesheet" href="../tokens.css">
 <style>
@@ -115,7 +115,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + 
 if (window.parent !== window) document.body.classList.add('inframe');
 const VQ = (location.search.match(/[?&]v=([^&]+)/) || [])[1] ? '?v=' + RegExp.$1 : '';
 
-/* 八站。L＝課檔 textPages[段][行]（0 起算）；hi＝要畫底線的句子；vp＝往前看的那一點（圖的比例座標）；z＝這一站慢慢往前推的倍率；
+/* 九站（12/14 老師：處處誌之以後重做，劉子驥拆成第九站）。L＝課檔 textPages[段][行]（0 起算）；hi＝要畫底線的句子；vp＝往前看的那一點（圖的比例座標）；z＝這一站慢慢往前推的倍率；
    fx：water 溪水紋、petal 落花（數字＝多寡）、glow 洞口的光、dark 洞裡變暗、fog 起霧、mark 點畫面做記號；hs＝「標出來」的位置（圖的像素，1493×640） */
 const ST = [
   { n: '緣溪行', sub: '第一段', img: 's1', vp: [.5, .56], z: [1, 1.3], fx: { water: 1 }, L: [[0, 0]], hi: ['緣溪行', '忘路之遠近'],
@@ -134,10 +134,15 @@ const ST = [
   { n: '黃髮垂髫', sub: '第二段', img: 's6', vp: [.5, .6], z: [1, 1.15], fx: {}, L: [[1, 2], [1, 3], [1, 4]], hi: ['黃髮垂髫，並怡然自樂', '乃大驚', '設酒、殺雞、作食'],
     me: '這裡老人小孩都自在快樂。他們一看到我，大吃一驚，問我從哪裡來；我一五一十回答，他們就請我回家，擺酒、殺雞、做飯。',
     hs: [[425, 368, '黃髮'], [745, 440, '垂髫'], [1050, 345, '乃大驚']] },
-  { n: '處處誌之', sub: '第三段', img: 's7', vp: [.5, .58], z: [1, 1.2], fx: { water: 1, mark: 1 }, L: [[1, 10], [2, 0]], hi: ['不足為外人道也', '處處誌之'],
-    me: '住了幾天，我要走了。他們說：「這裡的事，不值得對外面的人說啊。」出了洞，找到我的船，我沿著原路回去，一路做記號。', hint: '點畫面，幫漁人做記號' },
-  { n: '遂迷', sub: '第三段', img: 's8', vp: [.5, .56], z: [1, 1.25], fx: { water: .6, fog: 1 }, L: [[2, 1], [2, 2], [2, 4]], hi: ['尋向所誌', '遂迷不復得路', '後遂無問津者'],
-    me: '我到郡裡報告太守，太守立刻派人跟我回來找。可是我做的記號，一個也找不到了……我們迷了路，再也找不到那條路。' }
+  { n: '處處誌之', sub: '第三段', img: 's7', vp: [.51, .54], z: [1, 1.12], fx: { water: 1, mark: 1 }, L: [[1, 10], [2, 0]], hi: ['不足為外人道也', '得其船', '扶向路', '處處誌之'],
+    me: '住了幾天，我要走了。他們說：「這裡的事，不值得對外面的人說啊。」出了洞，找到我的船，我沿著原路划回去，一路在樹上、石頭上做記號。',
+    hs: [[745, 575, '得其船'], [770, 420, '扶向路']] },
+  { n: '遂迷', sub: '第三段', img: 's8', vp: [.51, .52], z: [1, 1.15], fx: { water: .6, fog: .5, lost: 1 }, L: [[2, 1], [2, 2]], hi: ['及郡下，詣太守', '太守即遣人隨其往', '尋向所誌', '遂迷不復得路'],
+    me: '一回到郡裡，我就去見太守報告。太守立刻派人跟我回來找。可是我一路做的記號，一個也找不到了；溪水分成好幾條，霧又大，我們迷了路，再也找不到那條路。',
+    hs: [[565, 430, '太守即遣人隨其往'], [770, 345, '遂迷不復得路']] },
+  { n: '無問津者', sub: '第三段', img: 's9', vp: [.47, .49], z: [1, 1.1], fx: { water: .4, fog: .3 }, L: [[2, 3], [2, 4]], hi: ['欣然規往', '未果', '後遂無問津者'],
+    me: '後來聽說，南陽有位品德高潔的隱士劉子驥，聽到這件事，很高興地計畫要去找，可是還沒成行，不久就病死了。從此以後，再也沒有人來打聽這條路了。',
+    hs: [[470, 455, '津：渡口'], [760, 520, '無問津者']] }
 ];
 
 /* ── 課文：讀課檔 ── */
@@ -208,15 +213,15 @@ function drawImg(c, a = 1) { if (!c.im.complete) return; ctx.globalAlpha = a; ct
 
 /* 溪水紋：從消失點往鏡頭流過來（船在往前走） */
 let RIP = [];
-function seedRip(s, c) { RIP = []; for (let n = 0; n < 46; n++) RIP.push(newRip(s, c, Math.random())); }
+function seedRip(s, c) { RIP = []; for (let n = 0; n < 26; n++) RIP.push(newRip(s, c, Math.random())); }
 function newRip(s, c, f = 0) { const hy = s.vp[1] * c.ih; const y = hy + 18 + f * (c.ih * .97 - hy - 18); return { y, u: (Math.random() - .5), l: .6 + Math.random() * .8 }; }
 function drawRip(s, c, dt, amt) {
   const hy = s.vp[1] * c.ih, vx = s.vp[0] * c.iw;
   ctx.lineCap = 'round';
   RIP.forEach((r, n) => {
-    const d = r.y - hy; r.y += dt * (14 + d * .9) / 1000 * 6 * (st.i === 3 ? 0 : 1);
+    const d = r.y - hy; r.y += dt * (6 + d * .35) / 1000 * (st.i === 3 ? 0 : 1); r.ph = (r.ph || Math.random() * 6) + dt / 2600;   /* 12/14 老師：水波太快很躁→慢約 15 倍、緩緩明滅 */
     if (r.y > c.ih * .97) RIP[n] = newRip(s, c);
-    const x = vx + r.u * d * 2.6, len = (8 + d * .22) * r.l, a = clamp(d / 160, 0, 1) * .45 * amt * clamp((c.ih * .97 - r.y) / 40, 0, 1);
+    const x = vx + r.u * d * 2.6, len = (8 + d * .22) * r.l, a = clamp(d / 160, 0, 1) * .3 * amt * (.55 + .45 * Math.sin(r.ph)) * clamp((c.ih * .97 - r.y) / 60, 0, 1);
     ctx.strokeStyle = `rgba(70,84,86,${a})`; ctx.lineWidth = Math.max(.8, d * .012 * c.sc);
     ctx.beginPath(); ctx.moveTo(c.X(x - len), c.Y(r.y)); ctx.quadraticCurveTo(c.X(x), c.Y(r.y - len * .08), c.X(x + len), c.Y(r.y)); ctx.stroke();
   });
@@ -242,21 +247,40 @@ function drawDark(c, g) {
 }
 /* 霧：越來越濃 */
 let FOG = [];
-function drawFog(now, dt) {
+function drawFog(now, dt, amt = 1) {
   const t = clamp((now - st.t0) / 14000, 0, 1);
   if (!FOG.length) for (let n = 0; n < 14; n++) FOG.push({ x: Math.random(), y: .25 + Math.random() * .7, r: .18 + Math.random() * .25, v: (Math.random() - .5) * .012 });
   FOG.forEach(f => { f.x += f.v * dt / 1000; if (f.x < -.3) f.x = 1.3; if (f.x > 1.3) f.x = -.3;
     const X = f.x * W, Y = f.y * H, R = f.r * Math.max(W, H), g = ctx.createRadialGradient(X, Y, 0, X, Y, R);
-    g.addColorStop(0, `rgba(246,242,232,${.55 * t})`); g.addColorStop(1, 'rgba(246,242,232,0)'); ctx.fillStyle = g; ctx.fillRect(X - R, Y - R, R * 2, R * 2); });
-  ctx.fillStyle = `rgba(244,240,230,${.38 * t})`; ctx.fillRect(0, 0, W, H);
+    g.addColorStop(0, `rgba(246,242,232,${.55 * t * amt})`); g.addColorStop(1, 'rgba(246,242,232,0)'); ctx.fillStyle = g; ctx.fillRect(X - R, Y - R, R * 2, R * 2); });
+  ctx.fillStyle = `rgba(244,240,230,${.38 * t * amt})`; ctx.fillRect(0, 0, W, H);
 }
-/* 記號：朱色兩刀（像在樹上、石上刻的記號），存圖的座標 */
-function drawMark(c, m, a = 1) {
-  const X = c.X(m.x), Y = c.Y(m.y), s = 12 * Math.max(.7, c.sc);
-  ctx.strokeStyle = `rgba(178,48,34,${.9 * a})`; ctx.lineWidth = 3; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(X - s, Y - s); ctx.lineTo(X + s, Y + s); ctx.moveTo(X + s, Y - s); ctx.lineTo(X - s, Y + s); ctx.stroke();
-  ctx.fillStyle = `rgba(178,48,34,${.75 * a})`; ctx.font = `700 ${Math.round(s * 1.5)}px ${getComputedStyle(document.body).fontFamily}`; ctx.textAlign = 'center'; ctx.fillText('誌', X, Y - s * 1.4);
+/* 記號（12/14 老師說太陽春→改）：樹皮削掉一塊露出白木＋兩道刀痕＋綁一條紅布條，點下去先「刻」再綁；存圖的座標 */
+function drawMark(c, m, now, a = 1) {
+  const X = c.X(m.x), Y = c.Y(m.y), s = 22 * Math.max(.75, c.sc), e = clamp((now - m.t) / 700, 0, 1);
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round';
+  /* 削掉的樹皮：淡木色橢圓 */
+  ctx.fillStyle = 'rgba(236,222,190,.92)'; ctx.strokeStyle = 'rgba(92,64,40,.75)'; ctx.lineWidth = Math.max(1, s * .09);
+  ctx.beginPath(); ctx.ellipse(X, Y, s * .62 * ease(Math.min(1, e * 2)), s * 1.05 * ease(Math.min(1, e * 2)), -.12, 0, 7); ctx.fill(); ctx.stroke();
+  /* 兩道刀痕：依序刻出來 */
+  ctx.strokeStyle = 'rgba(120,52,30,.9)'; ctx.lineWidth = Math.max(1.4, s * .14);
+  const k1 = clamp((e - .3) / .3, 0, 1), k2 = clamp((e - .55) / .3, 0, 1);
+  if (k1) { ctx.beginPath(); ctx.moveTo(X - s * .32, Y - s * .55); ctx.lineTo(X - s * .32 + s * .64 * k1, Y - s * .55 + s * 1.1 * k1); ctx.stroke(); }
+  if (k2) { ctx.beginPath(); ctx.moveTo(X + s * .32, Y - s * .55); ctx.lineTo(X + s * .32 - s * .64 * k2, Y - s * .55 + s * 1.1 * k2); ctx.stroke(); }
+  /* 紅布條：綁在記號上方，隨風飄 */
+  const b = clamp((e - .75) / .25, 0, 1);
+  if (b) {
+    const y0 = Y - s * 1.35, w = Math.sin(now / 420 + m.x) * s * .35, L = s * 1.6 * b;
+    ctx.fillStyle = 'rgba(184,46,32,.95)'; ctx.fillRect(X - s * .7, y0 - s * .14, s * 1.4, s * .28);
+    ctx.strokeStyle = 'rgba(184,46,32,.95)'; ctx.lineWidth = s * .26;
+    ctx.beginPath(); ctx.moveTo(X + s * .55, y0); ctx.quadraticCurveTo(X + s * .9 + w * .5, y0 + L * .45, X + s * .75 + w, y0 + L); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X + s * .4, y0); ctx.quadraticCurveTo(X + s * .55 + w * .3, y0 + L * .4, X + s * .35 + w * .7, y0 + L * .8); ctx.stroke();
+  }
+  ctx.restore();
 }
+/* 第七站一進來，漁人自己先在兩棵樹上做記號示範（圖的像素） */
+const MK_DEMO = [[372, 262], [1112, 438]];
 
 let last = performance.now();
 function frame(now) {
@@ -270,9 +294,12 @@ function frame(now) {
     if (s.fx.dark) drawDark(c, s.fx.glow);
     if (s.fx.water) drawRip(s, c, dt, s.fx.water);
     if (s.fx.glow) drawGlow(c, s.fx.glow, now);
-    if (s.fx.mark) st.marks.forEach(m => drawMark(c, m));
+    if (s.fx.mark) { if (!st.demo && now - st.t0 > 1400) { st.demo = 1; MK_DEMO.forEach((p, n) => st.marks.unshift({ x: p[0], y: p[1], t: now + n * 1100, demo: 1 })); chip(); }
+      st.marks.forEach(m => now >= m.t && drawMark(c, m, now)); }
+    /* 第八站：先前做的記號一個一個淡掉、不見了 */
+    if (s.fx.lost) st.marks.forEach((m, n) => drawMark(c, { ...m, t: -1e9 }, now, 1 - clamp((now - st.t0 - 900 - n * 450) / 900, 0, 1)));
     if (s.fx.petal) drawPet(dt, s.fx.petal);
-    if (s.fx.fog) drawFog(now, dt);
+    if (s.fx.fog) drawFog(now, dt, s.fx.fog);
     /* 換站：舊畫往消失點推近、淡出 */
     if (st.old) { const e = clamp((now - st.oldT) / 900, 0, 1); if (e >= 1) st.old = null; else { const oc = cam(st.old.s, st.old.now, st.old.z * (1 + ease(e) * .6), st.old.px); drawImg(oc, 1 - ease(e)); } }
     /* 標出來 */
@@ -296,7 +323,7 @@ function go(i, o = {}) {
   const c = cam(s, now); seedRip(s, c);
   $('#nm').innerHTML = `${s.n}<small>${s.sub}・${i + 1}／${ST.length}</small>`;
   $('#me').innerHTML = `<b>我</b>${s.me}`;
-  $('#chip').textContent = s.fx.mark ? (st.marks.length ? `已做 ${st.marks.length} 個記號` : '👆 點畫面，幫漁人在樹上、石頭上做記號') : s.fx.fog && st.marks.length ? `你做的 ${st.marks.length} 個記號……一個也找不到了` : '';
+  st.demo = s.fx.mark && st.marks.some(m => m.demo) ? 1 : 0; chip();
   $('#hint').textContent = s.hint || '左右拖曳可以轉頭看';
   $('#stage').classList.toggle('mk', !!s.fx.mark);
   const a = $('#act'); a.textContent = s.act || ''; a.classList.toggle('on', !!s.act);
@@ -319,9 +346,15 @@ $('#stage').addEventListener('pointerup', e => {
   const d = drag; drag = null; if (!d || d.moved) return;
   const s = ST[st.i]; if (!s.fx.mark) return;
   const r = $('#stage').getBoundingClientRect(), c = cam(s, performance.now());
-  st.marks.push({ x: c.ix(e.clientX - r.left), y: c.iy(e.clientY - r.top) }); if (st.marks.length > 12) st.marks.shift();
-  $('#chip').textContent = `已做 ${st.marks.length} 個記號`;
+  if (!st.demo) { st.demo = 1; MK_DEMO.forEach(p => st.marks.unshift({ x: p[0], y: p[1], t: performance.now(), demo: 1 })); }
+  st.marks.push({ x: c.ix(e.clientX - r.left), y: c.iy(e.clientY - r.top), t: performance.now() }); if (st.marks.length > 14) st.marks.splice(st.marks.findIndex(m => !m.demo), 1);
+  chip();
 });
+function chip() {
+  const s = ST[st.i], n = st.marks.length, my = st.marks.filter(m => !m.demo).length;
+  $('#chip').textContent = s.fx.mark ? (!st.demo ? '' : my ? `一路上做了 ${n} 個記號` : '漁人在樹上做了記號。換你：點畫面裡的樹幹、石頭，幫他多做幾個')
+    : s.fx.lost && n ? `一路上做的 ${n} 個記號……一個也找不到了` : '';
+}
 
 $('#sts').innerHTML = ST.map((s, n) => `<button data-i="${n}"><i>${CIR[n]}</i>${s.n}</button>`).join('');
 $('#sts').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
