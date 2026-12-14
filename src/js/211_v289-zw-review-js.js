@@ -19,7 +19,7 @@
      - 投影模式（#wk-fullscreen 開著）或瀏覽器全螢幕時才蓋滿畫面；平常嵌在「文學」頁右邊的內容區（藏起原本的課文投影，關掉再放回），左側選單、顯示設定都還在。
      - 字級：包 setBaseSize（做法同 195 長卷），把「目前字級 ÷ 15」送進講義（mkZoom），講義字乘上倍率。 */
   var HID = [];
-  function close() { var b = document.getElementById(BOX); if (b) b.remove(); HID.forEach(function (x) { x[0].style.display = x[1]; }); HID = []; window.focus(); if (ZW) { ZW = null; tnNow(); } }
+  function close() { var b = document.getElementById(BOX); if (FSKEEP) { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (er) {} FSKEEP = null; } if (b) b.remove(); HID.forEach(function (x) { x[0].style.display = x[1]; }); HID = []; window.focus(); if (ZW) { ZW = null; tnNow(); } }
   function projOn() { var fs = document.getElementById('wk-fullscreen'); return !!document.fullscreenElement || !!(fs && getComputedStyle(fs).display !== 'none'); }
   function base() { return parseFloat(document.documentElement.style.getPropertyValue('--base-size')) || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--base-size')) || 15; }
   function pushZoom() { var b = document.getElementById(BOX), f = b && b.querySelector('iframe'); if (f && f.contentWindow) try { f.contentWindow.postMessage({ mkZoom: Math.max(0.6, Math.min(3, base() / 15)) }, '*'); } catch (er) {} }
@@ -30,7 +30,7 @@
     var box = document.createElement('div');
     box.id = BOX;
     var f = document.createElement('iframe');
-    f.title = /^mk/.test(code) ? '模擬考檢討' : '作文檢討';
+    f.title = /^mk/.test(code) ? '模擬考檢討' : '作文檢討'; f.setAttribute('allow', 'fullscreen'); f.setAttribute('allowfullscreen', '');   /* 講義裡的「⛶ 全螢幕」鈕要用 */
     f.style.cssText = 'width:100%;height:100%;border:0;display:block';
     f.src = 'zw/' + encodeURIComponent(code) + '.html?v=20261215';
     f.addEventListener('load', pushZoom);
@@ -48,8 +48,19 @@
     }
     setTimeout(function () { try { f.focus(); } catch (er) {} }, 400);
   };
+  /* 12/14：講義的「⛶ 全螢幕」：把講義盒蓋滿整個視窗（同投影），瀏覽器允許就同時真全螢幕；再按或 Esc 還原 */
+  var FSKEEP = null;
+  function setFs(on) {
+    var b = document.getElementById(BOX); if (!b) return;
+    if (on && !FSKEEP) { FSKEEP = { css: b.style.cssText }; b.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#efe8de';
+      try { if (!document.fullscreenElement && b.requestFullscreen) b.requestFullscreen().catch(function () {}); } catch (er) {} }
+    else if (!on && FSKEEP) { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (er) {} b.style.cssText = FSKEEP.css; FSKEEP = null; }   /* 原地切換（搬動 iframe 會重新載入、跳回第一頁） */
+    var f = b.querySelector('iframe'); if (f && f.contentWindow) f.contentWindow.postMessage({ mkFsState: !!FSKEEP }, '*'); pushZoom();
+  }
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && FSKEEP) setFs(false); });
   window.addEventListener('message', function (e) {
     var b = document.getElementById(BOX);
+    if (b && e.data && 'mkFs' in e.data) { var f0 = b.querySelector('iframe'); if (f0 && e.source === f0.contentWindow) setFs(!!e.data.mkFs); }
     if (b && e.data && e.data.lbClose && (e.origin === location.origin || e.origin === 'null')) close();
     var f = b && b.querySelector('iframe'), z = e.data && e.data.zwStep;
     if (z && f && e.source === f.contentWindow) {
