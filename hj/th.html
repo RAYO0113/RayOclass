@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>漁人之眼：桃花源記</title>
+<!-- 〈桃花源記〉漁人第一人稱（2026-12-14 老師要：比照〈長干行〉長江水路的船頭視角，畫風用水墨）
+     開法：hj/th.html（畫卷 extras type 'frame' 從第三段最後全螢幕打開；單獨開也可以）。iPad 11 橫放（1194×834）為主。
+     ・課文、注釋、語譯：執行時讀課檔 data/lessons/07.js 的 textPages（技高 L09，課本），不另抄；ST[].L 只記第幾段第幾行
+     ・「我」那一句是照課本語譯改成漁人口吻，不加課本沒有的情節
+     ・九張山水：Gemini 生成的水墨淡彩示意圖（img/hj/taohua/fp/s1～s9；s7～s9 是 12/14 下午重畫的），跟長江水路同一個對話、同一畫風
+     ・水紋、落花、洞口的光、霧、記號：canvas 每格畫在圖上 -->
+<link rel="stylesheet" href="../tokens.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:rgb(var(--rk-paper));color:var(--rk-ink);font-family:var(--rk-ming);-webkit-text-size-adjust:100%}
+body{font-size:calc(var(--rk-fs) * .6 * var(--cz,1))}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:rgb(var(--rk-paper)) var(--rk-grain)}
+header{display:flex;align-items:center;gap:.5em;padding:.35em .7em;border-bottom:1px solid var(--rk-line);background:rgba(var(--rk-paper),.92)}
+.logo{color:var(--rk-seal-ink);background:var(--rk-seal);border-radius:var(--rk-r-seal);box-shadow:inset 0 0 0 1.5px rgba(251,239,220,.55);padding:.05em .45em;font-weight:700;letter-spacing:.12em;transform:rotate(-2deg);white-space:nowrap}
+h1{margin:0;font-size:1.15em;letter-spacing:.08em;white-space:nowrap}
+h1 small{font-size:.62em;color:var(--rk-mute);letter-spacing:.04em;margin-left:.6em;font-weight:400}
+.sp{flex:1}
+.tool{border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.8);border-radius:var(--rk-r);padding:.18em .7em;white-space:nowrap;font-weight:700}
+.tool.on{background:var(--rk-zhu);border-color:var(--rk-zhu);color:rgb(var(--rk-paper))}
+/* 畫面 */
+#stage{position:relative;min-height:0;overflow:hidden;touch-action:none;cursor:grab;background:#e9dfc8}
+#stage.mk{cursor:crosshair}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:.5em;top:.5em;display:flex;flex-direction:column;gap:.3em;pointer-events:none;max-width:62%}
+.nm{align-self:flex-start;background:rgba(var(--rk-paper),.9);border:1px solid var(--rk-gold);border-radius:var(--rk-r);padding:.15em .6em;font-weight:700;font-size:1.15em;letter-spacing:.1em;box-shadow:0 2px 6px var(--rk-shadow)}
+.nm small{font-size:.62em;color:var(--rk-mute);font-weight:400;letter-spacing:.03em;margin-left:.5em}
+.me{align-self:flex-start;background:rgba(var(--rk-paper),.86);border-left:4px solid var(--rk-zhu);border-radius:0 var(--rk-r-s) var(--rk-r-s) 0;padding:.25em .6em;line-height:1.6;font-size:.92em;box-shadow:0 2px 6px var(--rk-shadow)}
+.me b{color:var(--rk-zhu);margin-right:.3em}
+.me.hide{display:none}
+.chip{align-self:flex-start;background:rgba(var(--rk-paper),.9);border:1px solid var(--rk-zhu);color:var(--rk-zhu);border-radius:var(--rk-r-s);padding:0 .5em;font-weight:700;font-size:.85em}
+.chip:empty{display:none}
+.hint{position:absolute;right:.5em;bottom:.45em;font-size:.68em;color:var(--rk-mute);background:rgba(var(--rk-paper),.8);border-radius:var(--rk-r-s);padding:0 .45em;pointer-events:none}
+#act{position:absolute;left:50%;bottom:.7em;transform:translateX(-50%);font-size:1.1em;display:none}
+#act.on{display:block;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .35em color-mix(in srgb,var(--rk-zhu) 25%,transparent)}}
+#bLab{position:absolute;right:.5em;top:.5em;font-size:.8em;display:none}
+#bLab.on{background:var(--rk-zhu);color:rgb(var(--rk-paper));border-color:var(--rk-zhu)}
+#hs{position:absolute;inset:0;pointer-events:none}
+#hs span{position:absolute;transform:translate(-50%,-100%);background:rgba(var(--rk-paper),.92);border:1.5px solid var(--rk-zhu);color:var(--rk-zhu);border-radius:var(--rk-r-s);padding:0 .4em;font-weight:700;font-size:.9em;white-space:nowrap;box-shadow:0 2px 5px var(--rk-shadow);animation:in .35s ease-out both}
+#hs span::after{content:'';position:absolute;left:50%;top:100%;width:1.5px;height:.6em;background:var(--rk-zhu)}
+#flash{position:absolute;inset:0;background:#fffaf0;opacity:0;pointer-events:none}
+/* 課文 */
+#txt{border-top:1px solid var(--rk-line);background:rgba(255,251,240,.55);padding:.35em .9em .4em;max-height:34vh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.ln{margin:.1em 0 .2em}
+.yw{font-size:1.55em;font-weight:700;letter-spacing:.1em;line-height:1.65;-webkit-text-stroke:.02em currentColor}
+.yw .dim{color:var(--rk-mute);font-weight:400;-webkit-text-stroke:0}
+.yw .hi{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--rk-zhu) 22%,transparent) 62%)}
+.yw .k{border-bottom:2px dashed var(--rk-pi-nt);cursor:pointer}
+.yw .k.g{border-bottom-color:var(--rk-pi-yi)}
+.yw sup{font-size:.45em;color:var(--rk-pi-nt);margin-left:.05em;vertical-align:.9em;-webkit-text-stroke:0}
+.tr{display:none;color:var(--rk-mute);font-size:.92em;line-height:1.6;margin:.05em 0 .25em}
+body.showtr .tr{display:block}
+.seg-tag{display:inline-block;font-size:.5em;color:var(--rk-mute);border:1px solid var(--rk-line);border-radius:var(--rk-r-s);padding:0 .45em;margin-right:.4em;vertical-align:.3em;font-weight:400;letter-spacing:0;-webkit-text-stroke:0}
+#tip{position:fixed;z-index:30;max-width:24em;background:rgb(var(--rk-paper)) var(--rk-grain);border:1.5px solid var(--c,var(--rk-pi-nt));border-radius:var(--rk-r);padding:.35em .7em;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none;animation:in .2s ease-out}
+#tip b{color:var(--c,var(--rk-pi-nt));margin-right:.3em}
+/* 頁尾 */
+footer{display:flex;align-items:center;gap:.4em;padding:.35em .6em calc(.35em + env(safe-area-inset-bottom));border-top:1px solid var(--rk-line);background:rgba(var(--rk-paper),.94)}
+#sts{display:flex;gap:.25em;flex:1;min-width:0;overflow-x:auto}
+#sts button{border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.7);border-radius:var(--rk-r);padding:.12em .5em;white-space:nowrap;font-weight:700;color:var(--rk-mute)}
+#sts button.on{border-color:var(--rk-zhu);color:var(--rk-zhu);background:color-mix(in srgb,var(--rk-zhu) 8%,rgb(var(--rk-paper)))}
+#sts button i{font-style:normal;font-size:.78em;margin-right:.2em}
+.nx{background:var(--rk-seal);border:0;color:var(--rk-seal-ink);border-radius:var(--rk-r-seal);padding:.2em .9em;font-weight:700;box-shadow:inset 0 0 0 1.5px rgba(251,239,220,.5),0 2px 5px rgba(0,0,0,.2);white-space:nowrap}
+.nx:disabled{opacity:.4}
+.anim{animation:in .35s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(.4em)}}
+#hs span{animation-name:inh}
+@keyframes inh{from{opacity:0}}
+body.inframe #bClose{display:inline-block}
+#bClose{display:none}
+#err{position:fixed;inset:auto 1em 1em;background:#fee;color:#900;padding:.5em;display:none;z-index:40}
+@media (max-width:820px){h1 small{display:none}}
+@media (prefers-reduced-motion:reduce){.anim,#act.on{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="logo">桃花源</span>
+    <h1>漁人之眼<small>跟著漁人走一回桃花源・第一人稱</small></h1>
+    <span class="sp"></span>
+    <button class="tool" id="bMe" title="顯示／隱藏漁人說的話">「我」</button>
+    <button class="tool" id="bTr">語譯</button>
+    <button class="tool" id="bSm" title="字小一點">A−</button><button class="tool" id="bLg" title="字大一點">A＋</button>
+    <button class="tool" id="bClose">✕ 回畫卷</button>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="flash"></div>
+    <div id="hs"></div>
+    <div class="hud"><div class="nm" id="nm"></div><div class="me" id="me"></div><div class="chip" id="chip"></div></div>
+    <button class="tool" id="bLab" title="在畫上標出課文寫到的景物">🏷 標出來</button>
+    <button class="nx" id="act"></button>
+    <div class="hint" id="hint">左右拖曳可以轉頭看</div>
+  </div>
+  <div id="txt"></div>
+  <footer>
+    <button class="nx" id="bPrev">◀ 上一步</button>
+    <div id="sts"></div>
+    <button class="nx" id="bNext">下一步 ▶</button>
+  </footer>
+</div>
+<div id="tip"></div>
+<div id="err"></div>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => 1 - Math.pow(1 - t, 3);
+if (window.parent !== window) document.body.classList.add('inframe');
+const VQ = (location.search.match(/[?&]v=([^&]+)/) || [])[1] ? '?v=' + RegExp.$1 : '';
+
+/* 九站（12/14 老師：處處誌之以後重做，劉子驥拆成第九站）。L＝課檔 textPages[段][行]（0 起算）；hi＝要畫底線的句子；vp＝往前看的那一點（圖的比例座標）；z＝這一站慢慢往前推的倍率；
+   fx：water 溪水紋、petal 落花（數字＝多寡）、glow 洞口的光、dark 洞裡變暗、fog 起霧、mark 點畫面做記號；hs＝「標出來」的位置（圖的像素，1493×640） */
+const ST = [
+  { n: '緣溪行', sub: '第一段', img: 's1', vp: [.5, .56], z: [1, 1.3], fx: { water: 1 }, L: [[0, 0]], hi: ['緣溪行', '忘路之遠近'],
+    me: '我靠捕魚過日子。這天沿著溪水划船，划著划著，忘了走了多遠。' },
+  { n: '忽逢桃花林', sub: '第一段', img: 's2', vp: [.5, .58], z: [1, 1.3], fx: { water: 1, petal: 1 }, L: [[0, 1], [0, 2]], hi: ['忽逢桃花林', '中無雜樹', '落英繽紛'],
+    me: '忽然，兩岸都是桃花林，中間沒有一棵雜樹；青草鮮美，落花紛紛。我覺得很奇怪，想划到底，看這片林子到哪裡為止。',
+    hs: [[300, 300, '桃花林'], [760, 560, '落英繽紛'], [420, 440, '芳草鮮美']] },
+  { n: '山有小口', sub: '第一段', img: 's3', vp: [.55, .58], z: [1, 1.55], fx: { water: 1, petal: .35, glow: [820, 372, 34] }, L: [[0, 3], [0, 4]], hi: ['彷彿若有光', '捨船'],
+    me: '桃林的盡頭就是溪水的源頭，一座山擋在前面。山上有個小洞口，隱隱約約好像透著光。我把船留下，從洞口走進去。',
+    hs: [[820, 330, '山有小口'], [760, 420, '林盡水源']] },
+  { n: '初極狹', sub: '第二段', img: 's4', vp: [.502, .55], z: [1, 1.3], fx: { glow: [750, 340, 46], dark: 1 }, L: [[1, 0]], hi: ['初極狹，纔通人，復行數十步'],
+    me: '洞口好窄，只容我一個人通過……再往前走幾十步——', act: '往前走 ▶' },
+  { n: '豁然開朗', sub: '第二段', img: 's5', vp: [.5, .6], z: [1, 1.12], fx: { petal: .12 }, L: [[1, 0], [1, 1]], hi: ['豁然開朗', '土地平曠，屋舍儼然', '良田、美池、桑、竹', '阡陌交通', '雞犬相聞'],
+    me: '眼前一下子開闊明亮！土地平坦寬廣，房屋排列整齊；有良田、美池、桑樹、竹林，田間小路交錯，到處聽得到雞鳴狗叫。',
+    hs: [[360, 372, '屋舍儼然'], [560, 520, '良田'], [880, 420, '美池'], [1320, 320, '竹'], [640, 466, '阡陌交通'], [1150, 498, '雞犬相聞'], [605, 398, '往來種作']], flash: 1 },
+  { n: '黃髮垂髫', sub: '第二段', img: 's6', vp: [.5, .6], z: [1, 1.15], fx: {}, L: [[1, 2], [1, 3], [1, 4]], hi: ['黃髮垂髫，並怡然自樂', '乃大驚', '設酒、殺雞、作食'],
+    me: '這裡老人小孩都自在快樂。他們一看到我，大吃一驚，問我從哪裡來；我一五一十回答，他們就請我回家，擺酒、殺雞、做飯。',
+    hs: [[425, 368, '黃髮'], [745, 440, '垂髫'], [1050, 345, '乃大驚']] },
+  { n: '處處誌之', sub: '第三段', img: 's7', vp: [.51, .54], z: [1, 1.12], fx: { water: 1, mark: 1 }, L: [[1, 10], [2, 0]], hi: ['不足為外人道也', '得其船', '扶向路', '處處誌之'],
+    me: '住了幾天，我要走了。他們說：「這裡的事，不值得對外面的人說啊。」出了洞，找到我的船，我沿著原路划回去，一路在樹上、石頭上做記號。',
+    hs: [[745, 575, '得其船'], [770, 420, '扶向路']] },
+  { n: '遂迷', sub: '第三段', img: 's8', vp: [.51, .52], z: [1, 1.15], fx: { water: .6, fog: .5, lost: 1 }, L: [[2, 1], [2, 2]], hi: ['及郡下，詣太守', '太守即遣人隨其往', '尋向所誌', '遂迷不復得路'],
+    me: '一回到郡裡，我就去見太守報告。太守立刻派人跟我回來找。可是我一路做的記號，一個也找不到了；溪水分成好幾條，霧又大，我們迷了路，再也找不到那條路。',
+    hs: [[565, 430, '太守即遣人隨其往'], [770, 345, '遂迷不復得路']] },
+  { n: '無問津者', sub: '第三段', img: 's9', vp: [.47, .49], z: [1, 1.1], fx: { water: .4, fog: .3 }, L: [[2, 3], [2, 4]], hi: ['欣然規往', '未果', '後遂無問津者'],
+    me: '後來聽說，南陽有位品德高潔的隱士劉子驥，聽到這件事，很高興地計畫要去找，可是還沒成行，不久就病死了。從此以後，再也沒有人來打聽這條路了。',
+    hs: [[470, 455, '津：渡口'], [760, 520, '無問津者']] }
+];
+
+/* ── 課文：讀課檔 ── */
+let TP = null;
+const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('載入失敗：' + src)); document.head.appendChild(s); });
+const fail = m => { const e = $('#err'); e.textContent = m; e.style.display = 'block'; };
+const CIR = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵';
+/* 課文標記 {n:注號|詞}、{g:字|義}（其他 {x:字|義} 當字義） → 一個字一格，再依 hi 標底線 */
+function parse(text) {
+  const out = []; let last = 0; const re = /\{([a-z]):([^|}]*)\|([^}]*)\}/g; let m;
+  const plain = s => [...s].forEach(c => out.push({ c }));
+  while ((m = re.exec(text))) {
+    plain(text.slice(last, m.index)); last = re.lastIndex;
+    if (m[1] === 'n') [...m[3]].forEach((c, i, a) => out.push({ c, k: 'n' + m[2], end: i === a.length - 1 ? +m[2] : 0 }));
+    else [...m[2]].forEach(c => out.push({ c, k: 'g', g: m[3], w: m[2] }));
+  }
+  plain(text.slice(last)); return out;
+}
+function lineHTML(pi, li, hi) {
+  const ln = TP[pi].lines[li], ch = parse(ln.text), s = ch.map(x => x.c).join('');
+  hi.forEach(h => { let i = -1; while ((i = s.indexOf(h, i + 1)) >= 0) for (let j = i; j < i + h.length; j++) ch[j].hi = 1; });
+  let html = '', run = null;
+  const flush = () => { if (!run) return; const t = run.cs.map(x => x.c).join(''), cls = [run.hi ? 'hi' : '', run.k ? 'k' : '', run.k === 'g' ? 'g' : ''].filter(Boolean).join(' ');
+    const sup = run.cs.find(x => x.end) ? `<sup>${CIR[run.cs.find(x => x.end).end - 1]}</sup>` : '';
+    html += run.k ? `<span class="${cls}" data-k="${run.k}"${run.k === 'g' ? ` data-g="${run.cs[0].g.replace(/"/g, '&quot;')}" data-w="${run.cs[0].w}"` : ''}>${t}</span>${sup}` : cls ? `<span class="${cls}">${t}</span>` : t; run = null; };
+  ch.forEach(x => { const key = (x.k || '') + '|' + (x.hi ? 1 : 0) + '|' + (x.g || ''); if (!run || run.key !== key) { flush(); run = { key, k: x.k, hi: x.hi, cs: [] }; } run.cs.push(x); });
+  flush(); return { html, tr: ln.tr };
+}
+function noteOf(k) { const n = +k.slice(1); for (const p of TP) { const i = n - p.noteStart; if (i >= 0 && i < p.notes.length) return p.notes[i]; } return null; }
+function renderTxt() {
+  const s = ST[st.i]; let prevSeg = -1;
+  $('#txt').innerHTML = s.L.map(([pi, li]) => { const { html, tr } = lineHTML(pi, li, s.hi || []); const tag = pi !== prevSeg ? `<span class="seg-tag">${TP[pi].seg}</span>` : ''; prevSeg = pi;
+    return `<div class="ln anim"><div class="yw">${tag}${html}</div><div class="tr">${tr}</div></div>`; }).join('');
+  $('#txt').scrollTop = 0;
+}
+$('#txt').addEventListener('click', e => {
+  const k = e.target.closest('.k'), tip = $('#tip'); if (!k) { tip.style.display = 'none'; return; }
+  let h;
+  if (k.dataset.k === 'g') { tip.style.setProperty('--c', 'var(--rk-pi-yi)'); h = `<b>${k.dataset.w}</b>${k.dataset.g}`; }
+  else { const n = noteOf(k.dataset.k); tip.style.setProperty('--c', 'var(--rk-pi-nt)'); h = n ? `<b>${CIR[+k.dataset.k.slice(1) - 1]} ${n[0]}</b>${n[1]}` : ''; }
+  tip.innerHTML = h; tip.style.display = 'block';
+  const r = k.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = clamp(r.left + r.width / 2 - tw / 2, 8, innerWidth - tw - 8) + 'px';
+  tip.style.top = (r.top - th - 8 > 8 ? r.top - th - 8 : r.bottom + 8) + 'px';
+  e.stopPropagation();
+});
+addEventListener('pointerdown', e => { if (!e.target.closest('#tip, .k')) $('#tip').style.display = 'none'; });
+
+/* ── 畫面 ── */
+const cv = $('#cv'), ctx = cv.getContext('2d'), IMG = {};
+let W = 0, H = 0, DPR = 1;
+const st = { i: 0, t0: 0, px: 0, old: null, oldT: 0, push: 0, pushT: 0, flash: 0, marks: [], lab: false, fogT: 0 };
+function size() { const r = $('#stage').getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; }
+new ResizeObserver(size).observe($('#stage'));
+const imgOf = s => IMG[s.img] || (IMG[s.img] = Object.assign(new Image(), { src: `../img/hj/taohua/fp/${s.img}.webp${VQ}` }));
+/* 鏡頭：圖蓋滿畫面（扣掉紙邊 M），慢慢往 vp 推近；px＝左右轉頭 */
+const M = 46;
+function cam(s, now, extra = 1, px = st.px) {
+  const im = imgOf(s), iw = im.naturalWidth || 1493, ih = im.naturalHeight || 640;
+  const t = clamp((now - st.t0) / 26000, 0, 1), z = lerp(s.z[0], s.z[1], ease(t)) * extra;
+  const sc = Math.max(W / (iw - 2 * M), H / (ih - 2 * M)) * z, k = clamp((z - 1) / .5, 0, 1);
+  let cx = lerp(iw / 2, s.vp[0] * iw, k) + px, cy = lerp(ih / 2, s.vp[1] * ih, k);
+  const hx = W / 2 / sc, hy = H / 2 / sc;
+  cx = clamp(cx, M + hx, iw - M - hx); cy = clamp(cy, M + hy, ih - M - hy);
+  return { im, iw, ih, sc, cx, cy, X: x => W / 2 + (x - cx) * sc, Y: y => H / 2 + (y - cy) * sc, ix: X => cx + (X - W / 2) / sc, iy: Y => cy + (Y - H / 2) / sc };
+}
+function drawImg(c, a = 1) { if (!c.im.complete) return; ctx.globalAlpha = a; ctx.drawImage(c.im, c.X(0), c.Y(0), c.iw * c.sc, c.ih * c.sc); ctx.globalAlpha = 1; }
+
+/* 溪水紋：從消失點往鏡頭流過來（船在往前走） */
+let RIP = [];
+function seedRip(s, c) { RIP = []; for (let n = 0; n < 26; n++) RIP.push(newRip(s, c, Math.random())); }
+function newRip(s, c, f = 0) { const hy = s.vp[1] * c.ih; const y = hy + 18 + f * (c.ih * .97 - hy - 18); return { y, u: (Math.random() - .5), l: .6 + Math.random() * .8 }; }
+function drawRip(s, c, dt, amt) {
+  const hy = s.vp[1] * c.ih, vx = s.vp[0] * c.iw;
+  ctx.lineCap = 'round';
+  RIP.forEach((r, n) => {
+    const d = r.y - hy; r.y += dt * (6 + d * .35) / 1000 * (st.i === 3 ? 0 : 1); r.ph = (r.ph || Math.random() * 6) + dt / 2600;   /* 12/14 老師：水波太快很躁→慢約 15 倍、緩緩明滅 */
+    if (r.y > c.ih * .97) RIP[n] = newRip(s, c);
+    const x = vx + r.u * d * 2.6, len = (8 + d * .22) * r.l, a = clamp(d / 160, 0, 1) * .3 * amt * (.55 + .45 * Math.sin(r.ph)) * clamp((c.ih * .97 - r.y) / 60, 0, 1);
+    ctx.strokeStyle = `rgba(70,84,86,${a})`; ctx.lineWidth = Math.max(.8, d * .012 * c.sc);
+    ctx.beginPath(); ctx.moveTo(c.X(x - len), c.Y(r.y)); ctx.quadraticCurveTo(c.X(x), c.Y(r.y - len * .08), c.X(x + len), c.Y(r.y)); ctx.stroke();
+  });
+}
+/* 落花：畫面座標 */
+let PET = [];
+function drawPet(dt, amt) {
+  if (PET.length < 70 * amt && Math.random() < .5) PET.push({ x: Math.random() * W * 1.2 - W * .1, y: -10, vx: -8 - Math.random() * 14, vy: 18 + Math.random() * 26, r: Math.random() * 6, w: 3 + Math.random() * 3, ph: Math.random() * 6 });
+  PET = PET.filter(p => p.y < H + 12);
+  PET.forEach(p => { p.ph += dt / 600; p.x += (p.vx + Math.sin(p.ph) * 22) * dt / 1000; p.y += p.vy * dt / 1000; p.r += dt / 900;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(1, .55 + .45 * Math.abs(Math.sin(p.ph)));
+    ctx.fillStyle = 'rgba(236,150,172,.85)'; ctx.beginPath(); ctx.ellipse(0, 0, p.w, p.w * .62, 0, 0, 7); ctx.fill(); ctx.restore(); });
+}
+function drawGlow(c, g, now) {
+  const [x, y, r] = g, k = .75 + .25 * Math.sin(now / 520), R = r * c.sc * (1.6 + .25 * Math.sin(now / 700));
+  const gr = ctx.createRadialGradient(c.X(x), c.Y(y), 0, c.X(x), c.Y(y), R);
+  gr.addColorStop(0, `rgba(255,250,225,${.85 * k})`); gr.addColorStop(.4, `rgba(255,240,195,${.35 * k})`); gr.addColorStop(1, 'rgba(255,240,200,0)');
+  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+}
+function drawDark(c, g) {
+  const gr = ctx.createRadialGradient(c.X(g[0]), c.Y(g[1]), H * .12, c.X(g[0]), c.Y(g[1]), Math.max(W, H) * .75);
+  gr.addColorStop(0, 'rgba(20,16,12,0)'); gr.addColorStop(1, 'rgba(20,16,12,.55)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+}
+/* 霧：越來越濃 */
+let FOG = [];
+function drawFog(now, dt, amt = 1) {
+  const t = clamp((now - st.t0) / 14000, 0, 1);
+  if (!FOG.length) for (let n = 0; n < 14; n++) FOG.push({ x: Math.random(), y: .25 + Math.random() * .7, r: .18 + Math.random() * .25, v: (Math.random() - .5) * .012 });
+  FOG.forEach(f => { f.x += f.v * dt / 1000; if (f.x < -.3) f.x = 1.3; if (f.x > 1.3) f.x = -.3;
+    const X = f.x * W, Y = f.y * H, R = f.r * Math.max(W, H), g = ctx.createRadialGradient(X, Y, 0, X, Y, R);
+    g.addColorStop(0, `rgba(246,242,232,${.55 * t * amt})`); g.addColorStop(1, 'rgba(246,242,232,0)'); ctx.fillStyle = g; ctx.fillRect(X - R, Y - R, R * 2, R * 2); });
+  ctx.fillStyle = `rgba(244,240,230,${.38 * t * amt})`; ctx.fillRect(0, 0, W, H);
+}
+/* 記號（12/14 老師說太陽春→改）：樹皮削掉一塊露出白木＋兩道刀痕＋綁一條紅布條，點下去先「刻」再綁；存圖的座標 */
+function drawMark(c, m, now, a = 1) {
+  const X = c.X(m.x), Y = c.Y(m.y), s = 22 * Math.max(.75, c.sc), e = clamp((now - m.t) / 700, 0, 1);
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round';
+  /* 削掉的樹皮：淡木色橢圓 */
+  ctx.fillStyle = 'rgba(236,222,190,.92)'; ctx.strokeStyle = 'rgba(92,64,40,.75)'; ctx.lineWidth = Math.max(1, s * .09);
+  ctx.beginPath(); ctx.ellipse(X, Y, s * .62 * ease(Math.min(1, e * 2)), s * 1.05 * ease(Math.min(1, e * 2)), -.12, 0, 7); ctx.fill(); ctx.stroke();
+  /* 兩道刀痕：依序刻出來 */
+  ctx.strokeStyle = 'rgba(120,52,30,.9)'; ctx.lineWidth = Math.max(1.4, s * .14);
+  const k1 = clamp((e - .3) / .3, 0, 1), k2 = clamp((e - .55) / .3, 0, 1);
+  if (k1) { ctx.beginPath(); ctx.moveTo(X - s * .32, Y - s * .55); ctx.lineTo(X - s * .32 + s * .64 * k1, Y - s * .55 + s * 1.1 * k1); ctx.stroke(); }
+  if (k2) { ctx.beginPath(); ctx.moveTo(X + s * .32, Y - s * .55); ctx.lineTo(X + s * .32 - s * .64 * k2, Y - s * .55 + s * 1.1 * k2); ctx.stroke(); }
+  /* 紅布條：綁在記號上方，隨風飄 */
+  const b = clamp((e - .75) / .25, 0, 1);
+  if (b) {
+    const y0 = Y - s * 1.35, w = Math.sin(now / 420 + m.x) * s * .35, L = s * 1.6 * b;
+    ctx.fillStyle = 'rgba(184,46,32,.95)'; ctx.fillRect(X - s * .7, y0 - s * .14, s * 1.4, s * .28);
+    ctx.strokeStyle = 'rgba(184,46,32,.95)'; ctx.lineWidth = s * .26;
+    ctx.beginPath(); ctx.moveTo(X + s * .55, y0); ctx.quadraticCurveTo(X + s * .9 + w * .5, y0 + L * .45, X + s * .75 + w, y0 + L); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X + s * .4, y0); ctx.quadraticCurveTo(X + s * .55 + w * .3, y0 + L * .4, X + s * .35 + w * .7, y0 + L * .8); ctx.stroke();
+  }
+  ctx.restore();
+}
+/* 第七站一進來，漁人自己先在兩棵樹上做記號示範（圖的像素） */
+const MK_DEMO = [[372, 262], [1112, 438]];
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(60, now - last); last = now;
+  if (W && H) {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+    const s = ST[st.i];
+    const pe = st.push ? ease(clamp((now - st.pushT) / 1700, 0, 1)) : 0;
+    const c = cam(s, now, 1 + pe * 2.2);
+    drawImg(c);
+    if (s.fx.dark) drawDark(c, s.fx.glow);
+    if (s.fx.water) drawRip(s, c, dt, s.fx.water);
+    if (s.fx.glow) drawGlow(c, s.fx.glow, now);
+    if (s.fx.mark) { if (!st.demo && now - st.t0 > 1400) { st.demo = 1; MK_DEMO.forEach((p, n) => st.marks.unshift({ x: p[0], y: p[1], t: now + n * 1100, demo: 1 })); chip(); }
+      st.marks.forEach(m => now >= m.t && drawMark(c, m, now)); }
+    /* 第八站：先前做的記號一個一個淡掉、不見了 */
+    if (s.fx.lost) st.marks.forEach((m, n) => drawMark(c, { ...m, t: -1e9 }, now, 1 - clamp((now - st.t0 - 900 - n * 450) / 900, 0, 1)));
+    if (s.fx.petal) drawPet(dt, s.fx.petal);
+    if (s.fx.fog) drawFog(now, dt, s.fx.fog);
+    /* 換站：舊畫往消失點推近、淡出 */
+    if (st.old) { const e = clamp((now - st.oldT) / 900, 0, 1); if (e >= 1) st.old = null; else { const oc = cam(st.old.s, st.old.now, st.old.z * (1 + ease(e) * .6), st.old.px); drawImg(oc, 1 - ease(e)); } }
+    /* 標出來 */
+    const hs = $('#hs'); if (st.lab && s.hs) $$('span', hs).forEach((el, n) => { const h = s.hs[n]; el.style.left = c.X(h[0]) + 'px'; el.style.top = c.Y(h[1]) + 'px'; });
+    /* 洞裡往前走 → 一片白光 → 豁然開朗 */
+    let fl = 0;
+    if (st.push) { fl = clamp((now - st.pushT - 700) / 1000, 0, 1); if (now - st.pushT > 1750) { st.push = 0; go(st.i + 1, { flash: 1 }); } }
+    if (st.flash) { const e = clamp((now - st.flashT) / 1400, 0, 1); fl = 1 - ease(e); if (e >= 1) st.flash = 0; }
+    $('#flash').style.opacity = fl;
+    if (s.fx.dark && st.push) { /* 推進時光越來越亮 */ }
+  }
+  requestAnimationFrame(frame);
+}
+
+function go(i, o = {}) {
+  i = clamp(i, 0, ST.length - 1); const now = performance.now();
+  if (!o.flash && W) { const s0 = ST[st.i]; st.old = { s: s0, now, px: st.px, z: 1 }; st.oldT = now; }
+  if (o.flash) { st.old = null; st.flash = 1; st.flashT = now; }
+  st.i = i; st.t0 = now; st.px = 0; st.push = 0; PET = []; FOG = [];
+  const s = ST[i]; imgOf(s); const nx = ST[i + 1]; if (nx) imgOf(nx);
+  const c = cam(s, now); seedRip(s, c);
+  $('#nm').innerHTML = `${s.n}<small>${s.sub}・${i + 1}／${ST.length}</small>`;
+  $('#me').innerHTML = `<b>我</b>${s.me}`;
+  st.demo = s.fx.mark && st.marks.some(m => m.demo) ? 1 : 0; chip();
+  $('#hint').textContent = s.hint || '左右拖曳可以轉頭看';
+  $('#stage').classList.toggle('mk', !!s.fx.mark);
+  const a = $('#act'); a.textContent = s.act || ''; a.classList.toggle('on', !!s.act);
+  $('#bLab').style.display = s.hs && s.hs.length ? 'block' : 'none'; setLab(st.lab && s.hs && s.hs.length);
+  $$('#sts button').forEach((b, n) => b.classList.toggle('on', n === i));
+  $('#bPrev').disabled = i === 0; $('#bNext').disabled = i === ST.length - 1;
+  const ab = $('#sts button.on'); if (ab) ab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  $('#tip').style.display = 'none';
+  if (TP) renderTxt();
+}
+function setLab(on) { st.lab = !!on; $('#bLab').classList.toggle('on', st.lab); const s = ST[st.i]; $('#hs').innerHTML = st.lab && s.hs ? s.hs.map(h => `<span>${h[2]}</span>`).join('') : ''; }
+$('#bLab').onclick = () => setLab(!st.lab);
+$('#act').onclick = () => { if (ST[st.i].act && !st.push) { st.push = 1; st.pushT = performance.now(); $('#act').classList.remove('on'); } };
+
+/* 拖曳轉頭；做記號那站是點一下做記號 */
+let drag = null;
+$('#stage').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { x: e.clientX, y: e.clientY, px: st.px, moved: 0 }; $('#stage').setPointerCapture(e.pointerId); });
+$('#stage').addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = 1; const c = cam(ST[st.i], performance.now()); st.px = drag.px - dx / c.sc; });
+$('#stage').addEventListener('pointerup', e => {
+  const d = drag; drag = null; if (!d || d.moved) return;
+  const s = ST[st.i]; if (!s.fx.mark) return;
+  const r = $('#stage').getBoundingClientRect(), c = cam(s, performance.now());
+  if (!st.demo) { st.demo = 1; MK_DEMO.forEach(p => st.marks.unshift({ x: p[0], y: p[1], t: performance.now(), demo: 1 })); }
+  st.marks.push({ x: c.ix(e.clientX - r.left), y: c.iy(e.clientY - r.top), t: performance.now() }); if (st.marks.length > 14) st.marks.splice(st.marks.findIndex(m => !m.demo), 1);
+  chip();
+});
+function chip() {
+  const s = ST[st.i], n = st.marks.length, my = st.marks.filter(m => !m.demo).length;
+  $('#chip').textContent = s.fx.mark ? (!st.demo ? '' : my ? `一路上做了 ${n} 個記號` : '漁人在樹上做了記號。換你：點畫面裡的樹幹、石頭，幫他多做幾個')
+    : s.fx.lost && n ? `一路上做的 ${n} 個記號……一個也找不到了` : '';
+}
+
+$('#sts').innerHTML = ST.map((s, n) => `<button data-i="${n}"><i>${CIR[n]}</i>${s.n}</button>`).join('');
+$('#sts').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
+$('#bPrev').onclick = () => go(st.i - 1);
+$('#bNext').onclick = () => { const s = ST[st.i]; if (s.act && !st.push) $('#act').click(); else go(st.i + 1); };
+$('#bTr').onclick = () => { document.body.classList.toggle('showtr'); $('#bTr').classList.toggle('on'); };
+let meOn = true; $('#bMe').classList.add('on');
+$('#bMe').onclick = () => { meOn = !meOn; $('#me').classList.toggle('hide', !meOn); $('#bMe').classList.toggle('on', meOn); };
+let cz = +(localStorage.getItem('th_cz') || 1);
+const setCz = z => { cz = clamp(Math.round(z * 10) / 10, .8, 1.6); document.documentElement.style.setProperty('--cz', cz); try { localStorage.setItem('th_cz', cz); } catch (e) {} };
+$('#bSm').onclick = () => setCz(cz - .1); $('#bLg').onclick = () => setCz(cz + .1); setCz(cz);
+$('#bClose').onclick = () => { window.parent.postMessage({ cjClose: 1 }, '*'); };
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); $('#bNext').click(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(st.i - 1); }
+  else if (e.key === 'Escape' && document.body.classList.contains('inframe')) $('#bClose').click();
+});
+
+size(); go(0); requestAnimationFrame(frame);
+load(`../data/lessons/07.js${VQ}`).then(() => {
+  const L = (window.TB_LESSONS || []).find(x => x[0] === '桃花源記'); if (!L || !L[1].textPages) throw new Error('課檔 07.js 沒有 textPages');
+  TP = L[1].textPages; renderTxt();
+}).catch(e => { console.error(e); fail(e.message); });
+</script>
+</body>
+</html>

@@ -612,7 +612,7 @@ function openExt(id, arrive) {
   const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : x.type === 'frame' ? { head: x.name, body: `<p>${x.desc || ''}</p>${MIR ? '<p>（平板上全螢幕播放互動頁）</p>' : `<button class="tool frmGo" data-src="${x.src}">▶ 開啟${x.name}</button>`}` } : null;
   $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name + (x.sub ? '（' + x.sub + '）' : '') : '補充：' + (sp ? sp.head : x.type === 'pick' ? x.name : x.box);
   $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet').classList.add('on');
-  if (x.type === 'frame' && !MIR && arrive) openFrame(x.src);
+  if (x.type === 'frame' && !MIR && arrive) openFrame(x.src); else if (x.type !== 'frame') closeFrame();   /* 12/14：從互動頁往回翻到別的補充頁，互動頁要收起 */
   if (sp) B.innerHTML = `<div class="sup">${sp.body.replace(/(<img[^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1../')}</div>`;   /* 課檔的補充頁（11/25）：圖的路徑是網站根目錄起算，這裡在 hj/ 底下要加 ../ */
   else if (x.type === 'rhetQuiz') {
     const R = rows(box(x.box)), def = ($('div', R.t) || {}).textContent || '';
