@@ -15,18 +15,37 @@
   window.V217TN_ZW = function () { if (!ZW || !document.getElementById(BOX)) return null;
     return { id: ('zwr:' + ZW.d + ':' + ZW.p + '#' + ZW.s).slice(0, 80), h: ((/^mk/.test(ZW.d) ? '模擬考檢討　' : '作文檢討　') + (ZW.sec || '') + '（' + ZW.p + '/' + ZW.n + '）').slice(0, 60) }; };
   function tnNow() { if (window.V217TN && window.V217TN.now) window.V217TN.now(); }
-  function close() { var b = document.getElementById(BOX); if (b) b.remove(); window.focus(); if (ZW) { ZW = null; tnNow(); } }
+  /* 12/14（老師：「我沒點投影，也不要自己變成全螢幕」「要讓我的滑桿也可以控制字體大小」）：
+     - 投影模式（#wk-fullscreen 開著）或瀏覽器全螢幕時才蓋滿畫面；平常嵌在「文學」頁右邊的內容區（藏起原本的課文投影，關掉再放回），左側選單、顯示設定都還在。
+     - 字級：包 setBaseSize（做法同 195 長卷），把「目前字級 ÷ 15」送進講義（mkZoom），講義字乘上倍率。 */
+  var HID = [];
+  function close() { var b = document.getElementById(BOX); if (b) b.remove(); HID.forEach(function (x) { x[0].style.display = x[1]; }); HID = []; window.focus(); if (ZW) { ZW = null; tnNow(); } }
+  function projOn() { var fs = document.getElementById('wk-fullscreen'); return !!document.fullscreenElement || !!(fs && getComputedStyle(fs).display !== 'none'); }
+  function base() { return parseFloat(document.documentElement.style.getPropertyValue('--base-size')) || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--base-size')) || 15; }
+  function pushZoom() { var b = document.getElementById(BOX), f = b && b.querySelector('iframe'); if (f && f.contentWindow) try { f.contentWindow.postMessage({ mkZoom: Math.max(0.6, Math.min(3, base() / 15)) }, '*'); } catch (er) {} }
+  var _sbs = window.setBaseSize;
+  if (typeof _sbs === 'function') window.setBaseSize = setBaseSize = function () { var r = _sbs.apply(this, arguments); try { pushZoom(); } catch (er) {} return r; };
   window.zwReviewOpen = function (code) {
-    if (document.getElementById(BOX)) return;
+    if (document.getElementById(BOX)) close();
     var box = document.createElement('div');
     box.id = BOX;
-    box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#efe8de';
     var f = document.createElement('iframe');
-    f.title = /^mk/.test(code) ? '模擬考檢討' : '作文檢討'; f.setAttribute('allow', 'fullscreen');
+    f.title = /^mk/.test(code) ? '模擬考檢討' : '作文檢討';
     f.style.cssText = 'width:100%;height:100%;border:0;display:block';
-    f.src = 'zw/' + encodeURIComponent(code) + '.html?v=20261214';
+    f.src = 'zw/' + encodeURIComponent(code) + '.html?v=20261215';
+    f.addEventListener('load', pushZoom);
     box.appendChild(f);
-    (document.fullscreenElement || document.body).appendChild(box);
+    var main = document.querySelector('#tab-wenxue .wenxue-layout > div:not(.wenxue-sidebar)');
+    if (projOn() || !main) {
+      box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#efe8de';
+      (document.fullscreenElement || document.body).appendChild(box);
+    } else {
+      [].forEach.call(main.children, function (c) { HID.push([c, c.style.display]); c.style.display = 'none'; });
+      var top = main.getBoundingClientRect().top + window.scrollY;
+      box.style.cssText = 'position:relative;width:100%;height:' + Math.max(480, window.innerHeight - 16) + 'px;border-radius:10px;overflow:hidden;background:#efe8de;box-shadow:0 2px 12px rgba(60,40,20,.12)';
+      main.appendChild(box);
+      window.scrollTo({ top: Math.max(0, top - 8), behavior: 'smooth' });
+    }
     setTimeout(function () { try { f.focus(); } catch (er) {} }, 400);
   };
   window.addEventListener('message', function (e) {
@@ -39,6 +58,12 @@
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById(BOX)) close(); });
+  /* 嵌在內容區時，點左側別的課／換課下拉，就先關掉講義、放回課文投影區 */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#tab-wenxue .wenxue-sidebar button, #tab-wenxue .wk-control-bar button');
+    if (b && !b.closest('#wenxue-zwr-list,#wenxue-mkr-list') && HID.length && document.getElementById(BOX)) close();
+  }, true);
+  document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('#tab-wenxue') && e.target.tagName === 'SELECT' && HID.length && document.getElementById(BOX)) close(); }, true);
 
   window.addEventListener('load', function () {
     var zw = document.getElementById('wenxue-zuowen-list');
