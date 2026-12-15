@@ -444,7 +444,9 @@ function lianHtml(p, pi, li) {
     const nm = own ? sm[1] : r[0], qq = own ? sm[2] : (sh === r[0] || sh === base ? '' : sh);
     return anH(t, t.kd === 'wf' ? 'rhet wf' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭'); }).join('');
   const WFN = IT.filter(t => t.kd === 'wf').length;
-  return (RHN ? `<button class="rbtn" type="button" title="這一句的修辭：打開並在課文旁畫線">修辭</button>` : '') + (WFN ? `<button class="rbtn wbtn" type="button" title="這一句的文法：打開並在課文旁畫線">文法</button>` : '') + html + mean + rhet;
+  /* V313（12/15 老師）：「修辭鈕分成好幾顆，像長干行那樣」→ 一種修辭（文法）一顆鈕，依課檔順序標①②；一句只有一種就照舊只寫「修辭」 */
+  const CN = '①②③④⑤⑥⑦⑧⑨', btn = (ts, wf) => ts.map((t, i) => `<button class="rbtn${wf ? ' wbtn' : ''}" type="button" data-id="${t.id}" title="這一句的第 ${i + 1} 個${wf ? '文法' : '修辭'}：打開並在課文旁畫線（對偶一按多標一句）">${wf ? '文法' : '修辭'}${ts.length > 1 ? CN[i] : ''}</button>`).join('');
+  return btn(IT.filter(t => t.kd === 'rh' || t.rh), false) + btn(IT.filter(t => t.kd === 'wf'), true) + html + mean + rhet;
 }
 /* ── 全螢幕卡：講義空格、提問（補充互動另開整頁紙） ── */
 const CARDS = [], CH = [];   /* CARDS：{id, kind:'hb'|'ask'|'ext', p}；CH：卡片的 HTML */
@@ -571,10 +573,10 @@ function draw() {
     $$('.an', w).forEach(a => { a.classList.toggle('off', !layerOn(k, a.dataset.t)); a.classList.toggle('act', a.dataset.r != null && st.rq === k + ':' + a.dataset.r); });
     $$('.col i', w).forEach(x => x.classList.remove('rq', 'rl', 'wl', 'bro'));
     LN[k].items.filter(t => t.kd === 'bu' && !t.rh && !t.whole && layerOn(k, t.id)).forEach(t => { for (let x = t.a; x < t.a + t.n; x++) { const e = $(`i[data-k="${x}"].br`, w); if (e) e.classList.add('bro'); } });
-    const rhs = LN[k].items.filter(t => (t.kd === 'rh' || t.rh) && layerOn(k, t.id)), rb = $('.rbtn:not(.wbtn)', w), wfs = LN[k].items.filter(t => t.kd === 'wf' && layerOn(k, t.id)), wb = $('.wbtn', w);
-    if (rb) rb.classList.toggle('on', rhs.length > 0); if (wb) wb.classList.toggle('on', wfs.length > 0);
+    const rhs = LN[k].items.filter(t => (t.kd === 'rh' || t.rh) && layerOn(k, t.id)), wfs = LN[k].items.filter(t => t.kd === 'wf' && layerOn(k, t.id));
+    $$('.rbtn', w).forEach(b => b.classList.toggle('on', layerOn(k, b.dataset.id)));
     wfs.forEach(t => { const a = t.whole ? 0 : t.a, n = t.whole ? LN[k].chars.length : t.n; for (let x = a; x < a + n; x++) { const e = $(`i[data-k="${x}"]`, w); if (e && !e.classList.contains('pu')) e.classList.add('wl'); } });
-    const sg = rstg(k)[(st.rs || {})[k]];
+    const sg = (st.rs || {})[k];   /* V313：{ id, i, upto }＝這一句正在一句一句標的對偶 */
     rhs.forEach(t => { const rg = t.parts && sg && sg.id === t.id ? t.parts.slice(0, sg.upto) : [[t.whole ? 0 : t.a, t.whole ? LN[k].chars.length : t.n]];
       rg.forEach(([a, n]) => { for (let x = a; x < a + n; x++) { const e = $(`i[data-k="${x}"]`, w); if (e && !e.classList.contains('pu')) e.classList.add('rl'); } }); }); });
   if (st.rq) { const [k, j] = st.rq.split(':'), d = LN[k], h = j[0] === 'm' ? MEANS(d.line)[+j.slice(1)][1] : d.line.rhet[+j.slice(1)][1], q = rqOf(h, d.plain), a0 = d.plain.indexOf(q);
@@ -792,9 +794,11 @@ view.addEventListener('click', e => {
   /* 12/13 老師：「點下去打開一堆不是我要講的東西」→ 分開：修辭＝句前「修辭」鈕；注釋＝點圈號；補充＝點紫色「補」；點字只開字義、句意 */
   /* 12/15 老師：「修辭不要一個鈕打開全部，我要引導，尤其對偶要一句一句標」→ 一按開下一條（只開這一條），對偶一按多標一句；走完再按＝全部收起 */
   const rbt = e.target.closest('.rbtn');
-  if (rbt) { const wf = rbt.classList.contains('wbtn'), K = wf ? k + '#w' : k, G = rstg(k, wf), rs = st.rs = st.rs || {}, nx = (rs[K] == null ? -1 : rs[K]) + 1, ids = G.map(x => x.id).filter((x, i, a) => a.indexOf(x) === i), o = st.ov[k] = st.ov[k] || {};
-    if (nx >= G.length) { ids.forEach(t => o[t] = false); delete rs[K]; st.anc = k; st.pop = null; draw(); st.anc = null; return; }
-    const was = rs[K] != null && G[rs[K]] && G[rs[K]].id; ids.forEach(t => o[t] = t === G[nx].id); rs[K] = nx; st.anc = k; st.pop = was === G[nx].id ? null : { k, ids: [G[nx].id] }; draw(); st.anc = null; return; }
+  /* V313：每顆鈕只管自己那一條（data-id），開著的別條不動。對偶有分句時一按多標一句，標完再按＝收起 */
+  if (rbt) { const id = rbt.dataset.id, wf = rbt.classList.contains('wbtn'), G = rstg(k, wf).filter(x => x.id === id), rs = st.rs = st.rs || {}, o = st.ov[k] = st.ov[k] || {};
+    const cur = rs[k] && rs[k].id === id ? rs[k].i : (layerOn(k, id) ? G.length - 1 : -1), nx = cur + 1;
+    if (nx >= G.length) { o[id] = false; if (rs[k] && rs[k].id === id) delete rs[k]; st.anc = k; st.pop = null; draw(); st.anc = null; return; }
+    o[id] = true; rs[k] = { id, i: nx, upto: G[nx].upto }; st.anc = k; st.pop = nx ? null : { k, ids: [id] }; draw(); st.anc = null; return; }
   const bm = e.target.closest('.bum'); if (bm) return tog([bm.dataset.t]);
   const sp = e.target.closest('.nw > sup'); if (sp) return tog(['nt' + sp.parentElement.dataset.n]);   /* 點到圈號 */
   const ci = e.target.closest('i[data-k]');

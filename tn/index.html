@@ -1075,6 +1075,8 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     if (n.text) h += '<div class="it hjt">' + esc(n.text) + '</div>';
     if (n.q) h += it('c-a', ['a', '提問'], esc(n.q) + (n.opts ? '<ol type="A">' + n.opts.map(function (x, i) { return '<li' + (i === n.ans ? ' class="hjans"' : '') + '>' + esc(x) + '</li>'; }).join('') + '</ol>' : ''));
     if (n.a) h += it('c-a', ['a', '回答'], '<span class="hjans">' + esc(n.a) + '</span>');
+    /* V313：這一句的修辭鈕（編號和平板一樣），看著點 */
+    if (n.rh) n.rh.forEach(function (x) { h += it('c-r', [/^文法/.test(x[0]) ? 't' : 'r', x[0]], '<b>' + esc(x[1]) + '</b>　' + esc(x[2])); });
     if (n.tr) h += it('c-t', ['t', '語譯'], '<span class="trx">' + esc(n.tr) + '</span>');
     if (n.hb) h += it('c-a', ['w', '講義空格'], n.hb.map(function (x) { return esc(x).replace(/\{([^}]*)\}/g, '<b class="hjans">$1</b>'); }).join('<br>'));
     /* 12/11 老師（挑戰題要先看到答案）：提醒是「答案：1.… / 2.…」就一題一行，平板換到第幾題就標出那一題（見 hjChip） */
