@@ -10,6 +10,7 @@ body.dark-mode .wks-info-body .rk-blank { --rk-hb: #9cc4ff; }
 @media (prefers-reduced-motion: reduce) { .wks-info-body .rk-blank.on, .wks-info-body .rk-blank.tip::after { animation: none; } }
 
 /* 版面：一頁一件事、字大 */
+.wks-info-body .tha, .wks-info-body .tha * { font-family: "Noto Serif TC", "Zen Old Mincho", serif; } /* 老師 12/15：作者、題解內文改明體 */
 .tha p { margin: 0 0 .7em; text-indent: 2em; }
 .tha-big { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 1.18em; letter-spacing: .12em; color: var(--mk-cinnabar, #b22222); margin: 0 0 .5em; }
 .tha-box { display: flex; flex-direction: column; gap: .45em; }
