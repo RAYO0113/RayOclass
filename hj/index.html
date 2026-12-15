@@ -130,6 +130,11 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 /* 12/15 老師：意動、因果是文法不是修辭 → 墨灰色「文法」：句前「文法」鈕、灰線、灰印 */
 .lw>.rbtn.wbtn{border-color:var(--rk-pi-wf);color:var(--rk-pi-wf)} .lw>.rbtn.wbtn.on{background:var(--rk-pi-wf);color:rgb(var(--rk-paper))}
 .col i.wl{box-shadow:inset -3px 0 0 var(--rk-pi-wf)}
+/* V317（12/15 老師）：「省略挺多的，換成橘色」→ 省略的鈕、線、旁批改橘色，跟其他修辭分開 */
+:root{--rk-pi-om:#c2611c} body.night{--rk-pi-om:#e8955a}
+.lw>.rbtn.obtn{border-color:var(--rk-pi-om);color:var(--rk-pi-om)} .lw>.rbtn.obtn.on{background:var(--rk-pi-om);color:rgb(var(--rk-paper))}
+.col i.ol{box-shadow:inset -3px 0 0 var(--rk-pi-om)}
+.an.rhet.om{--c:var(--rk-pi-om)} .an.rhet.om.act{box-shadow:0 0 0 2px var(--rk-pi-om)}
 .col i.br{background:linear-gradient(var(--rk-pi-bu) 55%,transparent 0) left top/5px .45em repeat-y}   /* 12/15 老師：線有點細 → 5px */   /* 補充管的字：左邊紫色虛線；打開變實線 */
 .col i.br.bro{background:linear-gradient(var(--rk-pi-bu),var(--rk-pi-bu)) left top/5px 100% no-repeat}
 .an.rhet.off,.an.rhet.whole.off{display:none}
@@ -400,7 +405,7 @@ function lianHtml(p, pi, li) {
   (line.rhet || []).forEach((r, j) => { const h = r[1], q = rqOf(h, plain), a0 = plain.indexOf(q), m = /<b class='rq-hi'>([^<]*)<\/b>/.exec(h);
     const a = m && a0 >= 0 ? a0 + strip(h.slice(0, m.index)).length : a0, n = m ? m[1].length : q.length;
     if (a0 < 0) console.error(`${k0} 修辭引句在課文裡找不到：${q}`);
-    const it = { id: 'r' + j, kd: WF.test(r[0]) ? 'wf' : 'rh', a, n, whole: q === plain || a0 < 0, qe: a0 >= 0 ? a0 + q.length - 1 : -1 };   /* qe＝引句最後一個字（V317：說明跟引句結尾，不跟紅字） */
+    const it = { id: 'r' + j, kd: WF.test(r[0]) ? 'wf' : 'rh', a, n, whole: q === plain || a0 < 0, qe: a0 >= 0 ? a0 + q.length - 1 : -1, om: /^省略/.test(r[0]) };   /* om：V317 老師「省略挺多的，換成橘色」 */   /* qe＝引句最後一個字（V317：說明跟引句結尾，不跟紅字） */
     /* 12/15 老師：「對偶要一句一句標」→ 對偶的引句依標點切成幾句，按「修辭」一次多標一句 */
     if (/^對偶/.test(r[0]) && a >= 0) { const ps = []; let b = -1; for (let x = a; x < a + n; x++) { const pu = PU.includes(plain[x]); if (!pu && b < 0) b = x; if ((pu || x === a + n - 1) && b >= 0) { ps.push([b, (pu ? x : x + 1) - b]); b = -1; } } if (ps.length > 1) it.parts = ps; }
     IT.push(it); });
@@ -422,7 +427,7 @@ function lianHtml(p, pi, li) {
     /* V314（12/15 老師「再檢查」）：課檔有 rhetShort、但這一條空白（老師 Excel 短版沒填）→ 跟一般課文頁、手機講稿一樣改用長版說明，不要只剩名稱 */
     const lg = line.rhetShort && !sh ? strip(r[1].split('──').slice(1).join('──')).replace(/。$/, '').replace(/^[^：]{1,6}：/, x => x.slice(0, -1) === base ? '' : x) : '';
     const nm = own ? sm[1] : r[0], qq = own ? sm[2] : lg || (sh === r[0] || sh === base ? '' : sh);
-    return { end: H.clauseCol && !t.whole ? (t.qe >= 0 ? t.qe : t.a + t.n - 1) : -1, h: anH(t, t.kd === 'wf' ? 'rhet wf' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭') }; });
+    return { end: H.clauseCol && !t.whole ? (t.qe >= 0 ? t.qe : t.a + t.n - 1) : -1, h: anH(t, t.kd === 'wf' ? 'rhet wf' : t.om ? 'rhet om' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭') }; });
   let k = 0;
   const html = columns(chars).map(col => {
     let h = '', on = 0; const ns = [];
@@ -449,7 +454,7 @@ function lianHtml(p, pi, li) {
   const rhet = rH.filter(x => x.end < 0).map(x => x.h).join('');
   const WFN = IT.filter(t => t.kd === 'wf').length;
   /* V313（12/15 老師）：「修辭鈕分成好幾顆，像長干行那樣」→ 一種修辭（文法）一顆鈕，依課檔順序標①②；一句只有一種就照舊只寫「修辭」 */
-  const CN = '①②③④⑤⑥⑦⑧⑨', btn = (ts, wf) => ts.map((t, i) => `<button class="rbtn${wf ? ' wbtn' : ''}" type="button" data-id="${t.id}" title="這一句的第 ${i + 1} 個${wf ? '文法' : '修辭'}：打開並在課文旁畫線（對偶一按多標一句）">${wf ? '文法' : '修辭'}${ts.length > 1 ? CN[i] : ''}</button>`).join('');
+  const CN = '①②③④⑤⑥⑦⑧⑨', btn = (ts, wf) => ts.map((t, i) => `<button class="rbtn${wf ? ' wbtn' : t.om ? ' obtn' : ''}" type="button" data-id="${t.id}" title="這一句的第 ${i + 1} 個${wf ? '文法' : '修辭'}：打開並在課文旁畫線（對偶一按多標一句）">${wf ? '文法' : '修辭'}${ts.length > 1 ? CN[i] : ''}</button>`).join('');
   return btn(IT.filter(t => t.kd === 'rh' || t.rh), false) + btn(IT.filter(t => t.kd === 'wf'), true) + html + mean + rhet;
 }
 /* ── 全螢幕卡：講義空格、提問（補充互動另開整頁紙） ── */
@@ -575,14 +580,14 @@ function draw() {
     if (on && !w.classList.contains('show')) w.classList.toggle('fresh', fresh && k === curK); if (!on) w.classList.remove('fresh');
     w.classList.toggle('show', on); w.classList.toggle('cur', k === curK);
     $$('.an', w).forEach(a => { a.classList.toggle('off', !layerOn(k, a.dataset.t)); a.classList.toggle('act', a.dataset.r != null && st.rq === k + ':' + a.dataset.r); });
-    $$('.col i', w).forEach(x => x.classList.remove('rq', 'rl', 'wl', 'bro'));
+    $$('.col i', w).forEach(x => x.classList.remove('rq', 'rl', 'ol', 'wl', 'bro'));
     LN[k].items.filter(t => t.kd === 'bu' && !t.rh && !t.whole && layerOn(k, t.id)).forEach(t => { for (let x = t.a; x < t.a + t.n; x++) { const e = $(`i[data-k="${x}"].br`, w); if (e) e.classList.add('bro'); } });
     const rhs = LN[k].items.filter(t => (t.kd === 'rh' || t.rh) && layerOn(k, t.id)), wfs = LN[k].items.filter(t => t.kd === 'wf' && layerOn(k, t.id));
     $$('.rbtn', w).forEach(b => b.classList.toggle('on', layerOn(k, b.dataset.id)));
     wfs.forEach(t => { const a = t.whole ? 0 : t.a, n = t.whole ? LN[k].chars.length : t.n; for (let x = a; x < a + n; x++) { const e = $(`i[data-k="${x}"]`, w); if (e && !e.classList.contains('pu')) e.classList.add('wl'); } });
     const sg = (st.rs || {})[k];   /* V313：{ id, i, upto }＝這一句正在一句一句標的對偶 */
     rhs.forEach(t => { const rg = t.parts && sg && sg.id === t.id ? t.parts.slice(0, sg.upto) : [[t.whole ? 0 : t.a, t.whole ? LN[k].chars.length : t.n]];
-      rg.forEach(([a, n]) => { for (let x = a; x < a + n; x++) { const e = $(`i[data-k="${x}"]`, w); if (e && !e.classList.contains('pu')) e.classList.add('rl'); } }); }); });
+      rg.forEach(([a, n]) => { for (let x = a; x < a + n; x++) { const e = $(`i[data-k="${x}"]`, w); if (e && !e.classList.contains('pu')) e.classList.add(t.om ? 'ol' : 'rl'); } }); }); });
   if (st.rq) { const [k, j] = st.rq.split(':'), d = LN[k], h = j[0] === 'm' ? MEANS(d.line)[+j.slice(1)][1] : d.line.rhet[+j.slice(1)][1], q = rqOf(h, d.plain), a0 = d.plain.indexOf(q);
     if (a0 < 0) console.error('修辭引句在課文裡找不到：' + q);
     else { const m = /<b class='rq-hi'>([^<]*)<\/b>/.exec(h), a = m ? a0 + strip(h.slice(0, m.index)).length : a0, n = m ? m[1].length : q.length;
