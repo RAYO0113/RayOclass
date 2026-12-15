@@ -131,7 +131,6 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 .lw>.rbtn.wbtn{border-color:var(--rk-pi-wf);color:var(--rk-pi-wf)} .lw>.rbtn.wbtn.on{background:var(--rk-pi-wf);color:rgb(var(--rk-paper))}
 .col i.wl{box-shadow:inset -3px 0 0 var(--rk-pi-wf)}
 /* V317（12/15 老師）：「省略挺多的，換成橘色」→ 省略的鈕、線、旁批改橘色，跟其他修辭分開 */
-:root{--rk-pi-om:#c2611c} body.night{--rk-pi-om:#e8955a}
 .lw>.rbtn.obtn{border-color:var(--rk-pi-om);color:var(--rk-pi-om)} .lw>.rbtn.obtn.on{background:var(--rk-pi-om);color:rgb(var(--rk-paper))}
 .col i.ol{box-shadow:inset -3px 0 0 var(--rk-pi-om)}
 .an.rhet.om{--c:var(--rk-pi-om)} .an.rhet.om.act{box-shadow:0 0 0 2px var(--rk-pi-om)}
@@ -333,6 +332,9 @@ const NUMZH = '一二三四五六七八九十';
 const strip = h => String(h).replace(/<[^>]+>/g, '');
 const rqOf = (h, plain) => { const m = /<span class=["']tp-rq["']>([\s\S]*?)<\/span>/.exec(String(h)); let q = m ? strip(m[1]) : strip(h);
   if (plain != null && !plain.includes(q)) { const hit = q.split(/[。！？；]/).map(x => x.trim()).filter(Boolean).find(x => plain.includes(x)); if (hit) q = hit; } return q; };
+/* V317（12/15 老師「再確認修辭有沒有錯位」）：引句裡每個紅字（rq-hi）在引句 q 裡的位置 [起點, 字數]；q 是被裁過的片段時，落在片段外的紅字不算 */
+const hiOf = (h, q) => { const m = /<span class=["']tp-rq["']>([\s\S]*?)<\/span>/.exec(String(h)), inner = m ? m[1] : String(h), qi = strip(inner).indexOf(q), out = [];
+  for (const mm of inner.matchAll(/<b class='rq-hi'>([^<]*)<\/b>/g)) { const r = strip(inner.slice(0, mm.index)).length - qi; if (qi >= 0 && r >= 0 && r + mm[1].length <= q.length) out.push([r, mm[1].length]); } return out; };
 const PU = '，。？！、；：';
 const MEANS = l => [[l.mean, l.cite], [l.mean2, l.cite2], [l.mean3, l.cite3]].filter(x => x[0]);   /* 一句的句意（最多三條）＋各自的引句 */
 /* ── 課文標記解析：{n:編號|詞}（可套 {g:詞|字義}、{z:字|通同}、{p:詞|補充}、{y:字}）。不認得的標記直接報錯，不原樣印出 ── */
@@ -402,10 +404,10 @@ function lianHtml(p, pi, li) {
   gl.forEach((g, i) => { const r = rng(x => x.g === i); if (r && g.d) IT.push({ id: 'g' + i, kd: g.cls, ...r }); });
   zy.forEach((z, i) => { const a = plain.indexOf(z.w); if (a >= 0 && z.d) IT.push({ id: 'z' + i, kd: z.cls, a, n: z.w.length, rh: z.rh }); });   /* 代號照舊用 zy 原本的序號，只剩注音的不出 */
   MEANS(line).forEach(([, c], j) => { const a = c ? plain.indexOf(c) : -1; IT.push({ id: 'm' + j, kd: 'yi', a, n: c ? c.length : 0, whole: !c || c === plain || a < 0 }); });
-  (line.rhet || []).forEach((r, j) => { const h = r[1], q = rqOf(h, plain), a0 = plain.indexOf(q), m = /<b class='rq-hi'>([^<]*)<\/b>/.exec(h);
-    const a = m && a0 >= 0 ? a0 + strip(h.slice(0, m.index)).length : a0, n = m ? m[1].length : q.length;
+  (line.rhet || []).forEach((r, j) => { const h = r[1], q = rqOf(h, plain), a0 = plain.indexOf(q), hs = a0 >= 0 ? hiOf(h, q) : [];
+    const a = hs.length ? a0 + hs[0][0] : a0, n = hs.length ? hs[0][1] : q.length;
     if (a0 < 0) console.error(`${k0} 修辭引句在課文裡找不到：${q}`);
-    const it = { id: 'r' + j, kd: WF.test(r[0]) ? 'wf' : 'rh', a, n, whole: q === plain || a0 < 0, qe: a0 >= 0 ? a0 + q.length - 1 : -1, om: /^省略/.test(r[0]) };   /* om：V317 老師「省略挺多的，換成橘色」 */   /* qe＝引句最後一個字（V317：說明跟引句結尾，不跟紅字） */
+    const it = { id: 'r' + j, kd: WF.test(r[0]) ? 'wf' : 'rh', a, n, whole: q === plain || a0 < 0, qe: a0 >= 0 ? a0 + q.length - 1 : -1, om: /^省略/.test(r[0]), hs: hs.length > 1 ? hs.map(([x, l]) => [a0 + x, l]) : null };   /* hs：好幾個紅字（頂真林／山／山、借代黃髮／垂髫）每個都畫線 */   /* om：V317 老師「省略挺多的，換成橘色」 */   /* qe＝引句最後一個字（V317：說明跟引句結尾，不跟紅字） */
     /* 12/15 老師：「對偶要一句一句標」→ 對偶的引句依標點切成幾句，按「修辭」一次多標一句 */
     if (/^對偶/.test(r[0]) && a >= 0) { const ps = []; let b = -1; for (let x = a; x < a + n; x++) { const pu = PU.includes(plain[x]); if (!pu && b < 0) b = x; if ((pu || x === a + n - 1) && b >= 0) { ps.push([b, (pu ? x : x + 1) - b]); b = -1; } } if (ps.length > 1) it.parts = ps; }
     IT.push(it); });
@@ -586,7 +588,7 @@ function draw() {
     $$('.rbtn', w).forEach(b => b.classList.toggle('on', layerOn(k, b.dataset.id)));
     wfs.forEach(t => { const a = t.whole ? 0 : t.a, n = t.whole ? LN[k].chars.length : t.n; for (let x = a; x < a + n; x++) { const e = $(`i[data-k="${x}"]`, w); if (e && !e.classList.contains('pu')) e.classList.add('wl'); } });
     const sg = (st.rs || {})[k];   /* V313：{ id, i, upto }＝這一句正在一句一句標的對偶 */
-    rhs.forEach(t => { const rg = t.parts && sg && sg.id === t.id ? t.parts.slice(0, sg.upto) : [[t.whole ? 0 : t.a, t.whole ? LN[k].chars.length : t.n]];
+    rhs.forEach(t => { const rg = t.parts && sg && sg.id === t.id ? t.parts.slice(0, sg.upto) : t.hs || [[t.whole ? 0 : t.a, t.whole ? LN[k].chars.length : t.n]];
       rg.forEach(([a, n]) => { for (let x = a; x < a + n; x++) { const e = $(`i[data-k="${x}"]`, w); if (e && !e.classList.contains('pu')) e.classList.add(t.om ? 'ol' : 'rl'); } }); }); });
   if (st.rq) { const [k, j] = st.rq.split(':'), d = LN[k], h = j[0] === 'm' ? MEANS(d.line)[+j.slice(1)][1] : d.line.rhet[+j.slice(1)][1], q = rqOf(h, d.plain), a0 = d.plain.indexOf(q);
     if (a0 < 0) console.error('修辭引句在課文裡找不到：' + q);
