@@ -8419,3 +8419,57 @@ iframe.wk-yf-frame { position: absolute; display: none; border: 0; margin: 0; pa
 /* 日曆裡的入口按鈕與小格子的「畫線」記號 */
 .v298-big { font:inherit; font-size:14px; font-weight:700; background:#2f6a2a; color:#fff; border:0; border-radius:8px; padding:6px 14px; margin-right:8px; cursor:pointer; }
 .v298-cb { font-style:normal; font-size:10px; background:#bfe3a8; color:#24501f; border-radius:4px; padding:0 3px; margin-left:2px; }
+/* ════ src/css/199_v310-tha-css.css ════ */
+/* V310（老師 12/15）〈桃花源記〉作者、題解新頁（07.js extras 的 .tha）＋講義空格 .rk-blank 搬進主網站。
+   .rk-blank 值照抄 tokens.css（老師 11/18 定稿＝樂府長卷：藍字＋講義編號＋頁碼＋落下動畫），點按由 213_v310-rk-blank-js.js 處理。 */
+.wks-info-body .rk-blank { --rk-hb: #1d4f91; position: relative; display: inline-block; color: transparent; font-weight: 700; line-height: 1.35; border-bottom: 2.5px solid var(--rk-hb); background: color-mix(in srgb, var(--rk-hb) 13%, transparent); border-radius: 3px 3px 0 0; padding: 0 .18em 0 1.3em; margin: 0 .06em; min-width: 3.4em; text-align: center; cursor: pointer; user-select: none; transition: color .35s, background .35s; text-indent: 0; }
+.wks-info-body .rk-blank::before { content: attr(data-n); position: absolute; left: .14em; top: 0; color: var(--rk-hb); font-weight: 700; }
+.wks-info-body .rk-blank.on { color: var(--rk-hb); background: color-mix(in srgb, var(--rk-hb) 7%, transparent); animation: rk-drop .45s cubic-bezier(.3, 1.5, .5, 1); }
+.wks-info-body .rk-blank.tip::after { content: '✎ 填進講義 ' attr(data-p) ' ' attr(data-n); position: absolute; left: 50%; bottom: 104%; white-space: nowrap; font-size: .5em; line-height: 1.7; letter-spacing: .05em; color: #fff; background: var(--rk-hb); border-radius: 6px; padding: 0 .7em; pointer-events: none; animation: rk-hbtip 2.8s forwards; z-index: 3; }
+body.dark-mode .wks-info-body .rk-blank { --rk-hb: #9cc4ff; }
+@keyframes rk-drop { from { transform: translateY(-.35em) scale(1.25); filter: blur(3px); } }
+@keyframes rk-hbtip { 0% { opacity: 0; transform: translate(-50%, 8px); } 12%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+@media (prefers-reduced-motion: reduce) { .wks-info-body .rk-blank.on, .wks-info-body .rk-blank.tip::after { animation: none; } }
+
+/* 版面：一頁一件事、字大 */
+.tha p { margin: 0 0 .7em; text-indent: 2em; }
+.tha-big { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 1.18em; letter-spacing: .12em; color: var(--mk-cinnabar, #b22222); margin: 0 0 .5em; }
+.tha-box { display: flex; flex-direction: column; gap: .45em; }
+.tha-row { display: flex; gap: .8em; align-items: baseline; padding: .25em .6em; border-left: 4px solid var(--mk-line, #cabb96); }
+.tha-row > b:first-child { flex: none; min-width: 4.2em; }
+.tha-row.tha-on { border-left-color: var(--mk-cinnabar, #b22222); background: rgba(178, 34, 34, .06); }
+.tha-small { font-size: .86em; }
+.tha-t { border-collapse: collapse; width: 100%; font-size: .9em; line-height: 1.6; }
+.tha-t th { background: #98291f; color: #fff8ec; padding: .25em .6em; text-align: left; }
+.tha-t td { border-bottom: 1px solid var(--mk-line, #cabb96); padding: .3em .6em; vertical-align: top; }
+body.dark-mode .tha-row.tha-on { background: rgba(233, 164, 92, .1); }
+/* ════ src/css/200_v310-dynasty-css.css ════ */
+/* V310 朝代圖（214_v310-dynasty-js.js）。投影要看得見：字用 vw／vh 依螢幕縮放。 */
+.dyn-set { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#dyn-ov { position: fixed; inset: 0; z-index: 2147483000; background: rgba(20, 14, 8, .55); display: flex; align-items: center; justify-content: center; }
+#dyn-ov .dyn-box { width: min(96vw, 1500px); max-height: 94vh; overflow: auto; background: #f7f2e6; color: #33271a; border: 1px solid #b0892b; border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); padding: 1.6vh 1.6vw 1.4vh; font-family: "Noto Sans TC", sans-serif; font-size: clamp(15px, 1.45vw, 24px); }
+#dyn-ov .dyn-h { display: flex; justify-content: space-between; align-items: center; font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 1.5em; letter-spacing: .15em; margin-bottom: .5em; }
+#dyn-ov .dyn-x { font-size: .7em; border: 1px solid #b0892b; background: #fff8ec; color: #6b4a2b; border-radius: 6px; padding: .2em .8em; cursor: pointer; }
+#dyn-ov .dyn-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .55em; }
+#dyn-ov .dyn-c { position: relative; display: flex; flex-direction: column; gap: .15em; background: #fffdf7; border: 1px solid #d8c9a6; border-top: .35em solid var(--dc); border-radius: 6px; padding: 1.25em .5em .5em; min-height: 5.6em; }
+#dyn-ov .dyn-g0 { --dc: #8a6d3b; } #dyn-ov .dyn-g1 { --dc: #a8352a; } #dyn-ov .dyn-g2 { --dc: #2d7a4f; } #dyn-ov .dyn-g3 { --dc: #c77d1a; }
+#dyn-ov .dyn-g4 { --dc: #1d4f91; } #dyn-ov .dyn-g5 { --dc: #7c4da0; } #dyn-ov .dyn-g6 { --dc: #555; }
+#dyn-ov .dyn-gn { position: absolute; top: .2em; left: .5em; font-size: .72em; font-weight: 700; color: var(--dc); letter-spacing: .1em; }
+#dyn-ov .dyn-n { font-family: "Noto Serif TC", serif; font-size: 1.75em; line-height: 1.15; color: #211710; }
+#dyn-ov .dyn-y { font-size: .82em; color: #6b5a40; }
+#dyn-ov .dyn-s { font-size: .74em; color: #8a7a5c; }
+#dyn-ov .dyn-a { margin-top: .25em; font-size: .8em; font-weight: 700; color: #1d4f91; background: rgba(29, 79, 145, .08); border-left: 3px solid #1d4f91; border-radius: 0 4px 4px 0; padding: .1em .4em; line-height: 1.35; }
+#dyn-ov .dyn-a i { font-style: normal; font-weight: 400; font-size: .9em; }
+#dyn-ov .dyn-a small { font-weight: 400; font-size: .9em; }
+#dyn-ov .dyn-a.me { color: #a8352a; background: rgba(168, 53, 42, .1); border-left-color: #a8352a; }
+#dyn-ov .dyn-cur { border: 2px solid #a8352a; border-top: .35em solid #a8352a; background: #fff3ec; box-shadow: 0 0 0 3px rgba(168, 53, 42, .18); }
+#dyn-ov .dyn-here { position: absolute; top: .15em; right: .4em; font-size: .72em; font-weight: 700; color: #fff; background: #a8352a; border-radius: 3px; padding: 0 .4em; }
+#dyn-ov .dyn-song { margin-top: .7em; font-family: "Noto Serif TC", serif; font-size: .95em; letter-spacing: .08em; color: #6b4a2b; text-align: center; }
+body.dark-mode #dyn-ov .dyn-box { background: #221d18; color: #e8dcc4; border-color: #8a7040; }
+body.dark-mode #dyn-ov .dyn-c { background: #2b241d; border-color: #4d4232; }
+body.dark-mode #dyn-ov .dyn-n { color: #f3e6cc; }
+body.dark-mode #dyn-ov .dyn-y, body.dark-mode #dyn-ov .dyn-s { color: #bda97f; }
+body.dark-mode #dyn-ov .dyn-a { color: #9cc4ff; }
+body.dark-mode #dyn-ov .dyn-a.me { color: #f0a08f; }
+body.dark-mode #dyn-ov .dyn-cur { background: #3a2620; }
+body.dark-mode #dyn-ov .dyn-song { color: #d9c08a; }

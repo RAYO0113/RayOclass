@@ -1,0 +1,29 @@
+/* V310 朝代圖（214_v310-dynasty-js.js）。投影要看得見：字用 vw／vh 依螢幕縮放。 */
+.dyn-set { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#dyn-ov { position: fixed; inset: 0; z-index: 2147483000; background: rgba(20, 14, 8, .55); display: flex; align-items: center; justify-content: center; }
+#dyn-ov .dyn-box { width: min(96vw, 1500px); max-height: 94vh; overflow: auto; background: #f7f2e6; color: #33271a; border: 1px solid #b0892b; border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); padding: 1.6vh 1.6vw 1.4vh; font-family: "Noto Sans TC", sans-serif; font-size: clamp(15px, 1.45vw, 24px); }
+#dyn-ov .dyn-h { display: flex; justify-content: space-between; align-items: center; font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 1.5em; letter-spacing: .15em; margin-bottom: .5em; }
+#dyn-ov .dyn-x { font-size: .7em; border: 1px solid #b0892b; background: #fff8ec; color: #6b4a2b; border-radius: 6px; padding: .2em .8em; cursor: pointer; }
+#dyn-ov .dyn-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .55em; }
+#dyn-ov .dyn-c { position: relative; display: flex; flex-direction: column; gap: .15em; background: #fffdf7; border: 1px solid #d8c9a6; border-top: .35em solid var(--dc); border-radius: 6px; padding: 1.25em .5em .5em; min-height: 5.6em; }
+#dyn-ov .dyn-g0 { --dc: #8a6d3b; } #dyn-ov .dyn-g1 { --dc: #a8352a; } #dyn-ov .dyn-g2 { --dc: #2d7a4f; } #dyn-ov .dyn-g3 { --dc: #c77d1a; }
+#dyn-ov .dyn-g4 { --dc: #1d4f91; } #dyn-ov .dyn-g5 { --dc: #7c4da0; } #dyn-ov .dyn-g6 { --dc: #555; }
+#dyn-ov .dyn-gn { position: absolute; top: .2em; left: .5em; font-size: .72em; font-weight: 700; color: var(--dc); letter-spacing: .1em; }
+#dyn-ov .dyn-n { font-family: "Noto Serif TC", serif; font-size: 1.75em; line-height: 1.15; color: #211710; }
+#dyn-ov .dyn-y { font-size: .82em; color: #6b5a40; }
+#dyn-ov .dyn-s { font-size: .74em; color: #8a7a5c; }
+#dyn-ov .dyn-a { margin-top: .25em; font-size: .8em; font-weight: 700; color: #1d4f91; background: rgba(29, 79, 145, .08); border-left: 3px solid #1d4f91; border-radius: 0 4px 4px 0; padding: .1em .4em; line-height: 1.35; }
+#dyn-ov .dyn-a i { font-style: normal; font-weight: 400; font-size: .9em; }
+#dyn-ov .dyn-a small { font-weight: 400; font-size: .9em; }
+#dyn-ov .dyn-a.me { color: #a8352a; background: rgba(168, 53, 42, .1); border-left-color: #a8352a; }
+#dyn-ov .dyn-cur { border: 2px solid #a8352a; border-top: .35em solid #a8352a; background: #fff3ec; box-shadow: 0 0 0 3px rgba(168, 53, 42, .18); }
+#dyn-ov .dyn-here { position: absolute; top: .15em; right: .4em; font-size: .72em; font-weight: 700; color: #fff; background: #a8352a; border-radius: 3px; padding: 0 .4em; }
+#dyn-ov .dyn-song { margin-top: .7em; font-family: "Noto Serif TC", serif; font-size: .95em; letter-spacing: .08em; color: #6b4a2b; text-align: center; }
+body.dark-mode #dyn-ov .dyn-box { background: #221d18; color: #e8dcc4; border-color: #8a7040; }
+body.dark-mode #dyn-ov .dyn-c { background: #2b241d; border-color: #4d4232; }
+body.dark-mode #dyn-ov .dyn-n { color: #f3e6cc; }
+body.dark-mode #dyn-ov .dyn-y, body.dark-mode #dyn-ov .dyn-s { color: #bda97f; }
+body.dark-mode #dyn-ov .dyn-a { color: #9cc4ff; }
+body.dark-mode #dyn-ov .dyn-a.me { color: #f0a08f; }
+body.dark-mode #dyn-ov .dyn-cur { background: #3a2620; }
+body.dark-mode #dyn-ov .dyn-song { color: #d9c08a; }
