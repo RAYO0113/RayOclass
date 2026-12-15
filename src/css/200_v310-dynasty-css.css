@@ -12,10 +12,6 @@
 #dyn-ov .dyn-n { font-family: "Noto Serif TC", serif; font-size: 1.75em; line-height: 1.15; color: #211710; }
 #dyn-ov .dyn-y { font-size: .82em; color: #6b5a40; }
 #dyn-ov .dyn-s { font-size: .74em; color: #8a7a5c; }
-#dyn-ov .dyn-a { margin-top: .25em; font-size: .8em; font-weight: 700; color: #1d4f91; background: rgba(29, 79, 145, .08); border-left: 3px solid #1d4f91; border-radius: 0 4px 4px 0; padding: .1em .4em; line-height: 1.35; }
-#dyn-ov .dyn-a i { font-style: normal; font-weight: 400; font-size: .9em; }
-#dyn-ov .dyn-a small { font-weight: 400; font-size: .9em; }
-#dyn-ov .dyn-a.me { color: #a8352a; background: rgba(168, 53, 42, .1); border-left-color: #a8352a; }
 #dyn-ov .dyn-cur { border: 2px solid #a8352a; border-top: .35em solid #a8352a; background: #fff3ec; box-shadow: 0 0 0 3px rgba(168, 53, 42, .18); }
 #dyn-ov .dyn-here { position: absolute; top: .15em; right: .4em; font-size: .72em; font-weight: 700; color: #fff; background: #a8352a; border-radius: 3px; padding: 0 .4em; }
 #dyn-ov .dyn-song { margin-top: .7em; font-family: "Noto Serif TC", serif; font-size: .95em; letter-spacing: .08em; color: #6b4a2b; text-align: center; }
@@ -23,7 +19,28 @@ body.dark-mode #dyn-ov .dyn-box { background: #221d18; color: #e8dcc4; border-co
 body.dark-mode #dyn-ov .dyn-c { background: #2b241d; border-color: #4d4232; }
 body.dark-mode #dyn-ov .dyn-n { color: #f3e6cc; }
 body.dark-mode #dyn-ov .dyn-y, body.dark-mode #dyn-ov .dyn-s { color: #bda97f; }
-body.dark-mode #dyn-ov .dyn-a { color: #9cc4ff; }
-body.dark-mode #dyn-ov .dyn-a.me { color: #f0a08f; }
 body.dark-mode #dyn-ov .dyn-cur { background: #3a2620; }
 body.dark-mode #dyn-ov .dyn-song { color: #d9c08a; }
+
+/* 第二輪：順序編號、點開帝王譜 */
+#dyn-ov .dyn-no { position: absolute; bottom: .3em; right: .45em; min-width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; font-size: .78em; font-weight: 700; color: #fff; background: var(--dc); border-radius: 50%; }
+#dyn-ov .dyn-has { cursor: pointer; }
+#dyn-ov .dyn-has:hover { box-shadow: 0 2px 8px rgba(60, 40, 20, .2); }
+#dyn-ov .dyn-more { margin-top: auto; font-size: .74em; font-weight: 700; color: #1d4f91; }
+#dyn-ov .dyn-c.sel { outline: 3px solid #1d4f91; outline-offset: -1px; background: #eef4fc; }
+#dyn-ov .dyn-k:empty { display: none; }
+#dyn-ov .dyn-k { margin-top: .6em; background: #fffdf7; border: 1px solid #1d4f91; border-left: 6px solid #1d4f91; border-radius: 6px; padding: .5em .9em .4em; }
+#dyn-ov .dyn-kh { display: flex; align-items: center; gap: .4em; font-family: "Noto Serif TC", serif; font-size: 1.15em; color: #1d4f91; }
+#dyn-ov .dyn-kh b { font-size: 1.2em; }
+#dyn-ov .dyn-kx { margin-left: auto; font-size: .7em; border: 1px solid #1d4f91; background: #fff; color: #1d4f91; border-radius: 6px; padding: .1em .7em; cursor: pointer; }
+#dyn-ov .dyn-k ol { margin: .35em 0 0; padding: 0 0 0 1.6em; display: grid; grid-template-columns: 1fr 1fr; gap: .2em 1.6em; }
+#dyn-ov .dyn-k li { line-height: 1.5; }
+#dyn-ov .dyn-k li b { font-size: 1.1em; color: #211710; margin-right: .4em; }
+#dyn-ov .dyn-kn { color: #6b5a40; margin-right: .6em; }
+#dyn-ov .dyn-kt { display: block; font-size: .92em; }
+#dyn-ov.dyn-open .dyn-song { display: none; }
+body.dark-mode #dyn-ov .dyn-k { background: #2b241d; border-color: #9cc4ff; }
+body.dark-mode #dyn-ov .dyn-kh, body.dark-mode #dyn-ov .dyn-more { color: #9cc4ff; }
+body.dark-mode #dyn-ov .dyn-k li b { color: #f3e6cc; }
+body.dark-mode #dyn-ov .dyn-kn { color: #bda97f; }
+body.dark-mode #dyn-ov .dyn-c.sel { background: #22303f; outline-color: #9cc4ff; }
