@@ -36,6 +36,7 @@
   --rk-pi-zy:#1d4f91;                     /* 花青：字義（＝藍） */
   --rk-pi-bu:#6f4a78;                     /* 茄紫：補充（＝--rk-bu） */
   --rk-pi-nt:#86591f;                     /* 赭石：注釋（課本注釋） */
+  --rk-pi-wf:#55575a;                     /* 墨灰：文法（意動、因果；12/15 老師） */
 
   /* 畫卷裱邊：錦（深褐）＋金線＋綾（淺米） */
   --rk-jin-1:#2d1f14; --rk-jin-2:#4b3422; --rk-jin-3:#6b4f2e; --rk-jin-gold:#c9a764; --rk-ling:#efe3c6;
@@ -70,7 +71,7 @@ body.night, body.dark-mode, html.dark{
   --rk-gold:#d8b878; --rk-line:rgba(240,225,190,.28); --rk-card:rgba(22,24,34,.8);
   --rk-shadow:rgba(0,0,0,.35);
   --rk-bu:#c9a9d1; --rk-bu-bg:rgba(201,169,209,.13);
-  --rk-pi-rh:#f29484; --rk-pi-yi:#9fd6ae; --rk-pi-zy:#9cc4ff; --rk-pi-bu:#c9a9d1; --rk-pi-nt:#dfb877;
+  --rk-pi-rh:#f29484; --rk-pi-yi:#9fd6ae; --rk-pi-zy:#9cc4ff; --rk-pi-bu:#c9a9d1; --rk-pi-nt:#dfb877; --rk-pi-wf:#c4c6c9;
 }
 
 /* ════ 元件：每樣只有一種寫法（class 一律 rk- 開頭，不會撞到舊樣式） ════ */
