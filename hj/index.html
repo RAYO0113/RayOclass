@@ -419,7 +419,9 @@ function lianHtml(p, pi, li) {
   const rH = (line.rhet || []).map((r, j) => { const t = IT.find(x => x.id === 'r' + j), q = rqOf(r[1], plain), sh = (line.rhetShort || [])[j];
     /* V312（12/15 老師 Excel）：短版＝名稱只出名稱；短版開頭「名稱：」（省略主語→省略：）就把冒號前當名稱、後面當簡要說明 */
     const base = r[0].replace(/（[\s\S]*$/, ''), sm = sh && /^([^：]{1,6})：([\s\S]+)$/.exec(sh), own = sm && sm[1].length >= 2 && (base.startsWith(sm[1]) || sm[1].startsWith(base));
-    const nm = own ? sm[1] : r[0], qq = own ? sm[2] : (sh === r[0] || sh === base ? '' : sh);
+    /* V314（12/15 老師「再檢查」）：課檔有 rhetShort、但這一條空白（老師 Excel 短版沒填）→ 跟一般課文頁、手機講稿一樣改用長版說明，不要只剩名稱 */
+    const lg = line.rhetShort && !sh ? strip(r[1].split('──').slice(1).join('──')).replace(/。$/, '').replace(/^[^：]{1,6}：/, x => x.slice(0, -1) === base ? '' : x) : '';
+    const nm = own ? sm[1] : r[0], qq = own ? sm[2] : lg || (sh === r[0] || sh === base ? '' : sh);
     return { end: H.clauseCol && !t.whole ? t.a + t.n - 1 : -1, h: anH(t, t.kd === 'wf' ? 'rhet wf' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭') }; });
   let k = 0;
   const html = columns(chars).map(col => {
