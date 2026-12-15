@@ -338,7 +338,8 @@ function columns(chars) {
   const mx = H.maxCol || 12, ph = []; let cur = [];
   chars.forEach(x => { cur.push(x); if (PU.includes(x.c)) { ph.push(cur); cur = []; } }); if (cur.length) ph.push(cur);
   const cols = []; let col = [];
-  ph.forEach(p => { if (col.length && col.length + p.length > mx) { cols.push(col); col = []; } while (p.length > mx) { cols.push(p.slice(0, mx)); p = p.slice(mx); } col.push(...p); });
+  /* 12/15 老師：「每一句都換行顯示」→ 設定檔 clauseCol: true＝一個分句（到標點）一行，旁批就緊跟在那個分句旁 */
+  ph.forEach(p => { if (col.length && (H.clauseCol || col.length + p.length > mx)) { cols.push(col); col = []; } while (p.length > mx) { cols.push(p.slice(0, mx)); p = p.slice(mx); } col.push(...p); });
   if (col.length) cols.push(col); return cols;
 }
 const LN = {};   /* '段-句' → { plain, line, notes, gl, zy } */
@@ -392,6 +393,9 @@ function lianHtml(p, pi, li) {
   LN[k0] = { plain, line, gl, zy, items: IT, notes: [...new Set(chars.filter(x => x.n).map(x => x.n))].map(note), chars };
   /* 直書時半形括號會橫躺（老師 11/25 截圖「示現(追述)」）→ 旁批裡的 ( ) 改全形 */
   const anH = (t, cls, body, tg) => `<div class="an ${cls}${t.whole ? ' whole' : ''}" data-t="${t.id}" data-kd="${t.kd}"><span>${tagH(tg)}<span class="bd">${body.replace(/\(/g, '（').replace(/\)/g, '）')}</span></span></div>`;
+  /* 句意先做好：clauseCol 的課，有引句的句意跟在引句最後一個字那一行左邊（12/15 老師）；整句的、其他課照舊放整句最左邊 */
+  const my = (H.my || {})[k0], nm = MEANS(line).length;
+  const mH = MEANS(line).map(([m, c], j) => { const t = IT.find(x => x.id === 'm' + j); return { t, end: H.clauseCol && !t.whole ? t.a + t.n - 1 : -1, h: anH(t, 'mean', `${m}${my && j === nm - 1 ? `<span class="my">${my}</span>` : ''}`, '句意') }; });
   let k = 0;
   const html = columns(chars).map(col => {
     let h = '', on = 0; const ns = [];
@@ -409,12 +413,12 @@ function lianHtml(p, pi, li) {
     const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${CIRC[n.n - 1] || n.n}</b>${n.d}`, '注釋')   /* 12/15 老師：點開後不重複課文原文 */).join('');
     const gH = IT.filter(t => (t.kd === 'zy' || t.kd === 'bu') && here(t)).map(t => { const g = t.id[0] === 'g' ? gl[+t.id.slice(1)] : zy[+t.id.slice(1)];
       return anH(t, g.cls, zyRuby(g.d), g.kind); })   /* 12/15 老師：點開後不重複課文原文（範圍已有字色、虛線） */.join('');   /* 解釋裡另一說的注音（例「一說音ㄙˋ」）也用直式注音 */
-    return `<span class="col">${h}</span>${nH}${gH}`;
+    const yH = mH.filter(x => x.end >= k1 && x.end < k).map(x => x.h).join('');
+    return `<span class="col">${h}</span>${nH}${gH}${yH}`;
   }).join('');
   /* 句意（mean／mean2／mean3）、修辭在整句最左邊 */
   /* 12/8：設定檔 my（鍵＝'段-句'，同 zy）＝句意框裡的紫色加強說明，加在這一句「最後一個」句意框尾端；沒設 my 的課完全不變 */
-  const my = (H.my || {})[k0], nm = MEANS(line).length;
-  const mean = MEANS(line).map(([m, c], j) => { const t = IT.find(x => x.id === 'm' + j); return anH(t, 'mean', `${m}${my && j === nm - 1 ? `<span class="my">${my}</span>` : ''}`, '句意'); }).join('');
+  const mean = mH.filter(x => x.end < 0).map(x => x.h).join('');
   const rhet = (line.rhet || []).map((r, j) => { const t = IT.find(x => x.id === 'r' + j), q = rqOf(r[1], plain), sh = (line.rhetShort || [])[j];
     return anH(t, 'rhet', `<b>${r[0]}</b>${sh ? `<span class="q">${sh}</span>` : ''}`, '修辭'); }).join('');
   return (RHN ? `<button class="rbtn" type="button" title="這一句的修辭：打開並在課文旁畫線">修辭</button>` : '') + html + mean + rhet;

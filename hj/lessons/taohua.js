@@ -7,6 +7,7 @@ window.HJ = {
   lesson: '桃花源記',                  /* TB_LESSONS 的課名 */
   file: '07',                          /* data/lessons/07.js */
   maxCol: 11,                          /* 文言文一行直書最多幾字（含標點） */
+  clauseCol: true,                     /* 12/15 老師：一個分句一行，紫色補充才會在那個詞旁邊 */
 
   /* 分段：翰林課本（P.150～154）已用 ㈠㈡㈢ 標出三段，不填 segNote */
 
