@@ -57,6 +57,19 @@ table .tp:not(.tpb) .tpx,.tp.tpb .tpx{position:static;width:auto;max-width:14em;
 table.tpt td{vertical-align:top;min-width:5.5em}
 .c2h{display:grid;grid-template-columns:1fr 1fr;gap:.8em;font-size:.8em;color:var(--soft);margin:6px 18px 2px calc(18px + 2.6em)}
 .opt .ot:has(.c2a){display:inline-grid;grid-template-columns:1fr 1fr;gap:.8em;width:calc(100% - 2.8em);vertical-align:top}
+/* 12/15 老師：「跳到」改成點開小表（像交換改那張），快速跳題 */
+.top{position:relative}
+#jp{display:none;position:absolute;left:12px;top:calc(100% + 4px);z-index:40;background:#fbf8f1;border:1px solid #c9b99c;border-radius:10px;box-shadow:0 10px 30px rgba(60,40,20,.25);padding:10px 12px;color:var(--ink);font-size:17px;max-width:calc(100vw - 24px)}
+#jp.on{display:block}#jpBtn.on{background:#b5382b;color:#fff;box-shadow:none}
+.jp-sec{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #d9cdb8}
+.jp-sec button{font:inherit;font-size:15px;padding:2px 10px;border:1px solid #c9b99c;border-radius:5px;background:#fff;cursor:pointer;color:var(--ink)}
+.jp-rows{display:grid;grid-template-columns:auto auto;gap:6px 14px;align-items:start}
+.jp-row,.jp-grp{display:flex;gap:5px;align-items:center;padding:3px 6px}.jp-grp{border:2px dashed #7c4da0;border-radius:8px}
+.jp-gl{font-size:12px;line-height:1.2;text-align:center;color:#7c4da0;font-weight:700;cursor:pointer;white-space:nowrap}.jp-gl:hover{text-decoration:underline}
+.jn{font:inherit;font-size:16px;min-width:2.2em;padding:3px 0;border:1px solid #cabb96;border-radius:6px;background:#f7f2e6;cursor:pointer;position:relative;color:#4b3e2e}
+.jn:hover{background:#1e4d8c;color:#fff}.jn.cur{background:#b5382b;color:#fff;border-color:#b5382b}
+.jn.st::after{content:"★";position:absolute;top:-8px;right:-5px;font-size:12px;color:#d4a72c;text-shadow:0 0 2px #fff}
+body.mir #jpBtn,body.mir #jp{display:none!important}
 /* SEL 五大核心：五色小標 */
 .selbox{margin:6px 0 12px;padding:8px 12px;border:1px solid #e2d6c0;border-radius:10px;background:#fffaf2}.selh{font-weight:700;color:#3b3a34;margin-bottom:4px}.selt{font-size:.7em;font-weight:400;color:var(--soft)}.selrow{margin:4px 0}.selrow .tp{border-bottom:0;display:block}.selrow .tp.open{background:transparent}.sel{display:inline-block;border-radius:6px;padding:0 12px;color:#fff;font-size:.9em;text-indent:0;cursor:pointer}.sel::after{content:' ▸';font-size:.8em;opacity:.8}.tp.open .sel::after{content:' ▾'}.selrow .tpx{color:#3b3a34;background:#fffdf8;border-color:#e2d6c0;font-size:.85em}.selsrc{display:block;font-size:.75em;color:#8c7f74;margin-top:2px}
 .sel.s1{background:#c0392b}.sel.s2{background:#d4862a}.sel.s3{background:#2f7d5c}.sel.s4{background:#2c5d8a}.sel.s5{background:#6b4e8a}
@@ -182,7 +195,7 @@ body.mir .opt:not(.rev) .why{display:none}
 </head>
 <body>
 <div id="app">
-<div class="top"><span>跳到</span><select id="toc" aria-label="跳到"></select>
+<div class="top"><select id="toc" aria-label="跳到" hidden></select><button id="jpBtn" type="button" title="點開小表，快速跳題（鍵盤 J）">☰ 跳題</button><div id="jp"></div>
 <button id="pen" type="button" title="在文本上劃黃色重點">🖍 劃重點</button>
 <button id="onlyStar" type="button">只講★：關</button>
 <span class="sp"></span><button id="fsBtn" type="button" title="全螢幕投影（再按一次退出）">⛶ 全螢幕</button><button id="openAll" type="button" title="一鍵打開／關上這一頁">開</button><button id="close" type="button" hidden>✕ 回網站</button></div>
@@ -326,6 +339,26 @@ var MK={"code": "mk114-3", "ans": "DCDDCAADCBCDABADCBABCDAACBCCBABACBDDBA", "col
   $('next').addEventListener('click',function(e){e.stopPropagation();next();});
   $('prev').addEventListener('click',function(e){e.stopPropagation();prev();});
   toc.addEventListener('change',function(){show(+toc.value);});
+  /* 跳題小表 */
+  var GR=[[11,15],[16,19],[20,23],[24,27],[28,30],[31,35],[36,38]];
+  function jpBuild(){var h='<div class="jp-sec">';
+    [].forEach.call(toc.options,function(o){if(!/^第/.test(o.textContent))h+='<button type="button" data-jp="'+o.value+'">'+o.textContent+'</button>';});
+    h+='</div><div class="jp-rows">';
+    function u(n){return '<button type="button" class="jn'+(stars.indexOf(n)>=0?' st':'')+'" data-jq="'+n+'">'+n+'</button>';}
+    function row(a,b){var x='';for(var n=a;n<=b;n++)x+=u(n);return x;}
+    h+='<div class="jp-row">'+row(1,5)+'</div><div class="jp-row">'+row(6,10)+'</div>';
+    GR.forEach(function(g){h+='<div class="jp-grp"><span class="jp-gl" data-jt="'+g[0]+'" title="跳到這個題組的文章">'+g[0]+'～'+g[1]+'<br>題組</span>'+row(g[0],g[1])+'</div>';});
+    $('jp').innerHTML=h+'</div>';
+    var p=MK.pages[cur];[].forEach.call($('jp').querySelectorAll('.jn'),function(b){b.classList.toggle('cur',p.kind==='q'&&+b.dataset.jq===p.n);});}
+  function jpOpen(v){$('jp').classList.toggle('on',v);$('jpBtn').classList.toggle('on',v);if(v)jpBuild();}
+  $('jpBtn').addEventListener('click',function(e){e.stopPropagation();jpOpen(!$('jp').classList.contains('on'));});
+  $('jp').addEventListener('click',function(e){e.stopPropagation();var t=e.target,i=-1,b;
+    if(b=t.closest('[data-jp]'))i=+b.dataset.jp;
+    else if(b=t.closest('[data-jq]'))i=idxOf('q'+b.dataset.jq);
+    else if(b=t.closest('[data-jt]')){var n=+b.dataset.jt;for(var k=0;k<MK.pages.length;k++){var pp=MK.pages[k];if(pp.kind==='text'&&pp.qs.indexOf(n)>=0){i=k;break;}}}
+    if(i>=0){show(i);jpOpen(false);}});
+  document.addEventListener('click',function(e){if($('jp').classList.contains('on')&&!e.target.closest('#jp,#jpBtn'))jpOpen(false);},true);
+  document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('input,textarea,select'))return;if(e.key==='j'||e.key==='J'){jpOpen(!$('jp').classList.contains('on'));}else if(e.key==='Escape'&&$('jp').classList.contains('on')){jpOpen(false);e.stopImmediatePropagation();}},true);
   /* 12/14（老師：「你沒有全螢幕投影鍵」）：講義平常嵌在網頁裡，這顆鈕讓整份講義全螢幕投影；網站入口的 iframe 要允許 fullscreen */
   /* 嵌在網站裡：請網站把講義蓋滿整個視窗（瀏覽器允許的話同時真全螢幕），網站回 mkFsState 更新按鈕；單獨開這頁時自己全螢幕 */
   var FS=false;
