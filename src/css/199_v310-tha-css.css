@@ -1,0 +1,24 @@
+/* V310（老師 12/15）〈桃花源記〉作者、題解新頁（07.js extras 的 .tha）＋講義空格 .rk-blank 搬進主網站。
+   .rk-blank 值照抄 tokens.css（老師 11/18 定稿＝樂府長卷：藍字＋講義編號＋頁碼＋落下動畫），點按由 213_v310-rk-blank-js.js 處理。 */
+.wks-info-body .rk-blank { --rk-hb: #1d4f91; position: relative; display: inline-block; color: transparent; font-weight: 700; line-height: 1.35; border-bottom: 2.5px solid var(--rk-hb); background: color-mix(in srgb, var(--rk-hb) 13%, transparent); border-radius: 3px 3px 0 0; padding: 0 .18em 0 1.3em; margin: 0 .06em; min-width: 3.4em; text-align: center; cursor: pointer; user-select: none; transition: color .35s, background .35s; text-indent: 0; }
+.wks-info-body .rk-blank::before { content: attr(data-n); position: absolute; left: .14em; top: 0; color: var(--rk-hb); font-weight: 700; }
+.wks-info-body .rk-blank.on { color: var(--rk-hb); background: color-mix(in srgb, var(--rk-hb) 7%, transparent); animation: rk-drop .45s cubic-bezier(.3, 1.5, .5, 1); }
+.wks-info-body .rk-blank.tip::after { content: '✎ 填進講義 ' attr(data-p) ' ' attr(data-n); position: absolute; left: 50%; bottom: 104%; white-space: nowrap; font-size: .5em; line-height: 1.7; letter-spacing: .05em; color: #fff; background: var(--rk-hb); border-radius: 6px; padding: 0 .7em; pointer-events: none; animation: rk-hbtip 2.8s forwards; z-index: 3; }
+body.dark-mode .wks-info-body .rk-blank { --rk-hb: #9cc4ff; }
+@keyframes rk-drop { from { transform: translateY(-.35em) scale(1.25); filter: blur(3px); } }
+@keyframes rk-hbtip { 0% { opacity: 0; transform: translate(-50%, 8px); } 12%, 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+@media (prefers-reduced-motion: reduce) { .wks-info-body .rk-blank.on, .wks-info-body .rk-blank.tip::after { animation: none; } }
+
+/* 版面：一頁一件事、字大 */
+.wks-info-body .tha, .wks-info-body .tha * { font-family: "Noto Serif TC", "Zen Old Mincho", serif; } /* 老師 12/15：作者、題解內文改明體 */
+.tha p { margin: 0 0 .7em; text-indent: 2em; }
+.tha-big { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 1.18em; letter-spacing: .12em; color: var(--mk-cinnabar, #b22222); margin: 0 0 .5em; }
+.tha-box { display: flex; flex-direction: column; gap: .45em; }
+.tha-row { display: flex; gap: .8em; align-items: baseline; padding: .25em .6em; border-left: 4px solid var(--mk-line, #cabb96); }
+.tha-row > b:first-child { flex: none; min-width: 4.2em; }
+.tha-row.tha-on { border-left-color: var(--mk-cinnabar, #b22222); background: rgba(178, 34, 34, .06); }
+.tha-small { font-size: .86em; }
+.tha-t { border-collapse: collapse; width: 100%; font-size: .9em; line-height: 1.6; }
+.tha-t th { background: #98291f; color: #fff8ec; padding: .25em .6em; text-align: left; }
+.tha-t td { border-bottom: 1px solid var(--mk-line, #cabb96); padding: .3em .6em; vertical-align: top; }
+body.dark-mode .tha-row.tha-on { background: rgba(233, 164, 92, .1); }

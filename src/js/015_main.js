@@ -288,6 +288,8 @@ function spFormatBody(html){
     }
     /* V136：點開才顯示的框（參考答案、語譯 .tp-abox）裡的引文不自動框成古文（老師 10/18：語譯裡怎麼還有個框） */
     if (part.indexOf('tp-abox') >= 0) { out.push(part); return; }
+    /* V310：作者、題解頁（.tha）是排好版的，不自動框古文（藍字解釋會被算進引號長度，誤框〈評價〉蘇軾那句） */
+    if (/class=["']tha[ "']/.test(part)) { out.push(part); return; }
     const m = part.match(/「([^」]{18,})」/);
     if (m) {
       const quote = m[1];
