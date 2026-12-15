@@ -8468,25 +8468,38 @@ body.dark-mode #dyn-ov .dyn-y, body.dark-mode #dyn-ov .dyn-s { color: #bda97f; }
 body.dark-mode #dyn-ov .dyn-cur { background: #3a2620; }
 body.dark-mode #dyn-ov .dyn-song { color: #d9c08a; }
 
-/* 第二輪：順序編號、點開帝王譜 */
-#dyn-ov .dyn-no { position: absolute; bottom: .3em; right: .45em; min-width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; font-size: .78em; font-weight: 700; color: #fff; background: var(--dc); border-radius: 50%; }
+/* 第三輪（老師 12/15）：編號左上角不加圈；春秋、戰國框成「東周」；底下直接是帝王譜（對照作者生卒） */
+#dyn-ov .dyn-gn, #dyn-ov .dyn-song { display: none; }
+#dyn-ov .dyn-c { padding-top: 1.45em; }
+#dyn-ov .dyn-no { position: absolute; top: .2em; left: .45em; font-size: .95em; font-weight: 700; color: var(--dc); }
+#dyn-ov .dyn-zhou { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: .4em; position: relative; border: 2px dashed #8a6d3b; border-radius: 8px; padding: 1.35em .35em .35em; background: rgba(138, 109, 59, .06); }
+#dyn-ov .dyn-zl { position: absolute; top: .1em; left: 50%; transform: translateX(-50%); font-family: "Noto Serif TC", serif; font-weight: 900; font-size: .95em; letter-spacing: .3em; color: #8a6d3b; }
 #dyn-ov .dyn-has { cursor: pointer; }
-#dyn-ov .dyn-has:hover { box-shadow: 0 2px 8px rgba(60, 40, 20, .2); }
-#dyn-ov .dyn-more { margin-top: auto; font-size: .74em; font-weight: 700; color: #1d4f91; }
 #dyn-ov .dyn-c.sel { outline: 3px solid #1d4f91; outline-offset: -1px; background: #eef4fc; }
-#dyn-ov .dyn-k:empty { display: none; }
-#dyn-ov .dyn-k { margin-top: .6em; background: #fffdf7; border: 1px solid #1d4f91; border-left: 6px solid #1d4f91; border-radius: 6px; padding: .5em .9em .4em; }
-#dyn-ov .dyn-kh { display: flex; align-items: center; gap: .4em; font-family: "Noto Serif TC", serif; font-size: 1.15em; color: #1d4f91; }
-#dyn-ov .dyn-kh b { font-size: 1.2em; }
-#dyn-ov .dyn-kx { margin-left: auto; font-size: .7em; border: 1px solid #1d4f91; background: #fff; color: #1d4f91; border-radius: 6px; padding: .1em .7em; cursor: pointer; }
-#dyn-ov .dyn-k ol { margin: .35em 0 0; padding: 0 0 0 1.6em; display: grid; grid-template-columns: 1fr 1fr; gap: .2em 1.6em; }
-#dyn-ov .dyn-k li { line-height: 1.5; }
-#dyn-ov .dyn-k li b { font-size: 1.1em; color: #211710; margin-right: .4em; }
-#dyn-ov .dyn-kn { color: #6b5a40; margin-right: .6em; }
-#dyn-ov .dyn-kt { display: block; font-size: .92em; }
-#dyn-ov.dyn-open .dyn-song { display: none; }
+#dyn-ov .dyn-k { margin-top: .6em; background: #fffdf7; border: 1px solid #1d4f91; border-left: 6px solid #1d4f91; border-radius: 6px; padding: .45em .9em .4em; }
+#dyn-ov .dyn-kh { display: flex; align-items: baseline; gap: .8em; font-family: "Noto Serif TC", serif; color: #1d4f91; }
+#dyn-ov .dyn-kh b { font-size: 1.15em; }
+#dyn-ov .dyn-hint { font-family: "Noto Sans TC", sans-serif; font-size: .75em; color: #8a7a5c; }
+#dyn-ov .dyn-kx { margin-left: auto; font-size: .75em; border: 1px solid #1d4f91; background: #fff; color: #1d4f91; border-radius: 6px; padding: .1em .7em; cursor: pointer; }
+#dyn-ov .dyn-k ol { margin: .3em 0 0; padding: 0; list-style: none; column-count: 3; column-gap: 1.4em; }
+#dyn-ov .dyn-k li { break-inside: avoid; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45em; line-height: 1.45; padding: .12em .3em; border-radius: 4px; }
+#dyn-ov .dyn-k li.live { background: rgba(29, 79, 145, .08); }
+#dyn-ov .dyn-kd { font-size: .72em; color: #8a7a5c; }
+#dyn-ov .dyn-k li b { color: #211710; }
+#dyn-ov .dyn-kn { font-size: .85em; color: #6b5a40; }
+#dyn-ov .dyn-ky { font-size: .85em; color: #1d4f91; font-weight: 700; }
+#dyn-ov .dyn-kt { flex-basis: 100%; font-size: .78em; color: #6b5a40; padding-left: .2em; }
+#dyn-ov .dyn-mk { font-size: .78em; font-weight: 700; color: #fff; background: #a8352a; border-radius: 3px; padding: 0 .4em; }
 body.dark-mode #dyn-ov .dyn-k { background: #2b241d; border-color: #9cc4ff; }
-body.dark-mode #dyn-ov .dyn-kh, body.dark-mode #dyn-ov .dyn-more { color: #9cc4ff; }
+body.dark-mode #dyn-ov .dyn-kh, body.dark-mode #dyn-ov .dyn-ky { color: #9cc4ff; }
 body.dark-mode #dyn-ov .dyn-k li b { color: #f3e6cc; }
-body.dark-mode #dyn-ov .dyn-kn { color: #bda97f; }
+body.dark-mode #dyn-ov .dyn-kn, body.dark-mode #dyn-ov .dyn-kt { color: #bda97f; }
 body.dark-mode #dyn-ov .dyn-c.sel { background: #22303f; outline-color: #9cc4ff; }
+body.dark-mode #dyn-ov .dyn-zhou { border-color: #bda97f; }
+body.dark-mode #dyn-ov .dyn-zl { color: #d9c08a; }
+#dyn-ov .dyn-k ol.long { column-count: 4; column-gap: 1em; }
+#dyn-ov .dyn-c { min-height: 4.2em; padding-bottom: .35em; }
+#dyn-ov .dyn-grid { gap: .45em; }
+#dyn-ov .dyn-k li { line-height: 1.38; }
+#dyn-ov .dyn-k ol.one .dyn-kd { display: none; }   /* 單一朝代不必每列標朝代 */
+#dyn-ov .dyn-k ol.long .dyn-kt { flex-basis: auto; padding-left: 0; }   /* 長的：年號接在同一行 */
