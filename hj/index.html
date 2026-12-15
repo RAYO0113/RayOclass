@@ -415,6 +415,12 @@ function lianHtml(p, pi, li) {
   /* 句意先做好：clauseCol 的課，有引句的句意跟在引句最後一個字那一行左邊（12/15 老師）；整句的、其他課照舊放整句最左邊 */
   const my = (H.my || {})[k0], nm = MEANS(line).length;
   const mH = MEANS(line).map(([m, c], j) => { const t = IT.find(x => x.id === 'm' + j); return { t, end: H.clauseCol && !t.whole ? t.a + t.n - 1 : -1, h: anH(t, 'mean', `${m}${my && j === nm - 1 ? `<span class="my">${my}</span>` : ''}`, '句意') }; });
+  /* V314（12/15 老師截圖「位置錯了?」）：clauseCol 的課，有引句的修辭說明跟句意一樣，放在畫線那段最後一個字那一行左邊；整句的、其他課照舊放整句最左邊 */
+  const rH = (line.rhet || []).map((r, j) => { const t = IT.find(x => x.id === 'r' + j), q = rqOf(r[1], plain), sh = (line.rhetShort || [])[j];
+    /* V312（12/15 老師 Excel）：短版＝名稱只出名稱；短版開頭「名稱：」（省略主語→省略：）就把冒號前當名稱、後面當簡要說明 */
+    const base = r[0].replace(/（[\s\S]*$/, ''), sm = sh && /^([^：]{1,6})：([\s\S]+)$/.exec(sh), own = sm && sm[1].length >= 2 && (base.startsWith(sm[1]) || sm[1].startsWith(base));
+    const nm = own ? sm[1] : r[0], qq = own ? sm[2] : (sh === r[0] || sh === base ? '' : sh);
+    return { end: H.clauseCol && !t.whole ? t.a + t.n - 1 : -1, h: anH(t, t.kd === 'wf' ? 'rhet wf' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭') }; });
   let k = 0;
   const html = columns(chars).map(col => {
     let h = '', on = 0; const ns = [];
@@ -432,17 +438,13 @@ function lianHtml(p, pi, li) {
     const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${CIRC[n.n - 1] || n.n}</b>${n.d}`, '注釋')   /* 12/15 老師：點開後不重複課文原文 */).join('');
     const gH = IT.filter(t => (t.kd === 'zy' || t.kd === 'bu') && here(t)).map(t => { const g = t.id[0] === 'g' ? gl[+t.id.slice(1)] : zy[+t.id.slice(1)];
       return anH(t, g.cls, zyRuby(g.d), g.kind); })   /* 12/15 老師：點開後不重複課文原文（範圍已有字色、虛線） */.join('');   /* 解釋裡另一說的注音（例「一說音ㄙˋ」）也用直式注音 */
-    const yH = mH.filter(x => x.end >= k1 && x.end < k).map(x => x.h).join('');
+    const yH = mH.filter(x => x.end >= k1 && x.end < k).map(x => x.h).join('') + rH.filter(x => x.end >= k1 && x.end < k).map(x => x.h).join('');
     return `<span class="col">${h}</span>${nH}${gH}${yH}`;
   }).join('');
   /* 句意（mean／mean2／mean3）、修辭在整句最左邊 */
   /* 12/8：設定檔 my（鍵＝'段-句'，同 zy）＝句意框裡的紫色加強說明，加在這一句「最後一個」句意框尾端；沒設 my 的課完全不變 */
   const mean = mH.filter(x => x.end < 0).map(x => x.h).join('');
-  const rhet = (line.rhet || []).map((r, j) => { const t = IT.find(x => x.id === 'r' + j), q = rqOf(r[1], plain), sh = (line.rhetShort || [])[j];
-    /* V312（12/15 老師 Excel）：短版＝名稱只出名稱；短版開頭「名稱：」（省略主語→省略：）就把冒號前當名稱、後面當簡要說明 */
-    const base = r[0].replace(/（[\s\S]*$/, ''), sm = sh && /^([^：]{1,6})：([\s\S]+)$/.exec(sh), own = sm && sm[1].length >= 2 && (base.startsWith(sm[1]) || sm[1].startsWith(base));
-    const nm = own ? sm[1] : r[0], qq = own ? sm[2] : (sh === r[0] || sh === base ? '' : sh);
-    return anH(t, t.kd === 'wf' ? 'rhet wf' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭'); }).join('');
+  const rhet = rH.filter(x => x.end < 0).map(x => x.h).join('');
   const WFN = IT.filter(t => t.kd === 'wf').length;
   /* V313（12/15 老師）：「修辭鈕分成好幾顆，像長干行那樣」→ 一種修辭（文法）一顆鈕，依課檔順序標①②；一句只有一種就照舊只寫「修辭」 */
   const CN = '①②③④⑤⑥⑦⑧⑨', btn = (ts, wf) => ts.map((t, i) => `<button class="rbtn${wf ? ' wbtn' : ''}" type="button" data-id="${t.id}" title="這一句的第 ${i + 1} 個${wf ? '文法' : '修辭'}：打開並在課文旁畫線（對偶一按多標一句）">${wf ? '文法' : '修辭'}${ts.length > 1 ? CN[i] : ''}</button>`).join('');
