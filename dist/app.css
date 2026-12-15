@@ -8444,6 +8444,26 @@ body.dark-mode .wks-info-body .rk-blank { --rk-hb: #9cc4ff; }
 .tha-t th { background: #98291f; color: #fff8ec; padding: .25em .6em; text-align: left; }
 .tha-t td { border-bottom: 1px solid var(--mk-line, #cabb96); padding: .3em .6em; vertical-align: top; }
 body.dark-mode .tha-row.tha-on { background: rgba(233, 164, 92, .1); }
+
+/* 陶淵明小故事頁（老師 12/15：故事、圖都請 Gemini 做）：整張水墨圖當底，字放在一側的半透明紙卡（鉤子→故事→金句→收尾）；顏色、圓角用 tokens.css 的值（主網站沒載入 tokens.css，所以變數後面都帶同值備援） */
+.tha-st { position: relative; height: 64vh; min-height: 420px; border-radius: var(--rk-r, 6px); overflow: hidden; box-shadow: 0 0 0 1px var(--rk-line, rgba(107,74,43,.32)), 0 6px 18px var(--rk-shadow, rgba(107,74,43,.18)); } /* rk-allow：＝--rk-r，主網站沒載入 tokens.css 才帶備援 */
+.tha-st-img { position: absolute; inset: 0; }
+.tha-st-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tha-st-tx { position: absolute; top: 4%; bottom: 4%; left: 2.5%; width: 56%; display: flex; flex-direction: column; justify-content: center; gap: .3em; padding: .6em 1em; color: var(--rk-ink, #2a2521); background: rgba(247,238,214,.92); border-radius: var(--rk-r, 6px); box-shadow: 0 2px 10px var(--rk-shadow, rgba(107,74,43,.18)); } /* rk-allow：＝--rk-r，主網站沒載入 tokens.css 才帶備援 */
+.tha-st.tha-st-cr .tha-st-tx { left: auto; right: 2.5%; }
+.tha .tha-st-tx p { text-indent: 0; margin: 0; line-height: 1.5; }
+.tha .tha-st-tx .tha-ttl { font-weight: 900; letter-spacing: .1em; line-height: 1.3; }
+.tha .tha-hook { font-weight: 900; color: var(--rk-zhu, #a8352a); line-height: 1.45; margin-bottom: .15em; }
+.tha .tha-gold { font-weight: 900; letter-spacing: .05em; text-align: center; padding: .2em .3em; margin: .15em 0; border-top: 3px double var(--rk-gold, #b08d57); border-bottom: 3px double var(--rk-gold, #b08d57); color: var(--rk-zhu-d, #7f241c); }
+.tha .tha-end { padding-left: .6em; border-left: 4px solid var(--rk-zhu, #a8352a); }
+body.dark-mode .tha-st-tx { --rk-ink: #f1e6cb; --rk-zhu: #e9a45c; --rk-zhu-d: #f0c184; --rk-gold: #d8b878; background: rgba(22,24,34,.8); }
+/* 全站「桃花源記」投影字級規則（font-size: inherit !important）會吃掉這裡的大小，只能用較高優先的 !important 蓋回 */
+:is(#wkfs-body, #wk-slide-area) .wk-slide.wks-info .wks-info-body .tha .tha-st .tha-st-tx { font-size: .88em !important; } /* rk-allow：要蓋過 inherit !important */
+#wkfs-body .wk-slide.wks-info .wks-info-body .tha .tha-st .tha-st-tx { font-size: .8em !important; } /* rk-allow：投影底字 30px，卡內約 24px */
+:is(#wkfs-body, #wk-slide-area) .wk-slide.wks-info .wks-info-body .tha .tha-st .tha-st-tx .tha-ttl { font-size: 1.45em !important; } /* rk-allow：同上 */
+:is(#wkfs-body, #wk-slide-area) .wk-slide.wks-info .wks-info-body .tha .tha-st .tha-st-tx .tha-gold { font-size: 1.1em !important; } /* rk-allow：同上 */
+:is(#wkfs-body, #wk-slide-area) .wk-slide.wks-info .wks-info-body .tha .tha-st .tha-st-tx .tha-end { font-size: .9em !important; } /* rk-allow：同上 */
+@media (max-width: 720px) { .tha-st { height: auto; min-height: 0; } .tha-st-img { position: static; } .tha-st-tx, .tha-st.tha-st-cr .tha-st-tx { position: static; width: auto; background: none; box-shadow: none; } }
 /* ════ src/css/200_v310-dynasty-css.css ════ */
 /* V310 朝代圖（214_v310-dynasty-js.js）。投影要看得見：字用 vw／vh 依螢幕縮放。 */
 .dyn-set { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
