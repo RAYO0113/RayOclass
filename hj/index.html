@@ -400,7 +400,7 @@ function lianHtml(p, pi, li) {
   (line.rhet || []).forEach((r, j) => { const h = r[1], q = rqOf(h, plain), a0 = plain.indexOf(q), m = /<b class='rq-hi'>([^<]*)<\/b>/.exec(h);
     const a = m && a0 >= 0 ? a0 + strip(h.slice(0, m.index)).length : a0, n = m ? m[1].length : q.length;
     if (a0 < 0) console.error(`${k0} 修辭引句在課文裡找不到：${q}`);
-    const it = { id: 'r' + j, kd: WF.test(r[0]) ? 'wf' : 'rh', a, n, whole: q === plain || a0 < 0 };
+    const it = { id: 'r' + j, kd: WF.test(r[0]) ? 'wf' : 'rh', a, n, whole: q === plain || a0 < 0, qe: a0 >= 0 ? a0 + q.length - 1 : -1 };   /* qe＝引句最後一個字（V317：說明跟引句結尾，不跟紅字） */
     /* 12/15 老師：「對偶要一句一句標」→ 對偶的引句依標點切成幾句，按「修辭」一次多標一句 */
     if (/^對偶/.test(r[0]) && a >= 0) { const ps = []; let b = -1; for (let x = a; x < a + n; x++) { const pu = PU.includes(plain[x]); if (!pu && b < 0) b = x; if ((pu || x === a + n - 1) && b >= 0) { ps.push([b, (pu ? x : x + 1) - b]); b = -1; } } if (ps.length > 1) it.parts = ps; }
     IT.push(it); });
@@ -422,7 +422,7 @@ function lianHtml(p, pi, li) {
     /* V314（12/15 老師「再檢查」）：課檔有 rhetShort、但這一條空白（老師 Excel 短版沒填）→ 跟一般課文頁、手機講稿一樣改用長版說明，不要只剩名稱 */
     const lg = line.rhetShort && !sh ? strip(r[1].split('──').slice(1).join('──')).replace(/。$/, '').replace(/^[^：]{1,6}：/, x => x.slice(0, -1) === base ? '' : x) : '';
     const nm = own ? sm[1] : r[0], qq = own ? sm[2] : lg || (sh === r[0] || sh === base ? '' : sh);
-    return { end: H.clauseCol && !t.whole ? t.a + t.n - 1 : -1, h: anH(t, t.kd === 'wf' ? 'rhet wf' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭') }; });
+    return { end: H.clauseCol && !t.whole ? (t.qe >= 0 ? t.qe : t.a + t.n - 1) : -1, h: anH(t, t.kd === 'wf' ? 'rhet wf' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭') }; });
   let k = 0;
   const html = columns(chars).map(col => {
     let h = '', on = 0; const ns = [];
