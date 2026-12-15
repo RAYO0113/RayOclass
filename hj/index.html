@@ -300,6 +300,10 @@ Object.entries(H.mean || {}).forEach(([k, v]) => { const [pi, li] = k.split('-')
   if (!l) return console.error('設定檔 mean 找不到這一句：' + k);
   const c = { ...l }; ['', '2', '3'].forEach((n, j) => { const x = v[j]; c['mean' + n] = x ? x[0] : undefined; c['cite' + n] = x ? x[1] || '' : undefined; });
   p.lines = p.lines.slice(); p.lines[li] = c; });
+/* 12/15（Gemini 審查、老師核可）：設定檔 rs＝修辭簡要說明（rhetShort）改寫，鍵＝'段-句'，值＝陣列，null＝照課檔 */
+Object.entries(H.rs || {}).forEach(([k, v]) => { const [pi, li] = k.split('-').map(Number), p = TP[pi], l = p && p.lines[li];
+  if (!l) return console.error('設定檔 rs 找不到這一句：' + k);
+  const c = { ...l, rhetShort: (l.rhetShort || []).map((x, j) => v[j] != null ? v[j] : x) }; p.lines = p.lines.slice(); p.lines[li] = c; });
 /* 一景一圖（11/19）：pans[段].scenes = [{ from: 從第幾句起（0 起算）, img, pos }]。沒填 scenes＝一段一幅（舊課照舊）。
    from 可以和上一景相同（11/19 老師要「初極狹」另畫一張：同一句前連看兩張畫，讀句時停在後一張）。
    換景時多一步「看畫」，代號 pan-段-景（景從 0 起算，第 0 景還是 pan-段）；段旨、講義、提問停在該段最後一景 */
@@ -366,6 +370,8 @@ function lianHtml(p, pi, li) {
   const takeRd = (w, d, a, src) => { const m = ZYG.exec(d); if (!m || a < 0) return d; const ps = m[1].trim().split(/[ 　]+/);
     if (ps.length !== w.length) { console.error(`${k0}「${w}」的注音有 ${ps.length} 個、字有 ${w.length} 個（${src}）`); return d; }
     ps.forEach((z, j) => { RD[a + j] = z; }); return d.slice(m[0].length); };
+  /* 12/15：設定檔 gfix＝改寫課檔 {g:} 的字義（鍵＝'段-句'，值＝{ 詞: 新解釋 }；要保留注音就照課檔寫「音ㄨㄟˊ，…」） */
+  const gf = (H.gfix || {})[k0] || {}; Object.keys(gf).forEach(w => { const g = gl.find(x => x.w === w); if (g) g.d = gf[w]; else console.error(`${k0} gfix 找不到課檔字義「${w}」`); });
   gl.forEach((g, i) => { const a = chars.findIndex(x => x.g === i); if (a >= 0 && chars.filter(x => x.g === i).length === g.w.length) g.d = takeRd(g.w, g.d, a, '課檔'); });
   zy.forEach(z => { if (z.kind === '字音' || /^音[ㄅ-ㄩ˙]/.test(z.d)) z.d = takeRd(z.w, z.d, plain.indexOf(z.w), '設定檔'); });
   /* 11/25 第二版（老師：「句意、字義不能做成不一樣顏色的字，然後我點一下可以開關嗎？修辭也是」）：
