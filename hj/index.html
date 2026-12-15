@@ -124,8 +124,8 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 .lw>.rbtn{flex:none;align-self:flex-start;margin-top:.3em;writing-mode:vertical-rl;font:inherit;font-size:calc(var(--rk-t-xs) * var(--anz,1));font-weight:700;letter-spacing:.15em;line-height:1;padding:.5em .3em;border:2px solid var(--rk-pi-rh);color:var(--rk-pi-rh);background:rgba(var(--rk-paper),.9);border-radius:var(--rk-r-seal);cursor:pointer}
 .lw>.rbtn.on{background:var(--rk-pi-rh);color:rgb(var(--rk-paper))}
 .col i.rl{box-shadow:inset -3px 0 0 var(--rk-pi-rh)}
-.col i.br{background:linear-gradient(var(--rk-pi-bu) 55%,transparent 0) left top/3px .45em repeat-y}   /* 補充管的字：左邊紫色虛線；打開變實線 */
-.col i.br.bro{background:linear-gradient(var(--rk-pi-bu),var(--rk-pi-bu)) left top/3px 100% no-repeat}
+.col i.br{background:linear-gradient(var(--rk-pi-bu) 55%,transparent 0) left top/5px .45em repeat-y}   /* 12/15 老師：線有點細 → 5px */   /* 補充管的字：左邊紫色虛線；打開變實線 */
+.col i.br.bro{background:linear-gradient(var(--rk-pi-bu),var(--rk-pi-bu)) left top/5px 100% no-repeat}
 .an.rhet.off,.an.rhet.whole.off{display:none}
 .gw{box-shadow:inset -3px 0 0 var(--rk-pi-zy)} .bw{box-shadow:inset -3px 0 0 var(--rk-pi-bu)}
 /* 11/25 第二版：課文上用字的顏色標出旁批管的字，點了開／收（字義藍、補充紫、修辭紅、句意綠） */
@@ -342,6 +342,8 @@ function columns(chars) {
   if (col.length) cols.push(col); return cols;
 }
 const LN = {};   /* '段-句' → { plain, line, notes, gl, zy } */
+/* 12/15：修辭鈕的引導順序：每條修辭一格；對偶有 parts 時每句一格（upto＝標到第幾句） */
+const rstg = k => LN[k] ? LN[k].items.filter(t => t.kd === 'rh' || t.rh).flatMap(t => t.parts ? t.parts.map((p, i) => ({ id: t.id, upto: i + 1 })) : [{ id: t.id, upto: 0 }]) : [];
 let MAXLEN = 1;  /* 全課最長的一行有幾個字：字卡字級照它算 */
 const tagH = t => `<span class="tg">${t}</span>`;
 /* 12/8：字音旁批的注音（設定檔照打「ㄑㄩˊ」「ㄧㄢˋ　ㄩˋ」，輕聲寫在前後都可）→ 直式注音，聲調獨立定位（樣式見 .zh） */
@@ -378,7 +380,10 @@ function lianHtml(p, pi, li) {
   (line.rhet || []).forEach((r, j) => { const h = r[1], q = rqOf(h, plain), a0 = plain.indexOf(q), m = /<b class='rq-hi'>([^<]*)<\/b>/.exec(h);
     const a = m && a0 >= 0 ? a0 + strip(h.slice(0, m.index)).length : a0, n = m ? m[1].length : q.length;
     if (a0 < 0) console.error(`${k0} 修辭引句在課文裡找不到：${q}`);
-    IT.push({ id: 'r' + j, kd: 'rh', a, n, whole: q === plain || a0 < 0 }); });
+    const it = { id: 'r' + j, kd: 'rh', a, n, whole: q === plain || a0 < 0 };
+    /* 12/15 老師：「對偶要一句一句標」→ 對偶的引句依標點切成幾句，按「修辭」一次多標一句 */
+    if (/^對偶/.test(r[0]) && a >= 0) { const ps = []; let b = -1; for (let x = a; x < a + n; x++) { const pu = PU.includes(plain[x]); if (!pu && b < 0) b = x; if ((pu || x === a + n - 1) && b >= 0) { ps.push([b, (pu ? x : x + 1) - b]); b = -1; } } if (ps.length > 1) it.parts = ps; }
+    IT.push(it); });
   /* 12/13 老師：「字義句意才改字的顏色」；修辭改成句前「修辭」鈕＋畫線，注釋只點圈號，補充點紫色「補」字 */
   const PRI = ['zy', 'yi'], colorAt = i => PRI.find(kd => IT.some(t => t.kd === kd && !t.whole && i >= t.a && i < t.a + t.n));
   const BU = {}; IT.filter(t => t.kd === 'bu' && !t.rh && !t.whole).forEach(t => (BU[t.a] = BU[t.a] || []).push(t.id));   /* 補充：起點那個字前面放一個紫色「補」，點它開 */
@@ -396,7 +401,7 @@ function lianHtml(p, pi, li) {
       if (x.n !== on) { if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup>${CIRC[x.n - 1] || x.n}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
       const cc = PU.includes(x.c) ? '' : colorAt(k);
       if (BU[k]) h += BU[k].map(id => `<sup class="bum" data-t="${id}">補</sup>`).join('');
-      h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : ''}${cc ? ' c-' + cc : ''}${BR.has(k) && !PU.includes(x.c) ? ' br' : ''}" data-k="${k}" style="--k:${k}">${x.c}${RD[k] ? `<span class="py">${zyRuby(RD[k])}</span>` : ''}</i>`; k++;
+      h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : ''}${cc ? ' c-' + cc : ''}${BR.has(k) ? ' br' : ''}" data-k="${k}" style="--k:${k}">${x.c}${RD[k] ? `<span class="py">${zyRuby(RD[k])}</span>` : ''}</i>`; k++;
     });
     if (on) h += '</span>';
     /* 起點落在這一行的注釋、字義、補充，緊跟在它左邊 */
@@ -541,7 +546,9 @@ function draw() {
     LN[k].items.filter(t => t.kd === 'bu' && !t.rh && !t.whole && layerOn(k, t.id)).forEach(t => { for (let x = t.a; x < t.a + t.n; x++) { const e = $(`i[data-k="${x}"].br`, w); if (e) e.classList.add('bro'); } });
     const rhs = LN[k].items.filter(t => (t.kd === 'rh' || t.rh) && layerOn(k, t.id)), rb = $('.rbtn', w);
     if (rb) rb.classList.toggle('on', rhs.length > 0);
-    rhs.forEach(t => { const a = t.whole ? 0 : t.a, n = t.whole ? LN[k].chars.length : t.n; for (let x = a; x < a + n; x++) { const e = $(`i[data-k="${x}"]`, w); if (e && !e.classList.contains('pu')) e.classList.add('rl'); } }); });
+    const sg = rstg(k)[(st.rs || {})[k]];
+    rhs.forEach(t => { const rg = t.parts && sg && sg.id === t.id ? t.parts.slice(0, sg.upto) : [[t.whole ? 0 : t.a, t.whole ? LN[k].chars.length : t.n]];
+      rg.forEach(([a, n]) => { for (let x = a; x < a + n; x++) { const e = $(`i[data-k="${x}"]`, w); if (e && !e.classList.contains('pu')) e.classList.add('rl'); } }); }); });
   if (st.rq) { const [k, j] = st.rq.split(':'), d = LN[k], h = j[0] === 'm' ? MEANS(d.line)[+j.slice(1)][1] : d.line.rhet[+j.slice(1)][1], q = rqOf(h, d.plain), a0 = d.plain.indexOf(q);
     if (a0 < 0) console.error('修辭引句在課文裡找不到：' + q);
     else { const m = /<b class='rq-hi'>([^<]*)<\/b>/.exec(h), a = m ? a0 + strip(h.slice(0, m.index)).length : a0, n = m ? m[1].length : q.length;
@@ -755,7 +762,10 @@ view.addEventListener('click', e => {
   const tog = ts => { const open = ts.some(t => !layerOn(k, t)); ts.forEach(t => (st.ov[k] = st.ov[k] || {})[t] = open); st.anc = k; st.pop = open ? { k, ids: ts } : null; draw(); st.anc = null; };
   if (an) return tog([an.dataset.t]);
   /* 12/13 老師：「點下去打開一堆不是我要講的東西」→ 分開：修辭＝句前「修辭」鈕；注釋＝點圈號；補充＝點紫色「補」；點字只開字義、句意 */
-  if (e.target.closest('.rbtn')) return tog(LN[k].items.filter(t => t.kd === 'rh' || t.rh).map(t => t.id));
+  /* 12/15 老師：「修辭不要一個鈕打開全部，我要引導，尤其對偶要一句一句標」→ 一按開下一條（只開這一條），對偶一按多標一句；走完再按＝全部收起 */
+  if (e.target.closest('.rbtn')) { const G = rstg(k), rs = st.rs = st.rs || {}, nx = (rs[k] == null ? -1 : rs[k]) + 1, ids = LN[k].items.filter(t => t.kd === 'rh' || t.rh).map(t => t.id), o = st.ov[k] = st.ov[k] || {};
+    if (nx >= G.length) { ids.forEach(t => o[t] = false); delete rs[k]; st.anc = k; st.pop = null; draw(); st.anc = null; return; }
+    const was = rs[k] != null && G[rs[k]] && G[rs[k]].id; ids.forEach(t => o[t] = t === G[nx].id); rs[k] = nx; st.anc = k; st.pop = was === G[nx].id ? null : { k, ids: [G[nx].id] }; draw(); st.anc = null; return; }
   const bm = e.target.closest('.bum'); if (bm) return tog([bm.dataset.t]);
   const sp = e.target.closest('.nw > sup'); if (sp) return tog(['nt' + sp.parentElement.dataset.n]);   /* 點到圈號 */
   const ci = e.target.closest('i[data-k]');
