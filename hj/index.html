@@ -62,6 +62,14 @@ body.night #view::before,body.night #view::after{filter:brightness(.75)}
 .lead .tt span{display:inline-block;animation:ink .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.25s + .3s)}
 @keyframes ink{from{opacity:0;transform:scale(1.7);filter:blur(10px)}}
 .lead .au{writing-mode:vertical-rl;letter-spacing:.4em;color:var(--rk-mute);align-self:flex-end;padding-bottom:3em}
+.lead .tt,.lead .au{position:relative;z-index:1}
+/* 12/15 老師：「卷首加點底圖，中國風、宋代開卷感」→ 設定檔 leadArt：{ corner: 'taohua/lead-branch' }（img/hj/ 底下、不含 .webp）；
+   回紋框、淡墨遠山兩張共用（img/hj/ui/，取自模擬考檢討宋代封面）。沒設 leadArt 的課照舊 */
+.lead .la{position:absolute;pointer-events:none;user-select:none;mix-blend-mode:multiply}
+.lead .la-frame{left:3%;top:5%;width:calc(94% - 1.3em);height:90%;object-fit:fill;opacity:.8}
+.lead .la-mist{left:4%;bottom:7%;width:min(46%,600px);opacity:.5}
+.lead .la-corner{right:calc(1.3em + 3%);top:5.5%;width:min(34%,440px);opacity:.95;mix-blend-mode:normal}
+body.night .lead .la{filter:invert(1);mix-blend-mode:screen;opacity:.35} body.night .lead .la-corner{filter:none;mix-blend-mode:normal;opacity:.55}
 .lead .au b{display:inline-block;color:var(--rk-seal-ink);background:var(--rk-seal);border-radius:var(--rk-r-seal);padding:.3em .12em;margin-top:.5em;letter-spacing:.1em;box-shadow:inset 0 0 0 1.5px rgba(251,239,220,.5)}
 /* 一段一幅畫：整幅露出來，畫面上不疊字卡；左右各多出 --ov，跟隔壁的畫互相暈開 */
 .pan{position:relative;flex:none;width:calc(var(--vw) + var(--ov) * 2)}
@@ -286,6 +294,12 @@ const H = window.HJ, LES = (window.TB_LESSONS || []).find(x => x[0] === H.lesson
 if (!LES) return fail('課檔裡找不到這一課：' + H.lesson);
 const L = LES[1], ALL = L.textPages, TP = ALL.slice(0, H.segs || ALL.length);
 const PANS = H.pans || [], ASKS = H.asks || {}, HB = H.hb || {}, EXT = H.extras || {}, ZY = H.zy || {};
+/* 12/15 老師：「句意拆開，分別標在課文原文旁邊（紫色），最後再一個總說明」→ 分項放設定檔 zy（第三格 '補充'），
+   總說明放設定檔 mean：鍵＝'段-句'，值＝[[句意, 引句], …]（最多三條；引句空＝整句，句子左邊一方小印）；[]＝這一句不出句意。課檔不動 */
+Object.entries(H.mean || {}).forEach(([k, v]) => { const [pi, li] = k.split('-').map(Number), p = TP[pi], l = p && p.lines[li];
+  if (!l) return console.error('設定檔 mean 找不到這一句：' + k);
+  const c = { ...l }; ['', '2', '3'].forEach((n, j) => { const x = v[j]; c['mean' + n] = x ? x[0] : undefined; c['cite' + n] = x ? x[1] || '' : undefined; });
+  p.lines = p.lines.slice(); p.lines[li] = c; });
 /* 一景一圖（11/19）：pans[段].scenes = [{ from: 從第幾句起（0 起算）, img, pos }]。沒填 scenes＝一段一幅（舊課照舊）。
    from 可以和上一景相同（11/19 老師要「初極狹」另畫一張：同一句前連看兩張畫，讀句時停在後一張）。
    換景時多一步「看畫」，代號 pan-段-景（景從 0 起算，第 0 景還是 pan-段）；段旨、講義、提問停在該段最後一景 */
@@ -424,7 +438,8 @@ const ttl = LES[0].split('—')[1] || LES[0];
 (ASKS.lead || []).forEach((a, j) => askCard(a, 'lead', j));
 (ASKS.end || []).forEach((a, j) => askCard(a, 'end', j));   /* 卷末收束題（11/18）：asks.end，走完「全卷」後出現 */
 roll.style.setProperty('--n', TP.length);
-roll.innerHTML = `<section class="lead"><div class="tt">${[...ttl].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div>
+const LA = H.leadArt;
+roll.innerHTML = `<section class="lead${LA ? ' art' : ''}">${LA ? `<img class="la la-mist" src="../img/hj/ui/cv-mist.webp" alt=""><img class="la la-frame" src="../img/hj/ui/cv-frame.webp" alt="">${LA.corner ? `<img class="la la-corner" src="../img/hj/${LA.corner}.webp" alt="">` : ''}` : ''}<div class="tt">${[...ttl].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div>
     <div class="au">${L.author.dynasty}<b>${L.author.name}</b></div></section>` +
   TP.map((p, pi) => (pi ? '<i class="brk"></i>' : '') + `<b class="rl" style="--c:${(PANS[pi] || {}).c || 'var(--rk-mute)'}">${p.seg}</b>` + SC[pi].map(P => `<section class="pan" data-p="${pi}" data-s="${P.si}" style="--tint:${P.tint || 'transparent'}"><div class="img" data-p="${pi}" data-s="${P.si}"></div><div class="tint"></div>
     <div class="tq"><span class="sg">${p.seg}</span><b class="pn">${p.pian}</b><span class="bkp">${p.book}</span>${H.segNote ? `<span class="mk">課本標「${NUMZH[pi]}」</span>` : ''}</div></section>`).join('<i class="brk sb"></i>')).join('') +
@@ -555,7 +570,7 @@ function draw() {
   if (ROWS) overviewRows();
   else if (OVW) { const vw = view.clientWidth, W = roll.scrollWidth, sc = Math.min(1, vw * .96 / W); roll.style.transform = `translateX(${(vw - W * sc) / 2}px) scale(${sc})`; } else rollTo(s.p != null ? panEl(s) : $('.lead'));
   cap.innerHTML = st.peek ? '看畫中。再按一次「看畫」回到字卡。'
-    : s.t === 'pan' ? `先看畫。按下一步，進課文。${H.segNote ? '<br><small>' + H.segNote.text + '</small>' : ''}`
+    : s.t === 'pan' ? (H.segNote ? `<small>${H.segNote.text}</small>` : '')   /* 12/15 老師：看畫時下面的小說明框拿掉 */
     : s.t === 'pian' && TP[s.p].xi ? `<button class="tool xib" data-p="${s.p}">段析</button>`
     : s.t === 'all' ? TP.map((q, i) => `<i style="--c:${(PANS[i] || {}).c || 'var(--rk-mute)'}">${q.seg}　${q.pian}</i>`).join('→') : '';
   if (roll.classList.contains('rows')) overviewRows();   /* 圖例填好才量得到它的高度 */
