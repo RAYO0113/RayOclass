@@ -401,17 +401,17 @@ function lianHtml(p, pi, li) {
     if (on) h += '</span>';
     /* 起點落在這一行的注釋、字義、補充，緊跟在它左邊 */
     const here = t => t.a >= k1 && t.a < k;
-    const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${CIRC[n.n - 1] || n.n}${n.w}</b>${n.d}`, '注釋')).join('');
+    const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${CIRC[n.n - 1] || n.n}</b>${n.d}`, '注釋')   /* 12/15 老師：點開後不重複課文原文 */).join('');
     const gH = IT.filter(t => (t.kd === 'zy' || t.kd === 'bu') && here(t)).map(t => { const g = t.id[0] === 'g' ? gl[+t.id.slice(1)] : zy[+t.id.slice(1)];
-      return anH(t, g.cls, `<b class="w">${g.w}</b>${zyRuby(g.d)}`, g.kind); }).join('');   /* 解釋裡另一說的注音（例「一說音ㄙˋ」）也用直式注音 */
+      return anH(t, g.cls, zyRuby(g.d), g.kind); })   /* 12/15 老師：點開後不重複課文原文（範圍已有字色、虛線） */.join('');   /* 解釋裡另一說的注音（例「一說音ㄙˋ」）也用直式注音 */
     return `<span class="col">${h}</span>${nH}${gH}`;
   }).join('');
   /* 句意（mean／mean2／mean3）、修辭在整句最左邊 */
   /* 12/8：設定檔 my（鍵＝'段-句'，同 zy）＝句意框裡的紫色加強說明，加在這一句「最後一個」句意框尾端；沒設 my 的課完全不變 */
   const my = (H.my || {})[k0], nm = MEANS(line).length;
-  const mean = MEANS(line).map(([m, c], j) => { const t = IT.find(x => x.id === 'm' + j); return anH(t, 'mean', `${c && !t.whole ? `<span class="q">「${c}」</span>` : ''}${m}${my && j === nm - 1 ? `<span class="my">${my}</span>` : ''}`, '句意'); }).join('');
+  const mean = MEANS(line).map(([m, c], j) => { const t = IT.find(x => x.id === 'm' + j); return anH(t, 'mean', `${m}${my && j === nm - 1 ? `<span class="my">${my}</span>` : ''}`, '句意'); }).join('');
   const rhet = (line.rhet || []).map((r, j) => { const t = IT.find(x => x.id === 'r' + j), q = rqOf(r[1], plain), sh = (line.rhetShort || [])[j];
-    return anH(t, 'rhet', `<b>${r[0]}</b>${q !== plain ? `<span class="q">「${q}」</span>` : ''}${sh ? `<span class="q">${sh}</span>` : ''}`, '修辭'); }).join('');
+    return anH(t, 'rhet', `<b>${r[0]}</b>${sh ? `<span class="q">${sh}</span>` : ''}`, '修辭'); }).join('');
   return (RHN ? `<button class="rbtn" type="button" title="這一句的修辭：打開並在課文旁畫線">修辭</button>` : '') + html + mean + rhet;
 }
 /* ── 全螢幕卡：講義空格、提問（補充互動另開整頁紙） ── */
