@@ -58,7 +58,8 @@
     var c = div.cloneNode(true);
     c.querySelectorAll('.tp-mk,.tp-citetxt').forEach(function (x) { x.remove(); });
     var html = c.innerHTML.replace(/^──/, '').trim();
-    return { id: div.getAttribute('data-lid'), exp: html };
+    var bu = [].map.call(c.querySelectorAll('.tp-bu'), function (x) { return x.outerHTML; }).join('');   /* V312：紫色「補」，短版前面也要接上 */
+    return { id: div.getAttribute('data-lid'), exp: html, bu: bu };
   }
   /* 跨句單詞／單字型的關鍵字：資料有 rq-hi 就用；否則從說明裡『』「」引號中，找出現在範圍內的詞 */
   function keywords(it, text) {
@@ -101,6 +102,15 @@
     r.collapse(true); r.insertNode(node);
   }
 
+  /* V312：修辭短版的顯示。短版＝名稱 → 只顯示名稱；短版開頭是「名稱：」（名稱可省到前兩字，例「省略主語」→「省略：」）→ 整條照短版 */
+  function rhetShortLabel(name, sh) {
+    var base = String(name).replace(/（[\s\S]*$/, ''), s = String(sh);
+    if (s === name || s === base) return '<b>' + name + '</b>';
+    var m = /^([^：]{1,6})：([\s\S]+)$/.exec(s);
+    if (m && (base.indexOf(m[1]) === 0 || m[1].indexOf(base) === 0) && m[1].length >= 2) return '<b>' + m[1] + '</b>：' + m[2];
+    return '';
+  }
+  window.rhetShortLabel = rhetShortLabel;
   /* 短版：資料欄位 rhetShort（與 rhet 同順序；編號 r{句}_{序} 的序號不含「開門見山／筆法」類）、meanShort、mean2Short */
   function attachShort(rh, mn) {
     var pg = (typeof wkSlides !== 'undefined' && wkSlides[wkIdx] && wkSlides[wkIdx].page) || null; if (!pg) return;
@@ -114,7 +124,7 @@
     mn.forEach(function (it) {
       var m = /^m(\d+)_(\d+)$/.exec(it.id || ''); if (!m) return;
       var L = (pg.lines || [])[+m[1]]; if (!L) return;
-      var v = m[2] === '0' ? L.meanShort : (m[2] === '1' ? L.mean2Short : L.mean3Short); if (v) it.short = v;
+      var v = m[2] === '0' ? L.meanShort : (m[2] === '1' ? L.mean2Short : L.mean3Short); if (v) it.short = (it.bu || '') + v;
     });
   }
 
@@ -329,6 +339,8 @@
     function body(it, rhet) {
       var full = isOpen(it.id + '#full'), txt = (it.short && !full) ? it.short : it.exp;
       var h = rhet ? '<b>' + it.name + '</b>' + (txt && (GENERIC.indexOf(it.name) < 0 || full) ? '（' + String(txt).replace(/[。]$/, '') + '）' : '') : txt;
+      /* V312（12/15 老師 Excel）：短版自己帶名稱（「省略：(漁人)復行數十步」）或就是名稱（「頂真」）→ 不再套「名稱（短版）」 */
+      if (rhet && !full && it.short) { var sl = rhetShortLabel(it.name, it.short); if (sl) h = sl; }
       if (it.short && it.exp) h += '<span class="tm-more" data-full="' + it.id + '">' + (full ? '短' : '詳') + '</span>';
       return h;
     }

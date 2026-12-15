@@ -1816,18 +1816,31 @@ function wkRenderSlideHTML(slide) {
         return '<div class="tp-style"><span class="tp-stk">筆法</span><b>' + r[0] + '</b>　' + r[1] + '</div>';
       }).join('');
 
+      /* V312（12/15 老師）：課檔 zy 第三格「補充」＝紫色「補」，放進句意框、排在總說明前面。
+         掛在引句含這個詞的那一條句意；都不含就掛第一條。（長卷 hj/ 也讀同一份 zy，畫在課文旁） */
+      const buOf = (function () {
+        const bu = (L.zy || []).filter(function (z) { return z[2] === '補充'; }), at = [[], [], []];
+        const cites = [L.cite, L.mean2 ? L.cite2 : '', L.mean3 ? L.cite3 : ''];
+        bu.forEach(function (z) { let j = cites.findIndex(function (c) { return c && c.indexOf(z[0]) >= 0; }); if (j < 0) j = 0; at[j].push(z); });
+        return function (j) {
+          return at[j].map(function (z) {
+            const d = String(z[1]), body = d.indexOf('「' + z[0] + '」') === 0 ? d : '<span class="tp-buw">' + z[0] + '</span>：' + d;
+            return '<span class="tp-bu"><span class="tp-buk">補</span>' + body + '</span>';
+          }).join('');
+        };
+      })();
       let mn = '';
       if (L.mean) {
         const m0 = state.meanLayers[0], m1 = state.meanLayers[1];
         const tog0 = (m0 && m0.matched) ? ' tp-item-tog" data-lid="' + m0.id + '" onclick="tpLayerToggle(\'' + m0.id + '\',this)"' : ' tp-item-static"';
-        mn = '<div class="tp-mean' + tog0 + '><span class="tp-mk">句意</span>' + citeHtml + L.mean + '</div>';
+        mn = '<div class="tp-mean' + tog0 + '><span class="tp-mk">句意</span>' + citeHtml + buOf(0) + L.mean + '</div>';
         if (cite2Html && m1) {
           const tog1 = m1.matched ? ' tp-item-tog" data-lid="' + m1.id + '" onclick="tpLayerToggle(\'' + m1.id + '\',this)"' : ' tp-item-static"';
-          mn += '<div class="tp-mean tp-mean2' + tog1 + '><span class="tp-mk">句意</span><span class="tp-citetxt">' + L.cite2 + '</span>──' + (L.mean2||'') + '</div>';
+          mn += '<div class="tp-mean tp-mean2' + tog1 + '><span class="tp-mk">句意</span><span class="tp-citetxt">' + L.cite2 + '</span>──' + buOf(1) + (L.mean2||'') + '</div>';
           const m2 = state.meanLayers[2];
           if (L.cite3 && m2) {
             const tog2 = m2.matched ? ' tp-item-tog" data-lid="' + m2.id + '" onclick="tpLayerToggle(\'' + m2.id + '\',this)"' : ' tp-item-static"';
-            mn += '<div class="tp-mean tp-mean2' + tog2 + '><span class="tp-mk">句意</span><span class="tp-citetxt">' + L.cite3 + '</span>──' + (L.mean3||'') + '</div>';
+            mn += '<div class="tp-mean tp-mean2' + tog2 + '><span class="tp-mk">句意</span><span class="tp-citetxt">' + L.cite3 + '</span>──' + buOf(2) + (L.mean3||'') + '</div>';
           }
         }
       }

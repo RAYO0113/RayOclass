@@ -300,6 +300,12 @@ const H = window.HJ, LES = (window.TB_LESSONS || []).find(x => x[0] === H.lesson
 if (!LES) return fail('課檔裡找不到這一課：' + H.lesson);
 const L = LES[1], ALL = L.textPages, TP = ALL.slice(0, H.segs || ALL.length);
 const PANS = H.pans || [], ASKS = H.asks || {}, HB = H.hb || {}, EXT = H.extras || {}, ZY = H.zy || {};
+/* V312：課檔各行有 zy 就用課檔（〈桃花源記〉起，課檔是正本）；沒有才用設定檔 zy（〈長干行〉） */
+const zyOf = (l, k0) => l.zy || ZY[k0] || [];
+/* V312：設定檔 meanSeal＝這幾句的第一條句意在長卷只出小印（引句當空），鍵＝'段-句' */
+(H.meanSeal || []).forEach(k => { const [pi, li] = k.split('-').map(Number), p = TP[pi], l = p && p.lines[li];
+  if (!l) return console.error('設定檔 meanSeal 找不到這一句：' + k);
+  p.lines = p.lines.slice(); p.lines[li] = { ...l, cite: '' }; });
 /* 12/15 老師：「句意拆開，分別標在課文原文旁邊（紫色），最後再一個總說明」→ 分項放設定檔 zy（第三格 '補充'），
    總說明放設定檔 mean：鍵＝'段-句'，值＝[[句意, 引句], …]（最多三條；引句空＝整句，句子左邊一方小印）；[]＝這一句不出句意。課檔不動 */
 Object.entries(H.mean || {}).forEach(([k, v]) => { const [pi, li] = k.split('-').map(Number), p = TP[pi], l = p && p.lines[li];
@@ -368,7 +374,7 @@ function lianHtml(p, pi, li) {
   const plain = chars.map(x => x.c).join('');
   /* 設定檔的字義（zy）：課檔這一句已經用 {g:} 標了同一個字，就不再重複出（11/25：課檔 11/19 補了 24 處字義，和設定檔重疊） */
   /* 12/8（老師：課本為主，PPT 說法用「另有一說：」補充）：zy 第三格可寫類別（'補充'、'字音'…），寫了就當紫色補充旁批，標籤用那個類別；不寫＝字義 */
-  const zy = (ZY[k0] || []).filter(([w, , k]) => k || !gl.some(g => g.w === w)).map(([w, d, k]) => ({ kind: k || '字義', cls: k ? 'bu' : 'zy', w, d, rh: k === '修辭' }));
+  const zy = zyOf(line, k0).filter(([w, , k]) => k || !gl.some(g => g.w === w)).map(([w, d, k]) => ({ kind: k || '字義', cls: k ? 'bu' : 'zy', w, d, rh: k === '修辭' }));
   zy.forEach(z => { if (!plain.includes(z.w)) console.error(`字義「${z.w}」在 ${k0} 這一句找不到`); });
   /* 12/13 老師：「注音直接放在課文旁，不要跑掉，不要再點開顯示注音」（點開的直排框裡二聲 ˊ 轉向後看起來像四聲）。
      課檔 {g:為|音ㄨㄟˊ，是} 開頭的「音…」、設定檔 zy 類別「字音」的注音 → 直接標在那個字右邊（RD：字的位置 → 注音）；
@@ -433,7 +439,10 @@ function lianHtml(p, pi, li) {
   /* 12/8：設定檔 my（鍵＝'段-句'，同 zy）＝句意框裡的紫色加強說明，加在這一句「最後一個」句意框尾端；沒設 my 的課完全不變 */
   const mean = mH.filter(x => x.end < 0).map(x => x.h).join('');
   const rhet = (line.rhet || []).map((r, j) => { const t = IT.find(x => x.id === 'r' + j), q = rqOf(r[1], plain), sh = (line.rhetShort || [])[j];
-    return anH(t, t.kd === 'wf' ? 'rhet wf' : 'rhet', `<b>${r[0]}</b>${sh ? `<span class="q">${sh}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭'); }).join('');
+    /* V312（12/15 老師 Excel）：短版＝名稱只出名稱；短版開頭「名稱：」（省略主語→省略：）就把冒號前當名稱、後面當簡要說明 */
+    const base = r[0].replace(/（[\s\S]*$/, ''), sm = sh && /^([^：]{1,6})：([\s\S]+)$/.exec(sh), own = sm && sm[1].length >= 2 && (base.startsWith(sm[1]) || sm[1].startsWith(base));
+    const nm = own ? sm[1] : r[0], qq = own ? sm[2] : (sh === r[0] || sh === base ? '' : sh);
+    return anH(t, t.kd === 'wf' ? 'rhet wf' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭'); }).join('');
   const WFN = IT.filter(t => t.kd === 'wf').length;
   return (RHN ? `<button class="rbtn" type="button" title="這一句的修辭：打開並在課文旁畫線">修辭</button>` : '') + (WFN ? `<button class="rbtn wbtn" type="button" title="這一句的文法：打開並在課文旁畫線">文法</button>` : '') + html + mean + rhet;
 }
