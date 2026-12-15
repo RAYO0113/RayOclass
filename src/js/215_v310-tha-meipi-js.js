@@ -18,8 +18,10 @@
     if (slide.__mbRoom == null) slide.__mbRoom = p.wrap.offsetTop - y0 - 6;   /* 頁首原本的高度：在內文還沒讓位前量一次 */
     var room = slide.__mbRoom;
     band.style.top = Math.max(0, y0 - 8) + 'px';            /* 往上多蓋一點，頁籤框線不會露出來 */
-    band.style.minHeight = (room + Math.min(8, y0)) + 'px';
-    var extra = Math.max(0, band.offsetHeight - room - Math.min(8, y0));
+    var fs = parseFloat(getComputedStyle(slide.querySelector('.tha') || slide).fontSize) || 20;
+    var cap = room + Math.min(8, y0) - Math.round(fs * .9);   /* 眉批底下留一個箭頭的高度，第一行的箭頭才不會被蓋住 */
+    band.style.minHeight = cap + 'px';
+    var extra = Math.max(0, band.offsetHeight - cap);
     p.wrap.style.marginTop = extra ? extra + 'px' : '';
     slide.classList.add('tha-mb-open');
   }
