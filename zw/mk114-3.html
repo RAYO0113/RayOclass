@@ -342,7 +342,7 @@ var MK={"code": "mk114-3", "ans": "DCDDCAADCBCDABADCBABCDAACBCCBABACBDDBA", "col
   /* 跳題小表 */
   var GR=[[11,15],[16,19],[20,23],[24,27],[28,30],[31,35],[36,38]];
   function jpBuild(){var h='<div class="jp-sec">';
-    [].forEach.call(toc.options,function(o){if(!/^第/.test(o.textContent))h+='<button type="button" data-jp="'+o.value+'">'+o.textContent+'</button>';});
+    [].forEach.call(toc.options,function(o){var kd=(MK.pages[+o.value]||{}).kind;if(!/^第/.test(o.textContent)&&kd!=='text'&&kd!=='q')h+='<button type="button" data-jp="'+o.value+'">'+o.textContent+'</button>';});
     h+='</div><div class="jp-rows">';
     function u(n){return '<button type="button" class="jn'+(stars.indexOf(n)>=0?' st':'')+'" data-jq="'+n+'">'+n+'</button>';}
     function row(a,b){var x='';for(var n=a;n<=b;n++)x+=u(n);return x;}
