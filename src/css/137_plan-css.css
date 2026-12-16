@@ -138,3 +138,6 @@ body.dark-mode .v319-pal button { background:#2a241e; color:#eee; border-color:#
 .v321-w.on { background: #1e4d8c !important; color: #fff !important; }
 body.dark-mode .v321-rg { background: #3a3020; color: #f0d9a8; }
 body.dark-mode .v321-x { background: transparent !important; }
+
+/* V322：補考時間 */
+.v322-tm input[type=time] { font-size: 15px; padding: 3px 6px; border: 1px solid #c9b99a; border-radius: 6px; }
