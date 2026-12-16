@@ -160,10 +160,13 @@
     try { var P = $('cls-panel'); if (P && P.classList.contains('open') && typeof clsRender === 'function') clsRender(); } catch (x) {}
     renderAsk();
   }
+  /* V324（老師 12/16）：下課彈窗也問「今天這節的進度」（老師在進度模式排的）；每一節下課就問，不用等整天 */
+  function planAsk(c) { try { return window.V114PLAN && V114PLAN.askRows ? V114PLAN.askRows(c, ymd(now())) : []; } catch (x) { return []; } }
+  function calAsk(c) { return ended(ymd(now()), c) ? pending(c) : []; }
   function closeAsk() { askCls = ''; var b = $('v126-ask'); if (b) b.remove(); }
   function renderAsk() {
-    var list = askCls ? pending(askCls) : [];
-    if (!list.length) { closeAsk(); setTimeout(checkAsk, 300); return; }   /* 這班問完 → 看下一班 */
+    var list = askCls ? calAsk(askCls) : [], pl = askCls ? planAsk(askCls) : [];
+    if (!list.length && !pl.length) { closeAsk(); setTimeout(checkAsk, 300); return; }   /* 這班問完 → 看下一班 */
     var box = $('v126-ask');
     if (!box) {
       box = document.createElement('div'); box.id = 'v126-ask';
@@ -171,13 +174,21 @@
         var b = ev.target.closest('button[data-v126]'); if (!b) return;
         var x = b.getAttribute('data-v126').split('|');
         if (x[0] === 'ok' || x[0] === 'no') answer(x[1], x[0] === 'ok');
+        else if (x[0] === 'pl') { if (!safe()) { alert('雲端同步還沒拉完資料，請稍等幾秒再按（避免舊資料蓋掉別台）。'); return; } V114PLAN.mark(askCls, x[1] + '|' + x[2], x[3]); renderAsk(); }   /* V324 */
         else if (x[0] === 'later') { snooze[askCls] = Date.now() + 600000; closeAsk(); setTimeout(checkAsk, 300); }
       });
       box.addEventListener('keydown', function (ev) { ev.stopPropagation(); });
       document.body.appendChild(box);
     }
     box.innerHTML = '<div class="v126-card"><div class="v126-h">🔔 ' + esc(askCls) + ' 下課了</div>' +
-      '<div class="v126-sub">今天日曆上這班的待辦，做完了嗎？</div><ul>' + list.map(function (e) {
+      (pl.length ? '<div class="v126-sub">📘 今天的進度，上到了嗎？</div><ul class="v324-pl">' + pl.map(function (r) {
+        var k = r.key.split('|');
+        return '<li><span class="v126-t">第' + r.p + '節　' + esc(r.text) + (r.auto ? '<small class="v324-auto">' + esc(r.auto) + '</small>' : '') + '</span><span class="v126-b">' +
+          '<button type="button" class="v126-ok" data-v126="pl|' + k[0] + '|' + k[1] + '|ok">✓ 上完</button>' +
+          '<button type="button" data-v126="pl|' + k[0] + '|' + k[1] + '|part">⏸ 沒上完</button>' +
+          '<button type="button" data-v126="pl|' + k[0] + '|' + k[1] + '|skip">🚫 沒上課</button></span></li>';
+      }).join('') + '</ul>' : '') +
+      (list.length ? '<div class="v126-sub">今天日曆上這班的待辦，做完了嗎？</div>' : '') + '<ul>' + list.map(function (e) {
         return '<li><span class="v126-t">' + esc(eLabel(e)) + '</span><span class="v126-b"><button type="button" class="v126-ok" data-v126="ok|' + esc(e.id) + '">✅ 完成</button>' +
           '<button type="button" data-v126="no|' + esc(e.id) + '">還沒</button></span></li>';
       }).join('') + '</ul><div class="v126-f"><button type="button" data-v126="later">稍後再問（10 分鐘）</button>' +
@@ -189,8 +200,7 @@
     for (var i = 0; i < cs.length; i++) {
       var c = cs[i];
       if (snooze[c] && Date.now() < snooze[c]) continue;
-      if (!ended(t, c)) continue;
-      if (pending(c).length) { askCls = c; renderAsk(); return; }
+      if (calAsk(c).length || planAsk(c).length) { askCls = c; renderAsk(); return; }   /* V324 */
     }
   }
 

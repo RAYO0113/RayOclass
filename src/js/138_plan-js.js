@@ -108,7 +108,7 @@
     P.forEach(function (pg) { (pg.lines || []).forEach(function (L, li) {
       var o = first[pg.seg] + li; if (seen[o]) return; seen[o] = 1;
       var full = plainFull(L.text), notes = (String(L.text || '').match(/\{n:/g) || []).length;
-      out.push({ ord: o, seg: pg.seg, head: plainHead(L.text), tail: full.replace(/[，。！？；：、「」『』（）\s]+$/, '').slice(-6), w: full.replace(/[，。！？；：、「」『』（）\s]/g, '').length + 5 * notes });   /* V321：份量＝字數＋注釋（一個注釋算 5 字） */
+      out.push({ ord: o, seg: pg.seg, head: plainHead(L.text), tail: full.replace(/[，。！？；：、「」『』（）\s]+$/, '').slice(-6).replace(/^[，。！？；：、「」『』（）]+/, ''), w: full.replace(/[，。！？；：、「」『』（）\s]/g, '').length + 5 * notes });   /* V321：份量＝字數＋注釋（一個注釋算 5 字） */
     }); });
     out.sort(function (a, b) { return a.ord - b.ord; });
     return (sentCache[k] = out);
@@ -308,6 +308,7 @@
     if (a[0] === 'mk') { e.stopPropagation(); mark(a[1], a[2] + '|' + a[3], a[4]); }
     else if (a[0] === 'po') { e.stopPropagation(); pop(a[1], a[2], a[3] + '|' + a[4], a[5]); }   /* V319 */
     else if (a[0] === 'ed') { e.stopPropagation(); openEd(); }
+    else if (a[0] === 'clr') { e.stopPropagation(); askClear(); }
   }
 
 
@@ -318,7 +319,7 @@
   var pal = null;   /* { c, key, act: ins 插入 | rep 換成 | add 排這節 } */
   function curLes() { var n = +get('plan_pl_v1', 9); return LES.filter(function (x) { return x[0] === n; })[0] || LES[8]; }
   function newItem(x, kind, txt) {
-    var L = curLes(), it = { id: uid() };
+    var L = curLes(), it = { id: uid(), mine: 1 };   /* V324：mine＝老師在進度模式自己排的（清舊進度時留下） */
     if (kind === 'other') { it.t = txt; return it; }
     if (kind === 'txt') {
       var n = x.items.filter(function (o) { return o.t.indexOf(L[1] + '課文') === 0; }).length + 1;
@@ -356,7 +357,7 @@
     var ni = newItem(x, arg, txt);
     if (pal.act === 'rep' && r && r.its.length) {
       var kk = ownIdx(r), old = x.items[kk]; if (!old) return;
-      ni.id = old.id; if (old.q) ni.q = old.q; if (old.at) ni.at = old.at; x.items[kk] = ni;
+      if (old.q) ni.q = old.q; if (old.at) ni.at = old.at; x.items[kk] = ni;
     } else if (pal.act === 'with' && r && r.its.length) {   /* V321：同一節再加一件事（接在這節最後一項後面） */
       var last = r.its[r.its.length - 1]; ni.w = 1; x.items.splice(last + 1, 0, ni);
     } else if (pal.act === 'ins' && r && r.its.length) x.items.splice(ownIdx(r), 0, ni);
@@ -407,7 +408,50 @@
     h += all.length ? all.map(function (o) { return card(o.c, o.s); }).join('') : '<div class="v98-empty">' + (dayOff(sd) ? '這天放假或段考。' : '這天沒有國文課。') + '</div>';
     var warn = classes().filter(function (c) { if (f && f !== c) return false; var P = placed(c); return P && P.left.length; });
     if (warn.length) h += '<div class="v114-warn">⚠ 期末前排不完：' + warn.map(function (c) { return esc(c) + ' ' + placed(c).left.length + ' 項'; }).join('、') + '</div>';
+    var oc = oldCount();
+    if (oc) h += '<button type="button" class="v324-clr" data-v114="clr">🗑 刪掉舊進度（套範本排的 ' + oc + ' 項），只留我自己排的</button>';   /* V324 */
     return h + '<button type="button" class="v319-all" data-v114="ed">📘 開整份教學進度表（拖曳排順序）</button></div>';
+  }
+
+  /* ── V324：刪掉舊進度（老師 12/16：原本套範本的刪掉，只留自己在進度模式排的） ── */
+  var CUT = new Date(2026, 11, 16).getTime();
+  function isMine(it) { if (it.mine || it.w || it.at) return true; var t = parseInt(String(it.id || '').slice(1, 9), 36); return !isNaN(t) && t >= CUT && /^p/.test(it.id || ''); }
+  function oldCount() { var p = load(), n = 0; Object.keys(p.cls).forEach(function (c) { var x = plan(p, c); if (x) x.items.forEach(function (it) { if (!isMine(it)) n++; }); }); return n; }
+  function clearOld() {
+    var p = load(), keep = [], n = 0, today = ymd(now());
+    Object.keys(p.cls).forEach(function (c) {
+      var x = plan(p, c); if (!x) return;
+      x.c = c; var P = place(x), where = {};   /* 留下的項目釘在現在看到的那一節，刪完日期不跑掉 */
+      P.rows.forEach(function (r) { r.its.forEach(function (k) { if (!(k in where)) where[k] = r.key; }); });
+      var out = [], prevGone = false;
+      x.items.forEach(function (it, k) {
+        if (!isMine(it)) { n++; prevGone = true; return; }
+        if (it.w && (prevGone || !out.length)) delete it.w;   /* 同一節的第一項被刪了，這項自己當一節 */
+        if (!it.w && where[k] && !it.at) it.at = where[k];
+        prevGone = false; it.mine = 1; out.push(it);
+      });
+      delete x.c;
+      x.items = out;
+      var st = today; out.forEach(function (it) { if (it.at && it.at.split('|')[0] < st) st = it.at.split('|')[0]; });
+      x.start = st; x.until = '';
+      Object.keys(x.log).forEach(function (k) { if (k.split('|')[0] < st) delete x.log[k]; });
+      lessonsIn(out).forEach(function (l) { autoSplit(out, l); });
+      if (out.length) keep.push(c + ' ' + out.length + ' 項');
+    });
+    return { p: p, n: n, keep: keep };
+  }
+  function askClear() {
+    var r = clearOld(); if (!r.n) { alert('沒有舊進度要刪。'); return; }
+    if (!confirm('刪掉 12/16 以前套範本排的舊進度，共 ' + r.n + ' 項（日曆上舊的「沒上完／多上」標記也一起清）。\n\n留下你在進度模式自己排的：' + (r.keep.length ? r.keep.join('、') : '（還沒有）') + '\n\n刪了不能復原，確定？')) return;
+    save(r.p); pal = null; refresh();
+  }
+  /* V324：下課彈窗用：某班某天已經下課、還沒確認的進度節次 */
+  function askRows(c, date) {
+    var P = placed(c); if (!P) return [];
+    return P.rows.filter(function (r) { return r.date === date && r.its.length && r.mark !== 'skip' && !P.x.log[r.key] && slotPast(r); }).map(function (r) {
+      return { key: r.key, p: r.p, text: r.its.map(function (k) { var R = rangeOf(P.x.items, k); return itemText(P.x.items[k], isCont(r, k)) + (R ? '（「' + R.ha + '…」到「…' + R.tb + '」）' : ''); }).join('＋'),
+        auto: r.auto ? (r.auto.s === 'part' ? '🤖 上課紀錄停在第' + r.auto.stop + '句，看起來沒上完' : '🤖 上課紀錄看起來上完了') : '' };
+    });
   }
 
   /* ── 班級進度面板：待確認、接下來、排不下 ── */
@@ -673,5 +717,5 @@
     };
   }
 
-  window.V114PLAN = { data: load, place: function (c) { return placed(c); }, mark: mark, openEditor: openEd, templates: TEMPLATES };
+  window.V114PLAN = { askRows: askRows, data: load, place: function (c) { return placed(c); }, mark: mark, openEditor: openEd, templates: TEMPLATES };
 })();

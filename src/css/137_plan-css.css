@@ -141,3 +141,9 @@ body.dark-mode .v321-x { background: transparent !important; }
 
 /* V322：補考時間 */
 .v322-tm input[type=time] { font-size: 15px; padding: 3px 6px; border: 1px solid #c9b99a; border-radius: 6px; }
+
+/* V324：刪舊進度鈕、下課彈窗進度 */
+.v324-clr { display:block; width:100%; margin:8px 0 4px; padding:7px; border:1px dashed #b23; background:#fff5f4; color:#a22; border-radius:6px; cursor:pointer; font-size:13px; }
+body.dark-mode .v324-clr { background:#3a2020; color:#ffc9c2; }
+.v324-auto { display:block; font-size:12px; color:#7a6a55; margin-top:2px; }
+.v324-pl { margin-bottom:6px; }
