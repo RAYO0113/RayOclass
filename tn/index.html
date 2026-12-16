@@ -263,6 +263,8 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
 .rl-bar .cv-go{margin:0;flex:1;font-size:20px;padding:11px;letter-spacing:.3em}
 .rl-bar .cv-go:disabled{opacity:.45}
 .rl-bar .st{flex:1.3;font-size:13px;color:var(--mut);line-height:1.45}
+.rl-sync{margin-left:auto;align-self:center;font-size:13px;color:var(--cm);font-weight:700}.rl-sync.up{color:var(--mut);font-weight:400}.rl-sync.bad{color:var(--cg)}
+.rl-why{margin:-4px 0 6px;font-size:13px}
 .rl-ok{border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--cmb);color:var(--cm);font-size:14px;font-weight:700}
 .rl-td .who i{cursor:default}
 .rl-td .who i.dn{background:var(--cmb);color:var(--cm);text-decoration:line-through;font-weight:400}
@@ -1549,7 +1551,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V323', TN_DATE = '2026-12-16';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
+  var TN_VER = 'V324', TN_DATE = '2026-12-16';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -1785,39 +1787,125 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     }).catch(function (e) { fail(e, function () { showMiss(true); }); });
   }
 
-  /* ── V323（老師 12/16）點名 ──
+  /* ── V323（老師 12/16）點名；V324：存檔立刻好、背後上傳＋依課表自動選班 ──
      點日期＋班級 → 列出日曆上這班這天的考試／交作業／檢討 → 點沒來的人 → 存檔。
      ・點名紀錄存雲端同步 roll_v1：{ recs: { '日期|班': { d, cls, abs:[座號], evs:[{id,kind,item,lessons}], w:{ '考卷id|座號': '考:日期'／'-' }, t } }, done: { '日期|班|日曆id|座號': 補繳那天 } }。
-     ・考試、交作業：成績系統裡這張考卷（calId＝日曆 id）沒分數、沒繳交、沒請假的人，自動標「考:日期」／「交:日期」（＝成績系統的考試請假／繳交請假，之後補考、補交照原本規則）；
-       w 記點名自己標了哪些（'-'＝本來就有紀錄、沒動）。取消勾選時只清掉點名自己標、還沒分數的那筆。成績系統還沒建這張考卷的，下次打開點名自動補標。
-     ・檢討：沒來的人列入「待補繳」，補了點名字打勾。
-     ・補考（日曆項目「補考」）不點名、不標。 */
-  var ROLL_K = 'roll_v1', ROLL = null, ROLL_TS = '', ROLL_CLS_K = 'tn_roll_cls_v1';
-  var rl = { d: '', cls: '', tab: 'roll', abs: null, dirty: false, msg: '' };
+     ・考試、交作業：成績系統裡這張考卷（calId＝日曆 id）沒分數、沒繳交、沒請假的人，自動標「考:日期」／「交:日期」（＝成績系統的考試請假／繳交請假）；
+       w 記點名自己標了哪些（'-'＝本來就有紀錄、沒動）。取消勾選時只清掉點名自己標、還沒分數的那筆。成績系統還沒建這張考卷的，之後自動補標。
+     ・檢討：沒來的人列入「待補繳」，補了點名字打勾。補考（日曆項目「補考」）不點名。
+     ・V324 存檔：先存在這支手機（tn_roll_local_v1：紀錄＋還沒傳上去的 pend／doneQ），畫面立刻顯示「已存」；
+       背後同時送成績系統請假（put scores）和點名紀錄（syncPut），沒網路或失敗就留著，15 秒後、恢復連線、下次打開時自動重送。
+     ・V324 自動選班：讀課表 tp_schedule_v1＋調課 tp_override_v1（同教學網站），現在上課中（前後 10 分鐘）那節的班；
+       下課時間選下一節；放學後選今天最後一節；今天沒課才看日曆、上次選的班。課表另存一份在這支手機（tn_sched_cache_v1）。 */
+  var ROLL_K = 'roll_v1', ROLL = null, ROLL_TS = '', ROLL_CLS_K = 'tn_roll_cls_v1', ROLL_LOC_K = 'tn_roll_local_v1', SCHED_K = 'tn_sched_cache_v1';
+  var RQ = { pend: {}, doneQ: {} }, rlSync = { busy: false, err: '', timer: 0 };
+  var SCHED = null;
+  var rl = { d: '', cls: '', tab: 'roll', abs: null, dirty: false, msg: '', why: '' };
+  (function () { try { var o = JSON.parse(lget(ROLL_LOC_K) || 'null'); if (o && o.roll && o.roll.recs) { ROLL = o.roll; ROLL_TS = o.ts || ''; RQ.pend = o.pend || {}; RQ.doneQ = o.doneQ || {}; } } catch (e) {}
+    try { SCHED = JSON.parse(lget(SCHED_K) || 'null'); } catch (e) {} })();
+  function rollLocal() { lset(ROLL_LOC_K, JSON.stringify({ roll: ROLL, ts: ROLL_TS, pend: RQ.pend, doneQ: RQ.doneQ })); }
+  function rollQueued() { return Object.keys(RQ.pend).length + Object.keys(RQ.doneQ).length; }
+  /* 伺服器版＋這支手機還沒傳上去的 */
+  function rollMerge(srv, recs) {
+    var R = srv && srv.recs ? srv : { recs: {}, done: {} }; if (!R.done) R.done = {};
+    Object.keys(RQ.pend).forEach(function (k) { if (recs[k]) R.recs[k] = recs[k]; });
+    Object.keys(RQ.doneQ).forEach(function (k) { if (RQ.doneQ[k]) R.done[k] = RQ.doneQ[k]; else delete R.done[k]; });
+    return R;
+  }
   function rollGet(force) {
-    if (ROLL && !force) return Promise.resolve(ROLL);
-    return api({ action: 'syncGet', pw: grPw(), keys: [ROLL_K] }).then(function (r) {
+    if (ROLL && !force && ROLL._srv) return Promise.resolve(ROLL);
+    return api({ action: 'syncGet', pw: grPw(), keys: [ROLL_K, 'tp_schedule_v1', 'tp_override_v1'] }).then(function (r) {
       if (!r.ok) { if (r.auth === false) { lrm(GRPW_K); throw new Error('nopw'); } throw new Error(r.error || '讀不到點名紀錄'); }
-      var e = r.items && r.items[ROLL_K], o = null;
-      try { o = e && e.data ? JSON.parse(e.data) : null; } catch (x) {}
-      ROLL = o && o.recs ? o : { recs: {}, done: {} }; if (!ROLL.done) ROLL.done = {};
-      ROLL_TS = e ? String(e.ts || '') : ''; return ROLL;
+      var it = r.items || {}, pj = function (e) { try { return e && e.data ? JSON.parse(e.data) : null; } catch (x) { return null; } };
+      var mine = ROLL ? ROLL.recs : {};
+      ROLL = rollMerge(pj(it[ROLL_K]), mine); ROLL_TS = it[ROLL_K] ? String(it[ROLL_K].ts || '') : '';
+      Object.defineProperty(ROLL, '_srv', { value: 1, enumerable: false, configurable: true });
+      SCHED = { s: pj(it.tp_schedule_v1), o: pj(it.tp_override_v1) || {} }; lset(SCHED_K, JSON.stringify(SCHED));
+      rollLocal(); return ROLL;
     });
   }
-  /* fn 對紀錄做修改；別台裝置剛好也存過（衝突）就重讀再套一次 */
-  function rollPut(fn) {
-    fn(ROLL);
+  /* ── 課表：現在是哪一班 ── */
+  var DEF_PERIODS = [{ p: 1, start: '08:10', end: '09:00' }, { p: 2, start: '09:10', end: '10:00' }, { p: 3, start: '10:10', end: '11:00' }, { p: 4, start: '11:10', end: '12:00' },
+    { p: 5, start: '13:20', end: '14:10' }, { p: 6, start: '14:15', end: '15:05' }, { p: 7, start: '15:25', end: '16:15' }, { p: 8, start: '16:20', end: '17:10' }];
+  var DEF_SLOTS = [[1, 1, '冷一孝'], [1, 2, '冷一忠'], [1, 3, '建一忠'], [1, 5, '建一孝'], [2, 5, '建一孝'], [3, 2, '冷一孝'], [3, 3, '冷一孝'], [3, 4, '冷一忠'],
+    [4, 1, '建一孝'], [4, 3, '冷一孝'], [4, 5, '建一忠'], [5, 1, '建一忠'], [5, 2, '建一忠'], [5, 5, '冷一忠'], [5, 6, '冷一忠'], [5, 7, '建一孝']];
+  function toMin(t) { var a = String(t || '0:0').split(':'); return (+a[0]) * 60 + (+a[1] || 0); }
+  function todaySlots(d) {   /* 這天每節上哪班（含調課；調課 cls 空白＝這節不上） */
+    var s = SCHED && SCHED.s, o = (SCHED && SCHED.o) || {}, wd = d.getDay(), ds = ymd(d);
+    var periods = s && s.periods && s.slots ? s.periods : DEF_PERIODS;
+    var slots = s && s.periods && s.slots ? s.slots.filter(function (x) { return x.normal !== false; }).map(function (x) { return [x.wd, x.p, x.cls]; }) : DEF_SLOTS;
+    var out = [];
+    periods.forEach(function (P) {
+      var sl = slots.filter(function (x) { return x[0] === wd && x[1] === P.p; })[0], ov = o[ds + '|' + P.p];
+      var who = ov ? (ov.cls || '') : (sl ? sl[2] : '');
+      if (who && CLS.indexOf(who) >= 0) out.push({ p: P.p, c: who, a: toMin(P.start), b: toMin(P.end) });
+    });
+    return out;
+  }
+  function nowClass() {
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), L = todaySlots(d);
+    if (!L.length) return null;
+    var cur = L.filter(function (x) { return m >= x.a - 10 && m <= x.b + 10; })[0];
+    if (cur) return { c: cur.c, why: '第 ' + cur.p + ' 節' };
+    var nx = L.filter(function (x) { return x.a > m; })[0];
+    if (nx) return { c: nx.c, why: '下一節（第 ' + nx.p + ' 節）' };
+    var ls = L[L.length - 1]; return { c: ls.c, why: '今天最後一節（第 ' + ls.p + ' 節）' };
+  }
+  function pickCls(cal) {
+    var n = nowClass(); if (n) { rl.cls = n.c; rl.why = '依課表：' + n.why; return; }
+    var hit = cal ? CLS.filter(function (c) { return rollEvs(cal, rl.d, c).length; }) : [];
+    rl.cls = hit.length === 1 ? hit[0] : (lget(ROLL_CLS_K) || CLS[0]); rl.why = '';
+  }
+
+  /* ── 背後上傳 ── */
+  function syncPutRoll() {
     var send = function () { return api({ action: 'syncPut', pw: grPw(), dev: '無腦上課', items: [{ k: ROLL_K, base: ROLL_TS, data: JSON.stringify(ROLL) }] }); };
     var take = function (r) {
-      if (!r.ok) throw new Error(r.error || '存不進去');
+      if (!r.ok) { if (r.auth === false) { lrm(GRPW_K); throw new Error('nopw'); } throw new Error(r.error || '存不進去'); }
       if (r.conflicts && r.conflicts.length) return false;
       ROLL_TS = String(r.ts[ROLL_K]); return true;
     };
     return send().then(function (r) {
       if (take(r)) return;
-      return rollGet(true).then(function () { fn(ROLL); return send(); }).then(function (r2) { if (!take(r2)) throw new Error('別台裝置剛好也在存，請再按一次'); });
+      return rollGet(true).then(send).then(function (r2) { if (!take(r2)) throw new Error('別台裝置剛好也在存'); });   /* rollGet 會把這支手機的 pend 疊回去 */
     });
   }
+  function rollFlush() {
+    if (rlSync.busy || !rollQueued() || !grPw()) return Promise.resolve();
+    rlSync.busy = true; rlSync.err = ''; rlStat(); clearTimeout(rlSync.timer);
+    var pend = JSON.parse(JSON.stringify(RQ.pend)), dq = JSON.parse(JSON.stringify(RQ.doneQ)), befores = {};
+    return getLoad().then(function (ld) {
+      var rows = [];
+      Object.keys(pend).forEach(function (k) {
+        var rec = ROLL.recs[k]; if (!rec) return;
+        befores[k] = JSON.parse(JSON.stringify(rec.w || {}));
+        rows = rows.concat(leavePlan(ld, rec).rows);
+      });
+      rollLocal();
+      return Promise.all([
+        putLeaves(ld, rows).catch(function (e) {   /* 請假沒寫進去：w 退回原樣，下次重算重送（標的、清的都會再做） */
+          Object.keys(befores).forEach(function (k) { if (ROLL.recs[k]) ROLL.recs[k].w = befores[k]; }); throw e; }),
+        syncPutRoll()
+      ]);
+    }).then(function () {
+      Object.keys(pend).forEach(function (k) { if (RQ.pend[k] === pend[k]) delete RQ.pend[k]; });
+      Object.keys(dq).forEach(function (k) { if (RQ.doneQ[k] === dq[k]) delete RQ.doneQ[k]; });
+      rlSync.busy = false; rollLocal(); rlStat();
+      if (rollQueued()) return rollFlush();
+      if (VIEW === 'cover') paintCover();
+    }, function (e) {
+      rlSync.busy = false; rlSync.err = e && e.message === 'nopw' ? '登記密碼失效，請重新輸入' : '還沒傳上去，會自動重送'; rollLocal(); rlStat();
+      rlSync.timer = setTimeout(rollFlush, 15000);
+    });
+  }
+  window.addEventListener('online', function () { rollFlush(); });
+  function rlStat() {
+    var el = $('rlSync'); if (!el) return;
+    var n = rollQueued();
+    el.className = 'rl-sync' + (rlSync.err ? ' bad' : n ? ' up' : '');
+    el.textContent = rlSync.err ? '⚠ ' + rlSync.err + '（' + n + ' 筆）' : n ? '↑ 上傳中…' : '✓ 已同步';
+  }
+
   function rollEvs(cal, d, c) {
     return cal.filter(function (e) { return e.date === d && e.cls === c && (e.kind === '檢討' || e.kind === '交作業' || (e.kind === '考試' && e.item !== '補考')); })
       .sort(function (a, b) { var o = { '考試': 0, '交作業': 1, '檢討': 2 }; return o[a.kind] - o[b.kind]; });
@@ -1858,16 +1946,17 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
       });
     });
   }
-  /* 打開點名時：之前點過、當時成績系統還沒建考卷的，現在補標 */
+  /* 打開點名時：之前點過、當時成績系統還沒建考卷的，排進背後上傳補標 */
   function rollCatchUp(ld) {
-    var lim = ymd(new Date(Date.now() - 60 * 86400000)), rows = [], chg = {};
+    var lim = ymd(new Date(Date.now() - 60 * 86400000)), n = 0;
     Object.keys(ROLL.recs).forEach(function (k) {
-      var rec = ROLL.recs[k]; if (rec.d < lim || !rec.abs.length) return;
+      var rec = ROLL.recs[k]; if (rec.d < lim || RQ.pend[k]) return;
+      if (!rec.abs.length && !Object.keys(rec.w || {}).length) return;
       var cp = JSON.parse(JSON.stringify(rec)), p = leavePlan(ld, cp);
-      if (p.rows.length || JSON.stringify(cp.w) !== JSON.stringify(rec.w || {})) { rows = rows.concat(p.rows); chg[k] = cp; }
+      if (p.rows.length || JSON.stringify(cp.w) !== JSON.stringify(rec.w || {})) { RQ.pend[k] = Date.now(); n += p.rows.length; }
     });
-    if (!Object.keys(chg).length) return Promise.resolve(0);
-    return putLeaves(ld, rows).then(function () { return rollPut(function (R) { Object.keys(chg).forEach(function (k) { R.recs[k] = chg[k]; }); }); }).then(function () { return rows.length; });
+    if (n || rollQueued()) { rollLocal(); rollFlush(); }
+    return n;
   }
   /* 待補：沒來考／沒交還沒補的、檢討不在還沒補繳的 */
   function rollTodo(ld, c) {
@@ -1875,7 +1964,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     Object.keys(ROLL.recs).sort().reverse().forEach(function (k) {
       var rec = ROLL.recs[k]; if (rec.cls !== c || !rec.abs.length) return;
       rec.evs.forEach(function (e) {
-        var it = e.kind === '檢討' ? null : itemOfCal(ld, e.id), L = [];
+        var it = e.kind === '檢討' || !ld ? null : itemOfCal(ld, e.id), L = [];
         rec.abs.forEach(function (seat) {
           if (e.kind === '檢討') { var dk = rec.d + '|' + c + '|' + e.id + '|' + (+seat); L.push({ seat: +seat, done: ROLL.done[dk] || '', dk: dk }); return; }
           var s = it ? scoreOf(ld, it.id, seat) : null;
@@ -1888,55 +1977,73 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     return out;
   }
   function rollTodoN(ld) { var n = 0; if (!ROLL) return 0; CLS.forEach(function (c) { rollTodo(ld, c).forEach(function (x) { n += x.left; }); }); return n; }
-  function rlLoadAbs() { var rec = ROLL.recs[rl.d + '|' + rl.cls]; rl.abs = {}; if (rec) rec.abs.forEach(function (x) { rl.abs[+x] = 1; }); rl.dirty = false; }
+  function rlLoadAbs() { var rec = ROLL && ROLL.recs[rl.d + '|' + rl.cls]; rl.abs = {}; if (rec) rec.abs.forEach(function (x) { rl.abs[+x] = 1; }); rl.dirty = false; }
   function rlLeave(then) { if (rl.dirty && !confirm('剛點的還沒存檔，要放棄嗎？')) return; then(); }
-  function showRoll(force) {
-    PNL = 'roll'; panel('點名', '<div class="empty">讀取中…</div>');
-    Promise.all([getCal(force), getLoad(force), rollGet(force)]).then(function (a) {
-      var cal = a[0], ld = a[1];
-      if (!rl.d) {
-        rl.d = ymd(new Date());
-        var hit = CLS.filter(function (c) { return rollEvs(cal, rl.d, c).length; });
-        rl.cls = hit.length === 1 ? hit[0] : (lget(ROLL_CLS_K) || CLS[0]);
-        rl.abs = null;
-      }
-      if (!rl.abs) rlLoadAbs();
-      rlPaint(cal, ld);
-      if (force !== 'nocatch') rollCatchUp(ld).then(function (n) { if (n && PNL === 'roll') { rl.msg = '之前點過名、成績系統後來才建的考卷，已補標 ' + n + ' 筆請假'; rlPaint(cal, ld); } }).catch(function () {});
-    }).catch(function (e) { fail(e, function () { showRoll(true); }); });
+  /* 名單另存在這支手機（座號、姓名），打開點名不用等成績系統 */
+  var ROSTER_K = 'tn_roster_cache_v1';
+  function rosterOf(ld) {
+    if (ld) { var r = {}; (ld.students || []).forEach(function (s) { if (String(s.active) !== '0') (r[s.cls] = r[s.cls] || []).push([+s.seat, s.name || '']); });
+      Object.keys(r).forEach(function (c) { r[c].sort(function (a, b) { return a[0] - b[0]; }); }); lset(ROSTER_K, JSON.stringify(r)); return r; }
+    try { return JSON.parse(lget(ROSTER_K) || 'null'); } catch (e) { return null; }
   }
-  function rlPaint(cal, ld) {
-    var td = ymd(new Date()), nTodo = rollTodoN(ld);
+  var RL = { cal: null, ld: null, rdy: 0 };
+  function showRoll(force) {
+    PNL = 'roll';
+    if (!grPw()) { panel('點名', ''); needPw(function () { showRoll(true); }); return; }
+    if (!rl.d) { rl.d = ymd(new Date()); rl.abs = null; rl.cls = ''; rl.man = false; }
+    var c0 = null; try { c0 = JSON.parse(lget(CAL_K) || 'null'); } catch (e) {}
+    RL.cal = (!force && CACHE.cal) || (Array.isArray(c0) ? c0 : null);
+    RL.ld = !force && CACHE.ld && Date.now() - CACHE.ldT < 180000 ? CACHE.ld : null;
+    RL.rdy = 0;
+    if (!rl.cls) pickCls(RL.cal);
+    if (!rl.abs) rlLoadAbs();
+    if (RL.cal && ROLL && rosterOf(null)) { panel('點名', ''); rlPaint(); }   /* 先用這支手機存的畫，馬上能點 */
+    else panel('點名', '<div class="empty">讀取中…</div>');
+    var ready = function () {
+      if (RL.rdy !== 3 || PNL !== 'roll' || VIEW !== 'panel') return;
+      if (!rl.dirty) { if (!rl.man && rl.d === ymd(new Date())) pickCls(RL.cal); rlLoadAbs(); }
+      var n = rollCatchUp(RL.ld); if (n) rl.msg = '之前點過名、成績系統後來才建的考卷，補標 ' + n + ' 筆請假（背後上傳）';
+      rlPaint();
+    };
+    var bad = function (e) { if (!$('rlBody')) fail(e, function () { showRoll(true); }); };
+    Promise.all([getCal(force), rollGet(true)]).then(function (a) { RL.cal = a[0]; RL.rdy |= 1; if (RL.rdy === 3) ready(); else if (rosterOf(null) && PNL === 'roll' && VIEW === 'panel') { if (!rl.dirty) { if (!rl.man) pickCls(RL.cal); rlLoadAbs(); } rlPaint(); } }, bad);
+    getLoad(force).then(function (ld) { RL.ld = ld; rosterOf(ld); RL.rdy |= 2; if (RL.rdy === 3) ready(); }, bad);
+  }
+  function rlPaint() {
+    var cal = RL.cal || [], ld = RL.ld, td = ymd(new Date()), nTodo = rollTodoN(ld), roster = rosterOf(null) || {};
+    var y0 = window.scrollY;
     var h = '<div id="rlBody"><div class="seg" id="rlTab"><button type="button" data-t="roll" class="' + (rl.tab === 'roll' ? 'on' : '') + '">點名</button>' +
-      '<button type="button" data-t="todo" class="' + (rl.tab === 'todo' ? 'on' : '') + '">待補' + (nTodo ? ' <span class="cnt">' + nTodo + '</span>' : '') + '</button></div>';
+      '<button type="button" data-t="todo" class="' + (rl.tab === 'todo' ? 'on' : '') + '">待補' + (nTodo ? ' <span class="cnt">' + nTodo + '</span>' : '') + '</button>' +
+      '<span class="rl-sync" id="rlSync"></span></div>';
     h += '<div class="seg" id="rlCls">' + CLS.map(function (c) {
       var n = rl.tab === 'roll' ? rollEvs(cal, rl.d, c).length : rollTodo(ld, c).reduce(function (t, x) { return t + x.left; }, 0);
       return '<button type="button" data-c="' + c + '" class="' + (c === rl.cls ? 'on' : '') + '">' + c + (n ? ' <span class="cnt' + (rl.tab === 'roll' ? ' z' : '') + '">' + n + '</span>' : '') + '</button>';
     }).join('') + '</div>';
+    if (rl.why && rl.tab === 'roll' && rl.d === td) h += '<div class="muted rl-why">' + esc(rl.why) + ' → ' + esc(rl.cls) + '</div>';
     if (rl.msg) h += '<div class="rl-ok">' + esc(rl.msg) + '</div>';
-    var stu = (ld.students || []).filter(function (s) { return s.cls === rl.cls && String(s.active) !== '0'; }).sort(function (x, y) { return x.seat - y.seat; });
-    var nmOf = function (seat) { var s = stu.filter(function (x) { return +x.seat === +seat; })[0]; return (+seat) + ' ' + esc(s ? s.name : ''); };
+    var stu = (roster[rl.cls] || []).map(function (x) { return { seat: x[0], name: x[1] }; });
+    var nmOf = function (seat) { var s = stu.filter(function (x) { return x.seat === +seat; })[0]; return (+seat) + ' ' + esc(s ? s.name : ''); };
     if (rl.tab === 'roll') {
       h += '<div class="rl-date"><button class="btn" id="rlPrev" type="button">‹ 前一天</button><b>' + md(rl.d) + '（' + WD[pd(rl.d).getDay()] + '）' + (rl.d === td ? '<small>今天</small>' : '') + '</b><button class="btn" id="rlNext" type="button">後一天 ›</button></div>';
-      var evs = rollEvs(cal, rl.d, rl.cls), rec = ROLL.recs[rl.d + '|' + rl.cls];
+      var evs = rollEvs(cal, rl.d, rl.cls), rec = ROLL && ROLL.recs[rl.d + '|' + rl.cls];
       if (evs.length) evs.forEach(function (e) {
-        var kc = e.kind === '交作業' ? 'hw' : e.kind === '檢討' ? 'rv' : '', it = e.kind === '檢討' ? null : itemOfCal(ld, e.id);
-        var fx = e.kind === '檢討' ? '沒來的人列入「待補繳」' :
-          (it ? '沒來的人在成績系統標「' + (e.kind === '考試' ? '考試請假' : '繳交請假') + ' ' + md(rl.d) + '」' : '成績系統還沒建這張；先記下來，建好後打開點名會自動補標');
+        var kc = e.kind === '交作業' ? 'hw' : e.kind === '檢討' ? 'rv' : '', it = e.kind === '檢討' || !ld ? null : itemOfCal(ld, e.id);
+        var fx = e.kind === '檢討' ? '沒來的人列入「待補繳」' : !ld ? '沒來的人在成績系統標「' + (e.kind === '考試' ? '考試請假' : '繳交請假') + '」' :
+          (it ? '沒來的人在成績系統標「' + (e.kind === '考試' ? '考試請假' : '繳交請假') + ' ' + md(rl.d) + '」' : '成績系統還沒建這張；先記下來，建好後自動補標');
         h += '<div class="ev" style="--cc:' + ccol(rl.cls) + '"><span class="cl">' + esc(rl.cls) + '</span><div class="w"><span class="kd ' + kc + '">' + esc(e.kind) + '</span>' + esc(evLabel(e)) + '<div class="rl-fx">' + fx + '</div></div></div>';
       });
       else h += '<div class="muted" style="margin:6px 0">日曆上這班這天沒有考試、交作業、檢討；點名只記誰沒來。</div>';
-      var nAb = Object.keys(rl.abs).length;
+      var nAb = Object.keys(rl.abs || {}).length;
       h += '<div class="rl-h">點沒來的人<small>' + (rec ? '上次存檔 ' + new Date(rec.t).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }) : '還沒點過') + '</small></div>';
-      h += '<div class="rl-grid" id="rlGrid">' + stu.map(function (s) { return '<button type="button" data-s="' + (+s.seat) + '" class="' + (rl.abs[+s.seat] ? 'ab' : '') + '">' + (+s.seat) + '<small>' + esc(s.name) + '</small></button>'; }).join('') + '</div>';
-      if (!stu.length) h += '<div class="empty">讀不到這班名單</div>';
+      h += '<div class="rl-grid" id="rlGrid">' + stu.map(function (s) { return '<button type="button" data-s="' + s.seat + '" class="' + (rl.abs[s.seat] ? 'ab' : '') + '">' + s.seat + '<small>' + esc(s.name) + '</small></button>'; }).join('') + '</div>';
+      if (!stu.length) h += '<div class="empty">' + (ld ? '讀不到這班名單' : '名單讀取中…') + '</div>';
       h += '<div class="rl-bar"><div class="st">' + (nAb ? '沒來 <b style="color:var(--cg)">' + nAb + '</b> 人：' + Object.keys(rl.abs).sort(function (x, y) { return x - y; }).join('、') + ' 號' : '全到') + (rl.dirty ? '<br><b style="color:var(--zhu)">還沒存檔</b>' : '') + '</div>' +
         '<button class="cv-go" id="rlSave" type="button"' + (rl.dirty || !rec ? '' : ' disabled') + '>存檔</button></div>';
     } else {
       var T = rollTodo(ld, rl.cls), any = false;
       T.forEach(function (x) {
         if (!x.L.length) return; any = true;
-        var lab = x.e.kind === '檢討' ? '待補繳' : !x.it ? '成績系統還沒建' : x.e.kind === '考試' ? '待補考' : '待補交';
+        var lab = x.e.kind === '檢討' ? '待補繳' : !ld ? '' : !x.it ? '成績系統還沒建' : x.e.kind === '考試' ? '待補考' : '待補交';
         h += '<div class="mi rl-td"><div class="h"><b>' + esc(evLabel(x.e)) + (x.left ? '<span class="cnt">' + x.left + '</span>' : '<span class="cnt z">都補了</span>') + '</b><span>' + esc(x.e.kind) + '｜' + md(x.rec.d) + '　' + lab + '</span></div><div class="who">' +
           x.L.map(function (o) {
             if (x.e.kind === '檢討') return o.done ? '<i class="dn" data-k="' + esc(o.dk) + '">' + nmOf(o.seat) + '</i>' : '<button type="button" data-k="' + esc(o.dk) + '">' + nmOf(o.seat) + '</button>';
@@ -1947,44 +2054,39 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
       h += '<div class="muted" style="margin-top:12px">考試、交作業：成績系統登了分數或繳交日就自動劃掉。檢討：補繳了點名字打勾（點劃掉的可取消）。</div>';
     }
     h += '</div>';
-    $('pnlB').innerHTML = h; rl.msg = '';
-    $('rlTab').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; rl.tab = b.getAttribute('data-t'); rlPaint(cal, ld); };
+    $('pnlB').innerHTML = h; rl.msg = ''; rlStat(); window.scrollTo(0, y0);
+    $('rlTab').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; rl.tab = b.getAttribute('data-t'); rlPaint(); };
     $('rlCls').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; var c = b.getAttribute('data-c'); if (c === rl.cls) return;
-      rlLeave(function () { rl.cls = c; lset(ROLL_CLS_K, c); rlLoadAbs(); rlPaint(cal, ld); }); };
+      rlLeave(function () { rl.cls = c; rl.why = ''; rl.man = true; lset(ROLL_CLS_K, c); rlLoadAbs(); rlPaint(); }); };
     if (rl.tab === 'roll') {
-      var mv = function (n) { rlLeave(function () { rl.d = ymd(new Date(pd(rl.d).getTime() + n * 86400000)); rlLoadAbs(); rlPaint(cal, ld); }); };
+      var mv = function (n) { rlLeave(function () { rl.d = ymd(new Date(pd(rl.d).getTime() + n * 86400000)); rlLoadAbs(); rlPaint(); }); };
       $('rlPrev').onclick = function () { mv(-1); }; $('rlNext').onclick = function () { mv(1); };
       $('rlGrid').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; var n = +b.getAttribute('data-s');
-        if (rl.abs[n]) delete rl.abs[n]; else rl.abs[n] = 1; rl.dirty = true; rlPaint(cal, ld); };
-      $('rlSave').onclick = function () { rlSave(cal, ld); };
+        if (rl.abs[n]) delete rl.abs[n]; else rl.abs[n] = 1; rl.dirty = true; rlPaint(); };
+      $('rlSave').onclick = rlSave;
     } else {
       $('pnlB').querySelectorAll('.rl-td [data-k]').forEach(function (el) {
         el.onclick = function () {
-          var k = el.getAttribute('data-k'), on = !ROLL.done[k], v = td;
-          el.style.opacity = '.4';
-          rollPut(function (R) { if (on) R.done[k] = v; else delete R.done[k]; }).then(function () { rlPaint(cal, ld); }, function (e) { el.style.opacity = ''; alert(e.message || '存不進去'); });
+          var k = el.getAttribute('data-k'), v = ROLL.done[k] ? '' : td;
+          if (v) ROLL.done[k] = v; else delete ROLL.done[k];
+          RQ.doneQ[k] = v; rollLocal(); rlPaint(); rollFlush();
         };
       });
     }
   }
-  function rlSave(cal, ld) {
-    var b = $('rlSave'); b.disabled = true; b.textContent = '存檔中…';
+  function rlSave() {
+    if (!ROLL) return;
     var key = rl.d + '|' + rl.cls, old = ROLL.recs[key];
     var rec = { d: rl.d, cls: rl.cls, abs: Object.keys(rl.abs).map(Number).sort(function (x, y) { return x - y; }),
-      evs: rollEvs(cal, rl.d, rl.cls).map(function (e) { return { id: e.id, kind: e.kind, item: e.item, lessons: (e.lessons || []).slice() }; }),
+      evs: rollEvs(RL.cal || [], rl.d, rl.cls).map(function (e) { return { id: e.id, kind: e.kind, item: e.item, lessons: (e.lessons || []).slice() }; }),
       w: old && old.w ? JSON.parse(JSON.stringify(old.w)) : {}, t: Date.now() };
     (old && old.evs || []).forEach(function (e) { if (!rec.evs.some(function (x) { return x.id === e.id; })) rec.evs.push(e); });   /* 日曆項目被刪掉：舊的照留，才清得掉標過的請假 */
-    var p = leavePlan(ld, rec), nRv = 0;
-    rec.evs.forEach(function (e) { if (e.kind === '檢討') nRv += rec.abs.length; });
-    putLeaves(ld, p.rows).then(function () { return rollPut(function (R) { R.recs[key] = rec; }); }).then(function () {
-      var cleared = p.rows.length - p.n;
-      rl.dirty = false;
-      rl.msg = '已存檔：沒來 ' + rec.abs.length + ' 人' + (p.n ? '；成績系統標了 ' + p.n + ' 筆請假' : '') + (cleared ? '；取消 ' + cleared + ' 筆請假' : '') + (nRv ? '；檢討 ' + nRv + ' 人次列入待補繳' : '');
-      rlPaint(cal, ld); paintCover();
-    }).catch(function (e) {
-      if (e && e.message === 'nopw') { fail(e, function () { showRoll(true); }); return; }
-      b.disabled = false; b.textContent = '存檔'; alert((e && e.message) || '存不進去，稍後再試');
-    });
+    var nEx = 0, nRv = 0;
+    rec.evs.forEach(function (e) { if (e.kind === '檢討') nRv += rec.abs.length; else nEx += rec.abs.length; });
+    ROLL.recs[key] = rec; RQ.pend[key] = rec.t; rollLocal();
+    rl.dirty = false;
+    rl.msg = '已存：沒來 ' + rec.abs.length + ' 人' + (nEx ? '；成績系統的請假背後自動標' : '') + (nRv ? '；檢討 ' + nRv + ' 人次列入待補繳' : '');
+    rlPaint(); rollFlush();
   }
 
   /* ── 按鈕 ── */
