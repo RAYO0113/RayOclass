@@ -9539,10 +9539,21 @@ try {
     save(r.p); pal = null; refresh();
   }
   /* V324：下課彈窗用：某班某天已經下課、還沒確認的進度節次 */
+  function rowDesc(x, r) { return r.its.map(function (k) { var R = rangeOf(x.items, k); return itemText(x.items[k], isCont(r, k)) + (R ? '（「' + R.ha + '…」到「…' + R.tb + '」）' : ''); }).join('＋'); }
+  /* V325：左下小條用：某班這節（key）排了什麼；這節沒排 → 下一節。回傳 {text, key, next} 或 null（沒有進度表） */
+  function slotInfo(c, key) {
+    var P = placed(c); if (!P || !P.x.items.length) return null;
+    var r = P.rows.filter(function (z) { return z.key === key; })[0], next = false;
+    if (!r) { r = P.rows.filter(function (z) { return !slotPast(z); })[0]; next = true; }
+    if (!r) return null;
+    if (r.mark === 'skip') return { text: '這節不上課', key: r.key, next: next };
+    if (!r.its.length) return null;
+    return { text: rowDesc(P.x, r), key: r.key, next: next };
+  }
   function askRows(c, date) {
     var P = placed(c); if (!P) return [];
     return P.rows.filter(function (r) { return r.date === date && r.its.length && r.mark !== 'skip' && !P.x.log[r.key] && slotPast(r); }).map(function (r) {
-      return { key: r.key, p: r.p, text: r.its.map(function (k) { var R = rangeOf(P.x.items, k); return itemText(P.x.items[k], isCont(r, k)) + (R ? '（「' + R.ha + '…」到「…' + R.tb + '」）' : ''); }).join('＋'),
+      return { key: r.key, p: r.p, text: rowDesc(P.x, r),
         auto: r.auto ? (r.auto.s === 'part' ? '🤖 上課紀錄停在第' + r.auto.stop + '句，看起來沒上完' : '🤖 上課紀錄看起來上完了') : '' };
     });
   }
@@ -9810,7 +9821,7 @@ try {
     };
   }
 
-  window.V114PLAN = { askRows: askRows, data: load, place: function (c) { return placed(c); }, mark: mark, openEditor: openEd, templates: TEMPLATES };
+  window.V114PLAN = { slotInfo: slotInfo, askRows: askRows, data: load, place: function (c) { return placed(c); }, mark: mark, openEditor: openEd, templates: TEMPLATES };
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/140_textmark-js.js ════ */
@@ -14979,7 +14990,11 @@ try {
     var el = document.getElementById('pace-chip');
     var cur = window.V82 && V82.currentSlot ? V82.currentSlot() : null;
     var txt = '';
-    if (cur && cur.cls) {
+    var si = null; try { if (cur && cur.cls && window.V114PLAN && V114PLAN.slotInfo) si = V114PLAN.slotInfo(cur.cls, cur.key); } catch (e) {}
+    if (si) {   /* V325（老師 12/16）：有在進度模式排 → 顯示老師排的，不再用頁數平均算 */
+      var a = si.key.split('|'), dd = a[0].split('-');
+      txt = '｜' + (si.next ? '下一節（' + (+dd[1]) + '/' + (+dd[2]) + ' 第' + a[1] + '節）' : '這節') + '預定：' + si.text;
+    } else if (cur && cur.cls) {
       var c = calc(cur.cls);
       if (c.left > 0 && isFinite(c.L)) txt = '｜預定到：' + label(c.gi) + (c.inCls && c.diff ? (c.diff > 0 ? '（已超前 ' + c.diff + ' 份）' : '（還差 ' + (-c.diff) + ' 份）') : '');
       else if (c.left > 0) txt = '｜進度排不下';
@@ -15008,6 +15023,8 @@ try {
     var cls = typeof clsCur !== 'undefined' ? clsCur : ''; if (!cls) return;
     var host = document.getElementById('v82-cls-auto') || panel.querySelector('.cls-body') || panel;
     var el = document.getElementById('pace-box');
+    var has = false; try { var PP = window.V114PLAN && V114PLAN.place(cls); has = !!(PP && PP.x.items.length); } catch (e) {}
+    if (has) { if (el) el.remove(); return; }   /* V325：這班有自己排的進度 → 舊的頁數平均框不顯示（教學進度在上面） */
     if (!el) { el = document.createElement('div'); el.id = 'pace-box'; }
     if (el.parentNode !== host.parentNode || el.previousSibling !== host) host.insertAdjacentElement('afterend', el);
     el.innerHTML = box(cls);
@@ -15851,7 +15868,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V324';
+  window.APP_VERSION = 'V325';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();

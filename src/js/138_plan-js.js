@@ -446,10 +446,21 @@
     save(r.p); pal = null; refresh();
   }
   /* V324：下課彈窗用：某班某天已經下課、還沒確認的進度節次 */
+  function rowDesc(x, r) { return r.its.map(function (k) { var R = rangeOf(x.items, k); return itemText(x.items[k], isCont(r, k)) + (R ? '（「' + R.ha + '…」到「…' + R.tb + '」）' : ''); }).join('＋'); }
+  /* V325：左下小條用：某班這節（key）排了什麼；這節沒排 → 下一節。回傳 {text, key, next} 或 null（沒有進度表） */
+  function slotInfo(c, key) {
+    var P = placed(c); if (!P || !P.x.items.length) return null;
+    var r = P.rows.filter(function (z) { return z.key === key; })[0], next = false;
+    if (!r) { r = P.rows.filter(function (z) { return !slotPast(z); })[0]; next = true; }
+    if (!r) return null;
+    if (r.mark === 'skip') return { text: '這節不上課', key: r.key, next: next };
+    if (!r.its.length) return null;
+    return { text: rowDesc(P.x, r), key: r.key, next: next };
+  }
   function askRows(c, date) {
     var P = placed(c); if (!P) return [];
     return P.rows.filter(function (r) { return r.date === date && r.its.length && r.mark !== 'skip' && !P.x.log[r.key] && slotPast(r); }).map(function (r) {
-      return { key: r.key, p: r.p, text: r.its.map(function (k) { var R = rangeOf(P.x.items, k); return itemText(P.x.items[k], isCont(r, k)) + (R ? '（「' + R.ha + '…」到「…' + R.tb + '」）' : ''); }).join('＋'),
+      return { key: r.key, p: r.p, text: rowDesc(P.x, r),
         auto: r.auto ? (r.auto.s === 'part' ? '🤖 上課紀錄停在第' + r.auto.stop + '句，看起來沒上完' : '🤖 上課紀錄看起來上完了') : '' };
     });
   }
@@ -717,5 +728,5 @@
     };
   }
 
-  window.V114PLAN = { askRows: askRows, data: load, place: function (c) { return placed(c); }, mark: mark, openEditor: openEd, templates: TEMPLATES };
+  window.V114PLAN = { slotInfo: slotInfo, askRows: askRows, data: load, place: function (c) { return placed(c); }, mark: mark, openEditor: openEd, templates: TEMPLATES };
 })();

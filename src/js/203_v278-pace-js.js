@@ -163,7 +163,11 @@
     var el = document.getElementById('pace-chip');
     var cur = window.V82 && V82.currentSlot ? V82.currentSlot() : null;
     var txt = '';
-    if (cur && cur.cls) {
+    var si = null; try { if (cur && cur.cls && window.V114PLAN && V114PLAN.slotInfo) si = V114PLAN.slotInfo(cur.cls, cur.key); } catch (e) {}
+    if (si) {   /* V325（老師 12/16）：有在進度模式排 → 顯示老師排的，不再用頁數平均算 */
+      var a = si.key.split('|'), dd = a[0].split('-');
+      txt = '｜' + (si.next ? '下一節（' + (+dd[1]) + '/' + (+dd[2]) + ' 第' + a[1] + '節）' : '這節') + '預定：' + si.text;
+    } else if (cur && cur.cls) {
       var c = calc(cur.cls);
       if (c.left > 0 && isFinite(c.L)) txt = '｜預定到：' + label(c.gi) + (c.inCls && c.diff ? (c.diff > 0 ? '（已超前 ' + c.diff + ' 份）' : '（還差 ' + (-c.diff) + ' 份）') : '');
       else if (c.left > 0) txt = '｜進度排不下';
@@ -192,6 +196,8 @@
     var cls = typeof clsCur !== 'undefined' ? clsCur : ''; if (!cls) return;
     var host = document.getElementById('v82-cls-auto') || panel.querySelector('.cls-body') || panel;
     var el = document.getElementById('pace-box');
+    var has = false; try { var PP = window.V114PLAN && V114PLAN.place(cls); has = !!(PP && PP.x.items.length); } catch (e) {}
+    if (has) { if (el) el.remove(); return; }   /* V325：這班有自己排的進度 → 舊的頁數平均框不顯示（教學進度在上面） */
     if (!el) { el = document.createElement('div'); el.id = 'pace-box'; }
     if (el.parentNode !== host.parentNode || el.previousSibling !== host) host.insertAdjacentElement('afterend', el);
     el.innerHTML = box(cls);
