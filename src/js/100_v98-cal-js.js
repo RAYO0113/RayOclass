@@ -2,7 +2,7 @@
 (function () {
   /* 課次同 v84（L1～L10 依 source/115-1/高職/第一冊 教材檔名；V176 補 L7～L10）；L11 以後尚未建課，只顯示課次 */
   var LESSONS = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
-  var MAXL = 12;
+  var MAXL = 10;   /* V319：課本只有十課，L11、L12 拿掉 */
   var KINDS = ['考試', '交作業'];
   function disp(k) { return String(k).replace('課後習題', '課本後習題'); }   /* V123：畫面上叫「課本後習題」（基礎練習＋進階練習）；存的值仍是「課後習題」 */
   var ITEMS = ['A卷', 'A卷檢討', '習作', '習作檢討', '註釋小考', '十三經小考', '課後習題', '課後習題檢討', '其他'];   /* V123：加習作檢討、課後習題檢討（重要進度檢核「檢討」格） */   /* v102：加 A卷檢討 */   /* v100：加註釋小考 */
@@ -12,6 +12,7 @@
   var K = { data: 'exam_cal_v1', cls: 'exam_cal_cls_v1' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];   /* v103：星期日開頭 */
   var exporting = false;
+  var mode = get('cal_mode_v1', 'e') === 'p' ? 'p' : 'e';   /* V319：p＝進度模式（只有老師看得到）、e＝考試模式 */
 
   function get(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { alert('儲存失敗，可能是瀏覽器限制。'); return false; } }
@@ -80,6 +81,7 @@
       if (t === 'x') close();
       else if (t === 'm') { view = new Date(view.getFullYear(), view.getMonth() + (+a[1]), 1); render(); }
       else if (t === 't') { var n = new Date(); view = new Date(n.getFullYear(), n.getMonth(), 1); pick(ymd(n)); }
+      else if (t === 'mode') { mode = a[1] === 'p' ? 'p' : 'e'; put('cal_mode_v1', mode); if (mode === 'p' && !sel) sel = ymd(new Date()); render(); }   /* V319 */
       else if (t === 'f') { fCls = a[1]; put(K.cls, fCls); render(); }
       else if (t === 'd') pick(a[1]);
       else if (t === 'fc') { tog(form.cls, a[1]); render(); }
@@ -349,10 +351,11 @@
   function render() {
     try { reconcile(); } catch (e) {}
     var m = ensure(), box = m.querySelector('.v98-box');
+    m.classList.toggle('v319-pm', mode === 'p');   /* V319 */
     var y = view.getFullYear(), mo = view.getMonth(), today = ymd(new Date()), days = byDay();
     var h = '<div class="v98-top"><button type="button" data-v98="m|-1">◀</button><h3>' + y + ' 年 ' + (mo + 1) + ' 月</h3>' +
       '<button type="button" data-v98="m|1">▶</button><button type="button" data-v98="t">今天</button>' +
-      '<span class="v98-sp"></span><span style="font-family:\'Noto Serif TC\',serif;font-weight:700;letter-spacing:2px">考試／作業日曆</span>' +
+      '<span class="v98-sp"></span><span class="v319-mode"><button type="button" data-v98="mode|p"' + (mode === 'p' ? ' class="on"' : '') + '>進度模式</button><button type="button" data-v98="mode|e"' + (mode === 'e' ? ' class="on"' : '') + '>考試模式</button></span>' +
       '<span class="v98-sp"></span><button type="button" data-v98="x">✕ 關閉</button></div>';
     h += '<div class="v98-cls"><button type="button" data-v98="f|"' + (fCls ? '' : ' class="on"') + '>四班全部</button>' +
       classes().map(function (c) { return '<button type="button" data-v98="f|' + esc(c) + '"' + (fCls === c ? ' class="on"' : '') + '><i style="background:' + ccol(c) + '"></i>' + esc(c) + '</button>'; }).join('') +
@@ -371,7 +374,7 @@
             (fCls ? '' : esc(e.cls.replace('一', '')) + ' ') + esc(label(e)) + '</div>';
         }).join('') + '</div>';
     }
-    h += '</div><div class="v98-side">' + editor() + upcoming() + '</div></div>';
+    h += '</div><div class="v98-side">' + (mode === 'p' ? '<div class="v98-ed v319-ped"></div>' : editor() + upcoming()) + '</div></div>';   /* V319：進度模式右邊由 138 填 */
     box.innerHTML = h;
     syncAdd();
   }
@@ -415,6 +418,7 @@
   function open() {
     var n = new Date();
     if (!view) view = new Date(n.getFullYear(), n.getMonth(), 1);
+    if (mode === 'p' && !sel) sel = ymd(n);   /* V319 */
     ensure().classList.add('open');
     render();
   }
@@ -423,7 +427,7 @@
   /* 「班級進度」面板頂端加入口按鈕 */
   function addBtn() {
     var p = document.getElementById('cls-panel'); if (!p || document.getElementById('v98-open')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.id = 'v98-open'; b.textContent = '📅 考試／作業日曆';
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'v98-open'; b.textContent = '📅 進度／考試日曆';
     b.onclick = open;
     var head = p.querySelector('.cls-head');
     p.insertBefore(b, head ? head.nextSibling : p.firstChild);
@@ -460,5 +464,5 @@
     if (b.length !== a.length) put(K.data, b);
     return a.length - b.length;
   }
-  window.V98CAL = { open: open, close: close, data: list, addEntries: addEntries, removeEntries: removeEntries };
+  window.V98CAL = { mode: function () { return mode; }, open: open, close: close, data: list, addEntries: addEntries, removeEntries: removeEntries };
 })();

@@ -59,7 +59,8 @@
     try { var f = sessionStorage.getItem('v82FakeNow'); if (f) { var o = JSON.parse(f); return new Date(o.t + (Date.now() - o.set)); } } catch (e) {}
     return new Date();
   }
-  function shown() { return get(SHOW, '1') !== '0'; }
+  function shown() { return !!(window.V98CAL && V98CAL.mode && V98CAL.mode() === 'p'); }   /* V319：只有「進度模式」顯示進度（原本的「顯示進度」勾選拿掉） */
+  var SEM_END = '2027-01-20';   /* V319：115-1 休業式；進度表沒設結束日（或比這早）就排到這天 */
 
   /* ── 資料 ── */
   function load() { var p = get(K, null); if (!p || typeof p !== 'object' || !p.cls) p = { v: 1, cls: {} }; return p; }
@@ -149,11 +150,12 @@
      回傳 rows:[{key,date,p,manual,its:[項目索引],part,mark}]，left:[排不下的項目索引] */
   function place(x) {
     var rows = [], i = 0, n = x.items.length, seen = {};
-    if (!x.start || !x.until) return { rows: rows, left: x.items.map(function (_, k) { return k; }) };
-    slots(x.c, x.start, x.until).forEach(function (s) {
+    if (!x.start) return { rows: rows, left: x.items.map(function (_, k) { return k; }) };
+    slots(x.c, x.start, x.until && x.until > SEM_END ? x.until : SEM_END).forEach(function (s) {
       var L = x.log[s.key] || null, r = { key: s.key, date: s.date, p: s.p, end: s.end, manual: s.manual, its: [], part: false, mark: L ? L.s : '' };
-      if (!L && i < n && slotPast(s)) { var A = judge(x, x.c, s, i); if (A) { L = A; r.mark = A.s; r.auto = A; } }
       if (L && L.s === 'skip') { rows.push(r); return; }
+      if (i < n && x.items[i].at && before(s, x.items[i].at)) { r.mark = ''; rows.push(r); return; }   /* V319：從日曆空堂排進來的項目，等到那一節才開始 */
+      if (!L && i < n && slotPast(s)) { var A = judge(x, x.c, s, i); if (A) { L = A; r.mark = A.s; r.auto = A; } }
       if (i >= n) { rows.push(r); return; }
       if (L && L.s === 'part') { r.its = [i]; r.part = true; }
       else if (L && L.s === 'more') { var m = Math.max(1, +L.n || 1); for (var j = 0; j <= m && i < n; j++) r.its.push(i++); }
@@ -165,6 +167,7 @@
     var left = []; for (; i < n; i++) left.push(i);
     return { rows: rows, left: left };
   }
+  function before(s, at) { var a = String(at).split('|'); return s.date < a[0] || (s.date === a[0] && s.p < +a[1]); }
   function placed(c) { var p = load(), x = plan(p, c); if (!x) return null; x.c = c; var r = place(x); r.x = x; return r; }
   function itemText(it, cont) { return (it.q && !cont ? '📝小考' + it.q + '＋' : '') + it.t + (cont ? '（續）' : ''); }
   function isCont(r, k) { return !!(r.cont && r.cont.indexOf(k) >= 0); }
@@ -228,8 +231,7 @@
       var top = box.querySelector('.v98-top');
       if (top && !top.querySelector('.v114-tb')) {
         var sp = top.querySelector('.v98-sp');
-        var html = '<button type="button" class="v114-tb" data-v114="ed">📘 教學進度表</button>' +
-          '<label class="v114-tb v114-sw"><input type="checkbox" data-v114="show"' + (shown() ? ' checked' : '') + '> 顯示進度</label>';
+        var html = '<button type="button" class="v114-tb" data-v114="ed">📘 教學進度表</button>';
         if (sp) sp.insertAdjacentHTML('beforebegin', html); else top.insertAdjacentHTML('beforeend', html);
       }
       if (!shown()) return;
@@ -246,7 +248,9 @@
             (f ? '' : esc(short(o.c)) + ' ') + esc(tx) + '</div>';
         }).join(''));
       });
-      var edEl = document.querySelector('#v98-cal .v98-ed'), sd = selDate();
+      var pEl = document.querySelector('#v98-cal .v319-ped'), pd = selDate();
+      if (pEl && pd && !pEl.querySelector('.v319-day')) pEl.innerHTML = dayPanel(pd);   /* V319 */
+      var edEl = null, sd = '';   /* V319：考試模式右邊不再附進度（進度改在進度模式排） */
       if (edEl && sd && !edEl.querySelector('.v114-day')) {
         var a = (m || byDate())[sd] || [];
         edEl.insertAdjacentHTML('beforeend', '<div class="v114-day"><h5>📘 教學進度（只有老師看得到）</h5>' + (a.length ? a.map(function (o) {
@@ -274,7 +278,91 @@
     var b = e.target.closest && e.target.closest('[data-v114]'); if (!b) return;
     var a = b.getAttribute('data-v114').split('|');
     if (a[0] === 'mk') { e.stopPropagation(); mark(a[1], a[2] + '|' + a[3], a[4]); }
+    else if (a[0] === 'po') { e.stopPropagation(); pop(a[1], a[2], a[3] + '|' + a[4], a[5]); }   /* V319 */
     else if (a[0] === 'ed') { e.stopPropagation(); openEd(); }
+  }
+
+
+  /* ── V319：進度模式（老師 12/16）：點日期 → 右邊一節一張卡片，直接插入／換成／刪掉／這節不上；後面自動順延 ── */
+  var LES = [[1, '魚販', '身為魚販'], [2, '世說', '世說新語選'], [3, '師說', '師說'], [4, '珍奶', '珍珠奶茶'], [5, '火車線', HC], [6, '論語', LY],
+    [7, '長干行', '樂府詩選—長干行'], [8, '茫茫人海', '茫茫人海中的一名女孩'], [9, '桃花源', '桃花源記'], [10, '極短篇', '極短篇小說選']];
+  var KIND = [['tj', '題解作者'], ['txt', '課文'], ['kb', '課本習題'], ['xz', '習作檢討'], ['a', '考A卷'], ['ar', 'A卷檢討']];
+  var pal = null;   /* { c, key, act: ins 插入 | rep 換成 | add 排這節 } */
+  function curLes() { var n = +get('plan_pl_v1', 9); return LES.filter(function (x) { return x[0] === n; })[0] || LES[8]; }
+  function newItem(x, kind, txt) {
+    var L = curLes(), it = { id: uid() };
+    if (kind === 'other') { it.t = txt; return it; }
+    if (kind === 'txt') {
+      var n = x.items.filter(function (o) { return o.t.indexOf(L[1] + '課文') === 0; }).length + 1;
+      it.t = L[1] + '課文 ' + n; if (sentences(L[2]).length) it.les = L[2];
+    } else it.t = L[1] + { tj: ' 題解＋作者', kb: ' 課本習題', xz: ' 習作檢討', a: ' A卷', ar: ' A卷檢討' }[kind];
+    return it;
+  }
+  function ownIdx(r) { for (var j = 0; j < r.its.length; j++) if (!isCont(r, r.its[j])) return r.its[j]; return r.its[0] + 1; }
+  function findRow(c, key) { var P = placed(c); return P ? P.rows.filter(function (z) { return z.key === key; })[0] || null : null; }
+  function pop(op, c, key, arg) {
+    if (op === 'skip') { pal = null; mark(c, key, 'skip'); return; }
+    if (op === 'unskip') { mark(c, key, ''); return; }
+    if (op === 'pal') { pal = pal && pal.c === c && pal.key === key && pal.act === arg ? null : { c: c, key: key, act: arg }; refresh(); return; }
+    if (op === 'les') { put('plan_pl_v1', +arg); refresh(); return; }
+    var p = load(), x = plan(p, c), r = findRow(c, key), date = key.split('|')[0];
+    if (op === 'del') {
+      if (!x || !r || !r.its.length) return;
+      var k = ownIdx(r), it = x.items[k]; if (!it) return;
+      if (!confirm('刪掉「' + it.t + '」？後面的進度會往前補。')) return;
+      x.items.splice(k, 1); lessonsIn(x.items).forEach(function (l) { autoSplit(x.items, l); });
+      pal = null; save(p); refresh(); return;
+    }
+    if (op !== 'add' || !pal || pal.c !== c || pal.key !== key) return;
+    var txt = '';
+    if (arg === 'other') { txt = prompt('這節要上什麼？（例：作文說明、段考總複習）'); if (!txt || !txt.trim()) return; txt = txt.trim(); }
+    if (!x) x = p.cls[c] = { start: date, until: '', items: [], log: {} };
+    if (!x.start) x.start = date;
+    var ni = newItem(x, arg, txt);
+    if (pal.act === 'rep' && r && r.its.length) {
+      var kk = ownIdx(r), old = x.items[kk]; if (!old) return;
+      ni.id = old.id; if (old.q) ni.q = old.q; if (old.at) ni.at = old.at; x.items[kk] = ni;
+    } else if (pal.act === 'ins' && r && r.its.length) x.items.splice(ownIdx(r), 0, ni);
+    else { ni.at = key; x.items.push(ni); }
+    lessonsIn(x.items).forEach(function (l) { autoSplit(x.items, l); });
+    pal = null; save(p); refresh();
+  }
+  function poBtn(op, c, key, arg, label, cls) {
+    return '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + ' data-v114="po|' + op + '|' + esc(c) + '|' + key + (arg != null ? '|' + arg : '') + '">' + label + '</button>';
+  }
+  function palHTML2(c, key) {
+    var L = curLes(), act = pal.act;
+    return '<div class="v319-pal"><div class="v319-ph">' + (act === 'ins' ? '在這節插入（原本這節的往後延）' : act === 'rep' ? '把這節換成' : '這節上') + '</div>' +
+      '<div class="v319-les">' + LES.map(function (x) { return poBtn('les', c, key, x[0], 'L' + x[0] + '<small>' + x[1] + '</small>', x[0] === L[0] ? 'on' : ''); }).join('') + '</div>' +
+      '<div class="v319-kd">' + KIND.map(function (k) { return poBtn('add', c, key, k[0], '<small>L' + L[0] + ' ' + L[1] + '</small>' + k[1]); }).join('') +
+      poBtn('add', c, key, 'other', '其他<small>自己打字</small>', 'v319-oth') + '</div></div>';
+  }
+  function card(c, s) {
+    var P = placed(c), x = P ? P.x : null, key = s.key, r = P ? P.rows.filter(function (z) { return z.key === key; })[0] : null;
+    var past = slotPast(s), body = '', ops = '', extra = '';
+    if (x && x.start && s.date < x.start) body = '<span class="v114-mut">（' + esc(c) + ' 的進度表從 ' + md(x.start) + ' 開始）</span>';
+    else if (r && r.mark === 'skip') { body = '<s>這節不上課</s>'; ops = poBtn('unskip', c, key, null, '↺ 恢復上課'); }
+    else if (r && r.its.length) {
+      body = rowText(x, r) + markTag(r); extra = actual(c, r);
+      ops = poBtn('pal', c, key, 'ins', '＋ 插入') + poBtn('pal', c, key, 'rep', '⇄ 換成') + poBtn('del', c, key, null, '✕ 刪掉', 'v319-del') + poBtn('skip', c, key, null, '🚫 這節不上');
+    } else { body = '<span class="v114-mut">（還沒排）</span>'; ops = poBtn('pal', c, key, 'add', '＋ 排這節', 'v319-go') + poBtn('skip', c, key, null, '🚫 這節不上'); }
+    var h = '<div class="v319-card' + (past ? ' past' : '') + '" style="border-left-color:' + ccol(c) + '"><div class="v319-h"><span class="v98-tg" style="background:' + ccol(c) + '">' + esc(c) + '</span> 第' + s.p + '節' +
+      (s.manual ? '<span class="v114-tag">調課</span>' : '') + (past ? '<span class="v319-pt">上過了</span>' : '') + '</div><div class="v319-it">' + body + '</div>' +
+      (extra ? '<div class="v114-act">實際紀錄：' + esc(extra) + '</div>' : '') + (ops ? '<div class="v114-bt">' + ops + '</div>' : '') +
+      (past && r && r.its.length && r.mark !== 'skip' ? btns(c, r) : '');
+    if (pal && pal.c === c && pal.key === key) h += palHTML2(c, key);
+    return h + '</div>';
+  }
+  function dayPanel(sd) {
+    var f = get('exam_cal_cls_v1', ''), all = [];
+    classes().forEach(function (c) { if (f && f !== c) return; slots(c, sd, sd).forEach(function (s) { all.push({ c: c, s: s }); }); });
+    all.sort(function (a, b) { return a.s.p - b.s.p; });
+    var h = '<div class="v319-day"><h4>' + md(sd) + '（' + WD[parse(sd).getDay()] + '）教學進度</h4>' +
+      '<div class="v319-hint">一張卡＝一節。插入、換成、刪掉、這節不上，後面的進度都會自動順延或往前補。只有你看得到。</div>';
+    h += all.length ? all.map(function (o) { return card(o.c, o.s); }).join('') : '<div class="v98-empty">' + (dayOff(sd) ? '這天放假或段考。' : '這天沒有國文課。') + '</div>';
+    var warn = classes().filter(function (c) { if (f && f !== c) return false; var P = placed(c); return P && P.left.length; });
+    if (warn.length) h += '<div class="v114-warn">⚠ 期末前排不完：' + warn.map(function (c) { return esc(c) + ' ' + placed(c).left.length + ' 項'; }).join('、') + '</div>';
+    return h + '<button type="button" class="v319-all" data-v114="ed">📘 開整份教學進度表（拖曳排順序）</button></div>';
   }
 
   /* ── 班級進度面板：待確認、接下來、排不下 ── */
@@ -293,7 +381,7 @@
     var t = ymd(now()), from = ymd(new Date(now().getTime() - 14 * 864e5));
     var pend = P.rows.filter(function (r) { return r.date >= from && slotPast(r) && (!r.mark || r.auto) && r.its.length; });
     var next = P.rows.filter(function (r) { return !slotPast(r); }).slice(0, 4);
-    if (P.left.length) h += '<div class="v114-warn">⚠ 排不下 ' + P.left.length + ' 項（到 ' + md(P.x.until) + ' 為止）：' +
+    if (P.left.length) h += '<div class="v114-warn">⚠ 排不下 ' + P.left.length + ' 項（到 ' + md(P.x.until && P.x.until > SEM_END ? P.x.until : SEM_END) + ' 為止）：' +
       P.left.map(function (k) { return esc(P.x.items[k].t); }).join('、') + '</div>';
     if (pend.length) h += '<div class="v114-sub">上過的課，確認一下（沒按＝照預定上完；🤖＝依上課紀錄自動判斷，判斷錯了再按）</div>' + pend.map(function (r) {
       var act = actual(c, r);
@@ -413,7 +501,7 @@
       '<span>從別班複製：</span>' + cs.filter(function (c) { return c !== ed.c; }).map(function (c) { return '<button type="button" data-pe="copy|' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
     if (!x || !x.items.length) h += '<div class="v114-list"><div class="v114-mut">' + esc(ed.c) + ' 還沒有進度表。可以套用範本、從別班複製，或按下面「＋ 新增一項」。</div>';
     else {
-      if (P.left.length) h += '<div class="v114-warn">⚠ 有 ' + P.left.length + ' 項排不進 ' + md(x.until) + ' 以前的課。</div>';
+      if (P.left.length) h += '<div class="v114-warn">⚠ 有 ' + P.left.length + ' 項排不進 ' + md(x.until && x.until > SEM_END ? x.until : SEM_END) + ' 以前的課。</div>';
       h += '<div class="v114-list"><div class="v114-hd"><span>#</span><span>預定</span><span>項目／課文範圍（設了才會自動判斷）</span><span>課前小考</span><span></span></div>';
       x.items.forEach(function (it, i) {
         var ds = dates[i] || [], done = ds.length && ds.every(function (o) { return o.past; }) && !(ds[ds.length - 1].r.part);
@@ -465,7 +553,7 @@
 
   /* ── V135：轉考試／作業（日曆＋成績項目） ── */
   var CV = { 'A卷': ['考試', '📝 A卷'], '註釋小考': ['考試', '✎ 注釋小考'], '習作': ['交作業', '📒 習作'], '課後習題': ['交作業', '📄 課本習題'], '其他': ['交作業', '其他作業'] };
-  var LESNO = [[/魚販/, 1], [/世說/, 2], [/師說/, 3], [/珍奶|珍珠奶茶/, 4], [/火車線/, 5], [/論語|侍坐/, 6]];
+  var LESNO = [[/魚販/, 1], [/世說/, 2], [/師說/, 3], [/珍奶|珍珠奶茶/, 4], [/火車線/, 5], [/論語|侍坐/, 6], [/長干行/, 7], [/茫茫人海/, 8], [/桃花源/, 9], [/極短篇/, 10]];
   function lesNo(it) { var s = (it.les || '') + ' ' + it.t, r = LESNO.filter(function (x) { return x[0].test(s); })[0]; return r ? r[1] : 0; }
   function guess(it) {
     var t = it.t, o = [];

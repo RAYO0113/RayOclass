@@ -88,3 +88,41 @@ body.dark-mode .v114-mk.auto { background:#1f3a29; color:#b7e4c7; }
 #v114-ed .v114-msg:empty { display:none; }
 #v114-ed .v114-msg { color:#3d8a3d; font-weight:700; }
 #v114-ed .v114-q { margin-left:8px; white-space:nowrap; }
+
+/* ── V319：進度模式／考試模式（老師 12/16） ── */
+#v98-cal .v319-mode { display:inline-flex; border:1px solid rgba(255,255,255,.7); border-radius:6px; overflow:hidden; }
+#v98-cal .v319-mode button { border:none; border-radius:0; background:transparent; color:#fff; padding:5px 14px; font-size:15px; font-weight:700; letter-spacing:1px; cursor:pointer; }
+#v98-cal .v319-mode button.on { background:#fff; color:#7a2e2e; }
+#v98-cal.v319-pm .v98-top { background:#1e4d8c; }
+#v98-cal.v319-pm .v319-mode button.on { color:#1e4d8c; }
+#v98-cal.v319-pm .v98-d.sel { outline-color:#1e4d8c; }
+#v98-cal.v319-pm .v98-pill { opacity:.45; }
+#v98-cal.v319-pm .v114-pill { color:var(--ink,#1a1209); font-weight:700; border-width:1.5px; }
+#v98-cal .v319-ped { flex:1 1 auto; }
+.v319-day h4 { margin:0 0 4px; font-family:"Noto Serif TC",serif; font-size:17px; color:#1e4d8c; }
+.v319-hint { font-size:12px; color:var(--muted,#7a6a55); margin-bottom:6px; line-height:1.5; }
+.v319-card { border:1px solid var(--border,#d4c4a8); border-left:5px solid; border-radius:0; padding:7px 8px; margin:7px 0; background:var(--surface,#fff); }
+.v319-card.past { background:rgba(120,100,70,.06); }
+.v319-h { font-size:13px; display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.v319-h .v98-tg { color:#fff; border-radius:3px; padding:0 6px; font-size:13px; font-weight:700; }
+.v319-pt { font-size:11px; color:var(--muted,#7a6a55); margin-left:auto; }
+.v319-it { font-size:16px; font-weight:700; margin:4px 0 2px; line-height:1.45; }
+.v319-it em { font-style:normal; color:#b35a00; font-size:13px; font-weight:400; }
+.v319-card .v114-bt button { font-size:13px; padding:4px 9px; }
+.v319-card .v114-bt .v319-del { color:#a33; }
+.v319-card .v114-bt .v319-go { border-color:#1e4d8c; color:#1e4d8c; font-weight:700; }
+.v319-pal { margin-top:7px; padding:7px; background:#eef3fa; border-radius:6px; }
+.v319-ph { font-size:12px; font-weight:700; color:#1e4d8c; margin-bottom:5px; }
+.v319-les, .v319-kd { display:grid; gap:4px; margin-bottom:6px; }
+.v319-les { grid-template-columns:repeat(5,1fr); }
+.v319-kd { grid-template-columns:repeat(2,1fr); margin-bottom:0; }
+.v319-pal button { border:1px solid #b9c8de; background:#fff; color:#1a1209; border-radius:5px; padding:4px 2px; cursor:pointer; font-size:14px; font-weight:700; line-height:1.2; }
+.v319-pal button small { display:block; font-size:10px; font-weight:400; color:#6b7a90; }
+.v319-les button.on { background:#1e4d8c; border-color:#1e4d8c; color:#fff; }
+.v319-les button.on small { color:#dfe8f5; }
+.v319-kd button { padding:6px 4px; font-size:15px; }
+.v319-kd button:hover, .v319-les button:hover { border-color:#1e4d8c; }
+.v319-all { width:100%; margin-top:8px; border:1px dashed #1e4d8c; background:transparent; color:#1e4d8c; border-radius:4px; padding:6px; cursor:pointer; font-size:13px; }
+body.dark-mode .v319-card { background:#2a241e; }
+body.dark-mode .v319-pal { background:#23303f; }
+body.dark-mode .v319-pal button { background:#2a241e; color:#eee; border-color:#4a5a70; }
