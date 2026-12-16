@@ -42,3 +42,6 @@ body.dark-mode .tha-st-tx { --rk-ink: #f1e6cb; --rk-zhu: #e9a45c; --rk-zhu-d: #f
 :is(#wkfs-body, #wk-slide-area) .wk-slide.wks-info .wks-info-body .tha .tha-st .tha-st-tx .tha-gold { font-size: 1.1em !important; } /* rk-allow：同上 */
 :is(#wkfs-body, #wk-slide-area) .wk-slide.wks-info .wks-info-body .tha .tha-st .tha-st-tx .tha-end { font-size: .9em !important; } /* rk-allow：同上 */
 @media (max-width: 720px) { .tha-st { height: auto; min-height: 0; } .tha-st-img { position: static; } .tha-st-tx, .tha-st.tha-st-cr .tha-st-tx { position: static; width: auto; background: none; box-shadow: none; } }
+/* V325：字放大後放不下 → 文字卡加寬（217 自動加） */
+.tha-st .tha-st-tx.tha-fit-w { width: 70%; }
+@media (max-width: 720px) { .tha-st .tha-st-tx.tha-fit-w { width: auto; } }
