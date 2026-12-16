@@ -9145,7 +9145,7 @@ try {
     return new Date();
   }
   function shown() { return !!(window.V98CAL && V98CAL.mode && V98CAL.mode() === 'p'); }   /* V319：只有「進度模式」顯示進度（原本的「顯示進度」勾選拿掉） */
-  var SEM_END = '2027-01-20';   /* V319：115-1 休業式；進度表沒設結束日（或比這早）就排到這天 */
+  var SEM_END = '2027-01-19';   /* V319：115-1 最後上課日（1/20 休業式不上課，V320 改）；進度表沒設結束日（或比這早）就排到這天 */
 
   /* ── 資料 ── */
   function load() { var p = get(K, null); if (!p || typeof p !== 'object' || !p.cls) p = { v: 1, cls: {} }; return p; }
@@ -9403,12 +9403,21 @@ try {
     if (arg === 'other') { txt = prompt('這節要上什麼？（例：作文說明、段考總複習）'); if (!txt || !txt.trim()) return; txt = txt.trim(); }
     if (!x) x = p.cls[c] = { start: date, until: '', items: [], log: {} };
     if (!x.start) x.start = date;
+    if (date < x.start) {   /* V320：排在進度表開始日以前：舊的第一項釘在原本那節，開始日往前移 */
+      var P0 = placed(c), r0 = P0 && P0.rows.filter(function (z) { return z.its.length; })[0];
+      if (r0 && x.items[r0.its[0]] && !x.items[r0.its[0]].at) x.items[r0.its[0]].at = r0.key;
+      x.start = date;
+    }
     var ni = newItem(x, arg, txt);
     if (pal.act === 'rep' && r && r.its.length) {
       var kk = ownIdx(r), old = x.items[kk]; if (!old) return;
       ni.id = old.id; if (old.q) ni.q = old.q; if (old.at) ni.at = old.at; x.items[kk] = ni;
     } else if (pal.act === 'ins' && r && r.its.length) x.items.splice(ownIdx(r), 0, ni);
-    else { ni.at = key; x.items.push(ni); }
+    else {   /* V320（老師 12/16：1/6 排的一直跳到後面）：空堂要插在「這節以前排好的項目」後面，不是接在整份最後面 */
+      var at = 0, PP = placed(c);
+      if (PP) PP.rows.forEach(function (z) { if (before(z, key) || z.key === key) z.its.forEach(function (k) { if (k + 1 > at) at = k + 1; }); });
+      ni.at = key; x.items.splice(Math.min(at, x.items.length), 0, ni);
+    }
     lessonsIn(x.items).forEach(function (l) { autoSplit(x.items, l); });
     pal = null; save(p); refresh();
   }
@@ -9425,7 +9434,7 @@ try {
   function card(c, s) {
     var P = placed(c), x = P ? P.x : null, key = s.key, r = P ? P.rows.filter(function (z) { return z.key === key; })[0] : null;
     var past = slotPast(s), body = '', ops = '', extra = '';
-    if (x && x.start && s.date < x.start) body = '<span class="v114-mut">（' + esc(c) + ' 的進度表從 ' + md(x.start) + ' 開始）</span>';
+    if (x && x.start && s.date < x.start) { body = '<span class="v114-mut">（還沒排）</span>'; ops = poBtn('pal', c, key, 'add', '＋ 排這節', 'v319-go'); }
     else if (r && r.mark === 'skip') { body = '<s>這節不上課</s>'; ops = poBtn('unskip', c, key, null, '↺ 恢復上課'); }
     else if (r && r.its.length) {
       body = rowText(x, r) + markTag(r); extra = actual(c, r);
@@ -9440,6 +9449,7 @@ try {
   }
   function dayPanel(sd) {
     var f = get('exam_cal_cls_v1', ''), all = [];
+    if (sd > SEM_END) return '<div class="v319-day"><h4>' + md(sd) + '（' + WD[parse(sd).getDay()] + '）教學進度</h4><div class="v98-empty">學期已經結束（1/20 休業式），寒假不排進度。</div></div>';   /* V320 */
     classes().forEach(function (c) { if (f && f !== c) return; slots(c, sd, sd).forEach(function (s) { all.push({ c: c, s: s }); }); });
     all.sort(function (a, b) { return a.s.p - b.s.p; });
     var h = '<div class="v319-day"><h4>' + md(sd) + '（' + WD[parse(sd).getDay()] + '）教學進度</h4>' +
