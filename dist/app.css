@@ -6808,6 +6808,18 @@ body.dark-mode .v114-mk.auto { background:#1f3a29; color:#b7e4c7; }
 body.dark-mode .v319-card { background:#2a241e; }
 body.dark-mode .v319-pal { background:#23303f; }
 body.dark-mode .v319-pal button { background:#2a241e; color:#eee; border-color:#4a5a70; }
+
+/* V321：一節多項、課文範圍 */
+.v321-li { padding: 3px 0; border-bottom: 1px dashed rgba(0,0,0,.12); }
+.v321-li:last-of-type { border-bottom: 0; }
+.v321-x { margin-left: 6px; padding: 0 6px !important; font-size: 12px !important; color: #b23 !important; border: 1px solid #e3b3b3 !important; background: #fff !important; border-radius: 4px; cursor: pointer; }
+.v321-rg { margin-top: 2px; font-size: 13px; color: #6b4a1e; background: #fbf4e6; border-radius: 4px; padding: 2px 6px; display: inline-block; }
+.v321-rg small { color: #8a7a62; margin-left: 4px; }
+.v321-with { background: #eaf2fb !important; border-color: #9bb7dc !important; color: #1e4d8c !important; font-weight: 600; }
+.v321-w { font-size: 12px; }
+.v321-w.on { background: #1e4d8c !important; color: #fff !important; }
+body.dark-mode .v321-rg { background: #3a3020; color: #f0d9a8; }
+body.dark-mode .v321-x { background: transparent !important; }
 /* ════ src/css/139_textmark-css.css ════ */
 /* V115 課文修辭／句意新標示（只作用於 .wk-slide.tm-on，即啟用的課；其他課照舊） */
 .tm-on {

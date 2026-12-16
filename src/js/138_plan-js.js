@@ -107,24 +107,50 @@
     P.forEach(function (pg) { if (!(pg.seg in first)) first[pg.seg] = n + 1; n += (pg.lines || []).length; });
     P.forEach(function (pg) { (pg.lines || []).forEach(function (L, li) {
       var o = first[pg.seg] + li; if (seen[o]) return; seen[o] = 1;
-      out.push({ ord: o, seg: pg.seg, head: plainHead(L.text) });
+      var full = plainFull(L.text), notes = (String(L.text || '').match(/\{n:/g) || []).length;
+      out.push({ ord: o, seg: pg.seg, head: plainHead(L.text), tail: full.replace(/[，。！？；：、「」『』（）\s]+$/, '').slice(-6), w: full.replace(/[，。！？；：、「」『』（）\s]/g, '').length + 5 * notes });   /* V321：份量＝字數＋注釋（一個注釋算 5 字） */
     }); });
     out.sort(function (a, b) { return a.ord - b.ord; });
     return (sentCache[k] = out);
   }
+  function plainFull(t) { var s = String(t || '').replace(/<[^>]+>/g, ''), prev;
+    do { prev = s; s = s.replace(/\{([a-z]):([^{}]*)\}/g, function (_, tag, body) { var i = body.indexOf('|'); if (i < 0) return body; return tag === 'n' ? body.slice(i + 1) : body.slice(0, i); }); } while (s !== prev);
+    return s.replace(/[‹›]/g, ''); }
   function textLessons() { var T = (typeof TEXTBOOK !== 'undefined') ? TEXTBOOK : {}; return Object.keys(T).filter(function (k) { return (T[k].textPages || []).length; }); }
   /* 某課的課文項目依段落平均分句（段落邊界取最接近 總句數×j/項數 的位置） */
+  /* V321（老師 12/16：點了幾節，各節從哪句上到哪句）：依份量（字數＋注釋）平均切，盡量切在段落結尾；
+     段落太長才從段中切。每節至少一句。 */
   function autoSplit(items, k) {
     var idx = []; items.forEach(function (it, i) { if (it.les === k) idx.push(i); });
     var S = sentences(k); if (!idx.length || !S.length) return;
-    var ends = [], tot = S[S.length - 1].ord, prev = 0;
-    S.forEach(function (x, i) { if (i === S.length - 1 || S[i + 1].seg !== x.seg) ends.push(x.ord); });
+    var n = idx.length, N = S.length, cum = [], tot = 0;
+    S.forEach(function (x) { tot += Math.max(1, x.w || 1); cum.push(tot); });
+    var start = 0;   /* 下一節從 S[start] 開始 */
     idx.forEach(function (ii, j) {
-      if (j === idx.length - 1) { items[ii].to = tot; return; }
-      var want = tot * (j + 1) / idx.length, best = null;
-      ends.forEach(function (e) { if (e > prev && e < tot && (best === null || Math.abs(e - want) < Math.abs(best - want))) best = e; });
-      items[ii].to = prev = best || Math.max(prev + 1, Math.min(tot, Math.round(want)));
+      if (j === n - 1) { items[ii].to = S[N - 1].ord; return; }
+      var want = tot * (j + 1) / n, best = -1, bs = Infinity, hi = N - (n - j - 1) - 1;   /* 後面每節至少留一句 */
+      for (var e = start; e <= hi; e++) {
+        var segEnd = e === N - 1 || S[e + 1].seg !== S[e].seg;
+        var sc = Math.abs(cum[e] - want) / tot + (segEnd ? 0 : 0.12);
+        if (sc < bs) { bs = sc; best = e; }
+      }
+      if (best < start) best = Math.min(start, N - 1);
+      items[ii].to = S[best].ord; start = best + 1;
     });
+  }
+  /* 某課文項目的範圍：{a,b,ha,tb,segA,segB} */
+  function rangeOf(items, i) {
+    var it = items[i]; if (!it || !it.les) return null;
+    if (items.some(function (o) { return o.les === it.les && !o.to; })) { items = items.map(function (o) { return o.les ? { les: o.les } : {}; }); autoSplit(items, it.les); it = items[i]; }   /* 舊資料沒切過：當場算 */
+    var prev = 0; for (var j = 0; j < i; j++) if (items[j].les === it.les && items[j].to) prev = items[j].to;
+    var S = sentences(it.les), A = null, B = null;
+    S.forEach(function (x) { if (!A && x.ord > prev) A = x; if (x.ord === it.to) B = x; });
+    return A && B ? { a: A.ord, b: B.ord, ha: A.head, tb: B.tail, segA: A.seg, segB: B.seg } : null;
+  }
+  function rangeHTML(items, i) {
+    var R = rangeOf(items, i); if (!R) return '';
+    var seg = R.segA === R.segB ? R.segA : R.segA + '～' + R.segB;
+    return '<div class="v321-rg">📖 ' + esc(seg) + '：「' + esc(R.ha) + '…」到「…' + esc(R.tb) + '」<small>（第' + R.a + '～' + R.b + '句）</small></div>';
   }
   /* 該節實際上課紀錄中，某課「最後停的位置」（第幾句）；沒有紀錄或沒開這課 → null */
   function stopAt(c, s, k) {
@@ -157,9 +183,10 @@
       if (i < n && x.items[i].at && before(s, x.items[i].at)) { r.mark = ''; rows.push(r); return; }   /* V319：從日曆空堂排進來的項目，等到那一節才開始 */
       if (!L && i < n && slotPast(s)) { var A = judge(x, x.c, s, i); if (A) { L = A; r.mark = A.s; r.auto = A; } }
       if (i >= n) { rows.push(r); return; }
-      if (L && L.s === 'part') { r.its = [i]; r.part = true; }
-      else if (L && L.s === 'more') { var m = Math.max(1, +L.n || 1); for (var j = 0; j <= m && i < n; j++) r.its.push(i++); }
-      else r.its = [i++];
+      /* V321：w＝跟前一項同一節（一節做兩件事），整組一起放 */
+      if (L && L.s === 'part') { r.its = grp(x, i); r.part = true; }
+      else if (L && L.s === 'more') { var m = Math.max(1, +L.n || 1); for (var j = 0; j <= m && i < n; j++) { var g = grp(x, i); r.its = r.its.concat(g); i += g.length; } }
+      else { var g0 = grp(x, i); r.its = g0; i += g0.length; }
       r.cont = r.its.filter(function (k) { return seen[k]; });   /* 延續上一節的項目：小考已考過，不再標 */
       r.its.forEach(function (k) { seen[k] = 1; });
       rows.push(r);
@@ -167,6 +194,7 @@
     var left = []; for (; i < n; i++) left.push(i);
     return { rows: rows, left: left };
   }
+  function grp(x, i) { var o = [i]; for (var j = i + 1; j < x.items.length && x.items[j].w; j++) o.push(j); return o; }
   function before(s, at) { var a = String(at).split('|'); return s.date < a[0] || (s.date === a[0] && s.p < +a[1]); }
   function placed(c) { var p = load(), x = plan(p, c); if (!x) return null; x.c = c; var r = place(x); r.x = x; return r; }
   function itemText(it, cont) { return (it.q && !cont ? '📝小考' + it.q + '＋' : '') + it.t + (cont ? '（續）' : ''); }
@@ -308,8 +336,10 @@
     var p = load(), x = plan(p, c), r = findRow(c, key), date = key.split('|')[0];
     if (op === 'del') {
       if (!x || !r || !r.its.length) return;
-      var k = ownIdx(r), it = x.items[k]; if (!it) return;
-      if (!confirm('刪掉「' + it.t + '」？後面的進度會往前補。')) return;
+      var k = arg != null && arg !== '' ? +arg : ownIdx(r), it = x.items[k]; if (!it) return;
+      if (!confirm('刪掉「' + it.t + '」？' + (it.w ? '' : '後面的進度會往前補。'))) return;
+      var nx = x.items[k + 1];
+      if (!it.w && nx && nx.w) { delete nx.w; if (it.at) nx.at = it.at; }   /* V321：刪掉一組的第一項，第二項接手 */
       x.items.splice(k, 1); lessonsIn(x.items).forEach(function (l) { autoSplit(x.items, l); });
       pal = null; save(p); refresh(); return;
     }
@@ -327,6 +357,8 @@
     if (pal.act === 'rep' && r && r.its.length) {
       var kk = ownIdx(r), old = x.items[kk]; if (!old) return;
       ni.id = old.id; if (old.q) ni.q = old.q; if (old.at) ni.at = old.at; x.items[kk] = ni;
+    } else if (pal.act === 'with' && r && r.its.length) {   /* V321：同一節再加一件事（接在這節最後一項後面） */
+      var last = r.its[r.its.length - 1]; ni.w = 1; x.items.splice(last + 1, 0, ni);
     } else if (pal.act === 'ins' && r && r.its.length) x.items.splice(ownIdx(r), 0, ni);
     else {   /* V320（老師 12/16：1/6 排的一直跳到後面）：空堂要插在「這節以前排好的項目」後面，不是接在整份最後面 */
       var at = 0, PP = placed(c);
@@ -341,7 +373,7 @@
   }
   function palHTML2(c, key) {
     var L = curLes(), act = pal.act;
-    return '<div class="v319-pal"><div class="v319-ph">' + (act === 'ins' ? '在這節插入（原本這節的往後延）' : act === 'rep' ? '把這節換成' : '這節上') + '</div>' +
+    return '<div class="v319-pal"><div class="v319-ph">' + (act === 'ins' ? '在這節插入（原本這節的往後延）' : act === 'rep' ? '把這節換成' : act === 'with' ? '這節再多做一件事（跟原本的一起上，後面不延）' : '這節上') + '</div>' +
       '<div class="v319-les">' + LES.map(function (x) { return poBtn('les', c, key, x[0], 'L' + x[0] + '<small>' + x[1] + '</small>', x[0] === L[0] ? 'on' : ''); }).join('') + '</div>' +
       '<div class="v319-kd">' + KIND.map(function (k) { return poBtn('add', c, key, k[0], '<small>L' + L[0] + ' ' + L[1] + '</small>' + k[1]); }).join('') +
       poBtn('add', c, key, 'other', '其他<small>自己打字</small>', 'v319-oth') + '</div></div>';
@@ -352,8 +384,11 @@
     if (x && x.start && s.date < x.start) { body = '<span class="v114-mut">（還沒排）</span>'; ops = poBtn('pal', c, key, 'add', '＋ 排這節', 'v319-go'); }
     else if (r && r.mark === 'skip') { body = '<s>這節不上課</s>'; ops = poBtn('unskip', c, key, null, '↺ 恢復上課'); }
     else if (r && r.its.length) {
-      body = rowText(x, r) + markTag(r); extra = actual(c, r);
-      ops = poBtn('pal', c, key, 'ins', '＋ 插入') + poBtn('pal', c, key, 'rep', '⇄ 換成') + poBtn('del', c, key, null, '✕ 刪掉', 'v319-del') + poBtn('skip', c, key, null, '🚫 這節不上');
+      var own = r.its.filter(function (k) { return !isCont(r, k); }), many = r.its.length > 1;
+      body = r.its.map(function (k) {   /* V321：一項一行；課文項目附「從哪句到哪句」；一節多項時每項有自己的 ✕ */
+        return '<div class="v321-li">' + esc(itemText(x.items[k], isCont(r, k))) + (many && own.indexOf(k) >= 0 ? poBtn('del', c, key, k, '✕', 'v321-x') : '') + rangeHTML(x.items, k) + '</div>';
+      }).join('') + (r.part ? '<em>（沒上完，下節繼續）</em>' : '') + markTag(r); extra = actual(c, r);
+      ops = poBtn('pal', c, key, 'with', '＋ 同一節再加', 'v321-with') + poBtn('pal', c, key, 'ins', '＋ 插入') + poBtn('pal', c, key, 'rep', '⇄ 換成') + (many ? '' : poBtn('del', c, key, null, '✕ 刪掉', 'v319-del')) + poBtn('skip', c, key, null, '🚫 這節不上');
     } else { body = '<span class="v114-mut">（還沒排）</span>'; ops = poBtn('pal', c, key, 'add', '＋ 排這節', 'v319-go') + poBtn('skip', c, key, null, '🚫 這節不上'); }
     var h = '<div class="v319-card' + (past ? ' past' : '') + '" style="border-left-color:' + ccol(c) + '"><div class="v319-h"><span class="v98-tg" style="background:' + ccol(c) + '">' + esc(c) + '</span> 第' + s.p + '節' +
       (s.manual ? '<span class="v114-tag">調課</span>' : '') + (past ? '<span class="v319-pt">上過了</span>' : '') + '</div><div class="v319-it">' + body + '</div>' +
@@ -431,7 +466,8 @@
       else if (a[0] === 'dn' && i < x.items.length - 1) x.items.splice(i + 1, 0, x.items.splice(i, 1)[0]);
       else if (a[0] === 'ins') x.items.splice(i, 0, { id: uid(), t: '（新項目）' });
       else if (a[0] === 'add') x.items.push({ id: uid(), t: '（新項目）' });
-      else if (a[0] === 'del') { if (!confirm('刪除「' + x.items[i].t + '」？後面的項目會往前補。')) return; x.items.splice(i, 1); }
+      else if (a[0] === 'del') { if (!confirm('刪除「' + x.items[i].t + '」？後面的項目會往前補。')) return; var nx = x.items[i + 1]; if (!x.items[i].w && nx && nx.w) { delete nx.w; if (x.items[i].at) nx.at = x.items[i].at; } x.items.splice(i, 1); }
+      else if (a[0] === 'w' && i > 0) { if (x.items[i].w) delete x.items[i].w; else { x.items[i].w = 1; delete x.items[i].at; } }   /* V321：跟上一項同一節 */
       else if (a[0] === 'pl') { ed.pl = a[1]; renderEd(); return; }
       else if (a[0] === 'pal') { palAdd(x, a[1]); }
       else if (a[0] === 'cv') { convert(p, x, i, a[2]); return; }
@@ -488,7 +524,7 @@
     var p = load(), s = plan(p, src); if (!s || src === ed.c) return;
     var x = plan(p, ed.c);
     if (x && x.items.length && !confirm('用 ' + src + ' 的進度表取代 ' + ed.c + ' 的？（' + ed.c + ' 的標記會清除）')) return;
-    p.cls[ed.c] = { start: s.start, until: s.until, log: {}, items: s.items.map(function (it) { var o = { id: uid(), t: it.t }; if (it.q) o.q = it.q; if (it.les) { o.les = it.les; o.to = it.to; } return o; }) };
+    p.cls[ed.c] = { start: s.start, until: s.until, log: {}, items: s.items.map(function (it) { var o = { id: uid(), t: it.t }; if (it.q) o.q = it.q; if (it.w) o.w = 1; if (it.les) { o.les = it.les; o.to = it.to; } return o; }) };
     save(p); renderEd(); refresh();
   }
   function lessonsIn(items) { var o = []; items.forEach(function (it) { if (it.les && o.indexOf(it.les) < 0) o.push(it.les); }); return o; }
@@ -519,13 +555,13 @@
         h += '<div class="v114-it' + (done ? ' done' : '') + '" data-i="' + i + '"><span class="v114-grip" title="按住拖曳排順序">⠿' + (i + 1) + '</span><span class="v114-when">' + when + '</span>' +
           '<span class="v114-tc"><input type="text" data-pf="t|' + i + '" value="' + esc(it.t) + '">' + rangeSel(x.items, i) + cvChips(it, i, ds) + '</span>' +
           '<select data-pf="q|' + i + '"><option value="">—</option>' + [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (it.q === n ? ' selected' : '') + '>小考' + n + '</option>'; }).join('') + '</select>' +
-          '<span class="v114-ops"><button type="button" data-pe="up|' + i + '" title="上移">↑</button><button type="button" data-pe="dn|' + i + '" title="下移">↓</button>' +
+          '<span class="v114-ops">' + (i > 0 ? '<button type="button" data-pe="w|' + i + '" class="v321-w' + (it.w ? ' on' : '') + '" title="跟上一項同一節上">' + (it.w ? '⇡同一節' : '⇡併上節') + '</button>' : '') + '<button type="button" data-pe="up|' + i + '" title="上移">↑</button><button type="button" data-pe="dn|' + i + '" title="下移">↓</button>' +
           '<button type="button" data-pe="ins|' + i + '" title="在這項前面插入">＋插入</button><button type="button" data-pe="del|' + i + '" title="刪除" class="v114-del">✕</button></span></div>';
       });
     }
     h += palHTML();
     h += '<button type="button" class="v114-add" data-pe="add">＋ 新增一項（自己打字）</button>';
-    h += '<div class="v114-help">一項＝一節課。日期由課表自動推算：放假、段考、調課、標記「沒上完／多上一項／沒上課」都會讓後面的項目自動順延或提前。灰色＝已經上過。<br>' +
+    h += '<div class="v114-help">一項＝一節課（按「⇡併上節」＝跟上一項同一節上，例如兩課習作一起檢討）。日期由課表自動推算：放假、段考、調課、標記「沒上完／多上一項／沒上課」都會讓後面的項目自動順延或提前。灰色＝已經上過。<br>' +
       '按住「⠿」可以上下拖曳排順序。「→ A卷」這類按鈕＝在那天那班的考試日曆加一筆，並直接建好成績項目；轉過之後如果進度順延，日曆日期不會跟著動，要自己改。</div></div>';
     box.innerHTML = h;
     if (ed.msg) { var mb = box.querySelector('.v114-msg'); if (mb) mb.textContent = ed.msg; }
