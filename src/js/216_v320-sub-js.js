@@ -87,8 +87,20 @@
     el.innerHTML = panel(sd);
     if (fid) { var f = document.getElementById(fid); if (f) { f.focus(); try { var n = f.value.length; f.setSelectionRange(n, n); } catch (e) {} } }
   }
+  function exam() { return !!(window.V98CAL && V98CAL.mode && V98CAL.mode() === 'e'); }   /* V323：考試模式也顯示代課（老師 12/16） */
+  function examSide(by) {
+    var ed = document.querySelector('#v98-cal .v98-ed:not(.v320-sed):not(.v319-ped)'), sd = selDate();
+    if (!ed || !sd || ed.querySelector('.v323-sub')) return;
+    var a = (by[sd] || []).slice().sort(sortE); if (!a.length) return;
+    var h4 = ed.querySelector('h4');
+    var html = '<div class="v323-sub"><div class="v323-h">這天要代課</div>' + a.map(function (e) {
+      return '<div class="v323-r"><b>' + esc(label(e)) + '</b>' + (e.prog ? '<div class="v320-pg">' + esc(e.prog) + '</div>' : '') + (e.note ? '<div class="v320-nt">' + esc(e.note) + '</div>' : '') + '</div>';
+    }).join('') + '<div class="v320-nt">要改代課內容，切到上面「代課模式」。</div></div>';
+    if (h4) h4.insertAdjacentHTML('afterend', html); else ed.insertAdjacentHTML('afterbegin', html);
+  }
   function deco() {
-    if (!on()) return;
+    var ex = exam();
+    if (!on() && !ex) return;
     var by = {};
     list().forEach(function (e) { (by[e.date] = by[e.date] || []).push(e); });
     document.querySelectorAll('#v98-cal .v98-d:not([data-v320])').forEach(function (cell) {
@@ -98,6 +110,7 @@
         return '<div class="v320-pill" title="' + esc(label(e) + (e.prog ? '・' + e.prog : '')) + '">代 ' + esc(e.cls) + (e.p ? ' ' + e.p : '') + (e.prog ? ' ' + esc(e.prog) : '') + '</div>';
       }).join(''));
     });
+    if (ex) { examSide(by); return; }
     fill(false);
   }
   function refresh() { if (window.V98CAL) V98CAL.open(); }
