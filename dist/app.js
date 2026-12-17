@@ -15113,8 +15113,8 @@ try {
   /* 12/14（老師：「我沒點投影，也不要自己變成全螢幕」「要讓我的滑桿也可以控制字體大小」）：
      - 投影模式（#wk-fullscreen 開著）或瀏覽器全螢幕時才蓋滿畫面；平常嵌在「文學」頁右邊的內容區（藏起原本的課文投影，關掉再放回），左側選單、顯示設定都還在。
      - 字級：包 setBaseSize（做法同 195 長卷），把「目前字級 ÷ 15」送進講義（mkZoom），講義字乘上倍率。 */
-  var HID = [];
-  function close() { var b = document.getElementById(BOX); if (FSKEEP) { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (er) {} FSKEEP = null; } if (b) b.remove(); HID.forEach(function (x) { x[0].style.display = x[1]; }); HID = []; window.focus(); if (ZW) { ZW = null; tnNow(); } }
+  var HID = [], MAINST = null;
+  function close() { var b = document.getElementById(BOX); if (FSKEEP) { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (er) {} FSKEEP = null; } if (b) b.remove(); HID.forEach(function (x) { x[0].style.display = x[1]; }); HID = []; if (MAINST) { MAINST[0].style.alignSelf = MAINST[1]; MAINST[0].style.width = MAINST[2]; MAINST = null; } window.focus(); if (ZW) { ZW = null; tnNow(); } }
   function projOn() { var fs = document.getElementById('wk-fullscreen'); return !!document.fullscreenElement || !!(fs && getComputedStyle(fs).display !== 'none'); }
   function base() { return parseFloat(document.documentElement.style.getPropertyValue('--base-size')) || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--base-size')) || 15; }
   function pushZoom() { var b = document.getElementById(BOX), f = b && b.querySelector('iframe'); if (f && f.contentWindow) try { f.contentWindow.postMessage({ mkZoom: Math.max(0.6, Math.min(3, base() / 15)) }, '*'); } catch (er) {} }
@@ -15136,6 +15136,8 @@ try {
       (document.fullscreenElement || document.body).appendChild(box);
     } else {
       [].forEach.call(main.children, function (c) { HID.push([c, c.style.display]); c.style.display = 'none'; });
+      /* 12/17：窄螢幕時版面改上下排，內容欄只有內容寬（講義被擠成一條）→ 開著講義時撐滿，關掉還原 */
+      MAINST = [main, main.style.alignSelf, main.style.width]; main.style.alignSelf = 'stretch'; main.style.width = '100%';
       var top = main.getBoundingClientRect().top + window.scrollY;
       box.style.cssText = 'position:relative;width:100%;height:' + Math.max(480, window.innerHeight - 16) + 'px;border-radius:10px;overflow:hidden;background:#efe8de;box-shadow:0 2px 12px rgba(60,40,20,.12)';
       main.appendChild(box);
