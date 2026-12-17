@@ -299,6 +299,7 @@ function start() {
 const ERR = [], cerr = console.error; console.error = (...a) => { ERR.push(a.join(' ')); cerr.apply(console, a); };   /* 自我檢查用：收集建卷時報的錯（?selftest=1，見 tools/hj_check.py） */
 const QS = new URLSearchParams(location.search), MIR = QS.has('mirror');   /* mirror=1：手機講稿上半的鏡像，只跟著平板走，不能點 */
 if (MIR) document.body.classList.add('mir');
+const MOPEN = new Set();   /* 12/17（老師：「都預設打開，所以超出去了」「我哪可能看得到那些字」）：鏡像不再全開，只開平板點開過的旁批（收到的 sub＝<句>.<旁批代號>），字級維持正常大小 */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const H = window.HJ, LES = (window.TB_LESSONS || []).find(x => x[0] === H.lesson);
 if (!LES) return fail('課檔裡找不到這一課：' + H.lesson);
@@ -503,7 +504,7 @@ function setImgs() {
 }
 /* 字卡字級：照畫面高度放大。詩（一行 ≤8 字）課文佔高度約 2/3，旁批用整個高度；文（一行較長）課文佔約九成。旁批＝1em、課文＝1.35em（色票的兩級） */
 let zoom = 1; try { zoom = +localStorage.getItem('hj_zoom') || 1; } catch (e) {}
-if (MIR) zoom = Math.max(.4, Math.min(1.5, +QS.get('z') || .8));   /* 12/17（老師：手機講稿的字級控制不了上半長卷，字太大、預設全開就超出去）：鏡像字級由講稿 A−／A+ 決定（?z= 起始值，之後送 {hjCmd:'zoom', z}），不讀平板的 hj_zoom */
+if (MIR) zoom = Math.max(.4, Math.min(1.5, +QS.get('z') || 1));   /* 12/17（老師：手機講稿的字級控制不了上半長卷，字太大、預設全開就超出去）：鏡像字級由講稿 A−／A+ 決定（?z= 起始值，之後送 {hjCmd:'zoom', z}），不讀平板的 hj_zoom */
 function fit() {
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) / zoom;
   roll.style.setProperty('--vw', view.clientWidth + 'px');
@@ -528,7 +529,7 @@ const st = { i: 0, fast: false, ov: {}, rq: null, last: -1, note: false, peek: f
 const LAYER = ['note', 'mean'], TEXT = ['line', 'note', 'mean'], CARD = ['ask', 'ans', 'hb'];
 const idx = (pred) => STEPS.findIndex(pred);
 const reached = (k, t) => { const j = idx(s => s.k === k && s.t === t); return j >= 0 && j <= st.i; };
-const layerOn = (k, t) => { if (MIR) return reached(k, 'line'); return !!(st.ov[k] || {})[t]; };   /* 11/25：旁批全部預設收起，點了才開；鏡像（手機講稿上半）全開 */
+const layerOn = (k, t) => { if (MIR) return MOPEN.has(k + '.' + t); return !!(st.ov[k] || {})[t]; };   /* 11/25：旁批全部預設收起，點了才開；鏡像（手機講稿上半）全開 */
 /* 每一步的固定代號（手機講稿用它對照，不用第幾步的數字——之後加減步驟也不會錯位）：
    lead｜pan-段｜段-句｜段-句/note｜段-句/mean｜pian-段｜hb-段｜ask-段-題｜ask-段-題/a｜ext-段-個｜all｜ask-end-題｜ask-end-題/a（段、句、題都從 0 起算；卷首的題是 ask-lead-題；卷末收束題在「全卷」之後） */
 const sid = s => s.t === 'lead' || s.t === 'all' ? s.t : s.t === 'pan' || s.t === 'pian' ? s.t + '-' + s.p + (s.sc ? '-' + s.sc : '') : s.t === 'line' ? s.k : s.t === 'note' || s.t === 'mean' ? s.k + '/' + s.t : s.t === 'ans' ? s.id + '/a' : s.id;
@@ -635,7 +636,7 @@ const skip = t => st.fast && LAYER.includes(t);
 function go(i) { if (i < 0 || i >= STEPS.length) return; st.i = i; st.rq = null; st.fk = null; st.peek = false; draw(); if (MIR) mirFit(); }
 /* 12/17（老師用 iPhone 看手機講稿上半：「彷彿若有光那裏卡到了」「放不下」）：鏡像每換一步就量——
    這一步的字卡比畫面寬、旁批超出下緣，或提問卡要捲才看得完，就從講稿設的字級（MZU）一格一格縮（最小 0.4），縮到整張看得到為止；放得下就維持原字級。 */
-let MZU = zoom;
+let MZU = zoom;   /* 放不下才微縮，最小 0.7：再小手機上就看不清楚（老師 12/17） */
 function mirOver() { const s = STEPS[st.i], vb = view.getBoundingClientRect().bottom;
   if (CARD.includes(s.t)) { const c = $('.card.act'); return !!c && c.scrollHeight > c.clientHeight + 2; }
   if (!TEXT.includes(s.t)) return false;
@@ -644,7 +645,7 @@ function mirOver() { const s = STEPS[st.i], vb = view.getBoundingClientRect().bo
   return [...w.children].some(k => k.scrollHeight > k.clientHeight + 2 || k.getBoundingClientRect().bottom > vb + 1); }
 function mirFit() { if (!MIR || mirFit.busy) return; mirFit.busy = 1;
   const set = z => { zoom = Math.round(z * 100) / 100; document.documentElement.style.setProperty('--zoom', zoom); fit(); draw(); };
-  try { if (zoom !== MZU) set(MZU); for (let n = 0; n < 14 && zoom > .4 && mirOver(); n++) set(zoom - .05); } finally { mirFit.busy = 0; } }
+  try { if (zoom !== MZU) set(MZU); for (let n = 0; n < 8 && zoom > .72 && mirOver(); n++) set(zoom - .05); } finally { mirFit.busy = 0; } }
 function showBlank(b) { b.classList.add('on'); b.classList.remove('tip'); void b.offsetWidth; b.classList.add('tip'); }
 function next() { const s0 = STEPS[st.i]; if (s0 && s0.t === 'hb' && !st.peek) { const b = $(`#${s0.id} .rk-blank:not(.on)`); if (b) { showBlank(b); return; } }
   let i = st.i + 1; while (i < STEPS.length && skip(STEPS[i].t)) i++; go(i); }
@@ -843,8 +844,10 @@ document.addEventListener('keydown', e => { const k = e.key;
 if (window.parent !== window) { const b = $('#bClose'); b.hidden = false; b.onclick = () => { window.parent.postMessage({ lbClose: 1 }, '*'); if (window.top !== window.parent) window.top.postMessage({ lbClose: 1 }, '*'); };   /* 11/25 老師：回課文失效 → 上層、最上層都送 */ $('#bFull').hidden = true; }
 addEventListener('resize', relayout);
 /* 外面叫它跳到某一步：{hjCmd:'go', id:'3-1/mean'}（鏡像與教學網站都可用） */
-addEventListener('message', e => { const d = e.data; if (MIR && d && d.hjCmd === 'zoom') { MZU = Math.max(.4, Math.min(1.5, +d.z || .8)); mirFit(); return; }
-  if (!d || d.hjCmd !== 'go') return; const j = STEPS.findIndex(s => sid(s) === d.id); if (j >= 0 && j !== st.i) go(j);
+addEventListener('message', e => { const d = e.data; if (MIR && d && d.hjCmd === 'zoom') { MZU = Math.max(.4, Math.min(1.5, +d.z || 1)); mirFit(); return; }
+  if (!d || d.hjCmd !== 'go') return; const j = STEPS.findIndex(s => sid(s) === d.id);
+  let nw = false; if (MIR && d.sub) String(d.sub).split('+').forEach(x => { if (/^\d+-\d+\.\w+$/.test(x) && !MOPEN.has(x)) { MOPEN.add(x); nw = true; } });
+  if (j >= 0 && j !== st.i) go(j); else if (nw) { draw(); mirFit(); }
   if (MIR && j >= 0 && STEPS[j].t !== 'ext' && $('#sheet').classList.contains('on')) closeSheet(); });   /* 鏡像是跳的：離開補充互動就收起整頁紙 */
 addEventListener('hashchange', () => { const x = location.hash.slice(1); if (/^\d+$/.test(x) && +x !== st.i) go(+x); });
 document.documentElement.style.setProperty('--zoom', zoom); document.documentElement.style.setProperty('--anz', MIR ? 1 : anz);   /* 12/8：點開的字倍率 */
