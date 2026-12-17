@@ -15126,7 +15126,7 @@ try {
     var f = document.createElement('iframe');
     f.title = /^mk/.test(code) ? '模擬考檢討' : '作文檢討'; f.setAttribute('allow', 'fullscreen'); f.setAttribute('allowfullscreen', '');   /* 講義裡的「⛶ 全螢幕」鈕要用 */
     f.style.cssText = 'width:100%;height:100%;border:0;display:block';
-    f.src = 'zw/' + encodeURIComponent(code) + '.html?v=20261217';
+    f.src = 'zw/' + encodeURIComponent(code) + '.html?v=20261217b';
     f.addEventListener('load', pushZoom);
     box.appendChild(f);
     var main = document.querySelector('#tab-wenxue .wenxue-layout > div:not(.wenxue-sidebar)');
@@ -15940,7 +15940,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V331';
+  window.APP_VERSION = 'V332';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();
