@@ -636,7 +636,17 @@ const skip = t => st.fast && LAYER.includes(t);
 function go(i) { if (i < 0 || i >= STEPS.length) return; st.i = i; st.rq = null; st.fk = null; st.peek = false; draw(); if (MIR) mirFit(); }
 /* 12/17（老師用 iPhone 看手機講稿上半：「彷彿若有光那裏卡到了」「放不下」）：鏡像每換一步就量——
    這一步的字卡比畫面寬、旁批超出下緣，或提問卡要捲才看得完，就從講稿設的字級（MZU）一格一格縮（最小 0.4），縮到整張看得到為止；放得下就維持原字級。 */
-let MZU = zoom;   /* 放不下才微縮，最小 0.7：再小手機上就看不清楚（老師 12/17） */
+let MZU = zoom;
+/* 12/17（老師：「你可以讓我能自己左右滑動那個講稿的畫卷嗎」）：鏡像裡手指左右拖＝畫卷跟著橫移（字卡那段拖字卡、看畫時拖整卷）；
+   只是暫時看看，平板換下一步就照平板的位置重排。 */
+if (MIR) { let dg = null; const pick = () => view.classList.contains('txt') ? ($('.seg.act .track', stage) || $('.lw.cur', stage) && $('.lw.cur', stage).closest('.track')) : roll;
+  document.documentElement.style.touchAction = 'none';
+  const xy = e => e.touches ? e.touches[0] : e;
+  const down = e => { const el = pick(); if (!el) return; const m = new DOMMatrix(getComputedStyle(el).transform); dg = { el, m, x: xy(e).clientX }; el.style.transition = 'none'; };
+  const move = e => { if (!dg) return; const m = DOMMatrix.fromMatrix(dg.m); m.e = dg.m.e + (xy(e).clientX - dg.x); dg.el.style.transform = m.toString(); if (e.cancelable) e.preventDefault(); };
+  const up = () => { if (!dg) return; dg.el.style.transition = ''; dg = null; };
+  addEventListener('touchstart', down, { passive: true }); addEventListener('touchmove', move, { passive: false }); addEventListener('touchend', up); addEventListener('touchcancel', up);
+  addEventListener('mousedown', down); addEventListener('mousemove', move); addEventListener('mouseup', up); }   /* 放不下才微縮，最小 0.7：再小手機上就看不清楚（老師 12/17） */
 function mirOver() { const s = STEPS[st.i], vb = view.getBoundingClientRect().bottom;
   if (CARD.includes(s.t)) { const c = $('.card.act'); return !!c && c.scrollHeight > c.clientHeight + 2; }
   if (!TEXT.includes(s.t)) return false;
