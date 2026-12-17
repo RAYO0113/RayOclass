@@ -1077,7 +1077,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     if (!ZM.f || ZM.d !== o.d) {
       if (ZM.f) ZM.f.remove();
       var f = document.createElement('iframe'); f.title = '作文檢討'; f.tabIndex = -1;
-      f.src = '../zw/' + encodeURIComponent(o.d) + '.html?mirror=1&t=' + TN_VER; box.appendChild(f); ZM.f = f; ZM.d = o.d; ZM.ready = false;
+      f.src = '../zw/' + encodeURIComponent(o.d) + '.html?mirror=1&t=' + TN_VER; box.appendChild(f); ZM.f = f; ZM.d = o.d; ZM.ready = false; bindFrameSwipe(f);
     }
     zwSend();
   }
@@ -1470,25 +1470,30 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     var e = $('swtip'); if (!e) { e = document.createElement('div'); e.id = 'swtip'; document.body.appendChild(e); }
     e.textContent = t; e.classList.add('on'); clearTimeout(swT); swT = setTimeout(function () { e.classList.remove('on'); }, 1400);
   }
-  (function () {
-    var x0 = 0, y0 = 0, t0 = 0, ok = false;
-    function hscroll(el) { for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 4) { var o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
-    document.addEventListener('touchstart', function (e) {
+  /* 12/17（老師：作文檢討頁「我想要可以左右滑動翻頁」）：上半的講義鏡像是 iframe，手指滑在 iframe 上，外層收不到 touch → 滑了沒反應。
+     改成同一套判斷也掛進鏡像 iframe 的文件（同網域，載好就掛）；座標用 iframe 在畫面上的位置換算，邊緣 24px 一樣讓給 iOS 返回手勢。 */
+  function bindSwipe(doc, frame) {
+    var x0 = 0, y0 = 0, t0 = 0, ok = false, win = doc.defaultView || window;
+    function off() { if (!frame) return 0; try { return frame.getBoundingClientRect().left; } catch (e) { return 0; } }
+    function hscroll(el) { for (; el && el.nodeType === 1 && el !== doc.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 4) { var o = win.getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
+    doc.addEventListener('touchstart', function (e) {
       ok = false; if (e.touches.length !== 1) return;
-      var t = e.touches[0], el = e.target;
-      if (t.clientX < 24 || t.clientX > innerWidth - 24) return;
-      if (el.closest && el.closest('input,textarea,select,#menu,#tabs,#tdraw,.cv')) return;
+      var t = e.touches[0], el = e.target, x = t.clientX + off();
+      if (x < 24 || x > innerWidth - 24) return;
+      if (!frame && el.closest && el.closest('input,textarea,select,#menu,#tabs,#tdraw,.cv')) return;
       if ($('app') && $('app').classList.contains('hide')) return;
       if (hscroll(el)) return;
       x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); ok = true;
     }, { passive: true });
-    document.addEventListener('touchend', function (e) {
+    doc.addEventListener('touchend', function (e) {
       if (!ok) return; ok = false;
       var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
       if (Date.now() - t0 > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
       swipeGo(dx < 0 ? 1 : -1);
     }, { passive: true });
-  })();
+  }
+  bindSwipe(document, null);
+  function bindFrameSwipe(f) { f.addEventListener('load', function () { try { var d = f.contentDocument; if (d && !d.__tnSw) { d.__tnSw = 1; bindSwipe(d, f); } } catch (e) {} }); }
   $('backf').onclick = followBack;
   function togPrev() { PREV = !PREV; try { localStorage.setItem('tn_prev_v2', PREV ? '1' : '0'); } catch (e) {} render(); }
   $('prev').onclick = togPrev; $('wnx').onclick = togPrev;
@@ -1551,7 +1556,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V326', TN_DATE = '2026-12-16';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
+  var TN_VER = 'V327', TN_DATE = '2026-12-17';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
