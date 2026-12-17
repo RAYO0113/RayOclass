@@ -33,7 +33,7 @@
     var f = document.createElement('iframe');
     f.title = /^mk/.test(code) ? '模擬考檢討' : '作文檢討'; f.setAttribute('allow', 'fullscreen'); f.setAttribute('allowfullscreen', '');   /* 講義裡的「⛶ 全螢幕」鈕要用 */
     f.style.cssText = 'width:100%;height:100%;border:0;display:block';
-    f.src = 'zw/' + encodeURIComponent(code) + '.html?v=20261217e';
+    f.src = 'zw/' + encodeURIComponent(code) + '.html?v=' + encodeURIComponent(window.APP_VERSION || 'x');   /* 12/17：快取版本跟網站版號走（講義裡的共用檔 deck.css／deck.js 也帶同一個 v），不用再手動換 */
     f.addEventListener('load', pushZoom);
     box.appendChild(f);
     var main = document.querySelector('#tab-wenxue .wenxue-layout > div:not(.wenxue-sidebar)');
