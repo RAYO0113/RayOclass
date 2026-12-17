@@ -31,8 +31,9 @@ button,summary{cursor:pointer}
 #yfm iframe{width:100%;height:100%;border:0;display:block}
 /* 12/17 鏡像字級鈕（老師：講稿字級控制不了上半長卷，字太大、預設全開就超出畫面） */
 #yfm,#hjm{position:relative}
-.mzb{position:absolute;top:6px;right:6px;z-index:3;display:flex;gap:4px}
-.mzb button{border:1px solid var(--line);background:rgba(255,255,255,.88);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;color:var(--pri);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.mzb{position:absolute;left:6px;bottom:3px;z-index:3;display:flex;gap:4px}
+#hjm iframe{width:calc(100% - 26px)!important}   /* 右上角有講稿的「頁／卷」把手（#tabs，26px 寬），畫卷讓出來，目前那一行才不會被蓋住 */
+.mzb button{border:1px solid var(--line);background:rgba(255,255,255,.88);border-radius:999px;padding:0 9px;font-size:12px;line-height:20px;font-weight:700;color:var(--pri);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 /* V271 預覽：下一步的畫面（目前鏡像縮小一點，講稿才不會被擠出畫面） */
 #nxm{border-bottom:2px solid var(--line);background:#f3e6c8}
 #nxmh{font-size:14px;font-weight:700;color:var(--pri);padding:4px 12px;background:var(--card);border-bottom:1px dashed var(--line)}
@@ -546,10 +547,10 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   applyShow(); applyFs();
   /* 12/17（老師：「手機講稿字體大小不能控制顯示的長卷的字體大小，導致內容超出頁面；也因為都預設打開，所以超出去了」）
      上半鏡像（畫卷 hj、長卷 yf，含預覽的下一步小鏡像）自己一組字級：鏡像右上角 A−／A+，存這支手機 tn_mz_v1（0.6～1.6，預設 1）。
-     畫卷鏡像實際倍率＝0.6×（畫卷原本照平板字級排，手機上半只有半個畫面高，全開的旁批、回答卡會被切掉）；長卷鏡像＝1×。 */
+     畫卷鏡像實際倍率＝0.8×（畫卷原本照平板字級排，手機上半只有半個畫面高，全開的旁批、回答卡會被切掉）；長卷鏡像＝1×。 */
   var MZ_K = 'tn_mz_v1';
   function mzv() { var z = parseFloat(lget(MZ_K)); return z > 0 ? z : 1; }
-  function hjZ() { return Math.round(mzv() * 0.6 * 100) / 100; }
+  function hjZ() { return Math.round(mzv() * 0.8 * 100) / 100; }
   function mzSend() {
     var hz = hjZ(), yz = mzv();
     [[typeof HM !== 'undefined' && HM.f, 'h'], [typeof YM !== 'undefined' && YM.f, 'y'], [typeof NM !== 'undefined' && NM.f, NM && NM.kind ? NM.kind.charAt(0) : '']].forEach(function (x) {

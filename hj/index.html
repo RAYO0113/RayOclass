@@ -503,7 +503,7 @@ function setImgs() {
 }
 /* 字卡字級：照畫面高度放大。詩（一行 ≤8 字）課文佔高度約 2/3，旁批用整個高度；文（一行較長）課文佔約九成。旁批＝1em、課文＝1.35em（色票的兩級） */
 let zoom = 1; try { zoom = +localStorage.getItem('hj_zoom') || 1; } catch (e) {}
-if (MIR) zoom = Math.max(.4, Math.min(1.5, +QS.get('z') || .7));   /* 12/17（老師：手機講稿的字級控制不了上半長卷，字太大、預設全開就超出去）：鏡像字級由講稿 A−／A+ 決定（?z= 起始值，之後送 {hjCmd:'zoom', z}），不讀平板的 hj_zoom */
+if (MIR) zoom = Math.max(.4, Math.min(1.5, +QS.get('z') || .8));   /* 12/17（老師：手機講稿的字級控制不了上半長卷，字太大、預設全開就超出去）：鏡像字級由講稿 A−／A+ 決定（?z= 起始值，之後送 {hjCmd:'zoom', z}），不讀平板的 hj_zoom */
 function fit() {
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) / zoom;
   roll.style.setProperty('--vw', view.clientWidth + 'px');
@@ -632,7 +632,19 @@ function draw() {
   tell(s);
 }
 const skip = t => st.fast && LAYER.includes(t);
-function go(i) { if (i < 0 || i >= STEPS.length) return; st.i = i; st.rq = null; st.fk = null; st.peek = false; draw(); }
+function go(i) { if (i < 0 || i >= STEPS.length) return; st.i = i; st.rq = null; st.fk = null; st.peek = false; draw(); if (MIR) mirFit(); }
+/* 12/17（老師用 iPhone 看手機講稿上半：「彷彿若有光那裏卡到了」「放不下」）：鏡像每換一步就量——
+   這一步的字卡比畫面寬、旁批超出下緣，或提問卡要捲才看得完，就從講稿設的字級（MZU）一格一格縮（最小 0.4），縮到整張看得到為止；放得下就維持原字級。 */
+let MZU = zoom;
+function mirOver() { const s = STEPS[st.i], vb = view.getBoundingClientRect().bottom;
+  if (CARD.includes(s.t)) { const c = $('.card.act'); return !!c && c.scrollHeight > c.clientHeight + 2; }
+  if (!TEXT.includes(s.t)) return false;
+  const w = $('.lw.cur'); if (!w) return false; const sg = w.closest('.seg');
+  if (sg && w.offsetWidth > sg.clientWidth - 6) return true;
+  return [...w.children].some(k => k.scrollHeight > k.clientHeight + 2 || k.getBoundingClientRect().bottom > vb + 1); }
+function mirFit() { if (!MIR || mirFit.busy) return; mirFit.busy = 1;
+  const set = z => { zoom = Math.round(z * 100) / 100; document.documentElement.style.setProperty('--zoom', zoom); fit(); draw(); };
+  try { if (zoom !== MZU) set(MZU); for (let n = 0; n < 14 && zoom > .4 && mirOver(); n++) set(zoom - .05); } finally { mirFit.busy = 0; } }
 function showBlank(b) { b.classList.add('on'); b.classList.remove('tip'); void b.offsetWidth; b.classList.add('tip'); }
 function next() { const s0 = STEPS[st.i]; if (s0 && s0.t === 'hb' && !st.peek) { const b = $(`#${s0.id} .rk-blank:not(.on)`); if (b) { showBlank(b); return; } }
   let i = st.i + 1; while (i < STEPS.length && skip(STEPS[i].t)) i++; go(i); }
@@ -775,7 +787,7 @@ $$('.lg[data-kd]').forEach(g => g.onclick = () => { const s = STEPS[st.i]; if (!
 $('#bPeek').onclick = () => { st.peek = !st.peek; draw(); };
 $('#bMode').onclick = e => { st.fast = !st.fast; e.currentTarget.textContent = st.fast ? '通讀' : '細讀'; e.currentTarget.classList.toggle('on', st.fast); if (skip(STEPS[st.i].t)) prev(); else draw(); };
 $('#bNight').onclick = e => { e.currentTarget.classList.toggle('on', document.body.classList.toggle('night')); setImgs(); };
-const relayout = () => { view.classList.add('jump'); fit(); draw(); requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove('jump'))); };
+const relayout = () => { view.classList.add('jump'); fit(); draw(); if (MIR) mirFit(); requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove('jump'))); };
 const setZoom = z => { zoom = Math.max(.75, Math.min(1.5, Math.round(z * 100) / 100)); document.documentElement.style.setProperty('--zoom', zoom); try { localStorage.setItem('hj_zoom', zoom); } catch (e) {} relayout(); };
 /* 12/8（老師：「畫卷不能調字體大小，課文原文 OK，但點開的字都有點太小」）：A−／A＋ 改成只調「點開的字」（--anz：旁批、提問回答卡、講義空格卡、補充頁），課文 .col 不動。
    舊 setZoom 與 hj_zoom 保留：課文仍照老師原本存的 hj_zoom 大小，只是按鈕不再改它。預設 1.15，範圍 .8～1.8，每按 ±.1，存 localStorage 'hj_anz'。鏡像（手機講稿）維持 1 */
@@ -831,7 +843,7 @@ document.addEventListener('keydown', e => { const k = e.key;
 if (window.parent !== window) { const b = $('#bClose'); b.hidden = false; b.onclick = () => { window.parent.postMessage({ lbClose: 1 }, '*'); if (window.top !== window.parent) window.top.postMessage({ lbClose: 1 }, '*'); };   /* 11/25 老師：回課文失效 → 上層、最上層都送 */ $('#bFull').hidden = true; }
 addEventListener('resize', relayout);
 /* 外面叫它跳到某一步：{hjCmd:'go', id:'3-1/mean'}（鏡像與教學網站都可用） */
-addEventListener('message', e => { const d = e.data; if (MIR && d && d.hjCmd === 'zoom') { zoom = Math.max(.4, Math.min(1.5, +d.z || .7)); document.documentElement.style.setProperty('--zoom', zoom); relayout(); return; }
+addEventListener('message', e => { const d = e.data; if (MIR && d && d.hjCmd === 'zoom') { MZU = Math.max(.4, Math.min(1.5, +d.z || .8)); mirFit(); return; }
   if (!d || d.hjCmd !== 'go') return; const j = STEPS.findIndex(s => sid(s) === d.id); if (j >= 0 && j !== st.i) go(j);
   if (MIR && j >= 0 && STEPS[j].t !== 'ext' && $('#sheet').classList.contains('on')) closeSheet(); });   /* 鏡像是跳的：離開補充互動就收起整頁紙 */
 addEventListener('hashchange', () => { const x = location.hash.slice(1); if (/^\d+$/.test(x) && +x !== st.i) go(+x); });
@@ -841,6 +853,7 @@ const begin = () => { fit(); const h = location.hash.slice(1), g0 = QS.get('go')
   st.i = gi >= 0 ? gi : /^\d+$/.test(h) ? Math.min(+h, STEPS.length - 1) : 0; st.last = st.i;
   for (let j = st.i; j >= 0; j--) if (TEXT.includes(STEPS[j].t)) { st.seg = STEPS[j].p; break; }
   draw(); requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove('jump')));
+  if (MIR) mirFit();
   if (MIR && window.parent !== window) window.parent.postMessage({ hjReady: 1 }, '*'); };   /* 鏡像畫好了：外層（手機講稿）這時再送 hjCmd 才不會丟 */
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { begin(); begun = true; });
 /* 12/8 晚（老師截圖：第一段「修辭」章、「折花門前劇」凸出字卡）：字卡寬度是畫完當下量的（fixAn），
