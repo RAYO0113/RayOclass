@@ -299,6 +299,8 @@ function start() {
 const ERR = [], cerr = console.error; console.error = (...a) => { ERR.push(a.join(' ')); cerr.apply(console, a); };   /* 自我檢查用：收集建卷時報的錯（?selftest=1，見 tools/hj_check.py） */
 const QS = new URLSearchParams(location.search), MIR = QS.has('mirror');   /* mirror=1：手機講稿上半的鏡像，只跟著平板走，不能點 */
 if (MIR) document.body.classList.add('mir');
+if (MIR) { const hbAll = () => document.querySelectorAll('.rk-blank:not(.on)').forEach(b => b.classList.add('on'));   /* 12/17（老師：「講義要預設每一條都全開」）：鏡像裡講義空格（含補充頁）一律顯示答案 */
+  new MutationObserver(hbAll).observe(document.documentElement, { childList: true, subtree: true }); addEventListener('DOMContentLoaded', hbAll); }
 const MOPEN = new Set();   /* 12/17（老師：「都預設打開，所以超出去了」「我哪可能看得到那些字」）：鏡像不再全開，只開平板點開過的旁批（收到的 sub＝<句>.<旁批代號>），字級維持正常大小 */
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const H = window.HJ, LES = (window.TB_LESSONS || []).find(x => x[0] === H.lesson);
