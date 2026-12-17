@@ -72,6 +72,9 @@ body.mir{padding:0!important}body.mir .mwb-top,body.mir .mwb-nav,body.mir .hint{
 .mwb-nav button:disabled{background:#cbbfb2;cursor:default}
 .mwb-nav span{color:var(--soft)}
 @media (prefers-reduced-motion:reduce){.mwb .s,.mwb-page.act{transition:none;animation:none}}
+/* 12/17：網站「顯示設定」字級滑桿（211 送 mkZoom＝字級÷15）→ 每頁內容乘上倍率；上方章節列、翻頁列、手機講稿鏡像不放大 */
+.mwb-page{zoom:var(--z,1);min-height:calc(min(74vh,720px) / var(--z,1))}
+body.mir .mwb-page{zoom:1}
 </style>
 </head>
 <body style="margin:0;padding:16px;background:#efe8de">
@@ -656,6 +659,7 @@ body.mir{padding:0!important}body.mir .mwb-top,body.mir .mwb-nav,body.mir .hint{
 </div>
 
 <script>
+window.addEventListener('message',function(e){var d=e.data;if(d&&d.mkZoom)document.documentElement.style.setProperty('--z',Math.max(.6,Math.min(3,+d.mkZoom)));});
 (function(){
   var root=document.getElementById('mwb'),stage=document.getElementById('mwbStage'),
       pages=[].slice.call(root.querySelectorAll('.mwb-page')),
