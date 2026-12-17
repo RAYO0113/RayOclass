@@ -275,7 +275,7 @@ body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留
   <header><span class="logo" id="logo">課文畫卷</span><nav id="nav"></nav><span class="sp"></span>
     <button class="tool" id="bPeek" title="看畫（P）：把字卡收起來，看整幅畫；再按一次回字卡">看畫</button>
     <button class="tool" id="bMode" title="細讀：每一句依序出注釋字義、句意修辭／通讀：只出課文，其餘點了才出現">細讀</button>
-    <button class="tool" id="bSm" title="點開的字小一點">A−</button><button class="tool" id="bLg" title="點開的字大一點">A＋</button>
+    <button class="tool" id="bSm" hidden>A−</button><button class="tool" id="bLg" hidden>A＋</button><button class="tool" id="bFs" title="字級：課文、筆記分開調">字級</button>
     <button class="tool" id="bNight" title="日／夜">☾</button>
     <button class="tool" id="bFull" title="全螢幕">⛶</button>
     <button class="tool" id="bClose" hidden>✕ 回課文</button></header>
@@ -445,6 +445,8 @@ function lianHtml(p, pi, li) {
       h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : ''}${cc ? ' c-' + cc : ''}${BR.has(k) ? ' br' : ''}" data-k="${k}" style="--k:${k}">${x.c}${RD[k] ? `<span class="py">${zyRuby(RD[k])}</span>` : ''}</i>`; k++;
     });
     if (on) h += '</span>';
+    /* 12/17：課文字級調大會折欄 → 標點跟前一個字黏在一起（.nb 不可拆），不會單獨掉到下一欄行首 */
+    h = h.replace(/(<i (?:(?!<i |<\/?span class="nw).)*?<\/i>)(<i class="pu[^"]*"[^>]*>[^<]*<\/i>)/g, '<span class="nb">$1$2</span>');
     /* 起點落在這一行的注釋、字義、補充，緊跟在它左邊 */
     const here = t => t.a >= k1 && t.a < k;
     const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${CIRC[n.n - 1] || n.n}</b>${n.d}`, '注釋')   /* 12/15 老師：點開後不重複課文原文 */).join('');
@@ -506,12 +508,13 @@ function setImgs() {
 }
 /* 字卡字級：照畫面高度放大。詩（一行 ≤8 字）課文佔高度約 2/3，旁批用整個高度；文（一行較長）課文佔約九成。旁批＝1em、課文＝1.35em（色票的兩級） */
 let zoom = 1; try { zoom = +localStorage.getItem('hj_zoom') || 1; } catch (e) {}
+let tz = 1; try { tz = parseFloat(localStorage.getItem('hj_tz')) || 1; } catch (e) {}   /* 12/17（老師：「課文原文字體太小，我為什麼不能自己調整」）：課文原文倍率，字級面板調，存 hj_tz */
 if (MIR) zoom = Math.max(.4, Math.min(1.5, +QS.get('z') || 1));   /* 12/17（老師：手機講稿的字級控制不了上半長卷，字太大、預設全開就超出去）：鏡像字級由講稿 A−／A+ 決定（?z= 起始值，之後送 {hjCmd:'zoom', z}），不讀平板的 hj_zoom */
 function fit() {
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) / zoom;
   roll.style.setProperty('--vw', view.clientWidth + 'px');
   const th = stage.clientHeight - root * zoom * 1.8 - 2, fill = MAXLEN <= 8 ? .66 : .9;
-  const sf = Math.max(root, Math.min(root * 1.7, th * fill / (1.35 * 1.06 * (MAXLEN + .5)))) * zoom;
+  const sf = Math.max(root, Math.min(root * 1.7, th * fill / (1.35 * 1.06 * (MAXLEN + .5)))) * zoom * (MIR ? 1 : tz);   /* 12/17 tz＝字級面板「課文」 */
   stage.style.setProperty('--sf', sf + 'px'); stage.style.setProperty('--th', th + 'px');
 }
 /* ───────── 步驟：畫 → 字卡 → 畫（段旨）→ 卡 ───────── */
@@ -807,6 +810,25 @@ const setZoom = z => { zoom = Math.max(.75, Math.min(1.5, Math.round(z * 100) / 
 let anz = 1.15; try { const v = parseFloat(localStorage.getItem('hj_anz')); if (v) anz = v; } catch (e) {}
 const setAnz = z => { anz = Math.max(.8, Math.min(1.8, Math.round(z * 100) / 100)); document.documentElement.style.setProperty('--anz', MIR ? 1 : anz); try { localStorage.setItem('hj_anz', anz); } catch (e) {} relayout(); };
 $('#bSm').onclick = () => setAnz(anz - .1); $('#bLg').onclick = () => setAnz(anz + .1);
+/* 12/17（老師：「字體滑桿分開，課文、筆記兩軌，各自可操控」）：工具列「字級」→ 兩條滑桿。
+   課文＝原文那幾行（hj_tz，0.7～2）；筆記＝注釋、字義、句意、修辭、補充、提問回答卡、講義空格卡、補充頁（hj_anz，0.8～2）。拖了馬上重排，這台平板記住。 */
+{ const pop = document.createElement('div'); pop.id = 'fsPop'; pop.hidden = true;
+  const row = (k, lab, min, max, v) => `<label class="fsr"><span class="fsl">${lab}</span><button type="button" class="fsb" data-k="${k}" data-d="-1">−</button><input type="range" data-k="${k}" min="${min}" max="${max}" step="0.05" value="${v}"><button type="button" class="fsb" data-k="${k}" data-d="1">＋</button><b class="fsv" data-k="${k}"></b></label>`;
+  pop.innerHTML = row('t', '課文', .7, 2, tz) + row('n', '筆記', .8, 2, anz) + '<button type="button" class="fsr0">恢復預設</button>';
+  document.body.appendChild(pop);
+  let raf = 0; const lay = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(relayout); };
+  const show = () => { $('.fsv[data-k="t"]', pop).textContent = Math.round(tz * 100) + '%'; $('.fsv[data-k="n"]', pop).textContent = Math.round(anz * 100) + '%';
+    $('input[data-k="t"]', pop).value = tz; $('input[data-k="n"]', pop).value = anz; };
+  const set = (k, v) => { v = Math.round(v * 100) / 100;
+    if (k === 't') { tz = Math.max(.7, Math.min(2, v)); try { localStorage.setItem('hj_tz', tz); } catch (e) {} }
+    else { anz = Math.max(.8, Math.min(2, v)); document.documentElement.style.setProperty('--anz', anz); try { localStorage.setItem('hj_anz', anz); } catch (e) {} }
+    show(); lay(); };
+  pop.addEventListener('input', e => { const i = e.target.closest('input[data-k]'); if (i) set(i.dataset.k, +i.value); });
+  pop.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('.fsb'); if (b) set(b.dataset.k, (b.dataset.k === 't' ? tz : anz) + .05 * b.dataset.d);
+    if (e.target.closest('.fsr0')) { set('t', 1); set('n', 1.15); } });
+  $('#bFs').onclick = e => { e.stopPropagation(); pop.hidden = !pop.hidden; $('#bFs').classList.toggle('on', !pop.hidden); if (!pop.hidden) { show(); const r = $('#bFs').getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(6, innerWidth - r.right) + 'px'; } };
+  document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('#fsPop,#bFs')) { pop.hidden = true; $('#bFs').classList.remove('on'); } });
+  if (MIR) $('#bFs').hidden = true; }
 $('#bFull').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); else document.exitFullscreen && document.exitFullscreen(); };
 $('#shX').onclick = closeSheet; $('#shP').onclick = prev; $('#shN').onclick = next;   /* 12/11 老師：「畫卷後面那些補充都沒有下一頁」→ 補充頁整頁蓋住底下的「下一步」，紙上自己也放上一步／下一步 */
 if (MIR) $$('.shNv').forEach(b => b.hidden = true); $('#sheet').onclick = e => { if (MIR) return; if (e.target.id === 'sheet') return closeSheet();
@@ -913,6 +935,8 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
 #penBar .sw.hl{border-radius:var(--rk-r-s);width:1.5em;height:.8em;vertical-align:-.05em}
 @media (max-width:760px){ #penBar{left:.4em;right:.4em;font-size:calc(var(--rk-fs) * .72)} #penBar .tool{padding:.15em .45em} }
 </style>
+<style id="v331-hj-fs-css">.seg .col .nb{display:inline-block}.seg .col{white-space:normal;line-break:strict;max-height:calc(var(--th,80vh) * .95)}   /* 12/17 課文字級調大後，太長的句子自動折成兩欄，不會跑出字卡下緣 */
+#fsPop{position:fixed;z-index:40;background:rgb(var(--rk-paper));border:1.5px solid var(--rk-line);border-radius:var(--rk-r);box-shadow:0 6px 20px rgba(0,0,0,.22);padding:.6em .8em;font-size:calc(var(--rk-fs) * .62);display:flex;flex-direction:column;gap:.45em;min-width:18em}#fsPop[hidden]{display:none}#fsPop .fsr{display:flex;align-items:center;gap:.45em}#fsPop .fsl{font-weight:700;min-width:2.4em}#fsPop input{flex:1;min-width:8em;accent-color:var(--rk-zhu)}#fsPop .fsb{border:1.5px solid var(--rk-line);background:transparent;border-radius:var(--rk-r-s);width:1.9em;height:1.9em;font:inherit;line-height:1;cursor:pointer}#fsPop .fsv{min-width:3.2em;text-align:right}#fsPop .fsr0{align-self:flex-end;border:0;background:none;color:var(--rk-zhu);font:inherit;text-decoration:underline;cursor:pointer}</style>
 <style id="v276-hj-sub-css">body.mir .hjmcur{outline:3px solid var(--rk-zhu);outline-offset:2px;border-radius:var(--rk-r-s)}</style>
 <script id="v276-hj-sub-js">
 /* V276（老師 12/1「畫卷或長卷加入更多代號，不管是課堂紀錄或手機講稿，我都需要更精準的紀錄與跟隨」）
