@@ -503,6 +503,7 @@ function setImgs() {
 }
 /* 字卡字級：照畫面高度放大。詩（一行 ≤8 字）課文佔高度約 2/3，旁批用整個高度；文（一行較長）課文佔約九成。旁批＝1em、課文＝1.35em（色票的兩級） */
 let zoom = 1; try { zoom = +localStorage.getItem('hj_zoom') || 1; } catch (e) {}
+if (MIR) zoom = Math.max(.4, Math.min(1.5, +QS.get('z') || .7));   /* 12/17（老師：手機講稿的字級控制不了上半長卷，字太大、預設全開就超出去）：鏡像字級由講稿 A−／A+ 決定（?z= 起始值，之後送 {hjCmd:'zoom', z}），不讀平板的 hj_zoom */
 function fit() {
   const root = parseFloat(getComputedStyle(document.documentElement).fontSize) / zoom;
   roll.style.setProperty('--vw', view.clientWidth + 'px');
@@ -830,7 +831,8 @@ document.addEventListener('keydown', e => { const k = e.key;
 if (window.parent !== window) { const b = $('#bClose'); b.hidden = false; b.onclick = () => { window.parent.postMessage({ lbClose: 1 }, '*'); if (window.top !== window.parent) window.top.postMessage({ lbClose: 1 }, '*'); };   /* 11/25 老師：回課文失效 → 上層、最上層都送 */ $('#bFull').hidden = true; }
 addEventListener('resize', relayout);
 /* 外面叫它跳到某一步：{hjCmd:'go', id:'3-1/mean'}（鏡像與教學網站都可用） */
-addEventListener('message', e => { const d = e.data; if (!d || d.hjCmd !== 'go') return; const j = STEPS.findIndex(s => sid(s) === d.id); if (j >= 0 && j !== st.i) go(j);
+addEventListener('message', e => { const d = e.data; if (MIR && d && d.hjCmd === 'zoom') { zoom = Math.max(.4, Math.min(1.5, +d.z || .7)); document.documentElement.style.setProperty('--zoom', zoom); relayout(); return; }
+  if (!d || d.hjCmd !== 'go') return; const j = STEPS.findIndex(s => sid(s) === d.id); if (j >= 0 && j !== st.i) go(j);
   if (MIR && j >= 0 && STEPS[j].t !== 'ext' && $('#sheet').classList.contains('on')) closeSheet(); });   /* 鏡像是跳的：離開補充互動就收起整頁紙 */
 addEventListener('hashchange', () => { const x = location.hash.slice(1); if (/^\d+$/.test(x) && +x !== st.i) go(+x); });
 document.documentElement.style.setProperty('--zoom', zoom); document.documentElement.style.setProperty('--anz', MIR ? 1 : anz);   /* 12/8：點開的字倍率 */
