@@ -8594,7 +8594,7 @@ body.dark-mode #dyn-ov .dyn-zl { color: #d9c08a; }
 /* ════ src/css/201_v310-tha-meipi-css.css ════ */
 /* V310 作者、題解頁「眉批欄」：解釋蓋在頁首（頁籤、標題）上，不蓋原文。配合 215_v310-tha-meipi-js.js */
 .wk-slide { --mb: #1d5fa8; --mb-ink: #1c2f45; --mb-bg: #eaf2fb; }
-.tha-mb { position: absolute; left: 48px; right: 48px; z-index: 4; box-sizing: border-box;
+.tha-mb { position: sticky; top: 0; flex: none; z-index: 4; box-sizing: border-box;
   display: flex; flex-wrap: wrap; align-content: center; gap: .4em .5em; padding: .15em 0 .5em;
   background: #f7f2e6; border-bottom: 1.5px solid rgba(29,95,168,.28); font-size: var(--base-size, 18px); }
 #wk-fullscreen .tha-mb { font-size: calc(var(--base-size, 18px) * 1.12); }
