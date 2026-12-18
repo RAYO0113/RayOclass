@@ -1122,7 +1122,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     var base = st.replace(/\/(?:a|note|mean)$/, ''), n = (d.notes || {})[base], h = '';
     if (!n) return '<div class="empty">這一步沒有講稿</div>';
     function it(c, k, v) { return '<div class="it ' + c + '"><span class="k ' + k[0] + '">' + k[1] + '</span>' + v + '</div>'; }
-    if (n.text) h += '<div class="it hjt">' + esc(n.text) + '</div>';
+    if (n.text) h += '<div class="it hjt">' + esc(n.text).replace(/\n/g, '<br>') + '</div>';   /* 12/18：段析條列一行一點 */
     if (n.q) h += it('c-a', ['a', '提問'], esc(n.q).replace(/&lt;(\/?)(br|b)&gt;/g, '<$1$2>') + (n.opts ? '<ol type="A">' + n.opts.map(function (x, i) { return '<li' + (i === n.ans ? ' class="hjans"' : '') + '>' + esc(x) + '</li>'; }).join('') + '</ol>' : ''));
     /* V318：回答裡的換行 <br>、粗體結論 <b> 照樣顯示（原本被當文字印出來） */
     if (n.a) h += it('c-a', ['a', '回答'], '<span class="hjans">' + esc(n.a).replace(/&lt;(\/?)(br|b)&gt;/g, '<$1$2>') + '</span>');

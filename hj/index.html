@@ -181,7 +181,7 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 @keyframes rise{from{opacity:0;transform:translateY(.8em) scale(.9)}}
 .card .ans b{margin-right:.5em}
 .card .ans ul{margin:.1em 0;padding-left:1.2em}.card .ans li{margin:.15em 0}.card .ans li b{margin-right:.3em}
-.card.xic{--c:var(--rk-zhu);font-size:var(--rk-t-l)} .card.xic small.k{font-size:.45em} .card.xic .xit{margin-top:.4em;line-height:1.75;text-align:justify}
+.card.xic{--c:var(--rk-zhu);font-size:var(--rk-t-l)} .card.xic small.k{font-size:.45em} .card.xic .xit{margin-top:.4em;line-height:1.75;text-align:justify} .card.xic ul{margin:0;padding-left:1.1em} .card.xic li{margin:.25em 0;line-height:1.6} .card.xic li::marker{color:var(--rk-zhu)}
 .card.hbc{--c:var(--rk-hb);font-size:var(--rk-t-l)} .card.hbc small.k{font-size:.45em;display:flex;align-items:center;gap:.6em} .card.hbc .rk-hp{letter-spacing:.05em} .card.hbc .hbl{margin-top:.5em}   /* 空格上方要留位置給「✎ 填進講義」提示 */
 .opts{display:grid;gap:.4em;margin-top:.5em}
 .opts button{text-align:left;border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.9);border-radius:var(--rk-r);padding:.1em .7em}
@@ -482,7 +482,7 @@ function seamCards(pi) {
     CH.push(`<div class="card hbc" id="${id}"><small class="k"><span>段落透視・講義空格</span>${pg ? `<span class="rk-hp">補充講義 ${pg}</span>` : ''}</small>${HB[pi].map(s => `<div class="hbl">${hbHtml(s, pg)}</div>`).join('')}</div>`); }
   (ASKS[pi] || []).forEach((a, j) => askCard(a, pi, j));
   if (TP[pi].xi) { const id = 'xi-' + pi; CARDS.push({ id, kind: 'xi', p: pi });   /* V336（12/18 老師：「段析可以直接像課文原文一樣顯示，不要彈窗」）：段旨下一步直接出段析卡 */
-    CH.push(`<div class="card xic" id="${id}"><small class="k">段析・${TP[pi].seg}</small><div class="xit">${TP[pi].xi}</div></div>`); }
+    CH.push(`<div class="card xic" id="${id}"><small class="k">段析・${TP[pi].seg}</small><div class="xit">${TP[pi].xiShort ? `<ul>${TP[pi].xiShort.map(x => `<li>${x}</li>`).join('')}</ul>` : TP[pi].xi}</div></div>`); }   /* 12/18 老師：「段析太長，濃縮並條列」→ 課檔 xiShort（條列）優先 */
   (EXT[pi] || []).forEach((x, j) => CARDS.push({ id: `ext-${pi}-${j}`, kind: 'ext', p: pi, x }));
 }
 /* ───────── 建卷（只有畫）與字卡 ───────── */
