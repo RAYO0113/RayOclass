@@ -14845,7 +14845,7 @@ try {
   var YF = ["封面","作者","題解","講義填空·A","流變·入口","流變·總表1","流變·總表2","流變·總表3","流變·常識","簡介","名稱·名稱由來","名稱·狹義廣義","名稱·三類","名稱·更廣義","特色·精神","特色·特色","特色·形式","特色·標題","特色·分類","講義填空·B","發展·兩漢","發展·魏晉","發展·南北朝","發展·隋","發展·唐","發展·中唐","新樂府·新樂府運動","新樂府·性質","新樂府·精神","新樂府·理論","新樂府作品·杜甫","新樂府作品·白居易","新樂府作品·元稹","影響·詩體","影響·詩人","與古詩·比較","講義填空·CD","代表作","考點·101統測","考點·105統測","考點·108指考","考點·109統測","考點·111學測","考點·105學測","考點·L1","挑戰"];
   var HJ = {
     changgan: ["lead","ask-lead-0","ask-lead-0/a","pan-0","0-0","0-1","0-2","pian-0","hb-0","ask-0-0","ask-0-0/a","ext-0-0","pan-1","1-0","1-1","pian-1","hb-1","ask-1-0","ask-1-0/a","ext-1-0","pan-2","2-0","2-1","pian-2","hb-2","ask-2-0","ask-2-0/a","pan-3","3-0","3-1","pian-3","hb-3","ask-3-0","ask-3-0/a","pan-4","4-0","4-1","4-2","4-3","pian-4","hb-4","ask-4-0","ask-4-0/a","ask-4-1","ask-4-1/a","pan-5","5-0","5-1","pian-5","hb-5","ask-5-0","ask-5-0/a","ask-5-1","ask-5-1/a","all","ask-end-0","ask-end-0/a","ask-end-1","ask-end-1/a","ask-end-2","ask-end-2/a"],
-    taohua: ["lead","pan-0","0-0","pan-0-1","0-1","0-2","pan-0-2","0-3","0-4","pian-0","hb-0","ask-0-0","ask-0-0/a","ask-0-1","ask-0-1/a","ask-0-2","ask-0-2/a","pan-1","pan-1-1","1-0","pan-1-2","1-1","1-2","pan-1-3","1-3","pan-1-4","1-4","1-5","pan-1-5","1-6","1-7","1-8","pan-1-6","1-9","1-10","pian-1","hb-1","ask-1-0","ask-1-0/a","ask-1-1","ask-1-1/a","ask-1-2","ask-1-2/a","ask-1-3","ask-1-3/a","pan-2","2-0","pan-2-1","2-1","pan-2-2","2-2","pan-2-3","2-3","2-4","pian-2","hb-2","ask-2-0","ask-2-0/a","ask-2-1","ask-2-1/a","ask-2-2","ask-2-2/a","ext-2-0","ext-2-1","ext-2-2","all","ask-end-0","ask-end-0/a"]
+    taohua: ["lead","ask-lead-0","ask-lead-0/a","pan-0","0-0","ask-0-0","ask-0-0/a","pan-0-1","0-1","ask-0-1","ask-0-1/a","0-2","pan-0-2","0-3","0-4","pian-0","xi-0","hb-0","pan-1","pan-1-1","1-0","ask-1-0","ask-1-0/a","pan-1-2","1-1","1-2","pan-1-3","1-3","pan-1-4","1-4","ask-1-1","ask-1-1/a","1-5","pan-1-5","1-6","ask-1-2","ask-1-2/a","1-7","ask-1-3","ask-1-3/a","1-8","pan-1-6","1-9","1-10","pian-1","xi-1","hb-1","pan-2","2-0","ask-2-0","ask-2-0/a","pan-2-1","2-1","ask-2-1","ask-2-1/a","pan-2-2","2-2","pan-2-3","2-3","ask-2-2","ask-2-2/a","2-4","pian-2","xi-2","hb-2","ext-2-0","ext-2-1","ext-2-2","all","ask-end-0","ask-end-0/a"]
   };
   /* 長卷章節（網站投影片名稱）→ 第一頁：舊紀錄沒有 sub 時用 */
   var YF_CH = { '作者': '作者', '題解': '題解', '詩的流變': '流變·入口', '樂府詩': '簡介', '樂府代表作': '代表作' };
@@ -15470,7 +15470,10 @@ try {
     var hb = e.target && e.target.closest ? e.target.closest('.wks-info-body .rk-blank') : null;
     if (!hb) return;
     e.stopPropagation();
-    if (hb.classList.contains('on')) { hb.classList.remove('on', 'tip'); return; }
+    /* V336（12/18 老師：作者頁大標題先把答案秀出來了）：標題也改成空格；同一個講義編號＋頁碼的空格（例：標題與文學成就頁的③④）一起開、一起收 */
+    var twins = [].filter.call(document.querySelectorAll('.wks-info-body .rk-blank'), function (x) { return x !== hb && x.dataset.n === hb.dataset.n && x.dataset.p === hb.dataset.p; });
+    if (hb.classList.contains('on')) { hb.classList.remove('on', 'tip'); twins.forEach(function (x) { x.classList.remove('on', 'tip'); }); return; }
+    twins.forEach(function (x) { x.classList.add('on'); });
     hb.classList.add('on', 'tip');
     clearTimeout(hb._rkT);
     hb._rkT = setTimeout(function () { hb.classList.remove('tip'); }, 2900);
@@ -15622,7 +15625,8 @@ try {
    投影時螢幕下方又會被學生的頭擋住，所以解釋改放在頁面最上方。
    點藍字 → 原文變粗體、上面出現向上的箭頭，解釋出現在頁首的眉批欄；再點一次（或點那則眉批）就收起。
    眉批欄蓋在頁首（頁籤、標題）那一塊上，內文不動；眉批多到頁首放不下時，內文才往下讓位。
-   最多同時三則，多的會把最早那則收掉；內文會被擠出畫面時也從最早那則收。只管 .wks-info-body .tha 裡的藍字，課文頁的浮框不變。 */
+   最多同時三則，多的會把最早那則收掉；內文會被擠出畫面時也從最早那則收。只管 .wks-info-body .tha 裡的藍字，課文頁的浮框不變。
+   V336（12/18 老師）：頁面往下捲之後點藍字，眉批要出現在「現在看得到的最上面」，不要留在頁首要捲回去才看得到 → pin()。 */
 (function () {
   var MAX = 3;
   function parts(slide) {
@@ -15637,13 +15641,33 @@ try {
     var y0 = p.top ? p.top.offsetTop : 0;
     if (slide.__mbRoom == null) slide.__mbRoom = p.wrap.offsetTop - y0 - 6;   /* 頁首原本的高度：在內文還沒讓位前量一次 */
     var room = slide.__mbRoom;
-    band.style.top = Math.max(0, y0 - 8) + 'px';            /* 往上多蓋一點，頁籤框線不會露出來 */
+    slide.__mbTop0 = Math.max(0, y0 - 8);                     /* 往上多蓋一點，頁籤框線不會露出來 */
+    band.style.top = slide.__mbTop0 + 'px';
     var fs = parseFloat(getComputedStyle(slide.querySelector('.tha') || slide).fontSize) || 20;
     var cap = room + Math.min(8, y0) - Math.round(fs * .9);   /* 眉批底下留一個箭頭的高度，第一行的箭頭才不會被蓋住 */
     band.style.minHeight = cap + 'px';
     var extra = Math.max(0, band.offsetHeight - cap);
     p.wrap.style.marginTop = extra ? extra + 'px' : '';
     slide.classList.add('tha-mb-open');
+    pin(slide);
+  }
+  /* 頁面捲下去時，眉批欄貼在畫面看得到的最上緣（蓋在內文上、加陰影）；捲回頁首就回原位 */
+  function scroller(el) {
+    for (var e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+      var o = getComputedStyle(e).overflowY;
+      if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1) return e;
+    }
+    return null;
+  }
+  function pin(slide) {
+    var band = slide.querySelector(':scope > .tha-mb');
+    if (!band || slide.__mbTop0 == null) return;
+    var sr = slide.getBoundingClientRect(), up = scroller(slide);
+    var clip = up ? up.getBoundingClientRect().top : 0;
+    var vis = slide.scrollTop + Math.max(0, clip - sr.top);   /* 現在看得到的最上緣（slide 座標） */
+    var top = Math.max(slide.__mbTop0, vis);
+    band.style.top = top + 'px';
+    band.classList.toggle('tha-mb-float', top > slide.__mbTop0 + 1);
   }
   function bandOf(slide) {
     var b = slide.querySelector(':scope > .tha-mb');
@@ -15689,6 +15713,8 @@ try {
     if (!box) return;
     var tha = slide.querySelector('.tha');
     if (!tha) return;
+    var wr = parts(slide).wrap, push = wr ? (parseFloat(wr.style.marginTop) || 0) : 0;
+    if (slide.scrollHeight - push > slide.clientHeight + 1 || scroller(slide)) return;   /* V336：頁面本來就要捲（字放大），不用硬收，眉批會貼在畫面頂端 */
     var lim = box.getBoundingClientRect().bottom;
     var band = slide.querySelector(':scope > .tha-mb');
     while (band && tha.getBoundingClientRect().bottom > lim + 1) {
@@ -15707,6 +15733,7 @@ try {
     if (g.classList.contains('mb-on')) close(g); else open(g, slide);
   }, true);
   window.addEventListener('resize', function () { document.querySelectorAll('.wk-slide.tha-mb-open').forEach(layout); });
+  document.addEventListener('scroll', function () { document.querySelectorAll('.wk-slide.tha-mb-open').forEach(pin); }, { passive: true, capture: true });
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/216_v320-sub-js.js ════ */
@@ -15943,7 +15970,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V335';
+  window.APP_VERSION = 'V336';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();

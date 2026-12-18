@@ -86,7 +86,7 @@ def main():
     print('%s 字集%s' % ('✓' if ok else '✗', '' if ok else '：缺 %d 個字「%s」→ 重跑 python tools/make_font_subset_read.py <源流明體資料夾>' % (len(miss), ''.join(miss))))
 
     # 4. 提問都要有回答與來源
-    qs = re.findall(r"\{\s*kind:\s*'(?:open|choice)'.*?\}(?=\s*[,\]])", cfg, re.S)
+    qs = re.findall(r"\{\s*(?:at:\s*\d+,\s*)?kind:\s*'(?:open|choice)'.*?\}(?=\s*[,\]])", cfg, re.S)   # V336：提問可先寫 at:句
     prob = []
     for q in qs:
         title = (re.search(r"q:\s*'([^']*)'", q) or [None, '?'])[1][:16]

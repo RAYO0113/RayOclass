@@ -1127,6 +1127,9 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     /* V318：回答裡的換行 <br>、粗體結論 <b> 照樣顯示（原本被當文字印出來） */
     if (n.a) h += it('c-a', ['a', '回答'], '<span class="hjans">' + esc(n.a).replace(/&lt;(\/?)(br|b)&gt;/g, '<$1$2>') + '</span>');
     /* V313：這一句的修辭鈕（編號和平板一樣），看著點 */
+    /* V336（12/18 老師：「漁人＝愚人」這類句意講稿沒有）：這一句的句意，短版在前、長版可展開 */
+    if (n.mn) n.mn.forEach(function (x, i) { var lab = n.mn.length > 1 ? '句意' + '①②③'[i] : '句意', pre = x[0] ? '<b>' + esc(x[0]) + '</b>　' : '';
+      h += x[2] && x[2] !== x[1] ? shortLong('m', lab, pre + esc(x[2]), esc(x[1])) : it('c-m', ['m', lab], pre + esc(x[1])); });
     if (n.rh) n.rh.forEach(function (x) { h += it('c-r', [/^文法/.test(x[0]) ? 't' : 'r', x[0]], '<b>' + esc(x[1]) + '</b>　' + esc(x[2])); });
     if (n.tr) h += it('c-t', ['t', '語譯'], '<span class="trx">' + esc(n.tr) + '</span>');
     if (n.hb) h += it('c-a', ['w', '講義空格'], n.hb.map(function (x) { return esc(x).replace(/\{([^}]*)\}/g, '<b class="hjans">$1</b>'); }).join('<br>'));
@@ -1138,12 +1141,37 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     if (src) h += '<div class="note"><div class="src">' + esc(src) + '</div></div>';
     return h || '<div class="empty">這一步沒有講稿</div>';
   }
+  /* V336（12/18 老師：「手機講稿都做到 PPT 那裡去了，但我上課是用長卷」）：一般課文頁那份講稿也接到長卷——
+     ① 同一段的考點（上課提醒 seg:第N段）：考點裡「」引的字出現在這一句，就放在這一句；一句都對不到的放在段旨那一步
+     ② 提問：一般課文頁教師講稿（tGuide）同一題的講稿、追問、重點、避免，題目文字相同就接在長卷提問下面 */
+  var HJPUNC = /[，。、；：！？「」『』（）〈〉《》…—*\s]/g;   /* * ＝考點裡的粗體記號 */
+  function hjKd(L, d, pi) {
+    var A = L && anchorOf(L, 'seg:第' + '一二三四五六七八九十'.charAt(pi) + '段'); if (!A) return null;
+    var lines = (d.steps || []).filter(function (x) { return new RegExp('^' + pi + '-\\d+$').test(x[0]); }).map(function (x) { var n = (d.notes || {})[x[0]] || {}; return [x[0], (n.text || '').replace(HJPUNC, '')]; });
+    var by = {}, rest = [];
+    A.notes.forEach(function (x) { var qs = (String(x.t).match(/「[^」]+」/g) || []).map(function (q) { return q.slice(1, -1).replace(HJPUNC, ''); }).filter(function (q) { return q.length >= 2; });
+      var hit = null; lines.some(function (ln) { if (qs.some(function (q) { return ln[1].indexOf(q) >= 0; })) { hit = ln[0]; return true; } return false; });
+      if (hit) (by[hit] = by[hit] || []).push(x); else rest.push(x); });
+    return { by: by, rest: rest };
+  }
+  function hjMore(k, d, st) {
+    var L = lessonOf(k), base = st.replace(/\/(?:a|note|mean)$/, ''), h = '', m;
+    if ((m = /^(\d+)-\d+$/.exec(base)) || (m = /^pian-(\d+)$/.exec(base))) {
+      var K = hjKd(L, d, +m[1]), list = K ? (/^pian/.test(base) ? K.rest : K.by[base] || []) : [];
+      if (list.length) h += '<div class="kdz"><div class="sec-h kh">★ 考點（' + list.length + '）</div>' + list.map(noteHTML).join('') + '</div>';
+    }
+    var n = (d.notes || {})[base], G = guideOf(k);
+    if (n && n.q && !TB[k]) loadLesson(k);   /* 課檔載好會重畫，那時再接一般課文頁講稿 */
+    if (n && n.q && G) { var key = function (t) { return String(t || '').replace(/<[^>]+>/g, '').replace(HJPUNC, ''); }, q = key(n.q);
+      (G.nodes || []).forEach(function (g) { if (q && key(g.q) === q) h += nodeHTML(g); }); }
+    return h;
+  }
   function hjPage(k, id) {
     var m = /^hj:([\w-]+):(.+)$/.exec(id || ''); if (!m) return null;
     var code = m[1], st = m[2], d = D && D.hj && D.hj[code], t = st, h;
     if (d) (d.steps || []).some(function (x) { if (x[0] === st) { t = x[1]; return true; } return false; });
     if (!unlocked) h = lockedHTML();
-    else h = d ? '<div class="hjsc">' + hjNote(d, st) + '</div>' : '<div class="empty">這一課的畫卷還沒有講稿</div>';
+    else h = d ? '<div class="hjsc">' + hjNote(d, st) + hjMore(k, d, st) + '</div>' : '<div class="empty">這一課的畫卷還沒有講稿</div>';
     return { t: '畫卷　' + t, h: h, hj: { l: code, id: st } };
   }
   /* V268：一頁講稿的內容（本頁、下一頁預覽共用；原本寫在 render() 裡） */
@@ -1580,7 +1608,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V331', TN_DATE = '2026-12-17';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
+  var TN_VER = 'V336', TN_DATE = '2026-12-18';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];

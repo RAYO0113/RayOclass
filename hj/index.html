@@ -87,7 +87,7 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 /* 題簽：段名＋段旨（整段讀完、切回畫時才落款）＋課本頁碼＋自行分段提示 */
 .tq{position:absolute;right:calc(var(--ov) + 1.5em);top:1.1em;z-index:1;writing-mode:vertical-rl;display:flex;align-items:center;gap:.5em;background:var(--rk-card);border:1px solid var(--rk-gold);box-shadow:3px 4px 0 var(--rk-shadow);padding:.7em .3em;letter-spacing:.18em}
 .tq{transition:opacity .6s} #view.txt .tq{opacity:0;pointer-events:none}   /* 字卡出來時題簽先收起來，免得疊在一起 */
-.tq>*{white-space:nowrap} .tq .sg{color:var(--rk-zhu-d);font-weight:700} .tq .bkp{color:var(--rk-mute);font-size:var(--rk-t-xs);letter-spacing:.05em}
+.tq>*{white-space:nowrap} .tq{max-height:calc(100% - 2.4em);box-sizing:border-box} .tq .pn{white-space:normal;flex:1 1 auto;min-height:0;max-height:100%}   /* V336（12/18 老師：段旨太長超出框、超出頁面）：段旨可以折成兩三行直排，框不超出畫面 */ .tq .sg{color:var(--rk-zhu-d);font-weight:700} .tq .bkp{color:var(--rk-mute);font-size:var(--rk-t-xs);letter-spacing:.05em}
 .tq .pn{font-size:var(--rk-t-l);font-weight:700;color:transparent;border-right:3px solid var(--rk-zhu);background:rgba(168,53,42,.1);padding:.2em .08em;min-height:4.6em;cursor:pointer;transition:color .4s,background .4s}
 .tq .pn.on{color:var(--rk-zhu-d);background:none;animation:stamp .55s cubic-bezier(.3,1.4,.5,1)}
 @keyframes stamp{from{opacity:0;transform:scale(2) rotate(-10deg)}}
@@ -181,6 +181,7 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 @keyframes rise{from{opacity:0;transform:translateY(.8em) scale(.9)}}
 .card .ans b{margin-right:.5em}
 .card .ans ul{margin:.1em 0;padding-left:1.2em}.card .ans li{margin:.15em 0}.card .ans li b{margin-right:.3em}
+.card.xic{--c:var(--rk-zhu);font-size:var(--rk-t-l)} .card.xic small.k{font-size:.45em} .card.xic .xit{margin-top:.4em;line-height:1.75;text-align:justify}
 .card.hbc{--c:var(--rk-hb);font-size:var(--rk-t-l)} .card.hbc small.k{font-size:.45em;display:flex;align-items:center;gap:.6em} .card.hbc .rk-hp{letter-spacing:.05em} .card.hbc .hbl{margin-top:.5em}   /* 空格上方要留位置給「✎ 填進講義」提示 */
 .opts{display:grid;gap:.4em;margin-top:.5em}
 .opts button{text-align:left;border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.9);border-radius:var(--rk-r);padding:.1em .7em}
@@ -480,6 +481,8 @@ function seamCards(pi) {
     const pg = (H.hbPage || {})[pi] || '';
     CH.push(`<div class="card hbc" id="${id}"><small class="k"><span>段落透視・講義空格</span>${pg ? `<span class="rk-hp">補充講義 ${pg}</span>` : ''}</small>${HB[pi].map(s => `<div class="hbl">${hbHtml(s, pg)}</div>`).join('')}</div>`); }
   (ASKS[pi] || []).forEach((a, j) => askCard(a, pi, j));
+  if (TP[pi].xi) { const id = 'xi-' + pi; CARDS.push({ id, kind: 'xi', p: pi });   /* V336（12/18 老師：「段析可以直接像課文原文一樣顯示，不要彈窗」）：段旨下一步直接出段析卡 */
+    CH.push(`<div class="card xic" id="${id}"><small class="k">段析・${TP[pi].seg}</small><div class="xit">${TP[pi].xi}</div></div>`); }
   (EXT[pi] || []).forEach((x, j) => CARDS.push({ id: `ext-${pi}-${j}`, kind: 'ext', p: pi, x }));
 }
 /* ───────── 建卷（只有畫）與字卡 ───────── */
@@ -519,19 +522,22 @@ function fit() {
 }
 /* ───────── 步驟：畫 → 字卡 → 畫（段旨）→ 卡 ───────── */
 const STEPS = [{ t: 'lead' }];
-const askSteps = (where, p) => (ASKS[where] || []).forEach((a, j) => { STEPS.push({ t: 'ask', p, id: `ask-${where}-${j}` }); STEPS.push({ t: 'ans', p, id: `ask-${where}-${j}` }); });
+/* V336（12/18 老師：上課沒講到「漁人＝愚人」，因為長卷的提問都擠在整段讀完之後，一般課文頁是接在那一句）：
+   設定檔提問可寫 at:句（0 起算）＝接在那一句後面出現；沒寫 at 的照舊在段旨、講義空格之後。代號不變（ask-段-題） */
+const askSteps = (where, p, at) => (ASKS[where] || []).forEach((a, j) => { if ((a.at == null ? null : a.at) !== (at == null ? null : at)) return; STEPS.push({ t: 'ask', p, id: `ask-${where}-${j}` }); STEPS.push({ t: 'ans', p, id: `ask-${where}-${j}` }); });
 askSteps('lead');
 TP.forEach((p, pi) => { STEPS.push({ t: 'pan', p: pi });
-  p.lines.forEach((l, li) => { const k = pi + '-' + li, d = LN[k]; SC[pi].forEach(c => { if (c.si && c.from === li) STEPS.push({ t: 'pan', p: pi, sc: c.si }); }); STEPS.push({ t: 'line', p: pi, k });
+  p.lines.forEach((l, li) => { const k = pi + '-' + li, d = LN[k]; SC[pi].forEach(c => { if (c.si && c.from === li) STEPS.push({ t: 'pan', p: pi, sc: c.si }); }); STEPS.push({ t: 'line', p: pi, k }); askSteps(pi, pi, li);
     /* 11/25 第二版：注釋、字義、句意、修辭都收起來，點了才開 → 一句只有一步（課文），不再有 /note、/mean */ });
   STEPS.push({ t: 'pian', p: pi });
+  if (TP[pi].xi) STEPS.push({ t: 'xi', p: pi, id: 'xi-' + pi });
   if (HB[pi]) STEPS.push({ t: 'hb', p: pi, id: 'hb-' + pi });
   askSteps(pi, pi);
   (EXT[pi] || []).forEach((x, j) => STEPS.push({ t: 'ext', p: pi, id: `ext-${pi}-${j}` })); });
 STEPS.push({ t: 'all' });
 askSteps('end', 'end');   /* 卷末收束題：沒有 asks.end 就什麼都不加 */
 const st = { i: 0, fast: false, ov: {}, rq: null, last: -1, note: false, peek: false, seg: -1 };
-const LAYER = ['note', 'mean'], TEXT = ['line', 'note', 'mean'], CARD = ['ask', 'ans', 'hb'];
+const LAYER = ['note', 'mean'], TEXT = ['line', 'note', 'mean'], CARD = ['ask', 'ans', 'hb', 'xi'];
 const idx = (pred) => STEPS.findIndex(pred);
 const reached = (k, t) => { const j = idx(s => s.k === k && s.t === t); return j >= 0 && j <= st.i; };
 const layerOn = (k, t) => { if (MIR) return MOPEN.has(k + '.' + t); return !!(st.ov[k] || {})[t]; };   /* 11/25：旁批全部預設收起，點了才開；鏡像（手機講稿上半）全開 */
@@ -626,7 +632,6 @@ function draw() {
   else if (OVW) { const vw = view.clientWidth, W = roll.scrollWidth, sc = Math.min(1, vw * .96 / W); roll.style.transform = `translateX(${(vw - W * sc) / 2}px) scale(${sc})`; } else rollTo(s.p != null ? panEl(s) : $('.lead'));
   cap.innerHTML = st.peek ? '看畫中。再按一次「看畫」回到字卡。'
     : s.t === 'pan' ? (H.segNote ? `<small>${H.segNote.text}</small>` : '')   /* 12/15 老師：看畫時下面的小說明框拿掉 */
-    : s.t === 'pian' && TP[s.p].xi ? `<button class="tool xib" data-p="${s.p}">段析</button>`
     : s.t === 'all' ? TP.map((q, i) => `<i style="--c:${(PANS[i] || {}).c || 'var(--rk-mute)'}">${q.seg}　${q.pian}</i>`).join('→') : '';
   if (roll.classList.contains('rows')) overviewRows();   /* 圖例填好才量得到它的高度 */
   if (s.t === 'ext') openExt(s.id, st.i !== st.last); else { closeFrame(); if ($('#sheet').classList.contains('on') && st.i !== st.last) closeSheet(); }   /* 12/11：往回翻也收起（補充頁上有上一步了） */   /* 互動頁只在剛進這一步時自動開（重排版、調字級不會再跳出來） */
@@ -775,6 +780,7 @@ const tocTile = (s, i) => {
   else if (s.t === 'pan') { lb = '看畫'; }
   else if (s.t === 'line') { inner = `<span class="v">${cut(LN[s.k].plain, 16)}</span>`; }
   else if (s.t === 'pian') { inner = `<span class="c"><b>段旨</b>${cut(TP[s.p].pian || '', 18)}</span>`; }
+  else if (s.t === 'xi') { inner = `<span class="c"><b>段析</b>${cut(strip(TP[s.p].xi || ''), 18)}</span>`; }
   else if (s.t === 'hb') { inner = `<span class="c"><b>講義空格</b>${(H.hbPage || {})[s.p] || ''}</span>`; }
   else if (s.t === 'ask') { const c = CARDS.find(x => x.id === s.id); inner = `<span class="c"><b>想一想</b>${cut(strip(c.a.q), 20)}</span>`; }
   else if (s.t === 'ext') { const x = CARDS.find(y => y.id === s.id).x; inner = `<span class="c"><b>補充</b>${cut(x.name || x.label || x.box || '', 14)}</span>`; }
@@ -924,7 +930,7 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
 :root{--anz:1.15}
 .an{font-size:calc(1em * var(--anz,1))}
 .card{font-size:calc(1em * var(--anz,1))}
-.card.hbc{font-size:calc(var(--rk-t-l) * var(--anz,1))}
+.card.hbc,.card.xic{font-size:calc(var(--rk-t-l) * var(--anz,1))}
 #sheet .pp{font-size:calc(1em * var(--anz,1))}
 /* 12/8（老師：「畫卷沒有筆」）：畫卷內建畫筆。canvas 固定蓋在 #view 範圍（header／footer 不被蓋到），開筆才收 pointer；工具列浮在 footer 上方 */
 #penCv{position:fixed;z-index:25;touch-action:none;pointer-events:none;display:none}

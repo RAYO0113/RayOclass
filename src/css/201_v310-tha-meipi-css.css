@@ -30,3 +30,5 @@ body.dark-mode .wks-info-body .tha .tp-g.mb-on::before { filter: brightness(1.9)
 @media (prefers-reduced-motion: reduce) { .tha-mi, .tha-mi.out, .wks-info-body .tha .tp-g.mb-on::before { animation: none; } }
 /* 眉批開著時，右上角「課本 P.xx」頁碼先藏起來，免得壓到眉批的字 */
 .wk-slide.tha-mb-open .wks-book-page { visibility: hidden; }
+/* V336：頁面往下捲時眉批欄貼在畫面頂端，蓋在內文上，加陰影區隔 */
+.tha-mb.tha-mb-float { box-shadow: 0 6px 14px -6px rgba(40,30,10,.35); padding-top: .4em; }
