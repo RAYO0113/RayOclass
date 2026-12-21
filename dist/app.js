@@ -7774,6 +7774,7 @@ try {
     'tp_hist_v1': '上課自動紀錄',
     'hw_done_v1': '作業完成勾選',
     'plan_v1': '教學進度（老師專用）',
+    'plan_list_v1': '教學進度清單（給無腦上課看，自動產生）',   /* V338 */
     'sub_cal_v1': '代課紀錄（老師專用）',   /* V320 */
     'pace_v1': '預定進度：已上完的保留節（老師專用）',   /* V278 */
     'gr_seat_v1': '座位表（加減分用，只有座號）',
@@ -9877,7 +9878,40 @@ try {
     };
   }
 
-  window.V114PLAN = { slotInfo: slotInfo, askRows: askRows, data: load, place: function (c) { return placed(c); }, mark: mark, openEditor: openEd, templates: TEMPLATES };
+  /* ── V338（老師 12/21）：進度清單給無腦上課（tn/）看，像考試一樣條列 ──
+     plan_list_v1＝{ t, rows:[{d 日期, p 節, c 班, x 項目, r 從哪句到哪句, m 標記}] }，前 7 天～後 5 週；
+     內容有變才寫（雲端同步會上傳）；雲端還沒拉完不寫，免得舊資料蓋掉別台。 */
+  var LIST_K = 'plan_list_v1';
+  function listRows() {
+    var td = now(), from = ymd(new Date(td.getTime() - 7 * 864e5)), to = ymd(new Date(td.getTime() + 35 * 864e5)), out = [];
+    classes().forEach(function (c) {
+      var P = placed(c); if (!P || !P.x.items.length) return;
+      P.rows.forEach(function (r) {
+        if (r.date < from || r.date > to || (!r.its.length && r.mark !== 'skip')) return;
+        var o = { d: r.date, p: r.p, c: c, x: r.mark === 'skip' ? '這節不上課' : r.its.map(function (k) { return itemText(P.x.items[k], isCont(r, k)); }).join('＋') };
+        var rg = r.its.map(function (k) { var R = rangeOf(P.x.items, k, r); return R ? '「' + R.ha + '…」到「…' + R.tb + '」（第' + R.a + '～' + R.b + '句）' : ''; }).filter(Boolean).join('；');
+        if (rg) o.r = rg;
+        var m = r.stopAt ? (r.auto ? '🤖' : '📍') + '上到第' + r.stopAt.stop + '句（預定第' + r.stopAt.to + '句）' : r.mark === 'part' ? '⏸ 沒上完' : r.mark === 'more' ? '⏭ 多上' : '';
+        if (m) o.m = m;
+        if (r.part) o.x += '（沒上完，下節繼續）';
+        out.push(o);
+      });
+    });
+    out.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.p - b.p; });
+    return out;
+  }
+  function writeList() {
+    try {
+      var S = window.V107SYNC && V107SYNC.state ? V107SYNC.state() : null; if (S && !S.pulled) return;
+      var rows = JSON.stringify(listRows()), old = get(LIST_K, null);
+      if (old && JSON.stringify(old.rows) === rows) return;
+      put(LIST_K, { t: new Date().toISOString(), rows: JSON.parse(rows) });
+    } catch (e) {}
+  }
+  setTimeout(writeList, 8000); setInterval(writeList, 120000);
+  var _save = save; save = function (p) { var r = _save(p); setTimeout(writeList, 300); return r; };
+
+  window.V114PLAN = { listRows: listRows, writeList: writeList, slotInfo: slotInfo, askRows: askRows, data: load, place: function (c) { return placed(c); }, mark: mark, openEditor: openEd, templates: TEMPLATES };
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/140_textmark-js.js ════ */
