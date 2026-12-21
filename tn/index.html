@@ -113,6 +113,17 @@ details.kd:not([open])>summary:after{content:" ▸"}
 .sec-h.kh{color:var(--tc);font-size:16px;border-top:2px solid var(--line);padding-top:12px}
 .k.m{color:#fff;background:#3f7d5c}.k.r{color:#fff;background:#b0563a}.k.t{color:#fff;background:#6d6157}.k.a{color:#fff;background:#3d6aa8}.k.g{color:#fff;background:#b3261e}.k.s{color:#fff;background:#7a5aa6}
 .it .cite{color:var(--mut)}
+/* 12/21 模擬考講稿：詳解條列、文言附翻譯，顏色區分（答案紅／原文深色粗體／譯藍／析綠／補充紫） */
+.mkn-ans .hjans{color:var(--tc)}.mkn-key{margin-top:3px;color:var(--tc);font-weight:600}
+.mkn-ul{list-style:none;margin:4px 0 0;padding:0}
+.mkn-ul li{margin:0 0 8px;padding:6px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.mkn-ul li.ok{background:var(--wbbg);border-color:var(--wb)}
+.mkn-l{font-weight:700;margin-right:6px;color:var(--mut)}.mkn-ul li.ok .mkn-l{color:var(--wb)}
+.mkn-o{font-weight:700;color:var(--ink)}
+.mkn-tr,.mkn-w{display:block;margin-top:2px}
+.mkn-tr{color:var(--ex)}.mkn-w{color:var(--wb)}
+.mkn-tr i,.mkn-w i{font-style:normal;font-size:11.5px;border:1px solid currentColor;border-radius:4px;padding:0 3px;margin-right:6px;vertical-align:1px}
+.mkn-note{color:var(--jia)}
 .it details>summary{display:inline}
 .mkn details{margin:6px 0;padding:6px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1.7}.mkn details>summary{font-weight:700;cursor:pointer}.mkn .src{font-size:12px;color:var(--mut)}
 .it details>summary .more{font-size:12px;color:var(--pri);margin-left:4px}
