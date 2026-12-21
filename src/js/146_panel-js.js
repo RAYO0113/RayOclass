@@ -177,6 +177,11 @@
         else if (x[0] === 'pl') { if (!safe()) { alert('雲端同步還沒拉完資料，請稍等幾秒再按（避免舊資料蓋掉別台）。'); return; } V114PLAN.mark(askCls, x[1] + '|' + x[2], x[3]); renderAsk(); }   /* V324 */
         else if (x[0] === 'later') { snooze[askCls] = Date.now() + 600000; closeAsk(); setTimeout(checkAsk, 300); }
       });
+      box.addEventListener('change', function (ev) {   /* V338：上到第幾句 */
+        var t = ev.target, a = t.getAttribute && t.getAttribute('data-v126at'); if (!a || !t.value) return;
+        if (!safe()) { alert('雲端同步還沒拉完資料，請稍等幾秒再選（避免舊資料蓋掉別台）。'); t.value = ''; return; }
+        a = a.split('|'); V114PLAN.mark(askCls, a[0] + '|' + a[1], 'at', t.value, a.slice(2).join('|')); renderAsk();
+      });
       box.addEventListener('keydown', function (ev) { ev.stopPropagation(); });
       document.body.appendChild(box);
     }
@@ -186,7 +191,9 @@
         return '<li><span class="v126-t">第' + r.p + '節　' + esc(r.text) + (r.auto ? '<small class="v324-auto">' + esc(r.auto) + '</small>' : '') + '</span><span class="v126-b">' +
           '<button type="button" class="v126-ok" data-v126="pl|' + k[0] + '|' + k[1] + '|ok">✓ 上完</button>' +
           '<button type="button" data-v126="pl|' + k[0] + '|' + k[1] + '|part">⏸ 沒上完</button>' +
-          '<button type="button" data-v126="pl|' + k[0] + '|' + k[1] + '|skip">🚫 沒上課</button></span></li>';
+          '<button type="button" data-v126="pl|' + k[0] + '|' + k[1] + '|skip">🚫 沒上課</button>' +
+          (r.at ? '<label class="v338-at">📍 多上／少上：上到<select data-v126at="' + k[0] + '|' + k[1] + '|' + esc(r.at.les) + '"><option value="">（選上到哪句）</option>' +
+            r.at.opts.map(function (o) { return '<option value="' + o.ord + '">' + esc(o.label) + '</option>'; }).join('') + '</select></label>' : '') + '</span></li>';
       }).join('') + '</ul>' : '') +
       (list.length ? '<div class="v126-sub">今天日曆上這班的待辦，做完了嗎？</div>' : '') + '<ul>' + list.map(function (e) {
         return '<li><span class="v126-t">' + esc(eLabel(e)) + '</span><span class="v126-b"><button type="button" class="v126-ok" data-v126="ok|' + esc(e.id) + '">✅ 完成</button>' +

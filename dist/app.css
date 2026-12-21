@@ -6829,6 +6829,10 @@ body.dark-mode .v321-x { background: transparent !important; }
 body.dark-mode .v324-clr { background:#3a2020; color:#ffc9c2; }
 .v324-auto { display:block; font-size:12px; color:#7a6a55; margin-top:2px; }
 .v324-pl { margin-bottom:6px; }
+/* V338：上到第幾句（多上／少上） */
+.v338-at { display:flex; flex-basis:100%; align-items:center; gap:4px; font-size:13px; color:var(--ink,#1a1209); white-space:nowrap; }
+.v338-at select { flex:1 1 auto; min-width:0; max-width:320px; font-size:13px; padding:3px 4px; border:1px solid #1e4d8c; border-radius:4px; background:var(--paper,#fff); color:inherit; }
+body.dark-mode .v338-at select { background:#222; border-color:#3a6cb0; }
 /* ════ src/css/139_textmark-css.css ════ */
 /* V115 課文修辭／句意新標示（只作用於 .wk-slide.tm-on，即啟用的課；其他課照舊） */
 .tm-on {
@@ -7125,6 +7129,10 @@ body.dark-mode #v126-ask .v126-sub, body.dark-mode #v126-ask .v126-mut { color:#
 body.dark-mode #v126-ask li, body.dark-mode #v126-ask .v126-f { border-color:#33433f; }
 body.dark-mode #v126-ask button { background:#26353a; color:#dfe9e6; border-color:#3f5257; }
 body.dark-mode #v126-ask button.v126-ok { background:#3f7a68; border-color:#3f7a68; color:#fff; }
+/* V338：下課彈窗「上到第幾句」選單另起一行 */
+#v126-ask .v126-b { flex-wrap:wrap; justify-content:flex-end; }
+#v126-ask .v338-at { flex-basis:100%; justify-content:flex-end; }
+#v126-ask .v338-at select { max-width:100%; }
 /* ════ src/css/149_guide-css.css ════ */
 /* V126 追問引導（148_guide-js）：提問裡一題一題追問，點一下看答案並出現下一問；全部問完出現「小結論」（學生抄）。
    資料是 ask 陣列裡的 HTML：.gd > .gd-q（主問題）＋ .gd-s×N（追問，.gd-sq 問／.gd-sa 答）＋ .gd-end（小結論）＋ .gd-all（全部展開） */

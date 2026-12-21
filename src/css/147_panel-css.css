@@ -152,3 +152,7 @@ body.dark-mode #v126-ask .v126-sub, body.dark-mode #v126-ask .v126-mut { color:#
 body.dark-mode #v126-ask li, body.dark-mode #v126-ask .v126-f { border-color:#33433f; }
 body.dark-mode #v126-ask button { background:#26353a; color:#dfe9e6; border-color:#3f5257; }
 body.dark-mode #v126-ask button.v126-ok { background:#3f7a68; border-color:#3f7a68; color:#fff; }
+/* V338：下課彈窗「上到第幾句」選單另起一行 */
+#v126-ask .v126-b { flex-wrap:wrap; justify-content:flex-end; }
+#v126-ask .v338-at { flex-basis:100%; justify-content:flex-end; }
+#v126-ask .v338-at select { max-width:100%; }
