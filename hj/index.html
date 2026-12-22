@@ -114,7 +114,7 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 .lw.cur{opacity:1;filter:none;color:var(--rk-ink);box-shadow:0 0 0 2px var(--rk-gold),4px 7px 18px rgba(0,0,0,.28)}
 .col{flex:none;writing-mode:vertical-rl;white-space:nowrap;font-size:var(--rk-t-l);font-weight:700;line-height:1.3;letter-spacing:.06em;cursor:pointer}
 .col i{font-style:normal;display:inline-block}
-.col i.pu{color:var(--rk-mute)} .col i.gap{height:.3em}
+.col i.pu{color:var(--rk-mute)} .col.tight i.pu{margin-bottom:-.28em} .col i.gap{height:.3em}
 .lw.fresh .col i{animation:write .5s both;animation-delay:calc(var(--k)*95ms + .5s)}
 @keyframes write{from{opacity:0;transform:translateY(-.3em) scale(1.3);filter:blur(4px)}}
 /* 課文裡有注釋的詞：右邊赭線＋課本注釋編號；有字義的字：右邊藍線；補充：右邊紫線 */
@@ -341,7 +341,7 @@ const rqOf = (h, plain) => { const m = /<span class=["']tp-rq["']>([\s\S]*?)<\/s
 /* V317（12/15 老師「再確認修辭有沒有錯位」）：引句裡每個紅字（rq-hi）在引句 q 裡的位置 [起點, 字數]；q 是被裁過的片段時，落在片段外的紅字不算 */
 const hiOf = (h, q) => { const m = /<span class=["']tp-rq["']>([\s\S]*?)<\/span>/.exec(String(h)), inner = m ? m[1] : String(h), qi = strip(inner).indexOf(q), out = [];
   for (const mm of inner.matchAll(/<b class='rq-hi'>([^<]*)<\/b>/g)) { const r = strip(inner.slice(0, mm.index)).length - qi; if (qi >= 0 && r >= 0 && r + mm[1].length <= q.length) out.push([r, mm[1].length]); } return out; };
-const PU = '，。？！、；：';
+const PU = '，。？！、；：', CQ = '」』';   /* CQ：下引號 */
 const MEANS = l => [[l.mean, l.cite], [l.mean2, l.cite2], [l.mean3, l.cite3]].filter(x => x[0]);   /* 一句的句意（最多三條）＋各自的引句 */
 /* ── 課文標記解析：{n:編號|詞}（可套 {g:詞|字義}、{z:字|通同}、{p:詞|補充}、{y:字}）。不認得的標記直接報錯，不原樣印出 ── */
 function close(t, i) { let d = 0; for (let j = i; j < t.length; j++) { if (t[j] === '{') d++; else if (t[j] === '}' && --d === 0) return j; } throw new Error('課文標記沒有收尾：' + t.slice(i, i + 20)); }
@@ -365,10 +365,11 @@ function parse(t, ctx = {}, gl = []) {
 /* 直書分行：先依標點切成短語，再裝進每行最多 maxCol 字 */
 function columns(chars) {
   const mx = H.maxCol || 12, ph = []; let cur = [];
-  chars.forEach(x => { cur.push(x); if (PU.includes(x.c)) { ph.push(cur); cur = []; } }); if (cur.length) ph.push(cur);
+  /* 12/22 老師：「頓號不用換行，引號也不用」→ clauseCol 的課頓號不當分句；標點後面的下引號跟著前一行，不自己佔一行 */
+  chars.forEach(x => { if (!cur.length && ph.length && CQ.includes(x.c)) { ph[ph.length - 1].push(x); return; } cur.push(x); if (PU.includes(x.c) && !(H.clauseCol && x.c === '、')) { ph.push(cur); cur = []; } }); if (cur.length) ph.push(cur);
   const cols = []; let col = [];
   /* 12/15 老師：「每一句都換行顯示」→ 設定檔 clauseCol: true＝一個分句（到標點）一行，旁批就緊跟在那個分句旁 */
-  ph.forEach(p => { if (col.length && (H.clauseCol || col.length + p.length > mx)) { cols.push(col); col = []; } while (p.length > mx) { cols.push(p.slice(0, mx)); p = p.slice(mx); } col.push(...p); });
+  ph.forEach(p => { if (col.length && (H.clauseCol || col.length + p.length > mx)) { cols.push(col); col = []; } while (p.length > (H.clauseCol ? Math.max(mx, 16) : mx)) { cols.push(p.slice(0, mx)); p = p.slice(mx); } col.push(...p); });
   if (col.length) cols.push(col); return cols;
 }
 const LN = {};   /* '段-句' → { plain, line, notes, gl, zy } */
@@ -439,17 +440,19 @@ function lianHtml(p, pi, li) {
   let k = 0;
   const html = columns(chars).map(col => {
     let h = '', on = 0; const ns = [];
-    MAXLEN = Math.max(MAXLEN, col.filter(x => x.c !== ' ').length);
+    /* 12/22：頓號不換行後有一行到 13 字；全課字級仍照「頓號切開」時最長的一段算，不讓整課的字跟著縮小，太長的那一行由 tightCols 自己收 */
+    (H.clauseCol ? col.map(x => x.c).join('').split(/(?<=、)/) : [col.map(x => x.c).join('')]).forEach(t => { MAXLEN = Math.max(MAXLEN, t.replace(/ /g, '').replace(/[」』]+$/, '').length); });
     const k1 = k;
     col.forEach(x => {
-      if (x.n !== on) { if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup>${CIRC[x.n - 1] || x.n}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
+      if (x.n !== on && !(on && !x.n && (PU + CQ).includes(x.c))) {   /* 12/22：注釋詞後面的標點留在同一個 span，折行時才不會單獨掉到下一行 */
+        if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup>${CIRC[x.n - 1] || x.n}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
       const cc = PU.includes(x.c) ? '' : colorAt(k);
       if (BU[k]) h += BU[k].map(id => `<sup class="bum" data-t="${id}">補</sup>`).join('');
-      h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : ''}${cc ? ' c-' + cc : ''}${BR.has(k) ? ' br' : ''}" data-k="${k}" style="--k:${k}">${x.c}${RD[k] ? `<span class="py">${zyRuby(RD[k])}</span>` : ''}</i>`; k++;
+      h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : CQ.includes(x.c) ? 'cq' : ''}${cc ? ' c-' + cc : ''}${BR.has(k) ? ' br' : ''}" data-k="${k}" style="--k:${k}">${x.c}${RD[k] ? `<span class="py">${zyRuby(RD[k])}</span>` : ''}</i>`; k++;
     });
     if (on) h += '</span>';
     /* 12/17：課文字級調大會折欄 → 標點跟前一個字黏在一起（.nb 不可拆），不會單獨掉到下一欄行首 */
-    h = h.replace(/(<i (?:(?!<i |<\/?span class="nw).)*?<\/i>)(<i class="pu[^"]*"[^>]*>[^<]*<\/i>)/g, '<span class="nb">$1$2</span>');
+    h = h.replace(/(<i (?:(?!<i |<\/?span class="nw).)*?<\/i>)((?:<i class="(?:pu|cq)[^"]*"[^>]*>[^<]*<\/i>)+)/g, '<span class="nb">$1$2</span>');
     /* 起點落在這一行的注釋、字義、補充，緊跟在它左邊 */
     const here = t => t.a >= k1 && t.a < k;
     const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${CIRC[n.n - 1] || n.n}</b>${n.d}`, '注釋')   /* 12/15 老師：點開後不重複課文原文 */).join('');
@@ -522,6 +525,16 @@ function fit() {
   const th = stage.clientHeight - root * zoom * 1.8 - 2, fill = MAXLEN <= 8 ? .66 : .9;
   const sf = Math.max(root, Math.min(root * 1.7, th * fill / (1.35 * 1.06 * (MAXLEN + .5)))) * zoom * (MIR ? 1 : tz);   /* 12/17 tz＝字級面板「課文」 */
   stage.style.setProperty('--sf', sf + 'px'); stage.style.setProperty('--th', th + 'px');
+  tightCols();
+}
+/* 12/22：一行放不下時，先把那一行的標點收成半格，還不行才把那一行的字縮一點（最多到八成）；再不行才折行。別行的字級不動 */
+function tightCols() {
+  if (!H.clauseCol) return;
+  const segs = $$('.seg', stage), hid = segs.map(g => g.style.display); segs.forEach(g => { g.style.display = 'block'; });
+  const cs = $$('.col', stage); cs.forEach(c => { c.classList.remove('tight'); c.style.fontSize = ''; });
+  const over = c => c.offsetWidth > parseFloat(getComputedStyle(c).fontSize) * 2.2;
+  cs.filter(over).forEach(c => { c.classList.add('tight'); for (let z = 97; z >= 80 && over(c); z -= 3) c.style.fontSize = `calc(var(--rk-t-l) * ${z / 100})`; if (over(c)) c.style.fontSize = ''; });
+  segs.forEach((g, i) => { g.style.display = hid[i]; });
 }
 /* ───────── 步驟：畫 → 字卡 → 畫（段旨）→ 卡 ───────── */
 const STEPS = [{ t: 'lead' }];
