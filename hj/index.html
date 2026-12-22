@@ -333,7 +333,7 @@ const SC = TP.map((p, pi) => { const P = PANS[pi] || {}, L0 = P.scenes && P.scen
   L0.forEach((c, si) => { const f = c.from || 0; if (si ? !(f >= (L0[si - 1].from || 0) && f < p.lines.length) : f !== 0) console.error(`第 ${pi + 1} 段第 ${si + 1} 景的 from 不對：${f}`); });
   return L0.map((c, si) => ({ bg: P.bg, tint: P.tint, c: P.c, img: c.img, pos: c.pos, from: c.from || 0, si })); });
 document.title = (LES[0].split('—')[1] || LES[0]) + '・畫卷'; $('#logo').textContent = LES[0].split('—')[1] || LES[0];
-const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚';
+const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵㊶㊷㊸㊹㊺㊻㊼㊽㊾㊿';   /* 12/22 老師：「數字不一樣」→ 原本只到㉚，31 號起變成躺著的數字 */
 const NUMZH = '一二三四五六七八九十';
 const strip = h => String(h).replace(/<[^>]+>/g, '');
 const rqOf = (h, plain) => { const m = /<span class=["']tp-rq["']>([\s\S]*?)<\/span>/.exec(String(h)); let q = m ? strip(m[1]) : strip(h);

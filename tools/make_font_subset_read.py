@@ -26,7 +26,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'dk', '*.html')) + glob.glob(os.pat
     chars.update(c for c in io.open(f, encoding='utf-8').read() if ord(c) > 0x2E7F)
 for f in sorted(glob.glob(os.path.join(ROOT, 'zw', '*.html')) + glob.glob(os.path.join(ROOT, 'zw', '*', '*.js'))):   # V300：作文檢討、模擬考檢討（含龍騰白話課文 lt.js）
     chars.update(c for c in io.open(f, encoding='utf-8').read() if ord(c) > 0x2E7F and ord(c) < 0x1F000)
-chars.update('，。、；：「」『』！？（）《》〈〉—…─．‧·○□①②③④⑤⑥⑦⑧⑨⑩')
+chars.update('，。、；：「」『』！？（）《》〈〉—…─．‧·○□①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳')   # 12/22 補⑪～⑳：這些碼位在 0x2E7F 以下，上面掃不到，缺字會換成別的字體
 chars.update(chr(c) for c in range(0x20, 0x7F))            # 英數
 chars.update('ˊˇˋ˙')                                       # 12/8 注音聲調（U+02xx，不在上面 >0x2E7F 的範圍）
 text = ''.join(sorted(chars))
