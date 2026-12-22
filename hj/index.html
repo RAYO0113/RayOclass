@@ -363,7 +363,7 @@ function parse(t, ctx = {}, gl = []) {
   return out;
 }
 /* 直書分行：先依標點切成短語，再裝進每行最多 maxCol 字 */
-function columns(chars) {
+function columns(chars, pairs, extra) {
   const mx = H.maxCol || 12, ph = []; let cur = [];
   /* 12/22 老師：「頓號不用換行，引號也不用」→ clauseCol 的課頓號不當分句；標點後面的下引號跟著前一行，不自己佔一行 */
   chars.forEach(x => { if (!cur.length && ph.length && CQ.includes(x.c)) { ph[ph.length - 1].push(x); return; } cur.push(x); if (PU.includes(x.c) && !(H.clauseCol && x.c === '、')) { ph.push(cur); cur = []; } }); if (cur.length) ph.push(cur);
@@ -371,6 +371,20 @@ function columns(chars) {
   if (H.clauseCol) for (let i = 0; i < ph.length; i++) { const q = ph[i]; if (q.length <= mx) continue;
     const cut = q.map((x, j) => x.c === '、' ? j + 1 : 0).filter(j => j && j < q.length).sort((a, b) => Math.abs(a - q.length / 2) - Math.abs(b - q.length / 2))[0];
     if (cut) { ph.splice(i, 1, q.slice(0, cut), q.slice(cut)); i--; } }
+  /* 12/22 老師：「換行換太密切了，例如黃髮垂髫並怡然自樂，還有其他的單句對，都不用特別換行」→ clauseCol 的課短分句接在同一行：
+     一行最多 maxCol 字（圈號、補字各算半個多字），行數最少；一樣少時對偶不拆開、各行長短平均。單獨一個分句本來就太長的照舊自己一行 */
+  if (H.clauseCol && ph.length > 1) {
+    const st0 = []; let c0 = 0; ph.forEach(q => { st0.push(c0); c0 += q.length; }); st0.push(c0);
+    const wt = (i, j) => { let w = 0; for (let x = st0[i]; x < st0[j]; x++) w += 1 + .6 * (extra ? extra(x) : 0); return w; };
+    const cutBad = x => (pairs || []).some(([a, b]) => x > a && x < b) ? 1 : 0;
+    const best = [[0, 0, 0, -1]];   /* [行數, 拆開的對偶, 長短差, 前一個折點] */
+    for (let j = 1; j <= ph.length; j++) for (let i = j - 1; i >= 0; i--) {
+      if (j - i > 1 && (st0[j] - st0[i] > mx || wt(i, j) > mx + 1.9)) break;
+      const b = best[i], v = [b[0] + 1, b[1] + (i ? cutBad(st0[i]) : 0), b[2] + (mx - (st0[j] - st0[i])) ** 2, i], o = best[j];
+      const d = o ? (v[0] + v[1] * 1.5) - (o[0] + o[1] * 1.5) || v[2] - o[2] : -1; if (d < 0) best[j] = v; }
+    const out = []; for (let j = ph.length; j > 0; j = best[j][3]) out.unshift(ph.slice(best[j][3], j).flat());
+    return out;
+  }
   const cols = []; let col = [];
   /* 12/15 老師：「每一句都換行顯示」→ 設定檔 clauseCol: true＝一個分句（到標點）一行，旁批就緊跟在那個分句旁 */
   ph.forEach(p => { if (col.length && (H.clauseCol || col.length + p.length > mx)) { cols.push(col); col = []; } while (p.length > mx) { cols.push(p.slice(0, mx)); p = p.slice(mx); } col.push(...p); });
@@ -442,10 +456,11 @@ function lianHtml(p, pi, li) {
     const nm = own ? sm[1] : r[0], qq = own ? sm[2] : lg || (sh === r[0] || sh === base ? '' : sh);
     return { end: H.clauseCol && !t.whole ? (t.qe >= 0 ? t.qe : t.a + t.n - 1) : -1, h: anH(t, t.kd === 'wf' ? 'rhet wf' : t.om ? 'rhet om' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭') }; });
   let k = 0;
-  const html = columns(chars).map(col => {
+  const supAt = {}; chars.forEach((x, i) => { if (x.n && (!i || chars[i - 1].n !== x.n)) supAt[i] = 1; if (BU[i]) supAt[i] = (supAt[i] || 0) + BU[i].length; });
+  const html = columns(chars, IT.filter(t => t.parts).map(t => [t.parts[0][0], t.parts[t.parts.length - 1][0] + t.parts[t.parts.length - 1][1]]), i => supAt[i] || 0).map(col => {
     let h = '', on = 0; const ns = [];
-    /* 12/22：頓號不換行後有一行到 13 字；全課字級仍照「頓號切開」時最長的一段算，不讓整課的字跟著縮小，太長的那一行由 tightCols 自己收 */
-    (H.clauseCol ? col.map(x => x.c).join('').split(/(?<=、)/) : [col.map(x => x.c).join('')]).forEach(t => { MAXLEN = Math.max(MAXLEN, t.replace(/ /g, '').replace(/[」』]+$/, '').length); });
+    /* 12/22：頓號不換行後有一行到 13 字；全課字級仍照「依標點切開」時最長的一段算，不讓整課的字跟著縮小，太長的那一行由 tightCols 自己收 */
+    (H.clauseCol ? col.map(x => x.c).join('').split(/(?<=[，。？！；：、])/) : [col.map(x => x.c).join('')]).forEach(t => { MAXLEN = Math.max(MAXLEN, t.replace(/ /g, '').replace(/[」』]+$/, '').length); });
     const k1 = k;
     col.forEach(x => {
       if (x.n !== on && !(on && !x.n && (PU + CQ).includes(x.c))) {   /* 12/22：注釋詞後面的標點留在同一個 span，折行時才不會單獨掉到下一行 */
