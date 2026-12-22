@@ -732,7 +732,7 @@ function seeBlank(b) { const c = b.closest('.card'); if (!c) return true; const 
   if (Math.abs(to - c.scrollTop) < 2) return true;   /* 已經捲到底（頂）了，就直接填 */
   c.scrollTo({ top: to, behavior: 'smooth' }); return false; }
 function showBlank(b) { b.classList.add('on'); b.classList.remove('tip'); void b.offsetWidth; b.classList.add('tip'); }
-function next() { const s0 = STEPS[st.i]; if (s0 && s0.t === 'hb' && !st.peek) { const b = $(`#${s0.id} .rk-blank:not(.on)`); if (b) { if (seeBlank(b)) showBlank(b); return; } }
+function next() { const s0 = STEPS[st.i]; if (s0 && s0.t === 'hb' && !st.peek) { const b = $(`#${s0.id} .rk-blank:not(.on)`); if (b) { if (seeBlank(b)) { showBlank(b); if (!MIR && window.parent !== window) window.parent.postMessage({ hjSub: { l: KEY, id: sid(s0), sub: 'hb' + (b.dataset.n || '') } }, '*'); } return; } }   /* V344：按「下一步」填的空格也通知手機（原本只有直接點空格才送） */
   let i = st.i + 1; while (i < STEPS.length && skip(STEPS[i].t)) i++; go(i); }
 function prev() { let i = st.i - 1; while (i > 0 && skip(STEPS[i].t)) i--; go(i); }
 /* ───────── 補充互動（整頁紙） ───────── */
@@ -963,7 +963,11 @@ const begin = () => { fit(); const h = location.hash.slice(1), g0 = QS.get('go')
   for (let j = st.i; j >= 0; j--) if (TEXT.includes(STEPS[j].t)) { st.seg = STEPS[j].p; break; }
   draw(); requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove('jump')));
   if (MIR) mirFit();
-  if (MIR && window.parent !== window) window.parent.postMessage({ hjReady: 1 }, '*'); };   /* 鏡像畫好了：外層（手機講稿）這時再送 hjCmd 才不會丟 */
+  /* V344：順便把每一句的旁批（跟平板畫面同一份字）交給手機講稿：an[段-句] = [[代號, 標籤, 詞, 說明], …] */
+  if (MIR && window.parent !== window) { const an = {}; try { Object.keys(LN).forEach(k => { const w = $(`.lw[data-l="${k}"]`); if (!w) return;
+      an[k] = $$('.an', w).map(a => { const t = LN[k].items.find(x => x.id === a.dataset.t); if (!t) return null; const bd = $('.bd', a), b = $('b', bd), q = $('.q', bd), rb = $(`.rbtn[data-id="${t.id}"]`, w), rh = /^r/.test(t.id), tx = e => e ? e.textContent.trim() : '';
+        return [t.id, rb ? tx(rb) : tx($('.tg', a)), rh && b ? tx(b) : !t.whole && t.a >= 0 ? LN[k].plain.slice(t.a, t.a + t.n) : '', rh && b ? tx(q) : tx(bd)]; }).filter(Boolean); }); } catch (er) {}
+    window.parent.postMessage({ hjReady: 1, an }, '*'); } };   /* 鏡像畫好了：外層（手機講稿）這時再送 hjCmd 才不會丟 */
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { begin(); begun = true; });
 /* 12/8 晚（老師截圖：第一段「修辭」章、「折花門前劇」凸出字卡）：字卡寬度是畫完當下量的（fixAn），
    粗體等字重常在畫完後才開始下載，載完字變寬、字卡沒重算 → 每次有字型載完就重排一次。補充頁開著時只修字卡寬，不重畫補充頁（免得點開的空格被收回） */

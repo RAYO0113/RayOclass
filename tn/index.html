@@ -251,7 +251,7 @@ main.no-a .ln.blkln.c-a,main.no-a .ln:not([data-li]):has(>.it.c-a:only-child){di
 .mi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 8px}
 .mi .h{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
 .mi .h b{font-size:16px}
-.mi .h span{font-size:13px;color:var(--mut);flex:none}
+.mi .h>span{font-size:13px;color:var(--mut);flex:none}   /* V344：原本連紅底「缺 3」的字也變灰，看不清楚 */
 .cnt{display:inline-block;font-weight:800;color:#fff;background:var(--cg);border-radius:999px;padding:0 8px;font-size:13px;margin-left:4px}
 .cnt.z{background:var(--cm)}
 .mi .who{margin-top:5px;display:flex;flex-wrap:wrap;gap:5px}
@@ -427,6 +427,63 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
 .td-h{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.td-h b{flex:1;color:var(--pri)}
 .td-b{flex:1;overflow:auto;padding:4px 10px 20px}
 .td-b .alist button{padding:12px 4px;font-size:15px}
+/* ── V344（老師 12/22 選的四項）封面這一節、點名一頁、缺交、上課新畫面 ── */
+.cover{padding-top:calc(18px + env(safe-area-inset-top))}
+.cv-date b{display:inline;font-size:20px;margin:0 8px}.seal{width:46px;height:46px;font-size:16px;border-width:2px}
+.cv-top{align-items:center}.cv-title{margin:0 0 2px;font-size:32px}.cv-sub{padding-bottom:8px;font-size:13px}
+.cv-now{margin:14px 0 0;border:1px solid var(--line);border-left:7px solid var(--cc,var(--zhu));border-radius:8px 14px 14px 8px;background:var(--card);padding:10px 14px;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-size:16px;line-height:1.5}
+.cv-now .w{display:flex;gap:8px;align-items:baseline;font-size:14px;color:var(--mut)}.cv-now .w b{color:#fff;background:var(--zhu);border-radius:6px;padding:0 8px}.cv-now .w b.nx{background:var(--ct)}
+.cv-now .c{font-family:"Noto Serif TC",serif;font-size:30px;font-weight:900;letter-spacing:.12em;color:var(--cc);line-height:1.35}
+.cv-now .r{display:flex;gap:8px;margin-top:2px}.cv-now .r span{flex:none;color:var(--mut);font-size:14px;line-height:1.7}
+.cv-now .r div{min-width:0}.cv-now .r small{display:block;color:var(--mut);font-size:13px}
+.cv-go{margin:10px 0;padding:11px 10px}.cv-card.wide{width:100%;padding:9px 12px}.cover .cv-today{margin-top:10px}.cover .cv-grid{margin-top:14px}
+.btn,.seg button{min-height:36px}.top .btn{min-height:30px}
+.seg.four{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.seg.four button{padding:4px 2px;font-size:15px;white-space:nowrap;min-height:40px}.seg.four .cnt{margin-left:1px;padding:0 6px;font-size:12px}
+.rl-top{display:flex;align-items:center;gap:6px;margin:8px 0}.rl-top .seg{margin:0;flex-wrap:nowrap}.rl-top .seg button{white-space:nowrap}
+.rl-top .rl-date{margin:0 0 0 auto;gap:2px}.rl-top .rl-date b{font-size:16px;white-space:nowrap;line-height:1.15}.rl-top .rl-date b small{display:block;margin:0;font-size:12px}
+.rl-top .rl-date .btn{min-width:40px;padding:4px 0;font-size:18px}
+#rlBody .seg.four{margin:0 0 6px}#rlBody .ev{padding:4px 10px;margin-bottom:4px;line-height:1.4}#rlBody .rl-fx{display:inline;margin-left:6px}
+#rlBody .rl-h{margin:6px 0 0;gap:8px}.rl-h .rl-sync{margin-left:auto;align-self:auto}
+.rl-grid{grid-template-columns:repeat(5,1fr);gap:5px;margin:4px 0 6px}
+.rl-grid button{padding:3px 1px;min-height:43px;font-size:17px;font-weight:700;line-height:1.15}.rl-grid button small{font-weight:400;white-space:nowrap;overflow:hidden}
+#rlBody .rl-bar{padding:7px 0 calc(7px + env(safe-area-inset-bottom))}#rlBody .rl-bar .cv-go{padding:8px}
+.cnt{color:var(--card)}.ev .pm{color:var(--ca)}.cv-mk .over{color:var(--cg)}
+body.rlon .pnl{padding-bottom:0}body.rlon .pnl-h{padding-bottom:6px;padding-top:calc(6px + env(safe-area-inset-top))}
+.cpy{border:1px solid var(--line);background:var(--bg);color:var(--pri);border-radius:999px;font-size:14px;font-weight:700;padding:3px 12px;min-height:34px;margin-top:7px}.cpy.ok{background:var(--cm);border-color:var(--cm);color:var(--bg)}
+/* 上課新畫面（畫卷、長卷）：頂端列＋平板畫面＋講稿（只有這一塊會捲）＋下一步 */
+#app.deck{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+#app.deck .top,#app.deck #nx{flex:none}#app.deck .where .ls,#app.deck #nxm{display:none}
+#dkc,#dksz,#pgs,#nx,#bk{display:none}
+#app.deck #dkc{display:block;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}#app.deck #dksz{display:block;color:var(--pri);font-weight:700}
+#app.deck #pgs{display:flex;gap:3px;margin-top:3px;height:4px}#pgs i{flex:1;border-radius:3px;background:var(--line)}#pgs i.d{background:#c99b7f}#pgs i.c{background:#e8892b}
+#app.deck #yfm,#app.deck #hjm{flex:none;height:clamp(170px,29dvh,250px)}
+#app.deck.big #yfm,#app.deck.big #hjm{height:52dvh}#app.deck.off #yfm,#app.deck.off #hjm{height:0;border:0;overflow:hidden}
+#app.deck main{flex:1;min-height:0;width:100%;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;padding:8px 10px;position:relative}
+#app.deck main::after{content:"";display:block;height:65%}
+#dk{font-size:calc(18px*var(--fz,1))}
+.cd{border-radius:12px;margin:0 0 6px}
+.cd>.ti{display:flex;gap:8px;width:100%;border:0;background:none;text-align:left;padding:.4em .55em;font-size:.9em;color:var(--mut);align-items:baseline;min-height:40px}
+.cd>.ti .k0{flex:none;font-size:14px;color:var(--pri);font-weight:700}.cd>.ti .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cd>.bd{display:none;padding:2px 10px 10px}.cd.cur,.cd.op{background:var(--card)}.cd.cur{box-shadow:0 0 0 2px #e8892b}.cd.cur>.bd,.cd.op>.bd{display:block}
+.cd.cur>.ti{position:sticky;top:-8px;background:var(--card);border-radius:12px;z-index:1}
+.cd.cur>.ti .tt,.cd.op>.ti .tt{white-space:normal;font-size:1.24em;font-weight:700;line-height:1.5;color:var(--ink)}
+.rw{display:flex;gap:9px;padding:.32em .45em;border-radius:8px;line-height:1.58;margin-top:3px;align-items:baseline}.rw>div{min-width:0;overflow-wrap:anywhere}
+.rw .k1{flex:none;font-size:14px;font-weight:700;color:var(--c);min-width:2.2em}.rw b{color:var(--c)}
+.rw.lit{background:var(--cb);box-shadow:inset 0 0 0 2px var(--c)}.rw.lit .k1{background:var(--c);color:var(--card);border-radius:6px;padding:1px 6px}
+.rw.seen{opacity:.74}.rw.seen .k1::after{content:" ✓"}
+.rw ol{margin:0;padding-left:1.5em}.rw .ok{color:var(--cm);font-weight:700}.hbx{display:inline-block;border-radius:6px;padding:0 5px;background:var(--cab);color:var(--ca);font-weight:700}.hbx.seen::after{content:" ✓"}.hbx.lit{background:var(--ca);color:var(--card)}
+.rw .lgb{border:0;background:none;color:var(--pri);font-size:14px;font-weight:700;padding:4px 8px}.rw .lg{display:none;color:var(--mut);font-size:.92em}.rw.full .lg{display:block}.rw.full .lgb{display:none}
+.dksrc{font-size:12px;color:var(--mut);padding:4px 8px}.dkx{zoom:var(--fz,1)}
+.pl{font-size:1.05em;line-height:1.72;padding:.4em .55em;border-radius:10px;margin:0 0 4px}.pl.dim{color:var(--mut)}.pl.cur{background:var(--card);box-shadow:0 0 0 2px #e8892b;color:var(--ink)}
+.pl em{font-style:normal;color:var(--mut);font-size:.86em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 10px}.chips span{font-size:.88em;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 11px;max-width:100%}
+.chips .d{color:var(--mut)}.chips .d::after{content:" ✓"}.chips .c{background:var(--ca);border-color:var(--ca);color:var(--card);font-weight:700}
+#app.deck #nx{border:0;border-top:1px solid var(--line);background:var(--say);text-align:left;padding:8px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:baseline;width:100%;min-height:48px}
+#app.deck.nonx #nx{display:none}
+#nx b{flex:none;color:var(--pri);font-size:15px}#nx span{font-size:17px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#app.deck #bk.on{display:block;position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;border:0;background:#e8892b;color:#2b1a08;font-weight:700;border-radius:999px;padding:9px 18px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#app.deck .backf{bottom:calc(76px + env(safe-area-inset-bottom));padding:8px 14px}
+body.selfb #app.deck main{padding-bottom:8px}
 </style>
 </head>
 <body>
@@ -447,16 +504,18 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   </div>
   <div class="cv-title">無腦上課</div>
   <div class="cv-sub">今天又是好快樂的一天</div>
+  <!-- V344（老師 12/22）：先看到「現在這節」，今日、補考接著，其他入口放後面 -->
+  <div class="cv-now hide" id="cvNow"></div>
   <button class="cv-go" id="cvGo" type="button">開始上課<small>手機跟著平板投影跳頁、捲到那一句</small></button>
+  <button class="cv-card wide" id="cvRoll" type="button"><div class="ic">點名</div><div class="nm">誰沒來</div><div class="ds" id="cvRollDs">沒來考的自動標請假；檢討不在的列待補繳</div></button>
+  <div class="cv-today cv-mk hide" id="cvMk"></div>
+  <div class="cv-today" id="cvToday"><div class="h">今日</div><div class="muted">輸入登記密碼後顯示今天的考試／作業</div></div>
   <div class="cv-grid">
-    <button class="cv-card wide" id="cvRoll" type="button"><div class="ic">點名</div><div class="nm">誰沒來</div><div class="ds" id="cvRollDs">沒來考的自動標請假；檢討不在的列待補繳</div></button>
     <button class="cv-card" id="cvPrep" type="button"><div class="ic">備課</div><div class="nm">自己翻</div><div class="ds">不開平板，選課選頁看講稿</div></button>
     <button class="cv-card" id="cvCal" type="button"><div class="ic">考試</div><div class="nm">日曆</div><div class="ds" id="cvCalDs">各班考試、交作業、進度</div></button>
     <button class="cv-card" id="cvMiss" type="button"><div class="ic">考卷</div><div class="nm">缺交</div><div class="ds" id="cvMissDs">依考卷／依學生</div></button>
     <button class="cv-card" id="cvKey" type="button"><div class="ic">考點</div><div class="nm" id="cvKeyNm">已上鎖</div><div class="ds" id="cvKeyDs">點這裡輸入講稿密碼</div></button>
   </div>
-  <div class="cv-today" id="cvToday"><div class="h">今日</div><div class="muted">輸入登記密碼後顯示今天的考試／作業</div></div>
-  <div class="cv-today cv-mk hide" id="cvMk"></div>
   <div class="cv-foot"><span>無腦上課 <span class="ver" id="cvVer"></span></span><span><button class="btn" id="cvTheme" type="button">◐</button> <button class="btn" id="cvReload" type="button">↻ 更新</button></span></div>
 </div>
 
@@ -475,10 +534,12 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     <div class="row">
       <i class="dot" id="dot"></i>
       <div class="where"><span class="ls" id="wls"></span><span class="pg" id="wpg"></span></div>
+      <span id="dkc"></span><button class="btn" id="dksz" type="button">畫面放大</button>
       <button class="btn on" id="follow" type="button">跟著平板</button>
       <button class="btn mnb" id="mnb" type="button" title="更多" aria-label="更多">⋯</button>
     </div>
     <div class="wnx" id="wnx"></div>
+    <div id="pgs"></div>
   </div>
   <div id="menu" class="hide">
     <div class="mn-live" id="lv">連線中…</div>
@@ -500,6 +561,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   <div id="zwm" class="hide"></div>
   <div id="nxm" class="hide"><div id="nxmh"></div><div id="nxmb"></div></div>
   <main id="main"></main>
+  <button type="button" id="nx"><b>下一步</b><span id="nxt"></span></button><button type="button" id="bk">回到現在</button>
   <div id="nxpane" class="hide"></div>
   <button type="button" class="backf hide" id="backf">↩ 跟回平板<small id="backfw"></small></button>
   <div id="tabs" class="hide"></div>
@@ -554,7 +616,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     lset(SHOW_K, JSON.stringify(hs)); applyShow();
     if (S.sp) { S.li = null; markLine(S.sp); }   /* 收起某類後，目前那句仍留在畫面上 */
   });
-  function applyFs() { var z = parseFloat(lget(FS_K)) || 1; $('main').style.zoom = z; }
+  function applyFs() { var z = parseFloat(lget(FS_K)) || 1; $('main').style.zoom = $('app').classList.contains('deck') ? 1 : z; $('main').style.setProperty('--fz', z); }
   function bumpFs(d) { var z = Math.round(((parseFloat(lget(FS_K)) || 1) + d) * 10) / 10; z = Math.max(0.8, Math.min(1.6, z)); lset(FS_K, String(z)); applyFs(); }
   $('fsm').onclick = function () { bumpFs(-0.1); };
   $('fsp').onclick = function () { bumpFs(0.1); };
@@ -1069,7 +1131,8 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     if (!YM.f) { var f = document.createElement('iframe'); f.title = '長卷'; f.src = '../yf/index.html?embed=1&mirror=1&t=' + TN_VER + '#0'; box.appendChild(f); YM.f = f; }
     yfSend();
   }
-  window.addEventListener('message', function (e) { if (YM.f && e.source === YM.f.contentWindow && e.data && e.data.yfReady) { YM.ready = true; mzSend(); yfSend(); } });
+  window.addEventListener('message', function (e) { if (YM.f && e.source === YM.f.contentWindow && e.data && e.data.yfReady) { YM.ready = true; mzSend(); yfSend(); }
+    else if (YM.f && e.source === YM.f.contentWindow && e.data && e.data.yfSteps) { var ys = e.data.yfSteps, had = !!YS[ys.key]; YS[ys.key] = ys.steps; if (!had && YM.on && YM.key === ys.key) deckPaint(); } });
   function yfPages(k) { return (D && D.yf && D.yf[k]) || null; }
   function yfPage(k, id) {
     if (!/^yf:/.test(id || '')) return null;
@@ -1089,6 +1152,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
      上半：同一課畫卷鏡像（../hj/index.html?l=<課>&mirror=1；只建一次，換步用 {hjCmd:'go', id} 指揮；鏡像載好會送 hjReady）。
      下半：這一步的講稿（加密檔的 hj[課代號] = {lesson, steps:[[代號,名稱]…], notes:{代號:{…}}}，解鎖後才有）。
      同一句的三步（句子、/note、/mean）講稿相同；提問與回答（ask-…、ask-…/a）講稿相同。 */
+  var AN = {}, YS = {};   /* V344：AN[課][段-句]＝畫卷鏡像交來的旁批；YS[頁]＝長卷這一頁的每一步 */
   var HM = { f: null, l: '', ready: false, on: false, id: '', sub: '' };
   function hjSend() { if (HM.on && HM.ready && HM.f && HM.f.contentWindow) HM.f.contentWindow.postMessage({ hjCmd: 'go', id: HM.id, sub: HM.sub }, '*'); }   /* V276：sub＝老師點開的那一條 */
   function hjMirror(o) {
@@ -1102,7 +1166,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     }
     hjSend();
   }
-  window.addEventListener('message', function (e) { if (HM.f && e.source === HM.f.contentWindow && e.data && e.data.hjReady) { HM.ready = true; hjSend(); } });
+  window.addEventListener('message', function (e) { if (HM.f && e.source === HM.f.contentWindow && e.data && e.data.hjReady) { HM.ready = true; if (e.data.an) AN[HM.l] = e.data.an; hjSend(); if (HM.on) render(); } });
   /* ── 12/9（老師：「作文沒掛到講稿裡去」）作文檢討講義（zw/<代號>.html，網站蓋版開）──
      平板送 zwr:<代號>:<頁>#<出到第幾條>。上半：同一份講義鏡像（?mirror=1，只建一次，換頁送 {zwCmd:'go', p, s}；載好送 zwReady＋總頁數）；
      亮的是平板已經出的條目、淡的是還沒出的、紅框是剛出的那條。下半：說明（作文檢討沒有另寫講稿）。不用解鎖（內容跟投影一樣）。 */
@@ -1241,45 +1305,171 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     nmSend();
   }
   window.addEventListener('message', function (e) { if (NM.f && e.source === NM.f.contentWindow && e.data && (e.data.yfReady || e.data.hjReady)) { NM.ready = true; if (e.data.yfReady) mzSend(); nmSend(); } });
-  /* ── V276（老師 12/1「更多錨點…我都需要更精準的紀錄與跟隨」）──
-     yfHi：長卷講稿裡寫著【點藍框 ①】的那一行，平板點到空格 ① 時標出來並捲過去。
-     hjChip：畫卷講稿最上面寫「▶ 平板點開：注釋②」等（子錨點見 hj/ 的 v276-hj-sub-js），回答／講義空格那一塊也標出來。 */
-  function yfHi(a) {
-    var m = $('curp'); if (!m) return;
-    var all = m.querySelectorAll('.yfsc p.cur'); for (var i = 0; i < all.length; i++) all[i].classList.remove('cur');
-    var c = /^空(.)/.exec(a || ''); if (!c) return;
-    var ps = m.querySelectorAll('.yfsc p'), el = null;
-    for (var j = 0; j < ps.length; j++) if (/【[^】]*】/.test(ps[j].textContent) && ps[j].textContent.indexOf(c[1]) >= 0) { el = ps[j]; break; }
-    if (!el) return;
-    el.classList.add('cur');
-    var top = el.getBoundingClientRect().top + scrollY - $('app').querySelector('.top').offsetHeight - 8;
-    scrollTo(0, Math.max(0, top));
+  /* ── V344（老師 12/22 選的「上課畫面換成新版」）畫卷、長卷的上課畫面 ──
+     四層：① 頂端列（現在在哪一段哪一句＋進度條）② 平板現在的畫面（小；「畫面放大」→「畫面收起」→「顯示畫面」）
+           ③ 講稿：這一段每一句一張卡，正在講的框橘色；平板點開的那一條移到最上面、還沒講的接著、講過的打勾沉到最下面 ④ 下一步（點它先看）。
+     ・整段只建一次（DK.sig 沒變就不重建），走一步只換框和勾，講稿區自己捲，畫面不會跳。
+     ・旁批內容＝畫卷鏡像交來的 AN（跟平板同一份字）；鏡像還沒好先用加密講稿的句意、修辭。長卷每一步＝YS。
+     ・勾記在 SEEN（按「開始上課」就清空，換班重新來）。取代 V276 的 yfHi／hjChip（「▶ 平板點開：…」那一條）。 */
+  var DK = { sig: '', a: null, cur: null, next: null, auto: 0, touch: false, sz: 0 }, SEEN = {};
+  var CIR = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+  function rich(s) { return esc(String(s == null ? '' : s).replace(/<\/li>\s*<li[^>]*>/g, '<br>・').replace(/<li[^>]*>/g, '・').replace(/<(?!\/?(?:br|b)\b)[^>]*>/g, '')).replace(/&lt;(\/?)(br|b)&gt;/g, '<$1$2>'); }
+  function dkBase(st) { return st.replace(/\/(?:a|note|mean)$/, ''); }
+  function rw(c, k, h, t) { return '<div class="rw c-' + c + '"' + (t ? ' data-t="' + esc(t) + '"' : '') + '><span class="k1">' + esc(k) + '</span><div>' + h + '</div></div>'; }
+  function lgH(l) { return l ? '<button type="button" class="lgb">詳</button><div class="lg">' + esc(l) + '</div>' : ''; }
+  function dkCards(d) {   /* 步驟表 → 卡片（提問和回答同一張） */
+    if (d.__cards) return d.__cards;
+    var seen = {}, out = [];
+    (d.steps || []).forEach(function (x) {
+      var b = dkBase(x[0]); if (seen[b]) return; seen[b] = 1;
+      var i = x[1].indexOf('　'), g = i < 0 ? x[1] : x[1].slice(0, i), k = i < 0 ? x[1] : x[1].slice(i + 1), n = (d.notes || {})[b] || {}, m, tt = '';
+      if ((m = /^\d+-(\d+)$/.exec(b))) k = '第 ' + (+m[1] + 1) + ' 句';
+      else if ((m = /^補充：([\s\S]*)$/.exec(k))) { k = '補充'; tt = m[1]; }
+      if (n.q) tt = n.q.replace(/<br\s*\/?>/g, ' ');
+      else if (/^xi-/.test(b)) tt = '這一段的重點';
+      else if (/^hb-/.test(b)) tt = '對答案';
+      else if (/^pan-/.test(b)) tt = '先看圖，不用講稿';
+      else if (n.text) tt = n.text;
+      out.push({ b: b, g: g, k: k, t: tt });
+    });
+    Object.defineProperty(d, '__cards', { value: out, enumerable: false });
+    return out;
   }
-  var SUBN = { nt: '注釋', z: '字義', m: '句意', r: '修辭', g: '補充' };
-  function subName(one) {
-    var m = /^\d+-\d+\.([a-z]+)(\d*)$/.exec(one);
-    if (m) return (SUBN[m[1]] || '旁批') + (m[1] === 'nt' && m[2] ? ' ' + (String.fromCharCode(0x2460 + (+m[2] - 1)) ) : '');
-    if (/^hb/.test(one)) return '講義空格 ' + one.slice(2);
-    if (one === 'ans') return '回答';
-    if (one === 'pian') return '段旨';
-    var q = /^q(\d+)(ok)?$/.exec(one); if (q) return '挑戰第 ' + q[1] + ' 題' + (q[2] ? '（答對）' : '');   /* 12/9 */
-    if (one === 'qend') return '挑戰題完成';
-    return one;
+  function dkBody(k, L, code, d, b) {
+    var n = (d.notes || {})[b] || {}, an = AN[code] && AN[code][b], h = '', A = anchorOf(L, 'hj:' + code + ':' + b);
+    if (an) an.forEach(function (x) {   /* [代號, 標籤, 詞, 說明] */
+      var t = x[0], lab = x[1], w = x[2], v = x[3], c = /^nt/.test(t) || lab === '字義' || lab === '字音' ? 'w' : /^m/.test(t) ? 'm' : /修辭|文法|省略/.test(lab) ? 'r' : 's', lg = '';
+      if (/^nt/.test(t)) { lab = '注釋' + (CIR.charAt(+t.slice(2) - 1) || t.slice(2)); v = v.replace(/^[①-⑳㉑-㉟㊱-㊿]/, ''); }
+      if (c === 'm') { var mn = (n.mn || [])[+t.slice(1)]; if (mn && mn[2] && mn[2] !== mn[1]) lg = mn[1]; }
+      h += rw(c, lab, (w ? '<b>' + esc(w) + '</b>　' : '') + esc(v) + lgH(lg), t);
+    });
+    else {
+      (n.mn || []).forEach(function (x, i) { h += rw('m', '句意', (x[0] ? '<b>' + esc(x[0]) + '</b>　' : '') + esc(x[2] || x[1]) + lgH(x[2] && x[2] !== x[1] ? x[1] : ''), 'm' + i); });
+      (n.rh || []).forEach(function (x) { h += rw('r', x[0], '<b>' + esc(x[1]) + '</b>　' + esc(x[2])); });
+    }
+    if (n.q) {
+      if (n.opts) h += rw('a', '選項', '<ol type="A">' + n.opts.map(function (o, i) { return '<li' + (i === n.ans ? ' class="ok"' : '') + '>' + esc(o) + '</li>'; }).join('') + '</ol>');
+      if (n.a) h += rw('m', '回答', rich(n.a), 'ans');
+    }
+    if (/^xi-/.test(b) && n.text) h += rw('m', '重點', n.text.split('\n').map(function (x) { return esc(x); }).join('<br>') + lgH(n.note));
+    if (n.hb) h += n.hb.map(function (x) { return rw('a', '空格', esc(x).replace(/\{([^}]*)\}/g, function (m, y) { var q = y.split('|'), c = q.length > 1 ? CIR.charAt(+q[0] - 1) || q[0] : ''; return '<span class="hbx" data-t="hb' + c + '">' + c + ' ' + q[q.length - 1] + '</span>'; })); }).join('');
+    /* 挑戰題（12/11 老師要先看到答案）：一題一列，平板換到第幾題就亮那一題 */
+    if (n.tip) h += /^答案：\d+\./.test(n.tip) ? n.tip.slice(3).split(' / ').map(function (x) { var q = /^(\d+)\.\s*([\s\S]*)$/.exec(x); return q ? rw('a', '第 ' + q[1] + ' 題', '<b>' + esc(q[2]) + '</b>', 'q' + q[1]) : rw('a', '答案', esc(x)); }).join('') : rw('s', '提醒', esc(n.tip));
+    if (n.note && !/^xi-/.test(b)) h += rw('s', '說明', esc(n.note));
+    if (n.say) h += rw('s', /^追問/.test(n.say) ? '追問' : '講法', esc(n.say.replace(/^追問[：:]?/, '').replace(/（冷場[^）]*）\s*/, '')).replace(/\n/g, '<br>').replace(/([^>])(?=[①②③④⑤⑥])/g, '$1<br>'));
+    if (n.tr) h += rw('t', '語譯', esc(n.tr));
+    if (A) h += '<div class="kdz dkx"><div class="sec-h kh">★ 考點（' + A.notes.length + '）</div>' + A.notes.map(noteHTML).join('') + '</div>';
+    var more = hjMore(k, d, b); if (more) h += '<div class="dkx">' + more + '</div>';
+    var src = [n.by === 'Claude' ? 'Claude 草擬' : n.by || '', n.src || ''].filter(Boolean).join('｜');
+    return h + (src ? '<div class="dksrc">' + esc(src) + '</div>' : '');
   }
-  function hjChip(sub) {
-    var m = $('curp'); if (!m) return;
-    var old = $('subc'); if (old) old.remove();
-    var cs = m.querySelectorAll('.hjsc .it.cur'); for (var i = 0; i < cs.length; i++) cs[i].classList.remove('cur');
-    if (!sub) { scrollTo(0, 0); return; }
-    var c = document.createElement('div'); c.id = 'subc'; c.className = 'subc';
-    c.textContent = '▶ 平板點開：' + sub.split('+').map(subName).join('、');
-    m.insertBefore(c, m.firstChild);
-    var qn = /(?:^|\+)q(\d+)(ok)?$/.exec(sub), qe = qn && m.querySelector('.tpq[data-q="' + qn[1] + '"]');   /* 12/11：挑戰第 N 題 → 這一題的答案直接放大寫在最上面 */
-    if (qe) { qe.classList.add('cur'); var qa = document.createElement('div'); qa.className = 'subq'; qa.textContent = '答案：' + qe.textContent.replace(/^\d+\./, ''); c.appendChild(qa); }
-    var key = /ans$/.test(sub) ? '回答' : /^hb/.test(sub) ? '講義空格' : '', ks = m.querySelectorAll('.hjsc .it .k');
-    for (var j = 0; key && j < ks.length; j++) if (ks[j].textContent === key) ks[j].parentNode.classList.add('cur');
-    scrollTo(0, 0);
+  /* 「能不能讓還沒打勾的往上跑」（老師 12/22）：各組照課文順序，移動用滑的 */
+  function sink(box, rank) {
+    if (!box) return;
+    var ks = [].slice.call(box.children), pos = ks.map(function (e, i) { if (e.__o === undefined) e.__o = i; return [e.offsetLeft, e.offsetTop]; });
+    var n = ks.slice().sort(function (a, b) { return rank(a) - rank(b) || a.__o - b.__o; });
+    if (n.every(function (e, i) { return e === ks[i]; })) return;
+    n.forEach(function (e) { box.appendChild(e); });
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    ks.forEach(function (e, i) { var x = pos[i][0] - e.offsetLeft, y = pos[i][1] - e.offsetTop; if ((x || y) && e.animate) e.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); });
   }
+  function bkShow(on) { $('bk').classList.toggle('on', on && !!DK.cur && !(!S.follow && S.cls)); }
+  function yOf(e) { for (var y = 0, m = $('main'); e && e !== m; e = e.offsetParent) y += e.offsetTop; return y; }   /* 版面位置：滑動動畫還在跑也量得準 */
+  function glide(el) {   /* 只捲講稿區；手指還按著就不搶 */
+    if (!el || DK.touch) return;
+    var s = $('main'), my = ++DK.auto, from = s.scrollTop, t0 = performance.now(), D = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 240;
+    bkShow(false);
+    var ti = DK.cur && DK.cur.querySelector('.ti'), gap = ti && el !== DK.cur && DK.cur.contains(el) ? ti.offsetHeight + 8 : 8;
+    var T = Math.max(0, Math.min(s.scrollHeight - s.clientHeight, yOf(el) - gap));
+    (function f() { if (my !== DK.auto) return; var k = D ? Math.min(1, (performance.now() - t0) / D) : 1; s.scrollTop = from + (T - from) * (1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(f); })();
+    setTimeout(function () { if (my === DK.auto) s.scrollTop = T; }, D + 60);   /* 分頁在背景時動畫不會跑，補一次 */
+  }
+  function dkBar(n, i) {
+    $('dkc').textContent = n > 1 && i >= 0 ? (i + 1) + '／' + n : '';
+    for (var h = '', j = 0; n > 1 && j < n; j++) h += '<i class="' + (j < i ? 'd' : j === i ? 'c' : '') + '"></i>';
+    $('pgs').innerHTML = h;
+  }
+  function dkRaw(a) {   /* 還沒解鎖、這一課沒有講稿、變形記 → 照原本的內容 */
+    var sig = 'raw|' + a.id + '|' + unlocked + '|' + a.B.h.length;
+    if (DK.sig !== sig) { DK.sig = sig; $('main').innerHTML = '<div id="curp">' + a.B.h + '</div>'; $('main').scrollTop = 0; }
+    DK.cur = DK.next = null; bkShow(false); dkBar(0, -1); $('nxt').textContent = !unlocked ? '解鎖講稿後，這裡會寫下一步' : a.nxT || '看平板畫面';
+  }
+  function deckPaint() { var a = DK.a; if (!a || !$('app').classList.contains('deck')) return; if (a.B.X.hj) dkHj(a); else dkYf(a); }
+  function dkHj(a) {
+    var code = a.B.X.hj.l, st = a.B.X.hj.id, b = dkBase(st), d = unlocked && D && D.hj && D.hj[code], C = d ? dkCards(d) : [], i = -1;
+    C.some(function (c, j) { if (c.b === b) { i = j; return true; } return false; });
+    if (i < 0) { dkRaw(a); return; }
+    var c = C[i], g = C.filter(function (x) { return x.g === c.g; }), li = C.indexOf(g[g.length - 1]), af = C[li + 1], show = af ? g.concat([af]) : g;   /* 多放下一段的第一張，段末按「下一步」也看得到 */
+    var sig = ['hj', code, c.g, !!AN[code], !!TB[a.k]].join('|');
+    if (DK.sig !== sig) {
+      DK.sig = sig;
+      $('main').innerHTML = '<div id="dk">' + show.map(function (x) {
+        return '<div class="cd" data-b="' + esc(x.b) + '"><button type="button" class="ti"><span class="k0">' + esc((x.g !== c.g ? x.g + '　' : '') + x.k) + '</span><span class="tt">' + rich(x.t) + '</span></button><div class="bd">' + dkBody(a.k, a.L, code, d, x.b) + '</div></div>';
+      }).join('') + '</div>';
+    }
+    var cds = $('main').querySelectorAll('.cd'), by = {}, lit = null;
+    [].forEach.call(cds, function (e) { by[e.getAttribute('data-b')] = e; e.classList.remove('op'); e.classList.toggle('cur', e.getAttribute('data-b') === b); });
+    DK.cur = by[b];
+    /* 平板點開的那一條（可能好幾條，也可能是別句的） */
+    var on = {}, sub = HM.sub || (/\/a$/.test(st) ? 'ans' : '');
+    sub.split('+').forEach(function (x) { if (!x) return; var m = /^(\d+-\d+)\.(\w+)$/.exec(x), q = /^(q\d+)(?:ok)?$/.exec(x), key = m ? m[1] + '|' + m[2] : b + '|' + (q ? q[1] : x); on[key] = 1; SEEN[code + '|' + key] = 1; });
+    Object.keys(by).forEach(function (bb) {
+      var e = by[bb], any = false;
+      [].forEach.call(e.querySelectorAll('[data-t]'), function (r) { var key = bb + '|' + r.getAttribute('data-t'), o = !!on[key]; if (o) { any = true; if (!lit || bb === b) lit = lit && !r.contains(lit) && lit.closest('.cd') === e ? lit : r; } r.classList.toggle('lit', o); r.classList.toggle('seen', !o && !!SEEN[code + '|' + key]); });
+      if (any && bb !== b) e.classList.add('op');
+      if (/^\d+-\d+$/.test(bb) || /^ext-/.test(bb)) sink(e.querySelector('.bd'), function (r) { return r.classList.contains('lit') ? 0 : r.classList.contains('seen') ? 2 : 1; });
+    });
+    $('wpg').textContent = c.g + (c.k !== c.g ? '　' + c.k : ''); dkBar(g.length, g.indexOf(c));
+    /* 下一步 */
+    var qa = /^ask/.test(b) && !/\/a$/.test(st), hb = /^hb-/.test(b) && S.follow ? [].filter.call(DK.cur.querySelectorAll('.hbx'), function (x) { return !SEEN[code + '|' + b + '|' + x.getAttribute('data-t')]; })[0] : null, nx = C[i + 1];
+    $('nxt').textContent = qa ? '打開回答' : hb ? '填空格 ' + hb.textContent : nx ? (nx.g !== c.g ? nx.g + '　' : '') + nx.k + (nx.t ? '：' + nx.t.replace(/<[^>]+>/g, '') : '') : '這一課結束';
+    DK.next = qa ? DK.cur.querySelector('[data-t="ans"]') : hb ? hb : nx ? by[nx.b] : null;
+    glide(lit && (lit.closest('.cd') !== DK.cur || yOf(lit) + lit.offsetHeight - yOf(DK.cur) > $('main').clientHeight * .8) ? lit : DK.cur);
+  }
+  function dkYf(a) {
+    var key = a.B.X.yf, pg = yfPages(a.k), t = unlocked && pg ? pg[key] || (/^讀詩·/.test(key) ? pg['代表作·' + key.slice(3)] || pg['代表作'] : '') : '';
+    if (!unlocked || /^變形記·/.test(key) && !t) { dkRaw(a); $('wpg').textContent = a.B.t; return; }
+    var P = YS[key] || [], lines = String(t || '這一頁沒有講稿，看上面的畫面。').split('\n').filter(Boolean), st = YM.step, j;
+    if (YM.a) for (j = 0; j < P.length; j++) if (P[j][0] === YM.a) { st = j; break; }
+    var blank = function (s) { return /^空/.test(s[0]); }, map = P.some(blank) && lines.some(function (l) { return /【點藍框/.test(l); });
+    var sig = ['yf', key, P.length, a.B.A ? 1 : 0].join('|');
+    if (DK.sig !== sig) {
+      DK.sig = sig;
+      var bk = P.filter(function (s) { return s[1]; }), lab = function (s) { return (blank(s) && s[2].indexOf(s[0].charAt(1)) < 0 ? s[0].charAt(1) + ' ' : '') + s[2]; };
+      $('main').innerHTML = '<div id="dk">' + (bk.length && !map ? '<div class="chips">' + bk.map(function (s) { return '<span data-a="' + esc(s[0]) + '">' + esc(lab(s)) + '</span>'; }).join('') + '</div>' : '') +
+        lines.map(function (l, n) {
+          return '<div class="pl" data-j="' + n + '">' + esc(l).replace(/【點藍框 ?([^】]+)】/g, function (m, z) { var s = P.filter(function (x) { return x[0] === '空' + z; })[0]; return s ? '<span class="hbx" data-a="空' + z + '">' + z + ' ' + esc(s[2].replace(z, '').trim()) + '</span>' : '<em>' + m + '</em>'; }).replace(/【[^】]*】/g, '<em>$&</em>') + '</div>';
+        }).join('') + (a.B.A ? '<div class="kdz dkx"><div class="sec-h kh">★ 這頁考點（' + a.B.A.notes.length + '）</div>' + a.B.A.notes.map(noteHTML).join('') + '</div>' : '') + '</div>';
+      $('main').scrollTop = 0;
+    }
+    var line = -1, now = (P[st] || [])[0] || YM.a || '';
+    for (j = Math.max(0, st); st >= 0 && j < P.length && line < 0; j++) if (blank(P[j]) && (map || j === st)) lines.some(function (l, n) { if (/【[^】]*】/.test(l) && l.indexOf(P[j][0].charAt(1)) >= 0) { line = n; return true; } return false; });
+    var cur = null;
+    [].forEach.call($('main').querySelectorAll('.pl'), function (e) { var o = +e.getAttribute('data-j') === line; e.classList.toggle('cur', o); e.classList.toggle('dim', map && !o); if (o) cur = e; });
+    [].forEach.call($('main').querySelectorAll('.hbx,.chips span'), function (e) { var x = e.getAttribute('data-a'), n = -1; P.some(function (s, q) { if (s[0] === x) { n = q; return true; } return false; });
+      if (e.classList.contains('hbx')) { e.classList.toggle('lit', x === now); e.classList.toggle('seen', n < st && n >= 0); } else e.className = n === st ? 'c' : n < st ? 'd' : ''; });
+    sink($('main').querySelector('.chips'), function (e) { return e.className === 'c' ? 0 : e.className === 'd' ? 2 : 1; });
+    $('wpg').textContent = '長卷　' + key.replace('·', '　'); dkBar(P.length, st);
+    var n = a.NX && a.NX.id ? splitId(a.NX.id) : null, s = null;
+    if (n && n.id === 'yf:' + key) s = P.filter(function (x) { return n.tag && x[0] === n.tag.slice(1); })[0] || P[n.li];
+    $('nxt').textContent = !n ? a.nxT || '長卷結束' : s ? (s[1] ? '答案：' + s[2] : /^列/.test(s[0]) ? '下一列：' + s[0].slice(1) : s[2]) : n.id === 'yf:' + key ? a.nxT : '換頁：' + (/^yf:/.test(n.id) ? n.id.slice(3).replace('·', '　') : a.nxT);
+    DK.cur = cur || $('dk').firstElementChild; DK.next = cur ? cur.nextElementSibling : null;
+    var ch = $('main').querySelector('.chips');
+    glide(ch && cur && yOf(cur) + cur.offsetHeight - yOf(ch) < $('main').clientHeight ? ch : DK.cur);
+  }
+  (function () {
+    var m = $('main'), free = function () { if ($('app').classList.contains('deck')) { DK.auto++; bkShow(true); } };
+    m.addEventListener('touchstart', function () { DK.touch = true; }, { passive: true });
+    m.addEventListener('touchmove', free, { passive: true }); m.addEventListener('wheel', free, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (n) { m.addEventListener(n, function () { DK.touch = false; }, { passive: true }); });
+    $('bk').onclick = function () { glide(DK.cur); };
+    $('nx').onclick = function () { if (!DK.next) return; if (DK.next.classList.contains('cd')) DK.next.classList.add('op'); glide(DK.next); bkShow(true); };
+    m.addEventListener('click', function (e) {
+      var l = e.target.closest('.lgb'); if (l) { l.closest('.rw').classList.add('full'); return; }
+      var b = e.target.closest('.cd>.ti'); if (b && !b.parentNode.classList.contains('cur')) b.parentNode.classList.toggle('op');
+    });
+    $('dksz').onclick = function () { DK.sz = (DK.sz + 1) % 3; var c = $('app').classList; c.toggle('big', DK.sz === 1); c.toggle('off', DK.sz === 2); this.textContent = ['畫面放大', '畫面收起', '顯示畫面'][DK.sz]; glide(DK.cur); setTimeout(function () { yfSend(); hjSend(); }, 120); };
+  })();
   /* 上一步：畫卷照步驟表往前一步；其他頁＝手機記得的前一個位置（換頁才算，同一頁換錨點不算） */
   var PV = { cur: null, prev: null };
   function notePrev(p) {
@@ -1303,6 +1493,14 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     var p = PV.prev; if (!p || !PV.cur || PV.cur.id !== id || (L && p.k !== S.pos.k)) return null;
     return { id: p.id, t: p.t };
   }
+  function howtoFill() {
+    if ($('howto').innerHTML) return;
+    $('howto').innerHTML = '' +
+      '① 平板開教學網站並登入登記密碼（成績系統的那組）。<br>② 手機開這頁，保持「跟著平板」。平板翻到哪頁，這裡就跳到哪頁。<br>' +
+      '③ 平板上點句子開頭那顆淡淡的小點（或句子本身），這裡會捲到那一句並框起來；小點閃綠＝手機收到了。<br>' +
+      '　「⋯」裡的色塊＝分類開關：句意綠、字義黃、修辭紫、翻譯灰、提問藍、考點紅框；點一下收起那一類，再點打開。A−／A+ 調字級。<br>④ 想先看別頁：點右邊的小把手展開籤頁（總＝本課總提醒、前＝課前／作者／題解、一二三＝課文各段、卷＝長卷畫卷、習＝課後習題、作＝習作、後＝補充延伸），點一頁就跳過去並切成自己翻；看完點「↩ 跟回平板」。<br>' +
+      '⑤ 備課時不用開平板，直接選課、選頁就能看。<br>　長卷頁：上面是平板現在的畫面，中間是講稿（要解鎖），最下面寫下一步。<br>　畫卷頁：上面是平板現在的畫面；中間是講稿，正在講的框橘色，平板點開的那一條移到最上面、講過的打勾往下沉；最下面寫下一步，點它可以先看。「畫面放大」再按一次＝收起平板畫面。<br>⑥ 考點：用老師專屬網址（掃 QR code）打開就自動解鎖；建議把那個網址「加入主畫面」，以後點圖示就好。';
+  }
   function render() {
     var raw = S.follow && S.pos ? S.pos.id : S.viewId, sp = splitId(raw);
     var k = S.follow && S.pos ? S.pos.k : S.viewK, id = sp.id;
@@ -1323,6 +1521,17 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     var PVX = S.follow && S.pos ? prevOf(L, id) : null, pb = PVX && PVX.id && PVX.id !== id ? pageBody(L, PVX.id) : null, pvT = PVX ? PVX.t || (pb && pb.t) || '' : '';   /* V276：上一步 */
     $('wnx').innerHTML = (pvT ? '◂ 上一步 <b>' + esc(pvT) + '</b>' + (nxT ? '<br>' : '') : '') + (nxT ? '下一頁 ▸ <b>' + esc(nxT) + '</b>' : '');
     $('prev').classList.toggle('on', PREV);
+    howtoFill();
+    var dk = !!(X && (X.yf || X.hj)), was = $('app').classList.contains('deck');
+    if (dk !== was) { $('app').classList.toggle('deck', dk); applyFs(); DK.sig = ''; scrollTo(0, 0); }
+    if (dk) {   /* V344：畫卷、長卷＝新畫面，只改變動的地方，不整頁重畫 */
+      $('nxpane').classList.add('hide'); document.body.classList.remove('nxpon'); nxMirror(null); $('app').classList.toggle('nonx', !PREV);
+      paintTabs(L, id);
+      S.rendered = k + '|' + id + '|' + (S.follow && S.pos ? S.pos.nx || '' : ''); S.li = null;
+      $('lsel').value = L ? L.k : ''; $('follow').classList.toggle('on', S.follow); $('follow').textContent = S.follow ? '跟著平板' : '自己翻 ↩';
+      DK.a = { k: k, L: L, id: id, B: B, NX: NX, nxT: nxT };
+      markLine(sp, false); paintBack(); return;
+    }
     /* V280：本頁講稿只放 main；下一頁預覽改放下方固定的 #nxpane；上一步的講稿不再放（要回去點籤頁）；總提醒、所有頁面改成右緣籤頁 */
     var h = '<div id="curp">' + B.h + '</div>', nh = '';
     if (PREV && nb && unlocked) nh = '<div class="nxh">▼ 下一頁：' + esc(nxT) + '</div>' + nb.h;
@@ -1331,11 +1540,6 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     var nxp = $('nxpane'); nxp.innerHTML = nh; nxp.scrollTop = 0; nxp.classList.toggle('hide', !nh); document.body.classList.toggle('nxpon', !!nh);
     if (!(A || P || X) && L && L.overview && L.overview.length) h += '<details class="blk" open><summary>本課總提醒（' + L.overview.length + '）</summary>' + L.overview.map(noteHTML).join('') + '</details>';   /* 沒有對應頁（例：平板在沒講稿的頁）→ 照舊直接放總提醒 */
     paintTabs(L, id);
-    $('howto').innerHTML = '' +
-      '① 平板開教學網站並登入登記密碼（成績系統的那組）。<br>② 手機開這頁，保持「跟著平板」。平板翻到哪頁，這裡就跳到哪頁。<br>' +
-      '③ 平板上點句子開頭那顆淡淡的小點（或句子本身），這裡會捲到那一句並框起來；小點閃綠＝手機收到了。<br>' +
-      '　「⋯」裡的色塊＝分類開關：句意綠、字義黃、修辭紫、翻譯灰、提問藍、考點紅框；點一下收起那一類，再點打開。A−／A+ 調字級。<br>④ 想先看別頁：點右邊的小把手展開籤頁（總＝本課總提醒、前＝課前／作者／題解、一二三＝課文各段、卷＝長卷畫卷、習＝課後習題、作＝習作、後＝補充延伸），點一頁就跳過去並切成自己翻；看完點「↩ 跟回平板」。<br>' +
-      '⑤ 備課時不用開平板，直接選課、選頁就能看。<br>　長卷頁：上半是平板同一頁（全部展開，橘框＝平板現在那一步），下半是講稿（要解鎖）。<br>　畫卷頁：上半是平板同一步的畫卷，下半是那一步的語譯、回答與講法（要解鎖）。<br>⑥ 考點：用老師專屬網址（掃 QR code）打開就自動解鎖；建議把那個網址「加入主畫面」，以後點圖示就好。';
     $('main').innerHTML = h;
     nxMirror(PREV && NX && NX.id ? NX.id : null, nxT);   /* V271：下一步的畫面 */
     /* V268（老師 11/25「手機講稿有時候沒跟著平板，會亂跳」）：原本記的是「手機解析出來的課」L.k；平板在沒有講稿的課、或還沒解鎖（D 是空的）時
@@ -1420,8 +1624,8 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     if (key === S.li) return;
     S.li = key; S.sp = sp;
     var at = (sp.tag || '').charAt(0) === '@' ? sp.tag.slice(1) : '';   /* V276：錨點 */
-    if (YM.on) { YM.step = sp.li; YM.a = at; yfSend(); yfHi(at); return; }   /* V258：長卷頁 → 鏡像框出那一步；V276：講稿標出那一行 */
-    if (HM.on) { HM.sub = at; hjSend(); hjChip(at); return; }   /* V259：畫卷頁 → 講稿回到最上面；V276：寫出老師點開哪一條 */
+    if (YM.on) { YM.step = sp.li; YM.a = at; yfSend(); deckPaint(); return; }   /* V258：長卷頁 → 鏡像框出那一步；V276：講稿標出那一行 */
+    if (HM.on) { HM.sub = at; hjSend(); deckPaint(); return; }   /* V259：畫卷頁 → 講稿回到最上面；V276：寫出老師點開哪一條 */
     var m = $('curp') || $('main');   /* V268：只在本頁找（下面可能接著下一頁預覽） */
     var all = m.querySelectorAll('.ln.cur, .tg.cur'); for (var i = 0; i < all.length; i++) all[i].classList.remove('cur');
     var old = $('nowc'); if (old) old.remove();
@@ -1622,7 +1826,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V338', TN_DATE = '2026-12-21';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
+  var TN_VER = 'V344', TN_DATE = '2026-12-22';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -1639,7 +1843,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   /* ── 畫面切換 ── */
   var VIEW = 'cover';
   function go(v) {
-    VIEW = v;
+    VIEW = v; document.body.classList.toggle('rlon', v === 'panel' && PNL === 'roll');
     ['cover', 'panel', 'app'].forEach(function (x) { $(x).classList.toggle('hide', x !== v); });
     $('lock').classList.add('hide');
     S.live = v === 'app' && (S.follow || S.cls);
@@ -1688,6 +1892,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     $('cvVer').textContent = TN_VER + '（' + md(TN_DATE) + '）';
     $('cvKeyNm').textContent = unlocked ? '已解鎖' : '已上鎖';
     $('cvKeyDs').innerHTML = unlocked ? '考點、A卷答案看得到<br>點這裡鎖上' : '點這裡輸入講稿密碼';
+    paintNow();
     if (!grPw()) { $('cvToday').innerHTML = '<div class="h">今日</div><div class="muted">點「日曆」或「缺交」輸入一次登記密碼（成績系統那組），這裡就會顯示今天的考試／作業。</div>'; return; }
     /* V279：先畫今天上一次的封面（這支手機存的 tn_cover_cache_v1），後台回來再換成最新 */
     var cc = null; try { cc = JSON.parse(lget(COVER_K) || 'null'); } catch (e) {}
@@ -1705,17 +1910,45 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
         (pl.length ? '<div class="h" style="margin-top:6px">今日進度</div>' + pl.map(pline).join('') : '') +
         (t1.length ? '<div class="h" style="margin-top:6px">明日</div>' + t1.map(line).join('') : '');
       var wk = a.filter(function (e) { return e.date >= td && e.date <= ymd(new Date(d.getTime() + 6 * 86400000)); }).length;
-      $('cvCalDs').innerHTML = '這 7 天 <b>' + wk + '</b> 項';
+      $('cvCalDs').innerHTML = '這 7 天 <b>' + wk + '</b> 項'; paintNow();
       saveCover();
     }).catch(function () {});
     getLoad().then(function (ld) {
       var n = 0; CLS.forEach(function (c) { n += missOf(ld, c).total; });
       $('cvMissDs').innerHTML = '四班共 <b>' + n + '</b> 件未交';
-      rollGet().then(function () { var t = rollTodoN(ld); $('cvRollDs').innerHTML = t ? '點名待補 <b>' + t + '</b> 人次（沒來考、檢討不在）' : '沒來考的自動標請假；檢討不在的列待補繳'; saveCover(); }).catch(function () {});
+      rollGet().then(function () { paintNow(); var t = rollTodoN(ld); $('cvRollDs').innerHTML = t ? '點名待補 <b>' + t + '</b> 人次（沒來考、檢討不在）' : '沒來考的自動標請假；檢討不在的列待補繳'; saveCover(); }).catch(function () {});
       paintMk(ld, td);
       saveCover();
     }).catch(function () {});
   }
+  /* V344（老師 12/22）封面最上面：現在這節（或下一節）是哪一班、上次上到哪、這節上什麼、考什麼。
+     課表＋調課（todaySlots）、教學進度 plan_list_v1、考試日曆；都用這支手機存的先畫。 */
+  function nowSlot() {
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), hm = function (x) { return Math.floor(x / 60) + ':' + pad(x % 60); };
+    for (var i = 0; i < 5; i++) {
+      var dd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), L = todaySlots(dd).filter(function (x) { return i || x.b > m; });
+      if (!L.length) continue;
+      var x = L[0], on = !i && m >= x.a, w = x.a - m;
+      return { c: x.c, p: x.p, d: ymd(dd), on: on, lab: on ? '現在' : i ? (i === 1 ? '明天' : '下次') : w <= 60 ? '再 ' + w + ' 分' : '下一節', t: (i ? md(ymd(dd)) + '（' + WD[dd.getDay()] + '） ' : '') + '第 ' + x.p + ' 節　' + hm(x.a) + '～' + hm(x.b) };
+    }
+    return null;
+  }
+  function paintNow() {
+    var el = $('cvNow'), s = nowSlot(); el.classList.toggle('hide', !s); if (!s) return;
+    var before = function (o) { return o.d < s.d || (o.d === s.d && +o.p < +s.p); };
+    var rows = planRows().filter(function (o) { return o.c === s.c; }).sort(function (a, b) { return a.d === b.d ? a.p - b.p : a.d < b.d ? -1 : 1; });
+    var cur = rows.filter(function (o) { return o.d === s.d && +o.p === +s.p; })[0], pv = rows.filter(function (o) { return before(o) && o.x !== '這節不上課'; }).pop();
+    var ev = (CACHE.cal || []).filter(function (e) { return e.date === s.d && e.cls === s.c; });
+    var row = function (k, v, sm) { return '<div class="r"><span>' + k + '</span><div>' + v + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</div></div>'; };
+    var short = function (r) { return String(r || '').replace(/（第(\d+)～(\d+)句）/g, '　第 $1～$2 句'); };
+    el.style.setProperty('--cc', ccol(s.c));
+    el.innerHTML = '<div class="w"><b class="' + (s.on ? '' : 'nx') + '">' + s.lab + '</b>' + s.t + '</div><div class="c">' + esc(s.c) + '</div>' +
+      (pv ? row('上次', esc(pv.x) + (pv.m ? '　<b>' + esc(pv.m) + '</b>' : ''), pv.m ? '' : short(pv.r)) : '') + (cur ? row('這節', esc(cur.x), short(cur.r)) : '') +
+      ev.map(function (e) { return row(esc(e.kind || ''), '<b>' + esc(evName(e)) + '</b>'); }).join('') +
+      (!pv && !cur && !ev.length ? '<div class="muted">' + (grPw() ? '這節還沒有排進度和考試' : '輸入登記密碼後，這裡會寫進度和考試') + '</div>' : '');
+  }
+  setInterval(function () { if (VIEW === 'cover' && !document.hidden) paintNow(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && VIEW === 'cover') paintCover(); });
   /* V264（11/19 老師）補考提醒：成績系統「📅 約補考」登記的（後台 gr-24 makeups）；約了沒考（日期已過、還沒分數）＋今天起 7 天內 */
   function paintMk(ld, td) {
     var el = $('cvMk'), seen = {}, its = {}, sc = {}, nm = {}, L = [];
@@ -1835,11 +2068,15 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
     return { list: out, open: open, wait: wait, total: total, stu: stu };
   }
   var missCls = CLS[0], missTab = 'item';
+  function copyTx(s, cb) {
+    var old = function () { var a = document.createElement('textarea'), ok = false; a.value = s; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); cb(ok); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(function () { cb(true); }, old); else old();
+  }
   function showMiss(force) {
     PNL = 'miss'; panel('缺交狀況', '<div class="empty">讀取中…</div>');
     getLoad(force).then(function (ld) {
       var R = missOf(ld, missCls);
-      var h = '<div class="seg" id="mcSeg">' + CLS.map(function (c) { var t = missOf(ld, c).total; return '<button type="button" data-c="' + c + '" class="' + (c === missCls ? 'on' : '') + '">' + c + (t ? ' <span class="cnt">' + t + '</span>' : '') + '</button>'; }).join('') + '</div>' +
+      var h = '<div class="seg four" id="mcSeg">' + CLS.map(function (c) { var t = missOf(ld, c).total; return '<button type="button" data-c="' + c + '" class="' + (c === missCls ? 'on' : '') + '">' + c + (t ? ' <span class="cnt">' + t + '</span>' : '') + '</button>'; }).join('') + '</div>' +
         '<div class="seg" id="mtSeg"><button type="button" data-t="item" class="' + (missTab === 'item' ? 'on' : '') + '">依考卷</button><button type="button" data-t="stu" class="' + (missTab === 'stu' ? 'on' : '') + '">依學生</button></div>';
       var nm = function (s) { return esc(s.seat) + ' ' + esc(s.name); };
       if (missTab === 'item') {
@@ -1848,7 +2085,8 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
           h += '<div class="mi"><div class="h"><b>' + esc(x.it.title || x.it.type) + (x.miss.length ? '<span class="cnt">缺 ' + x.miss.length + '</span>' : '<span class="cnt z">齊</span>') + '</b><span>' + esc(x.it.type) + '｜期限 ' + md(x.due) + '</span></div>' +
             '<div class="who">' + x.miss.map(function (s) { return '<i>' + nm(s) + '</i>'; }).join('') +
             x.sub.map(function (s) { return '<i class="sub">' + nm(s) + '（已交待登分）</i>'; }).join('') +
-            x.lv.map(function (s) { return '<i class="lv">' + nm(s) + '（請假）</i>'; }).join('') + '</div></div>';
+            x.lv.map(function (s) { return '<i class="lv">' + nm(s) + '（請假）</i>'; }).join('') + '</div>' +
+            (x.miss.length ? '<button type="button" class="cpy" data-cp="' + esc(missCls + ' ' + (x.it.title || x.it.type) + ' 還沒交：' + x.miss.map(function (s) { return +s.seat; }).join('、') + ' 號') + '">複製座號</button>' : '') + '</div>';   /* V344：只有座號，貼到班級群組用 */
         });
         if (!has.length) h += '<div class="empty">這班過期限的考卷都交齊了 🎉</div>';
         if (ok.length) h += '<details class="blk"><summary>已交齊（' + ok.length + '）</summary>' + ok.map(function (x) { return '<div class="muted">' + esc(x.it.title || x.it.type) + '｜' + md(x.due) + '</div>'; }).join('') + '</details>';
@@ -1865,6 +2103,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
       if (R.wait.length) h += '<details class="blk"><summary>過期限但還沒登分（' + R.wait.length + '）</summary><div class="muted">全班都沒分數（或 L1～L3 不到 10 人有分數），先不算缺交。</div>' + R.wait.map(function (it) { return '<div class="muted">' + esc(it.title || it.type) + '｜' + md(it.due || it.issued) + '</div>'; }).join('') + '</details>';
       h += '<div class="muted" style="margin-top:12px">規則同成績系統：過期限、沒分數、沒繳交日、沒請假＝缺交。只看不改。</div>';
       $('pnlB').innerHTML = h;
+      $('pnlB').querySelectorAll('.cpy').forEach(function (b) { b.onclick = function () { copyTx(b.getAttribute('data-cp'), function (ok) { b.textContent = ok ? '已複製 ✓' : '複製失敗，請長按選取'; b.classList.toggle('ok', ok); setTimeout(function () { b.textContent = '複製座號'; b.classList.remove('ok'); }, 1800); }); }; });
       $('mcSeg').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; missCls = b.getAttribute('data-c'); showMiss(); };
       $('mtSeg').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; missTab = b.getAttribute('data-t'); showMiss(); };
     }).catch(function (e) { fail(e, function () { showMiss(true); }); });
@@ -1928,7 +2167,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   function nowClass() {
     var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), L = todaySlots(d);
     if (!L.length) return null;
-    var cur = L.filter(function (x) { return m >= x.a - 10 && m <= x.b + 10; })[0];
+    var cur = L.filter(function (x) { return m >= x.a && m < x.b; })[0] || L.filter(function (x) { return m < x.a && m >= x.a - 10; })[0] || L.filter(function (x) { return m >= x.b && m <= x.b + 10; })[0];   /* V344：兩節連著時，下課鐘一響就換成下一班 */
     if (cur) return { c: cur.c, why: '第 ' + cur.p + ' 節' };
     var nx = L.filter(function (x) { return x.a > m; })[0];
     if (nx) return { c: nx.c, why: '下一節（第 ' + nx.p + ' 節）' };
@@ -2095,29 +2334,27 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   function rlPaint() {
     var cal = RL.cal || [], ld = RL.ld, td = ymd(new Date()), nTodo = rollTodoN(ld), roster = rosterOf(null) || {};
     var y0 = window.scrollY;
-    var h = '<div id="rlBody"><div class="seg" id="rlTab"><button type="button" data-t="roll" class="' + (rl.tab === 'roll' ? 'on' : '') + '">點名</button>' +
-      '<button type="button" data-t="todo" class="' + (rl.tab === 'todo' ? 'on' : '') + '">待補' + (nTodo ? ' <span class="cnt">' + nTodo + '</span>' : '') + '</button>' +
-      '<span class="rl-sync" id="rlSync"></span></div>';
-    h += '<div class="seg" id="rlCls">' + CLS.map(function (c) {
+    /* V344（老師 12/22「點名一頁看完」）：籤頁和日期同一排、四班一排、座號五個一排 */
+    var h = '<div id="rlBody"><div class="rl-top"><div class="seg" id="rlTab"><button type="button" data-t="roll" class="' + (rl.tab === 'roll' ? 'on' : '') + '">點名</button>' +
+      '<button type="button" data-t="todo" class="' + (rl.tab === 'todo' ? 'on' : '') + '">待補' + (nTodo ? ' <span class="cnt">' + nTodo + '</span>' : '') + '</button></div>' +
+      (rl.tab === 'roll' ? '<div class="rl-date"><button class="btn" id="rlPrev" type="button" aria-label="前一天">‹</button><b>' + md(rl.d) + '（' + WD[pd(rl.d).getDay()] + '）' + (rl.d === td ? '<small>今天</small>' : '') + '</b><button class="btn" id="rlNext" type="button" aria-label="後一天">›</button></div>' : '<span class="rl-sync" id="rlSync"></span>') + '</div>';
+    h += '<div class="seg four" id="rlCls">' + CLS.map(function (c) {
       var n = rl.tab === 'roll' ? rollEvs(cal, rl.d, c).length : rollTodo(ld, c).reduce(function (t, x) { return t + x.left; }, 0);
       return '<button type="button" data-c="' + c + '" class="' + (c === rl.cls ? 'on' : '') + '">' + c + (n ? ' <span class="cnt' + (rl.tab === 'roll' ? ' z' : '') + '">' + n + '</span>' : '') + '</button>';
     }).join('') + '</div>';
-    if (rl.why && rl.tab === 'roll' && rl.d === td) h += '<div class="muted rl-why">' + esc(rl.why) + ' → ' + esc(rl.cls) + '</div>';
     if (rl.msg) h += '<div class="rl-ok">' + esc(rl.msg) + '</div>';
     var stu = (roster[rl.cls] || []).map(function (x) { return { seat: x[0], name: x[1] }; });
     var nmOf = function (seat) { var s = stu.filter(function (x) { return x.seat === +seat; })[0]; return (+seat) + ' ' + esc(s ? s.name : ''); };
     if (rl.tab === 'roll') {
-      h += '<div class="rl-date"><button class="btn" id="rlPrev" type="button">‹ 前一天</button><b>' + md(rl.d) + '（' + WD[pd(rl.d).getDay()] + '）' + (rl.d === td ? '<small>今天</small>' : '') + '</b><button class="btn" id="rlNext" type="button">後一天 ›</button></div>';
       var evs = rollEvs(cal, rl.d, rl.cls), rec = ROLL && ROLL.recs[rl.d + '|' + rl.cls];
       if (evs.length) evs.forEach(function (e) {
         var kc = e.kind === '交作業' ? 'hw' : e.kind === '檢討' ? 'rv' : '', it = e.kind === '檢討' || !ld ? null : itemOfCal(ld, e.id);
-        var fx = e.kind === '檢討' ? '沒來的人列入「待補繳」' : !ld ? '沒來的人在成績系統標「' + (e.kind === '考試' ? '考試請假' : '繳交請假') + '」' :
-          (it ? '沒來的人在成績系統標「' + (e.kind === '考試' ? '考試請假' : '繳交請假') + ' ' + md(rl.d) + '」' : '成績系統還沒建這張；先記下來，建好後自動補標');
-        h += '<div class="ev" style="--cc:' + ccol(rl.cls) + '"><span class="cl">' + esc(rl.cls) + '</span><div class="w"><span class="kd ' + kc + '">' + esc(e.kind) + '</span>' + esc(evLabel(e)) + '<div class="rl-fx">' + fx + '</div></div></div>';
+        var fx = e.kind === '檢討' ? '沒來＝列待補繳' : ld && !it ? '成績系統還沒建，建好自動補標' : '沒來＝標' + (e.kind === '考試' ? '考試請假' : '繳交請假');
+        h += '<div class="ev" style="--cc:' + ccol(rl.cls) + '"><div class="w"><span class="kd ' + kc + '">' + esc(e.kind) + '</span>' + esc(evLabel(e)) + '<span class="rl-fx">' + fx + '</span></div></div>';
       });
-      else h += '<div class="muted" style="margin:6px 0">日曆上這班這天沒有考試、交作業、檢討；點名只記誰沒來。</div>';
+      else h += '<div class="muted" style="margin:6px 0">這天沒有考試、交作業、檢討，只記誰沒來。</div>';
       var nAb = Object.keys(rl.abs || {}).length;
-      h += '<div class="rl-h">點沒來的人<small>' + (rec ? '上次存檔 ' + new Date(rec.t).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }) : '還沒點過') + '</small></div>';
+      h += '<div class="rl-h">點沒來的人<small>' + (rl.why && rl.d === td ? esc(rl.why.replace('依課表：', '')) + '，' : '') + (rec ? '已存 ' + new Date(rec.t).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }) : '還沒點過') + '</small><span class="rl-sync" id="rlSync"></span></div>';
       h += '<div class="rl-grid" id="rlGrid">' + stu.map(function (s) { return '<button type="button" data-s="' + s.seat + '" class="' + (rl.abs[s.seat] ? 'ab' : '') + '">' + s.seat + '<small>' + esc(s.name) + '</small></button>'; }).join('') + '</div>';
       if (!stu.length) h += '<div class="empty">' + (ld ? '讀不到這班名單' : '名單讀取中…') + '</div>';
       h += '<div class="rl-bar"><div class="st">' + (nAb ? '沒來 <b style="color:var(--cg)">' + nAb + '</b> 人：' + Object.keys(rl.abs).sort(function (x, y) { return x - y; }).join('、') + ' 號' : '全到') + (rl.dirty ? '<br><b style="color:var(--zhu)">還沒存檔</b>' : '') + '</div>' +
@@ -2173,7 +2410,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
   }
 
   /* ── 按鈕 ── */
-  $('cvGo').onclick = function () { S.follow = true; S.cls = true; render(); go('app'); };
+  $('cvGo').onclick = function () { SEEN = {}; DK.sig = ''; S.follow = true; S.cls = true; render(); go('app'); };
   $('cvPrep').onclick = function () { S.follow = false; S.cls = false; render(); go('app'); };
   $('cvCal').onclick = function () { showCal(); };
   $('cvMiss').onclick = function () { showMiss(); };

@@ -734,6 +734,8 @@ if (/^\d+$/.test(h)) go(+h); else if (h === 'last') go(S.length - 1); else if (/
   addEventListener('message', e => {
     if (!EMB || e.source !== window.parent || !e.data || !e.data.yfCmd) return;
     const d = e.data, a = String(d.a || '');
+    /* V344：把這一頁的每一步 [錨點, 是不是要填的字, 內容] 交給手機講稿（打勾、下一步用） */
+    if (d.yfCmd === 'mirror' && MIR && d.key === (S[st.i] || {}).key) { const E = stepEls(); toTop({ yfSteps: { key: d.key, steps: E.map(x => [aOf(x, E), x.classList.contains('bk') ? 1 : 0, x.textContent.replace(/\s+/g, ' ').trim().slice(0, 60)]) } }); }
     if (d.yfCmd === 'mirror' && MIR && a && !/^讀詩·|^變形記·/.test(String(d.key || ''))) {
       const el = byA(a); if (!el) return;
       $$('.mcur', stage).forEach(x => x.classList.remove('mcur'));
