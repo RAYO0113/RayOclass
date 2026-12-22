@@ -89,6 +89,8 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 .tq{transition:opacity .6s} #view.txt .tq{opacity:0;pointer-events:none}   /* 字卡出來時題簽先收起來，免得疊在一起 */
 .tq>*{white-space:nowrap} .tq{max-height:calc(100% - 2.4em);box-sizing:border-box} .tq .pn{white-space:normal;flex:1 1 auto;min-height:0;max-height:100%}   /* V336（12/18 老師：段旨太長超出框、超出頁面）：段旨可以折成兩三行直排，框不超出畫面 */ .tq .sg{color:var(--rk-zhu-d);font-weight:700} .tq .bkp{color:var(--rk-mute);font-size:var(--rk-t-xs);letter-spacing:.05em}
 .tq .pn{font-size:var(--rk-t-l);font-weight:700;color:transparent;border-right:3px solid var(--rk-zhu);background:rgba(168,53,42,.1);padding:.2em .08em;min-height:4.6em;cursor:pointer;transition:color .4s,background .4s}
+/* 12/22 老師同意：段旨還沒出現時不留空框，只剩段名和頁碼的小標籤；點標籤一樣可以提早打開段旨 */
+.tq .pn:not(.on){display:none} .tq{cursor:pointer}
 .tq .pn.on{color:var(--rk-zhu-d);background:none;animation:stamp .55s cubic-bezier(.3,1.4,.5,1)}
 @keyframes stamp{from{opacity:0;transform:scale(2) rotate(-10deg)}}
 .tq .mk{font-size:var(--rk-t-xs);color:var(--rk-seal-ink);background:var(--rk-seal);border-radius:var(--rk-r-s);padding:.3em .1em;letter-spacing:.05em}
@@ -115,7 +117,8 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 .col{flex:none;writing-mode:vertical-rl;white-space:nowrap;font-size:var(--rk-t-l);font-weight:700;line-height:1.3;letter-spacing:.06em;cursor:pointer}
 .col i{font-style:normal;display:inline-block}
 .col i.pu{color:var(--rk-mute)} .col.tight i.pu{margin-bottom:-.28em} .col i.gap{height:.3em}
-.lw.fresh .col i{animation:write .5s both;animation-delay:calc(var(--k)*95ms + .5s)}
+/* 12/22 老師同意：圈號、「補」跟著那個字一起出現；--ws＝每字間隔，長句縮短，整句約 2 秒寫完 */
+.lw.fresh .col i,.lw.fresh .col sup{animation:write .5s both;animation-delay:calc(var(--k)*var(--ws,95ms) + .3s)}
 @keyframes write{from{opacity:0;transform:translateY(-.3em) scale(1.3);filter:blur(4px)}}
 /* 課文裡有注釋的詞：右邊赭線＋課本注釋編號；有字義的字：右邊藍線；補充：右邊紫線 */
 /* 12/13 老師：「註釋的線拿掉，註釋就點 123 再顯示」→ 不畫赭線，圈號放大成好點的鈕 */
@@ -230,8 +233,8 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 #sheet .pp{--c:var(--rk-pi-bu);margin:auto;width:min(38em,100%);max-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:rgb(var(--rk-paper));border:3px double var(--rk-mute);border-radius:var(--rk-r);padding:.5em 1em 1em;line-height:1.7;animation:sheet .45s cubic-bezier(.3,1.3,.5,1) both}
 #sheet .pp.rh{--c:var(--rk-pi-rh)}
 @keyframes sheet{from{opacity:0;transform:translateY(24px) scale(.96)}}
-#sheet h3{position:sticky;top:0;z-index:1;background:rgb(var(--rk-paper));font-size:1em;margin:0 0 .3em;padding:.3em 0;display:flex;align-items:center;gap:.5em;color:var(--c);letter-spacing:.1em}
-#sheet h3 span{flex:1}
+#sheet h3{position:sticky;top:0;z-index:1;background:rgb(var(--rk-paper));font-size:1em;margin:0 0 .3em;padding:.3em 0;display:flex;flex-wrap:wrap;align-items:center;gap:.3em .5em;color:var(--c);letter-spacing:.1em}
+#sheet h3 span{flex:1 1 100%}   /* 12/22：標題自己一行，不再被按鈕擠成一條 */
 #sheet table{border-collapse:collapse;width:100%;margin:.3em 0}
 #sheet th,#sheet td{border:1px solid var(--rk-line);padding:.3em .55em;vertical-align:top;text-align:left}
 #sheet th{background:color-mix(in srgb,var(--c) 10%,rgba(var(--rk-paper),.9));color:var(--c);white-space:nowrap}
@@ -466,9 +469,9 @@ function lianHtml(p, pi, li) {
     const k1 = k;
     col.forEach(x => {
       if (x.n !== on && !(on && !x.n && (PU + CQ).includes(x.c))) {   /* 12/22：注釋詞後面的標點留在同一個 span，折行時才不會單獨掉到下一行 */
-        if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup>${CIRC[x.n - 1] || x.n}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
+        if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup style="--k:${k}">${CIRC[x.n - 1] || x.n}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
       const cc = PU.includes(x.c) ? '' : colorAt(k);
-      if (BU[k]) h += BU[k].map(id => `<sup class="bum" data-t="${id}">補</sup>`).join('');
+      if (BU[k]) h += BU[k].map(id => `<sup class="bum" data-t="${id}" style="--k:${k}">補</sup>`).join('');
       h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : CQ.includes(x.c) ? 'cq' : ''}${cc ? ' c-' + cc : ''}${BR.has(k) ? ' br' : ''}" data-k="${k}" style="--k:${k}">${x.c}${RD[k] ? `<span class="py">${zyRuby(RD[k])}</span>` : ''}</i>`; k++;
     });
     if (on) h += '</span>';
@@ -488,7 +491,8 @@ function lianHtml(p, pi, li) {
   const rhet = rH.filter(x => x.end < 0).map(x => x.h).join('');
   const WFN = IT.filter(t => t.kd === 'wf').length;
   /* V313（12/15 老師）：「修辭鈕分成好幾顆，像長干行那樣」→ 一種修辭（文法）一顆鈕，依課檔順序標①②；一句只有一種就照舊只寫「修辭」 */
-  const CN = '①②③④⑤⑥⑦⑧⑨', btn = (ts, wf) => ts.map((t, i) => `<button class="rbtn${wf ? ' wbtn' : t.om ? ' obtn' : ''}" type="button" data-id="${t.id}" title="這一句的第 ${i + 1} 個${wf ? '文法' : '修辭'}：打開並在課文旁畫線（對偶一按多標一句）">${wf ? '文法' : '修辭'}${ts.length > 1 ? CN[i] : ''}</button>`).join('');
+  const CN = '①②③④⑤⑥⑦⑧⑨', NM = t => t.kd === 'wf' ? '文法' : t.om ? '省略' : '修辭', btn = (ts, wf) => ts.map((t, i) => { const same = ts.filter(x => NM(x) === NM(t));   /* 12/22：橘色鈕直接寫「省略」，①②各數各的 */
+    return `<button class="rbtn${wf ? ' wbtn' : t.om ? ' obtn' : ''}" type="button" data-id="${t.id}" title="這一句的第 ${i + 1} 個${wf ? '文法' : '修辭'}：打開並在課文旁畫線（對偶一按多標一句）">${NM(t)}${same.length > 1 ? CN[same.indexOf(t)] : ''}</button>`; }).join('');
   const rbs = btn(IT.filter(t => t.kd === 'rh' || t.rh), false) + btn(IT.filter(t => t.kd === 'wf'), true);
   return (rbs ? `<div class="rbs">${rbs}</div>` : '') + html + mean + rhet;
 }
@@ -528,13 +532,20 @@ const segH = TP.map((p, pi) => `<div class="seg" data-p="${pi}"><div class="trac
 TP.forEach((p, pi) => seamCards(pi));
 stage.innerHTML = segH + `<div class="cards">${CH.join('')}</div>`;
 /* 畫：有新圖用新圖（img/hj/…），載不到就退回現有背景（img/ui/bg/…） */
+$$('.lw', stage).forEach(w => w.style.setProperty('--ws', Math.min(95, 1300 / LN[w.dataset.l].chars.length) + 'ms'));
 const RATIO = {};   /* 每幅畫的長寬比（全卷用） */
 function setImgs() {
   const n = document.body.classList.contains('night') ? 'dark' : 'light';
   $$('.pan .img').forEach(x => { const P = SC[+x.dataset.p][+x.dataset.s] || {}, own = P.img ? `../img/hj/${P.img}.webp` : '', bg = P.bg ? `../img/ui/bg/${P.bg}-${n}.webp` : '';
     if (P.pos) x.style.backgroundPosition = P.pos;
     if (!own) { x.style.backgroundImage = bg ? `url("${bg}")` : ''; return; }
-    const im = new Image(); im.onload = () => { RATIO[x.dataset.p + '.' + x.dataset.s] = im.naturalWidth / im.naturalHeight; x.classList.add('own'); x.style.backgroundImage = `url("${own}")`; }; im.onerror = () => { x.style.backgroundImage = bg ? `url("${bg}")` : ''; }; im.src = own; });
+    if (x.classList.contains('own')) return;
+    /* 12/22：載不到先用替代圖，再自動重抓（1、3、8、20 秒後），抓到就換回來；全卷的寬度也跟著重排 */
+    const get = n => { const u = own + (n ? '?r=' + n : ''), im = new Image();
+      im.onload = () => { RATIO[x.dataset.p + '.' + x.dataset.s] = im.naturalWidth / im.naturalHeight; x.classList.add('own'); x.style.backgroundImage = `url("${u}")`; if (n && roll.classList.contains('ovw')) draw(); };
+      im.onerror = () => { if (x.classList.contains('own')) return; x.style.backgroundImage = bg ? `url("${bg}")` : ''; const w = [1, 3, 8, 20][n]; if (w) setTimeout(() => get(n + 1), w * 1000); };
+      im.src = u; };
+    get(0); });
 }
 /* 字卡字級：照畫面高度放大。詩（一行 ≤8 字）課文佔高度約 2/3，旁批用整個高度；文（一行較長）課文佔約九成。旁批＝1em、課文＝1.35em（色票的兩級） */
 let zoom = 1; try { zoom = +localStorage.getItem('hj_zoom') || 1; } catch (e) {}
@@ -563,7 +574,7 @@ function tightCols() {
 const STEPS = [{ t: 'lead' }];
 /* V336（12/18 老師：上課沒講到「漁人＝愚人」，因為長卷的提問都擠在整段讀完之後，一般課文頁是接在那一句）：
    設定檔提問可寫 at:句（0 起算）＝接在那一句後面出現；沒寫 at 的照舊在段旨、講義空格之後。代號不變（ask-段-題） */
-const askSteps = (where, p, at) => (ASKS[where] || []).forEach((a, j) => { if ((a.at == null ? null : a.at) !== (at == null ? null : at)) return; STEPS.push({ t: 'ask', p, id: `ask-${where}-${j}` }); STEPS.push({ t: 'ans', p, id: `ask-${where}-${j}` }); });
+const askSteps = (where, p, at) => (ASKS[where] || []).forEach((a, j) => { if ((a.at == null ? null : a.at) !== (at == null ? null : at)) return; STEPS.push({ t: 'ask', p, at, id: `ask-${where}-${j}` }); STEPS.push({ t: 'ans', p, at, id: `ask-${where}-${j}` }); });
 askSteps('lead');
 TP.forEach((p, pi) => { STEPS.push({ t: 'pan', p: pi });
   p.lines.forEach((l, li) => { const k = pi + '-' + li, d = LN[k]; SC[pi].forEach(c => { if (c.si && c.from === li) STEPS.push({ t: 'pan', p: pi, sc: c.si }); }); STEPS.push({ t: 'line', p: pi, k }); askSteps(pi, pi, li);
@@ -585,7 +596,8 @@ const layerOn = (k, t) => { if (MIR) return MOPEN.has(k + '.' + t); return !!(st
 const sid = s => s.t === 'lead' || s.t === 'all' ? s.t : s.t === 'pan' || s.t === 'pian' ? s.t + '-' + s.p + (s.sc ? '-' + s.sc : '') : s.t === 'line' ? s.k : s.t === 'note' || s.t === 'mean' ? s.k + '/' + s.t : s.t === 'ans' ? s.id + '/a' : s.id;
 /* 嵌在教學網站裡時，每走一步回報位置：hjStep {l:課代號, id:步驟代號, i:第幾步, n:總步數} */
 const tell = s => { if (window.parent !== window && !MIR) window.parent.postMessage({ hjStep: { l: KEY, id: sid(s), i: st.i, n: STEPS.length } }, '*'); };
-const sceneOf = s => s.t === 'pan' ? (s.sc || 0) : s.k ? SC[s.p].filter(c => c.from <= +s.k.split('-')[1]).pop().si : SC[s.p].length - 1;
+/* 12/22：接在某一句後面的提問（at），背景停在那一句的景，不跳到這一段最後一景 */
+const sceneOf = s => { const li = s.k ? +s.k.split('-')[1] : s.at; return s.t === 'pan' ? (s.sc || 0) : li != null ? SC[s.p].filter(c => c.from <= li).pop().si : SC[s.p].length - 1; };
 const panEl = s => $(`.pan[data-p="${s.p}"][data-s="${sceneOf(s)}"]`);
 /* 全卷一段一行：每段另起一行；h＝圖高，從大往小試，直到所有行（含段內折行）都放得進畫面（圖例上方） */
 function overviewRows() {
@@ -621,6 +633,12 @@ function fixAn() { $$('.lw.show .an', stage).forEach(a => { a.style.width = ''; 
   $$('.lw.show', stage).forEach(c => { c.style.width = ''; const cs = getComputedStyle(c), kids = [...c.children].filter(k => getComputedStyle(k).display !== 'none');
     const sum = kids.reduce((t, k) => t + k.offsetWidth, 0) + parseFloat(cs.columnGap || 0) * Math.max(0, kids.length - 1) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
     c.style.width = Math.ceil(sum) + 'px'; }); }
+/* 12/22 老師同意：提問超出一個畫面時，字縮到放得下（最小八成）；連答案還是放不下，就捲到答案的開頭 */
+function fitCard() { if (MIR) return; const c = $('.card.act'); if (!c || !c.classList.contains('askc')) return;
+  const over = () => c.scrollHeight > c.clientHeight + 2, top = c.scrollTop; c.style.removeProperty('--cf');
+  for (let z = 97; z >= 80 && over(); z -= 3) c.style.setProperty('--cf', z / 100);
+  const an = $('.ans', c), open = !an.classList.contains('off'), was = c.dataset.open === '1'; c.dataset.open = open ? '1' : '';
+  c.scrollTop = open && !was && over() ? an.offsetTop - parseFloat(getComputedStyle(c).fontSize) * .6 : top; }
 function draw() {
   const s = STEPS[st.i], fresh = st.i === st.last + 1, curK = s.k || null, inText = TEXT.includes(s.t), inCard = CARD.includes(s.t);
   /* 11/25 老師：「字不要左右移來移去」→ 點開／收起旁批時（同一步重畫），記下那一句課文的位置，畫完把卷子移回原位，課文不動 */
@@ -631,7 +649,7 @@ function draw() {
   stage.classList.toggle('on', (inText || inCard) && !st.peek); view.classList.toggle('txt', (inText || inCard) && !st.peek); view.classList.toggle('fast', st.fast);
   $$('.seg', stage).forEach(g => g.classList.toggle('act', +g.dataset.p === st.seg && !inCard));
   $$('.lw', stage).forEach(w => { const k = w.dataset.l, on = reached(k, 'line');
-    if (on && !w.classList.contains('show')) w.classList.toggle('fresh', fresh && k === curK); if (!on) w.classList.remove('fresh');
+    if (on && !w.classList.contains('show')) w.classList.toggle('fresh', fresh && k === curK); if (!on || k !== curK) w.classList.remove('fresh');   /* 12/22：離開那一句就停，回來不重寫一遍 */
     w.classList.toggle('show', on); w.classList.toggle('cur', k === curK);
     $$('.an', w).forEach(a => { a.classList.toggle('off', !layerOn(k, a.dataset.t)); a.classList.toggle('act', a.dataset.r != null && st.rq === k + ':' + a.dataset.r); });
     $$('.col i', w).forEach(x => x.classList.remove('rq', 'rl', 'ol', 'wl', 'bro'));
@@ -657,7 +675,9 @@ function draw() {
   /* 段旨落款、卡片 */
   TP.forEach((p, pi) => { const o = (st.ov['p' + pi] || {}).pian; const on = o !== undefined ? o : idx(x => x.t === 'pian' && x.p === pi) <= st.i; $$(`.pan[data-p="${pi}"] .pn`).forEach(e => e.classList.toggle('on', on)); });
   CARDS.forEach(c => { if (c.kind === 'ext') return; const el = $('#' + c.id); el.classList.toggle('act', s.id === c.id);
-    if (c.kind === 'ask') { const aj = idx(x => x.id === c.id && x.t === 'ans'), o = st.ov[c.id + ':a']; $('.ans', el).classList.toggle('off', !(o !== undefined ? o : aj <= st.i)); } });
+    if (c.kind === 'ask') { const aj = idx(x => x.id === c.id && x.t === 'ans'), o = st.ov[c.id + ':a']; $('.ans', el).classList.toggle('off', !(o !== undefined ? o : aj <= st.i)); }
+    if (s.id !== c.id) { el.scrollTop = 0; el.dataset.open = ''; } });
+  fitCard();
   /* 畫跟著課文走：這一段讀到第幾句，畫就橫移到哪（卷子往左展開，所以畫往右退） */
   /* 畫卷走到哪 */
   const OVW = s.t === 'all' || s.p === 'end';   /* 全卷、卷末收束題都看整卷 */
@@ -705,8 +725,14 @@ function mirOver() { const s = STEPS[st.i], vb = view.getBoundingClientRect().bo
 function mirFit() { if (!MIR || mirFit.busy) return; mirFit.busy = 1;
   const set = z => { zoom = Math.round(z * 100) / 100; document.documentElement.style.setProperty('--zoom', zoom); fit(); draw(); };
   try { if (zoom !== MZU) set(MZU); for (let n = 0; n < 8 && zoom > .72 && mirOver(); n++) set(zoom - .05); } finally { mirFit.busy = 0; } }
+/* 12/22 老師同意：空格在畫面下方時，按「下一步」先捲到那一格（學生先看到空格），再按才填答案 */
+function seeBlank(b) { const c = b.closest('.card'); if (!c) return true; const q = c.getBoundingClientRect(), r = b.getBoundingClientRect(), pad = r.height * .6;
+  if (r.top >= q.top + pad && r.bottom <= q.bottom - pad || c.scrollHeight <= c.clientHeight + 2) return true;
+  const max = c.scrollHeight - c.clientHeight, to = Math.max(0, Math.min(max, c.scrollTop + (r.top + r.bottom) / 2 - (q.top + q.bottom) / 2));
+  if (Math.abs(to - c.scrollTop) < 2) return true;   /* 已經捲到底（頂）了，就直接填 */
+  c.scrollTo({ top: to, behavior: 'smooth' }); return false; }
 function showBlank(b) { b.classList.add('on'); b.classList.remove('tip'); void b.offsetWidth; b.classList.add('tip'); }
-function next() { const s0 = STEPS[st.i]; if (s0 && s0.t === 'hb' && !st.peek) { const b = $(`#${s0.id} .rk-blank:not(.on)`); if (b) { showBlank(b); return; } }
+function next() { const s0 = STEPS[st.i]; if (s0 && s0.t === 'hb' && !st.peek) { const b = $(`#${s0.id} .rk-blank:not(.on)`); if (b) { if (seeBlank(b)) showBlank(b); return; } }
   let i = st.i + 1; while (i < STEPS.length && skip(STEPS[i].t)) i++; go(i); }
 function prev() { let i = st.i - 1; while (i > 0 && skip(STEPS[i].t)) i--; go(i); }
 /* ───────── 補充互動（整頁紙） ───────── */
@@ -848,6 +874,7 @@ $$('.lg[data-kd]').forEach(g => g.onclick = () => { const s = STEPS[st.i]; if (!
 $('#bPeek').onclick = () => { st.peek = !st.peek; draw(); };
 $('#bMode').onclick = e => { st.fast = !st.fast; e.currentTarget.textContent = st.fast ? '通讀' : '細讀'; e.currentTarget.classList.toggle('on', st.fast); if (skip(STEPS[st.i].t)) prev(); else draw(); };
 $('#bNight').onclick = e => { e.currentTarget.classList.toggle('on', document.body.classList.toggle('night')); setImgs(); };
+addEventListener('online', setImgs);   /* 網路回來也補抓 */
 const relayout = () => { view.classList.add('jump'); fit(); draw(); if (MIR) mirFit(); requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove('jump'))); };
 const setZoom = z => { zoom = Math.max(.75, Math.min(1.5, Math.round(z * 100) / 100)); document.documentElement.style.setProperty('--zoom', zoom); try { localStorage.setItem('hj_zoom', zoom); } catch (e) {} relayout(); };
 /* 12/8（老師：「畫卷不能調字體大小，課文原文 OK，但點開的字都有點太小」）：A−／A＋ 改成只調「點開的字」（--anz：旁批、提問回答卡、講義空格卡、補充頁），課文 .col 不動。
@@ -888,7 +915,7 @@ view.addEventListener('click', e => {
   const ob = e.target.closest('.opts button'); if (ob) { const c = CARDS.find(x => x.id === ob.closest('.card').id), ok = +ob.dataset.i === c.a.ans;
     ob.classList.remove('no'); void ob.offsetWidth; ob.classList.add(ok ? 'ok' : 'no'); if (ok) { st.ov[c.id + ':a'] = true; draw(); } return; }
   const cd = e.target.closest('.card.act'); if (cd) { if (cd.classList.contains('askc')) { st.ov[cd.id + ':a'] = $('.ans', cd).classList.contains('off'); draw(); } return; }
-  const pn = e.target.closest('.pn'); if (pn) { const pi = pn.closest('.pan').dataset.p; (st.ov['p' + pi] = st.ov['p' + pi] || {}).pian = !pn.classList.contains('on'); draw(); return; }
+  const tq = e.target.closest('.tq'), pn = tq && $('.pn', tq); if (pn) { const pi = pn.closest('.pan').dataset.p; (st.ov['p' + pi] = st.ov['p' + pi] || {}).pian = !pn.classList.contains('on'); draw(); return; }
   /* 11/25 老師：「把點擊畫面就下一步的功能刪除，避免我誤觸」→ 點畫、點字卡空白處都不再往下走；只有「下一步」鈕、方向鍵、空白鍵 */
   const w = e.target.closest('.lw.show'); if (!w) return;
   const k = w.dataset.l, an = e.target.closest('.an');
@@ -968,7 +995,7 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
 /* 12/8（老師：「點開的字都有點太小」）：點開的字（旁批、提問回答卡、講義空格卡、補充頁）乘 --anz（預設 1.15，A−／A＋ 調整）；課文 .col、段題、題簽不變。印章標籤 .tg 是 .an 的 em，跟著等比 */
 :root{--anz:1.15}
 .an{font-size:calc(1em * var(--anz,1))}
-.card{font-size:calc(1em * var(--anz,1))}
+.card{font-size:calc(1em * var(--anz,1) * var(--cf,1))}   /* --cf：提問卡太長時由 fitCard() 縮字，最小八成 */
 .card.hbc,.card.xic{font-size:calc(var(--rk-t-l) * var(--anz,1))}
 #sheet .pp{font-size:calc(1em * var(--anz,1))}
 /* 12/8（老師：「畫卷沒有筆」）：畫卷內建畫筆。canvas 固定蓋在 #view 範圍（header／footer 不被蓋到），開筆才收 pointer；工具列浮在 footer 上方 */
