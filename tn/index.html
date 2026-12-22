@@ -452,8 +452,8 @@ body.rlon .pnl{padding-bottom:0}body.rlon .pnl-h{padding-bottom:6px;padding-top:
 .cpy{border:1px solid var(--line);background:var(--bg);color:var(--pri);border-radius:999px;font-size:14px;font-weight:700;padding:3px 12px;min-height:34px;margin-top:7px}.cpy.ok{background:var(--cm);border-color:var(--cm);color:var(--bg)}
 /* 上課新畫面（畫卷、長卷）：頂端列＋平板畫面＋講稿（只有這一塊會捲）＋下一步 */
 #app.deck{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
-#app.deck .top,#app.deck #nx{flex:none}#app.deck .where .ls,#app.deck #nxm{display:none}
-#dkc,#dksz,#pgs,#nx,#bk{display:none}
+#app.deck .top,#app.deck #rcb{flex:none}#app.deck .where .ls,#app.deck #nxm{display:none}
+#dkc,#dksz,#pgs,#rcb,#bk{display:none}
 #app.deck #dkc{display:block;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}#app.deck #dksz{display:block;color:var(--pri);font-weight:700}
 #app.deck #pgs{display:flex;gap:3px;margin-top:3px;height:4px}#pgs i{flex:1;border-radius:3px;background:var(--line)}#pgs i.d{background:#c99b7f}#pgs i.c{background:#e8892b}
 #app.deck #yfm,#app.deck #hjm{flex:none;height:clamp(170px,29dvh,250px)}
@@ -478,8 +478,21 @@ body.rlon .pnl{padding-bottom:0}body.rlon .pnl-h{padding-bottom:6px;padding-top:
 .pl em{font-style:normal;color:var(--mut);font-size:.86em}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 10px}.chips span{font-size:.88em;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 11px;max-width:100%}
 .chips .d{color:var(--mut)}.chips .d::after{content:" ✓"}.chips .c{background:var(--ca);border-color:var(--ca);color:var(--card);font-weight:700}
-#app.deck #nx{border:0;border-top:1px solid var(--line);background:var(--say);text-align:left;padding:8px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:baseline;width:100%;min-height:48px}
-#app.deck.nonx #nx{display:none}
+#app.deck #rcb,body.rc #rcb{display:flex;gap:8px;align-items:stretch;border-top:1px solid var(--line);background:var(--say);padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+#nx{flex:1;min-width:0;border:0;background:none;color:var(--ink);text-align:left;padding:2px 4px;display:flex;gap:10px;align-items:baseline;min-height:44px}
+/* V345 手機遙控器（老師 12/22）：開著時整顆「下一步」變紅色按鈕，左邊多一顆上一步 */
+#rcp{display:none}#rcs{flex:none;align-self:center;border:1.5px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;font-size:14px;font-weight:700;padding:0 13px;min-height:40px}
+body.rc #rcs{background:#2f7d4f;border-color:#2f7d4f;color:#fff}
+body.rc #rcp{display:block;flex:none;width:58px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--pri);font-size:15px;font-weight:700;padding:0}
+body.rc #nx{background:#b5342a;border-radius:12px;padding:7px 14px;min-height:56px;align-items:center}body.rc #nx b{color:#fff;font-size:17px}body.rc #nx span{color:#fff;font-size:15px;opacity:.94}
+body.rc.selfb #rcp,body.rc.selfb #nx span{display:none}body.rc.selfb #nx{justify-content:center}
+#rcb.snd #nx,#rcb.snd #rcp,#rcp:active,body.rc #nx:active{filter:brightness(.82)}
+body.rc #app:not(.deck) #rcb{position:fixed;left:0;right:0;bottom:0;z-index:7}
+body.rc #app:not(.deck)>main{padding-bottom:170px}body.rc #app:not(.deck) #nxpane{bottom:calc(71px + env(safe-area-inset-bottom));padding-bottom:8px}body.rc.nxpon #app:not(.deck)>main{padding-bottom:calc(33vh + 160px)}
+body.rc #app:not(.deck) .backf{bottom:calc(84px + env(safe-area-inset-bottom))}body.rc.nxpon #app:not(.deck) .backf{bottom:calc(33vh + 80px)}
+body.rc #app.deck .rw[data-t],body.rc #app.deck .hbx,body.rc .chips span{cursor:pointer}body.rc #app.deck .rw[data-t]:active,body.rc .hbx:active,body.rc .chips span:active{filter:brightness(.9)}
+.cdgo{display:none}body.rc:not(.selfb) .cd.op:not(.cur) .cdgo{display:block;margin:0 10px 10px;border:0;border-radius:10px;background:#b5342a;color:#fff;font-size:15px;font-weight:700;padding:10px 16px}
+body:not(.rc) #app.deck.nonx #nx{visibility:hidden}
 #nx b{flex:none;color:var(--pri);font-size:15px}#nx span{font-size:17px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #app.deck #bk.on{display:block;position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;border:0;background:#e8892b;color:#2b1a08;font-weight:700;border-radius:999px;padding:9px 18px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #app.deck .backf{bottom:calc(76px + env(safe-area-inset-bottom));padding:8px 14px}
@@ -545,6 +558,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     <div class="mn-live" id="lv">連線中…</div>
     <div class="flt" id="flt"><button type="button" class="c-m" data-c="m">句意</button><button type="button" class="c-w" data-c="w">字義</button><button type="button" class="c-r" data-c="r">修辭</button><button type="button" class="c-t" data-c="t">翻譯</button><button type="button" class="c-a" data-c="a">提問</button><button type="button" class="c-g" data-c="g">考點</button></div>
     <div class="mn-row">
+      <button class="btn" id="rcm" type="button" title="用手機翻平板">遙控平板</button>
       <button class="btn" id="prev" type="button" title="畫面下方放下一頁的講稿">下一頁預覽</button>
       <button class="btn fs" id="fsm" type="button" title="字小一點">A−</button><button class="btn fs" id="fsp" type="button" title="字大一點">A+</button>
       <button class="btn hide" id="theme" type="button" title="深淺色">◐</button>
@@ -561,7 +575,7 @@ body.selfb #app.deck main{padding-bottom:8px}
   <div id="zwm" class="hide"></div>
   <div id="nxm" class="hide"><div id="nxmh"></div><div id="nxmb"></div></div>
   <main id="main"></main>
-  <button type="button" id="nx"><b>下一步</b><span id="nxt"></span></button><button type="button" id="bk">回到現在</button>
+  <div id="rcb"><button type="button" id="rcp">上一步</button><button type="button" id="nx"><b id="nxl">下一步</b><span id="nxt"></span></button><button type="button" id="rcs">遙控</button></div><button type="button" id="bk">回到現在</button>
   <div id="nxpane" class="hide"></div>
   <button type="button" class="backf hide" id="backf">↩ 跟回平板<small id="backfw"></small></button>
   <div id="tabs" class="hide"></div>
@@ -1404,7 +1418,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     if (DK.sig !== sig) {
       DK.sig = sig;
       $('main').innerHTML = '<div id="dk">' + show.map(function (x) {
-        return '<div class="cd" data-b="' + esc(x.b) + '"><button type="button" class="ti"><span class="k0">' + esc((x.g !== c.g ? x.g + '　' : '') + x.k) + '</span><span class="tt">' + rich(x.t) + '</span></button><div class="bd">' + dkBody(a.k, a.L, code, d, x.b) + '</div></div>';
+        return '<div class="cd" data-b="' + esc(x.b) + '"><button type="button" class="ti"><span class="k0">' + esc((x.g !== c.g ? x.g + '　' : '') + x.k) + '</span><span class="tt">' + rich(x.t) + '</span></button><div class="bd">' + dkBody(a.k, a.L, code, d, x.b) + '</div><button type="button" class="cdgo">平板跳到這裡</button></div>';
       }).join('') + '</div>';
     }
     var cds = $('main').querySelectorAll('.cd'), by = {}, lit = null;
@@ -1463,8 +1477,9 @@ body.selfb #app.deck main{padding-bottom:8px}
     m.addEventListener('touchmove', free, { passive: true }); m.addEventListener('wheel', free, { passive: true });
     ['touchend', 'touchcancel'].forEach(function (n) { m.addEventListener(n, function () { DK.touch = false; }, { passive: true }); });
     $('bk').onclick = function () { glide(DK.cur); };
-    $('nx').onclick = function () { if (!DK.next) return; if (DK.next.classList.contains('cd')) DK.next.classList.add('op'); glide(DK.next); bkShow(true); };
+    $('nx').onclick = function () { if (RC.on) { rcNext(); return; } if (!DK.next) return; if (DK.next.classList.contains('cd')) DK.next.classList.add('op'); glide(DK.next); bkShow(true); };
     m.addEventListener('click', function (e) {
+      if (rcTap(e.target)) return;
       var l = e.target.closest('.lgb'); if (l) { l.closest('.rw').classList.add('full'); return; }
       var b = e.target.closest('.cd>.ti'); if (b && !b.parentNode.classList.contains('cur')) b.parentNode.classList.toggle('op');
     });
@@ -1499,7 +1514,7 @@ body.selfb #app.deck main{padding-bottom:8px}
       '① 平板開教學網站並登入登記密碼（成績系統的那組）。<br>② 手機開這頁，保持「跟著平板」。平板翻到哪頁，這裡就跳到哪頁。<br>' +
       '③ 平板上點句子開頭那顆淡淡的小點（或句子本身），這裡會捲到那一句並框起來；小點閃綠＝手機收到了。<br>' +
       '　「⋯」裡的色塊＝分類開關：句意綠、字義黃、修辭紫、翻譯灰、提問藍、考點紅框；點一下收起那一類，再點打開。A−／A+ 調字級。<br>④ 想先看別頁：點右邊的小把手展開籤頁（總＝本課總提醒、前＝課前／作者／題解、一二三＝課文各段、卷＝長卷畫卷、習＝課後習題、作＝習作、後＝補充延伸），點一頁就跳過去並切成自己翻；看完點「↩ 跟回平板」。<br>' +
-      '⑤ 備課時不用開平板，直接選課、選頁就能看。<br>　長卷頁：上面是平板現在的畫面，中間是講稿（要解鎖），最下面寫下一步。<br>　畫卷頁：上面是平板現在的畫面；中間是講稿，正在講的框橘色，平板點開的那一條移到最上面、講過的打勾往下沉；最下面寫下一步，點它可以先看。「畫面放大」再按一次＝收起平板畫面。<br>⑥ 考點：用老師專屬網址（掃 QR code）打開就自動解鎖；建議把那個網址「加入主畫面」，以後點圖示就好。';
+      '⑤ 備課時不用開平板，直接選課、選頁就能看。<br>　長卷頁：上面是平板現在的畫面，中間是講稿（要解鎖），最下面寫下一步。<br>　畫卷頁：上面是平板現在的畫面；中間是講稿，正在講的框橘色，平板點開的那一條移到最上面、講過的打勾往下沉；最下面寫下一步，點它可以先看。「畫面放大」再按一次＝收起平板畫面。<br>　遙控平板：按右下角「遙控」（或「⋯」裡的「遙控平板」）打開，紅色「下一步」和「上一步」就會翻平板；畫卷裡點一條講稿＝平板打開那一條，再點一次收起。左右滑只有手機自己翻。<br>⑥ 考點：用老師專屬網址（掃 QR code）打開就自動解鎖；建議把那個網址「加入主畫面」，以後點圖示就好。';
   }
   function render() {
     var raw = S.follow && S.pos ? S.pos.id : S.viewId, sp = splitId(raw);
@@ -1557,7 +1572,7 @@ body.selfb #app.deck main{padding-bottom:8px}
   function paintBack() {
     var b = $('backf'); if (!b) return;
     var on = !S.follow && S.cls && VIEW === 'app';
-    b.classList.toggle('hide', !on); document.body.classList.toggle('selfb', on);
+    b.classList.toggle('hide', !on); document.body.classList.toggle('selfb', on); rcPaint();
     if (on) $('backfw').textContent = S.pos ? '平板現在在：' + (S.pos.h || ('第 ' + (S.pos.i + 1) + ' 頁')) : '';
   }
   /* ── V280 右緣籤頁（老師 12/3）：平常收成一顆把手（寫目前所在組），點了展開整排；課文段一段一籤直接跳，其他組點了從右滑出清單 ──
@@ -1715,6 +1730,57 @@ body.selfb #app.deck main{padding-bottom:8px}
   var lockW = null;
   function wake() { try { if (navigator.wakeLock && !lockW) navigator.wakeLock.request('screen').then(function (w) { lockW = w; w.addEventListener('release', function () { lockW = null; }); }).catch(function () {}); } catch (e) {} }
 
+  /* ── V345（老師 12/22「接著做手機遙控器」）：手機 → 中繼站 → 平板（網站 219）──
+     ・遙控開著才會送；要登記密碼（同點名那組）。只送「下一步」這種指令，不送內容。
+     ・平板照做後一定會回報一次位置；2.5 秒沒回報就在畫面上說平板沒有動。
+     ・「自己翻」的時候紅鈕變成「讓平板跳到這一頁」。左右滑還是自己翻，不會動到平板。 */
+  var RC = { on: lget('tn_remote_v1') === '1', q: Promise.resolve(), n: 0 };
+  function rcPaint() {
+    document.body.classList.toggle('rc', RC.on && VIEW === 'app');
+    $('rcs').textContent = RC.on ? '遙控中' : '遙控'; $('rcm').classList.toggle('on', RC.on); $('rcm').textContent = '遙控平板：' + (RC.on ? '開' : '關');
+    $('nxl').textContent = !RC.on ? '下一步' : S.follow ? '下一步 ▸' : '讓平板跳到這一頁';
+    if (!$('app').classList.contains('deck')) $('nxt').textContent = '';
+  }
+  function rcSet(v) { RC.on = v; lset('tn_remote_v1', v ? '1' : '0'); rcPaint(); swipeTip(v ? '遙控開了：按鈕會動到平板' : '遙控關了'); }
+  function rcAsk() { panel('遙控平板', ''); needPw(function () { go('app'); rcSet(true); }); }
+  function rcTog() { if (RC.on) rcSet(false); else if (!grPw()) rcAsk(); else rcSet(true); }
+  $('rcs').onclick = $('rcm').onclick = rcTog;
+  function rcSend(c, ok) {
+    if (!grPw()) { rcAsk(); return; }
+    if (RC.n >= 3) return;   /* 連按太快：最多排三下 */
+    RC.n++; $('rcb').classList.add('snd');
+    c.q = Math.random().toString(36).slice(2, 12);
+    RC.q = RC.q.then(function () {
+      var t0 = lastT, ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ac) ac.abort(); }, 6000);
+      return fetch(liveUrl(), { method: 'POST', body: JSON.stringify({ action: 'cmd', pw: grPw(), cmd: c }), signal: ac ? ac.signal : undefined }).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r.ok) { swipeTip(r.auth === false ? '登記密碼不對，或暫時查不到' : /不明的動作/.test(r.error || '') ? '中繼站還沒更新' : r.error || '沒送成功'); return; }
+        if (!r.n) { swipeTip('平板沒接上：平板重新整理一次'); return; }
+        if (ok) ok();
+        setTimeout(function () { if (lastT === t0 && liveNow()) swipeTip('平板沒有動，看一下平板畫面'); }, 2500);
+      }).catch(function () { swipeTip('網路連不上，沒有送出去'); }).then(function () { clearTimeout(to); });
+    }).then(function () { RC.n--; if (!RC.n) $('rcb').classList.remove('snd'); });
+  }
+  function rcNext() {
+    if (S.follow) { rcSend({ c: 'next' }); return; }
+    if (!S.viewId || /^zwr:|^yf:變形記/.test(S.viewId)) { swipeTip('這一頁不能用跳的，請在平板上開'); return; }
+    rcSend({ c: 'go', k: S.viewK, id: S.viewId }, followBack);
+  }
+  $('rcp').onclick = function () { rcSend({ c: 'prev' }); };
+  function rcTap(e) {   /* 點講稿裡的一條 → 平板打開那一條；正亮著的再點＝收起 */
+    if (!RC.on || !S.follow || !S.pos || !$('app').classList.contains('deck') || e.closest('.lgb,summary,a')) return false;
+    var cd = e.closest('.cd'), id = splitId(S.pos.id).id, m = /^hj:([\w-]+):/.exec(id), x, r;
+    if (m && cd) {
+      var b = cd.getAttribute('data-b');
+      if (e.closest('.cdgo')) { rcSend({ c: 'go', k: S.pos.k, id: 'hj:' + m[1] + ':' + b }); return true; }
+      r = e.closest('[data-t]'); x = r && r.getAttribute('data-t'); if (!x) return false;
+      if (!/^(ans|hb.+)$/.test(x)) { if (!/^\d+-\d+$/.test(b)) return false; x = b + '.' + x; }
+      rcSend({ c: 'tap', id: b, sub: x, off: r.classList.contains('lit') ? 1 : 0 }); return true;
+    }
+    r = /^yf:/.test(id) && e.closest('[data-a]'); if (!r) return false;
+    x = r.getAttribute('data-a'); var P = YS[id.slice(3)] || [], n = 0; P.some(function (s, i) { if (s[0] === x) { n = i; return true; } return false; });
+    rcSend({ c: 'go', k: S.pos.k, id: id, a: x, step: n }); return true;
+  }
+
   /* ── 互動 ── */
   function followBack() { S.follow = true; S.cls = true; render(); scrollTo(0, 0); poll(); wake(); }
   /* 12/9（老師：「講稿加一個左右滑動可翻頁的功能」）：手指往左滑＝下一頁、往右滑＝上一頁。
@@ -1826,7 +1892,7 @@ body.selfb #app.deck main{padding-bottom:8px}
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V344', TN_DATE = '2026-12-22';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
+  var TN_VER = 'V345', TN_DATE = '2026-12-22';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -1848,6 +1914,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     $('lock').classList.add('hide');
     S.live = v === 'app' && (S.follow || S.cls);
     if (v === 'cover') paintCover();
+    rcPaint();
     if (S.live) { poll(); wake(); }
     scrollTo(0, 0);
   }

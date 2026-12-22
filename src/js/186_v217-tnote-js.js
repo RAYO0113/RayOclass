@@ -67,6 +67,8 @@
     return String(s.head || (s.page && (s.page.title || s.page.seg)) || (s.sec && s.sec.title) || s.label || s.title || TYPE_NAME[s.type] || s.type || '').slice(0, 60);
   }
 
+  /* V345 手機遙控器（219）：cid＝這次開網頁的代號，中繼站靠它知道指令要給哪一台；sentN＝送過幾次；ackOnly＝只回報中繼站，不佔 Apps Script */
+  var CID = Math.random().toString(36).slice(2, 12) + Date.now().toString(36), sentN = 0, ackOnly = false;
   var timer = 0, lastSent = '', busy = false, again = false, curLi = -1, doneCb = null, retryN = 0, retrySig = '', retryT = 0;
   /* V231（老師 11/10「我點提問，手機要直接跳到提問的地方；點到哪手機都要迅速對應」）：
      代號後面再加「點了什麼」：@題號（.gd[data-gq] 提問）、@end（本段統整框）、~m／~r／~t／~a／~s（句意／修辭／翻譯／提問／筆法按鈕）。
@@ -100,13 +102,13 @@
     }
     var sig = JSON.stringify(pos);
     if (sig === lastSent) return;
-    if (busy) { again = true; return; }
-    busy = true;
+    if (busy) { again = true; ackOnly = false; return; }
+    busy = true; sentN++; var ao = ackOnly; ackOnly = false;
     /* V268（老師 11/25「有時候沒跟著平板」）：原本送失敗（學校網路斷一下、Google 忙）就不再送，要等下一次翻頁 → 失敗 2 秒後自動重送（同一個位置最多 5 次）；
        一次最多等 8 秒，卡住的請求不再擋住後面的翻頁 */
     var ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ac) ac.abort(); }, 8000), ok = false, noAuth = false;
-    var body = JSON.stringify({ action: 'liveSet', pw: pw(), pos: pos }), lu = liveUrl();
-    if (lu && lu !== 'http://127.0.0.1:8787/') { try { fetch(url(), { method: 'POST', body: body, redirect: 'follow' }).catch(function () {}); } catch (e) {} }   /* V279：Apps Script 備援，不等它（本機測試不送，免得假密碼算進後台錯誤次數） */
+    var body = JSON.stringify({ action: 'liveSet', pw: pw(), pos: pos, cid: CID }), lu = liveUrl();
+    if (lu && !ao && lu !== 'http://127.0.0.1:8787/') { try { fetch(url(), { method: 'POST', body: body, redirect: 'follow' }).catch(function () {}); } catch (e) {} }   /* V279：Apps Script 備援，不等它（本機測試不送，免得假密碼算進後台錯誤次數） */
     fetch(lu || url(), { method: 'POST', body: body, redirect: 'follow', signal: ac ? ac.signal : undefined })
       .then(function (r) { return r.json(); })
       .then(function (r) { ok = !!(r && r.ok); if (ok) lastSent = sig; if (doneCb) { doneCb(ok); doneCb = null; } if (r && r.auth === false) noAuth = true; })
@@ -143,5 +145,6 @@
     now: function () { clearTimeout(timer); send(); },   /* V258：長卷每一步立刻送（內容沒變就不送） */
     /* V222：句首小點強制送這一句（就算剛剛點過，手機可能已被滑走）；cb(ok) 給小點閃綠／紅 */
     sendLine: function (li, cb) { curLi = li; curTag = ''; lastSent = ''; clearTimeout(timer); doneCb = cb || null; send(); },
+    cid: CID, live: liveUrl, sent: function () { return sentN; }, ack: function () { ackOnly = true; lastSent = ''; send(); ackOnly = false; },   /* V345 */
     on: function () { return jget(OFF_K, 0) != 1 && !!pw(); } };
 })();

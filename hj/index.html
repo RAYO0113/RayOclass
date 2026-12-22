@@ -949,8 +949,29 @@ document.addEventListener('keydown', e => { const k = e.key;
   else if (k === 'Escape') closeToc(); });   /* 12/13：Esc 原本＝回卷首，退出全螢幕時容易誤按跳走 → 改成只關目錄 */
 if (window.parent !== window) { const b = $('#bClose'); b.hidden = false; b.onclick = () => { window.parent.postMessage({ lbClose: 1 }, '*'); if (window.top !== window.parent) window.top.postMessage({ lbClose: 1 }, '*'); };   /* 11/25 老師：回課文失效 → 上層、最上層都送 */ $('#bFull').hidden = true; }
 addEventListener('resize', relayout);
+/* V345（老師 12/22）手機遙控：next／prev＝跟按鈕一樣；tap {id:步驟, sub:子代號, off:手機上正亮著}＝點那一條旁批、空格、回答。
+   off＝手機上正亮著 → 再點就收起；手機上沒亮、平板其實開著 → 不收，重新指給學生看。修辭鈕照原本「一按多標一句」。 */
+function remote(d) {
+  if ($('#frm').classList.contains('on')) closeFrame(); closeToc();
+  if (d.hjCmd === 'next') return next(); if (d.hjCmd === 'prev') return prev();
+  const at = x => STEPS.findIndex(s => sid(s) === x), id = String(d.id || ''), sub = String(d.sub || ''), j = at(id); if (j < 0) return;
+  const tell = x => window.parent.postMessage({ hjSub: { l: KEY, id: sid(STEPS[st.i]), sub: x } }, '*');
+  if (sub === 'ans') { const a = at(id + '/a'); if (a >= 0) return go(d.off ? j : a); }
+  if (j !== st.i) go(j); if (st.peek) { st.peek = false; draw(); }
+  if (sub === 'ans') { st.ov[STEPS[j].id + ':a'] = !d.off; draw(); return tell(d.off ? '' : 'ans'); }
+  const hb = /^hb(.+)$/.exec(sub), m = /^(\d+-\d+)\.(\w+)$/.exec(sub);
+  if (hb) { const b = $$(`#${STEPS[j].id} .rk-blank`).find(x => x.dataset.n === hb[1]); if (!b) return;
+    if (d.off && b.classList.contains('on')) { b.classList.remove('on', 'tip'); return tell(''); }
+    showBlank(b); b.scrollIntoView({ block: 'center', behavior: 'smooth' }); return tell(sub); }
+  if (!m || !LN[m[1]] || !LN[m[1]].items.some(t => t.id === m[2])) return;
+  const k = m[1], t = m[2], rb = $(`.lw[data-l="${k}"] .rbtn[data-id="${t}"]`), was = layerOn(k, t);
+  if (rb) { if (d.off || !was) rb.click(); }
+  else { const on = !(d.off && was); (st.ov[k] = st.ov[k] || {})[t] = on; st.anc = k; st.pop = on ? { k, ids: [t] } : null; draw(); st.anc = null; }
+  tell(layerOn(k, t) ? sub : '');
+}
 /* 外面叫它跳到某一步：{hjCmd:'go', id:'3-1/mean'}（鏡像與教學網站都可用） */
 addEventListener('message', e => { const d = e.data; if (MIR && d && d.hjCmd === 'zoom') { MZU = Math.max(.4, Math.min(1.5, +d.z || 1)); mirFit(); return; }
+  if (d && !MIR && /^(next|prev|tap)$/.test(d.hjCmd) && e.source === window.parent) { remote(d); return; }   /* V345 */
   if (!d || d.hjCmd !== 'go') return; const j = STEPS.findIndex(s => sid(s) === d.id);
   let nw = false; if (MIR && d.sub) String(d.sub).split('+').forEach(x => { if (/^\d+-\d+\.\w+$/.test(x) && !MOPEN.has(x)) { MOPEN.add(x); nw = true; } });
   if (j >= 0 && j !== st.i) go(j); else if (nw) { draw(); mirFit(); }
