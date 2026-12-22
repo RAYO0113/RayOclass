@@ -124,14 +124,16 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 /* 補充：起點字前一個紫色「補」，點了開 */
 .col sup.bum{font-size:.45em;font-weight:700;color:rgb(var(--rk-paper));background:var(--rk-pi-bu);border-radius:var(--rk-r-seal);padding:.18em .08em;margin:.1em 0;line-height:1;vertical-align:baseline;display:inline-block;letter-spacing:0;cursor:pointer;-webkit-text-stroke:0}
 /* 修辭：句子前面（直書最右邊）一顆「修辭」鈕；打開時課文旁畫紅線 */
-.lw>.rbtn{flex:none;align-self:flex-start;margin-top:.3em;writing-mode:vertical-rl;font:inherit;font-size:calc(var(--rk-t-xs) * var(--anz,1));font-weight:700;letter-spacing:.15em;line-height:1;padding:.5em .3em;border:2px solid var(--rk-pi-rh);color:var(--rk-pi-rh);background:rgba(var(--rk-paper),.9);border-radius:var(--rk-r-seal);cursor:pointer}
-.lw>.rbtn.on{background:var(--rk-pi-rh);color:rgb(var(--rk-paper))}
+/* 12/22 老師：「這能不能改直的，很佔空間」→ 修辭／文法鈕上下疊成一直排，只佔一欄；字級調很大、一欄放不下才折到左邊第二欄 */
+.rbs{flex:none;align-self:flex-start;writing-mode:vertical-rl;max-height:var(--th);line-height:1;font-size:calc(var(--rk-t-xs) * var(--anz,1))}
+.lw .rbtn{display:inline-block;white-space:nowrap;margin:.3em 0 .25em;writing-mode:vertical-rl;font:inherit;font-weight:700;letter-spacing:.15em;line-height:1;padding:.5em .3em;border:2px solid var(--rk-pi-rh);color:var(--rk-pi-rh);background:rgba(var(--rk-paper),.9);border-radius:var(--rk-r-seal);cursor:pointer}
+.lw .rbtn.on{background:var(--rk-pi-rh);color:rgb(var(--rk-paper))}
 .col i.rl{box-shadow:inset -3px 0 0 var(--rk-pi-rh)}
 /* 12/15 老師：意動、因果是文法不是修辭 → 墨灰色「文法」：句前「文法」鈕、灰線、灰印 */
-.lw>.rbtn.wbtn{border-color:var(--rk-pi-wf);color:var(--rk-pi-wf)} .lw>.rbtn.wbtn.on{background:var(--rk-pi-wf);color:rgb(var(--rk-paper))}
+.lw .rbtn.wbtn{border-color:var(--rk-pi-wf);color:var(--rk-pi-wf)} .lw .rbtn.wbtn.on{background:var(--rk-pi-wf);color:rgb(var(--rk-paper))}
 .col i.wl{box-shadow:inset -3px 0 0 var(--rk-pi-wf)}
 /* V317（12/15 老師）：「省略挺多的，換成橘色」→ 省略的鈕、線、旁批改橘色，跟其他修辭分開 */
-.lw>.rbtn.obtn{border-color:var(--rk-pi-om);color:var(--rk-pi-om)} .lw>.rbtn.obtn.on{background:var(--rk-pi-om);color:rgb(var(--rk-paper))}
+.lw .rbtn.obtn{border-color:var(--rk-pi-om);color:var(--rk-pi-om)} .lw .rbtn.obtn.on{background:var(--rk-pi-om);color:rgb(var(--rk-paper))}
 .col i.ol{box-shadow:inset -3px 0 0 var(--rk-pi-om)}
 .an.rhet.om{--c:var(--rk-pi-om)} .an.rhet.om.act{box-shadow:0 0 0 2px var(--rk-pi-om)}
 .col i.br{background:linear-gradient(var(--rk-pi-bu) 55%,transparent 0) left top/5px .45em repeat-y}   /* 12/15 老師：線有點細 → 5px */   /* 補充管的字：左邊紫色虛線；打開變實線 */
@@ -463,7 +465,8 @@ function lianHtml(p, pi, li) {
   const WFN = IT.filter(t => t.kd === 'wf').length;
   /* V313（12/15 老師）：「修辭鈕分成好幾顆，像長干行那樣」→ 一種修辭（文法）一顆鈕，依課檔順序標①②；一句只有一種就照舊只寫「修辭」 */
   const CN = '①②③④⑤⑥⑦⑧⑨', btn = (ts, wf) => ts.map((t, i) => `<button class="rbtn${wf ? ' wbtn' : t.om ? ' obtn' : ''}" type="button" data-id="${t.id}" title="這一句的第 ${i + 1} 個${wf ? '文法' : '修辭'}：打開並在課文旁畫線（對偶一按多標一句）">${wf ? '文法' : '修辭'}${ts.length > 1 ? CN[i] : ''}</button>`).join('');
-  return btn(IT.filter(t => t.kd === 'rh' || t.rh), false) + btn(IT.filter(t => t.kd === 'wf'), true) + html + mean + rhet;
+  const rbs = btn(IT.filter(t => t.kd === 'rh' || t.rh), false) + btn(IT.filter(t => t.kd === 'wf'), true);
+  return (rbs ? `<div class="rbs">${rbs}</div>` : '') + html + mean + rhet;
 }
 /* ── 全螢幕卡：講義空格、提問（補充互動另開整頁紙） ── */
 const CARDS = [], CH = [];   /* CARDS：{id, kind:'hb'|'ask'|'ext', p}；CH：卡片的 HTML */
