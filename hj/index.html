@@ -367,9 +367,13 @@ function columns(chars) {
   const mx = H.maxCol || 12, ph = []; let cur = [];
   /* 12/22 老師：「頓號不用換行，引號也不用」→ clauseCol 的課頓號不當分句；標點後面的下引號跟著前一行，不自己佔一行 */
   chars.forEach(x => { if (!cur.length && ph.length && CQ.includes(x.c)) { ph[ph.length - 1].push(x); return; } cur.push(x); if (PU.includes(x.c) && !(H.clauseCol && x.c === '、')) { ph.push(cur); cur = []; } }); if (cur.length) ph.push(cur);
+  /* 12/22 老師：「其實可以適度換行啊」→ 接起來超過 maxCol 的分句，從最靠中間的頓號折一次，字不縮小 */
+  if (H.clauseCol) for (let i = 0; i < ph.length; i++) { const q = ph[i]; if (q.length <= mx) continue;
+    const cut = q.map((x, j) => x.c === '、' ? j + 1 : 0).filter(j => j && j < q.length).sort((a, b) => Math.abs(a - q.length / 2) - Math.abs(b - q.length / 2))[0];
+    if (cut) { ph.splice(i, 1, q.slice(0, cut), q.slice(cut)); i--; } }
   const cols = []; let col = [];
   /* 12/15 老師：「每一句都換行顯示」→ 設定檔 clauseCol: true＝一個分句（到標點）一行，旁批就緊跟在那個分句旁 */
-  ph.forEach(p => { if (col.length && (H.clauseCol || col.length + p.length > mx)) { cols.push(col); col = []; } while (p.length > (H.clauseCol ? Math.max(mx, 16) : mx)) { cols.push(p.slice(0, mx)); p = p.slice(mx); } col.push(...p); });
+  ph.forEach(p => { if (col.length && (H.clauseCol || col.length + p.length > mx)) { cols.push(col); col = []; } while (p.length > mx) { cols.push(p.slice(0, mx)); p = p.slice(mx); } col.push(...p); });
   if (col.length) cols.push(col); return cols;
 }
 const LN = {};   /* '段-句' → { plain, line, notes, gl, zy } */
