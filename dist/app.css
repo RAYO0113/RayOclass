@@ -8695,3 +8695,56 @@ body.dark-mode .v323-h { color:#f0d9a8; }
 .tp-body .sd-t { color: #4a3b2c; }
 .tp-body .sd-note { text-align: right; color: #8a7a96; font-size: .8em; }
 @media (max-width: 640px) { .tp-body .sd-aside { float: none; width: auto; margin: .3em 0 .8em; font-size: .78em; } .tp-body .sd-card { flex-direction: row; text-align: left; } .tp-body .sd-img { width: 6em; height: 6em; } .tp-body .sd-n { text-align: left; } }
+/* ════ src/css/204_v346-moyun-css.css ════ */
+/* V346 墨暈：首頁與封面（220_v346-moyun-js.js）、頁首、頁籤收斂。只加不改；顏色同 tokens.css 色票。 */
+@font-face { font-family: "RayMaobi"; src: url("../fonts/raymaobi.woff2?v=2375f341") format("woff2"); font-display: swap; }
+
+/* 畫 */
+.my-host { position: relative; overflow: hidden; background: #1a1209; touch-action: manipulation; }
+.my-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+.wk-slide.wks-cover.my-host { background: #1a1209 !important; padding: 0; animation: none; min-height: max(56vh, 420px); } /* rk-allow：001 的封面底色用了 !important，要蓋掉 */
+#wkfs-body .wk-slide.wks-cover.my-host { align-self: stretch; min-height: 100%; }
+.wks-cover.my-host::before, .wks-cover.my-host::after { display: none; }
+.my-host.my-on > [class^="wks-cover-"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* 課名已畫在畫裡；文字留給朗讀與搜尋 */
+.my-host:not(.my-on):not(.my-off) > [class^="wks-cover-"] { visibility: hidden; }
+
+/* 首頁 */
+.wk-slide-area:has(> .my-home) { border: 0; box-shadow: none; background: none; }
+.wk-slide-area:has(> .my-home)::after { display: none; }
+.wk-welcome.my-home { gap: 0; align-items: stretch; justify-content: flex-start; min-height: 0; height: calc(100vh - 176px); min-height: 480px; }
+.my-home .my-host { flex: 1 1 auto; min-height: 0; }
+.my-strip { flex: none; display: flex; align-items: stretch; justify-content: flex-start; gap: 1.6em; padding: .9em 0 0; }
+.my-list { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 0; overflow-x: auto; min-width: 0; }
+.my-it { writing-mode: vertical-rl; flex: none; min-width: 48px; height: 9.4em; padding: .5em 0 0; border: 0; border-top: 3px solid transparent; background: none; color: var(--mk-ink); font: 400 17px/48px "RayGenRyuRead", "Noto Serif TC", serif; letter-spacing: .12em; text-align: start; cursor: pointer; transition: color .3s, border-color .3s; } /* rk-allow：觸控尺寸要固定 */
+.my-it[aria-pressed="true"] { color: var(--mk-cinnabar); font-weight: 700; border-top-color: var(--mk-cinnabar); }
+.my-go { flex: none; align-self: flex-start; min-height: 52px; padding: 0 1.3em; border: 0; border-radius: 6px; background: #a8352a; color: #fbefdc; font: 700 19px/1 "RayGenRyuRead", "Noto Serif TC", serif; letter-spacing: .12em; cursor: pointer; transition: transform .12s; } /* rk-allow：觸控尺寸要固定 */
+.my-go:active { transform: translateY(2px) scale(.98); }
+.my-it:focus-visible, .my-go:focus-visible { outline: 3px solid #b08d57; outline-offset: -3px; }
+
+/* 頁首：金箔毛筆字，拿掉光暈與浮水印 */
+.site-header { padding: 8px 24px; background: #1a1209; }
+.site-header::after { display: none; }
+.site-header > div:first-child { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.site-title { font-family: "RayMaobi", "Noto Serif TC", serif; font-weight: 400; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.3; letter-spacing: .06em; text-shadow: none; color: transparent; background: linear-gradient(100deg, #c99a2e 0%, #f6d978 18%, #fff6c9 32%, #e8bf4f 50%, #c8962b 66%, #f8e08a 84%, #d9aa3c 100%); -webkit-background-clip: text; background-clip: text; } /* rk-allow：頁首字級沿用 001 的 px 寫法 */
+.site-main { padding-top: 14px; }
+
+/* 頁籤：不要框，選到的加粗＋朱線（老師 11/16 定案） */
+.wk-sec-btn { border: 0; border-bottom: 2.5px solid transparent; border-radius: 0; padding: 7px 9px; }
+.wk-sec-btn:hover { background: none; }
+.wk-sec-btn.wk-sec-active { background: none; color: var(--mk-cinnabar); font-weight: 700; border-bottom-color: var(--mk-cinnabar); box-shadow: none; }
+.wk-sec-btn.wk-sec-active .v130-wave { background: rgba(168,53,42,.3); }
+.my-ic { display: none; }
+.wenxue-nav-item.active { background: none; color: var(--mk-cinnabar); box-shadow: none; }
+.wenxue-nav-item.active::before { height: 70%; }
+
+/* 白話封面：版面照舊，課名換毛筆字 */
+.wks-pcover .pc-title { font-family: "RayMaobi", "Noto Serif TC", serif; font-weight: 400; letter-spacing: .04em; } /* rk-allow：課名用毛筆字（老師 12/23） */
+
+@media (max-width: 760px) {
+  .site-header { padding: 8px 14px; }
+  .wk-welcome.my-home { height: auto; }
+  .my-home .my-host { flex: none; height: 62vh; }
+  .my-strip { flex-direction: column; }
+  .my-go { align-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { .my-it, .my-go { transition: none; } }
