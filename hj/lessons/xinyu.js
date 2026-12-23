@@ -1,5 +1,5 @@
 /* 課文畫卷設定：〈世說新語選〉。引擎＝hj/index.html；開法 hj/index.html?l=xinyu。製作規範：教學系統專案 docs/規格_課文畫卷製作規範.md
-   課文、注釋、字義、句意、修辭、段旨、頁碼由引擎讀 data/lessons/05.js。本檔由 _claude/暫存/20261224_四課畫卷/gen_hj4.py 產生（2026-12-24）；畫＝Gemini 產生，畫面依據見同資料夾 gen_prompts4.py。 */
+   課文、注釋、字義、句意、修辭、段旨、頁碼由引擎讀 data/lessons/05.js。本檔由 _claude/暫存/20261224_四課畫卷/gen_hj4.py 產生（2026-12-24）；畫＝Gemini 產生，畫面描述見同資料夾 gemini_queue_*.js。 */
 window.HJ = {
   lesson: '世說新語選',
   file: '05',
