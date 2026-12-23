@@ -4,14 +4,15 @@
      點了蓋滿整個畫面開 hj/index.html?l=<課代號>，直接跳到這一段的「看畫」那一步。畫卷裡「✕ 回課文」（送 lbClose）關掉，回到原本那一頁。
      iframe 的 class 是 wk-hj-frame：197 認這個 class 把畫卷位置送給手機講稿；關掉就移除，197 自動退回長卷／課文的同步。
      一般畫面、投影都能開：投影時蓋在投影層上面（z-index 最高），網站的畫筆、換頁列在畫卷底下，畫卷自己有上一步／下一步。 */
-  var HJ_LESSONS = { '樂府詩選—長干行': 'changgan', '桃花源記': 'taohua', '岳陽樓記': 'yueyang' };   /* 桃花源記：老師 11/19 說上線 */
+  var HJ_LESSONS = { '樂府詩選—長干行': 'changgan', '桃花源記': 'taohua', '岳陽樓記': 'yueyang',
+    '師說': 'shishuo', '世說新語選': 'xinyu', '種樹郭橐駝傳': 'guotuotuo', '郁離子選': 'yulizi' };   /* V352：老師 12/24 要；桃花源記：老師 11/19 說上線 */
   var BOX = 'hj-anim';
-  var TOP_FIRST = { changgan: 1, taohua: 1, yueyang: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
+  var TOP_FIRST = { changgan: 1, taohua: 1, yueyang: 1, shishuo: 1, xinyu: 1, guotuotuo: 1, yulizi: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
 
   /* V350（老師 12/23：「文言文都改成長卷模式，不用另外做兩份，直接把原本的 PPT 改成畫卷」）：
      DIRECT 裡的課，走到課文那幾頁就直接開畫卷，不停在點浮框的課文頁。關掉畫卷＝離開課文：走完全卷的回到課文後面那一頁（沒有就回課文前一頁），其他回課文前一頁。
      課文頁資料（textPages）照舊是正本，手機講稿、進度都靠它，不刪。其他課有了畫卷、老師說好再加進來。 */
-  var DIRECT = { '岳陽樓記': 1 }, lastId = '';
+  var DIRECT = { '岳陽樓記': 1, '種樹郭橐駝傳': 1, '郁離子選': 1 }, lastId = '';
   function direct() { return !!(DIRECT[wkKey] && HJ_LESSONS[wkKey] && segOf() >= 0); }
   function leaveText() {
     var a = -1, z = -1; wkSlides.forEach(function (s, i) { if (s.type === 'textpage') { if (a < 0) a = i; z = i; } });
