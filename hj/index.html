@@ -524,7 +524,7 @@ const ttl = LES[0].split('—')[1] || LES[0];
 roll.style.setProperty('--n', TP.length);
 const LA = H.leadArt;
 roll.innerHTML = `<section class="lead${LA ? ' art' : ''}">${LA ? `<img class="la la-mist" src="../img/hj/ui/cv-mist.webp" alt=""><img class="la la-frame" src="../img/hj/ui/cv-frame.webp" alt="">${LA.corner ? `<img class="la la-corner" src="../img/hj/${LA.corner}.webp" alt="">` : ''}` : ''}<div class="tt">${[...ttl].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div>
-    <div class="au">${L.author.dynasty}<b>${L.author.name}</b></div></section>` +
+    <div class="au">${(H.author || L.author).dynasty}<b>${(H.author || L.author).name}</b></div></section>` +
   TP.map((p, pi) => (pi ? '<i class="brk"></i>' : '') + `<b class="rl" style="--c:${(PANS[pi] || {}).c || 'var(--rk-mute)'}">${p.seg}</b>` + SC[pi].map(P => `<section class="pan" data-p="${pi}" data-s="${P.si}" style="--tint:${P.tint || 'transparent'}"><div class="img" data-p="${pi}" data-s="${P.si}"></div><div class="tint"></div>
     <div class="tq"><span class="sg">${p.seg}</span><b class="pn">${p.pian}</b><span class="bkp">${p.book}</span>${H.segNote ? `<span class="mk">課本標「${NUMZH[pi]}」</span>` : ''}</div></section>`).join('<i class="brk sb"></i>')).join('') +
   (TP.length < ALL.length ? `<section class="tail">${ALL[TP.length].seg}起　待續</section>` : '');

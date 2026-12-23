@@ -7,6 +7,8 @@ window.HJ = {
   file: '14',
   maxCol: 11,
   clauseCol: true,
+  author: { dynasty: '北宋', name: '范仲淹' },   /* 課檔 author 是舊格式（整段介紹），卷首只要朝代、姓名 */
+  leadArt: {},
   pans: [
     { bg: '2-garden', tint: 'rgba(214,190,140,.18)', c: 'var(--rk-gold)',
       scenes: [
