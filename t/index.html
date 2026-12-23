@@ -122,7 +122,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
   var TYPE_NAME = { '註釋小考': '小考', 'A卷': 'A卷', '習作': '習作', '筆記': '課本筆記', '回家考卷': '其它' };
   var TEST = { '註釋小考': 1, 'A卷': 1 };
   var S = { me: null, email: '', cls: '', mode: '', d: null, item: '', tab: 'raw', cur: 0, fix: {}, dlg: '', busy: false, newF: null, tf: '' };
-  var pend = {}, rowSt = {}, timer = null, saving = false;
+  var pend = {}, held = {}, rowSt = {}, timer = null, saving = false, fails = 0;
 
   /* ── 工具 ── */
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -152,8 +152,12 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     req.t = lsGet(TK);
     if (S.me && S.me.all && !('cls' in req)) req.cls = S.cls;   // 測試帳號：目前選的班
     else if (!S.me && !('cls' in req) && lsGet('tutor_cls')) req.cls = lsGet('tutor_cls');   // 12/3：開頁時 tWho、tLoad 同時送，還不知道是誰 → 帶上次選的班（不是自己的班後台會忽略）
-    return fetch(CFG.api, { method: 'POST', body: JSON.stringify(req), redirect: 'follow' })
+    var ac = window.AbortController ? new AbortController() : null, to = ac && setTimeout(function () { ac.abort(); }, 40000);   /* V354：網路卡住 40 秒就當作失敗，不要一直停在 ⏳ */
+    var end = function () { clearTimeout(to); };
+    var p = fetch(CFG.api, { method: 'POST', body: JSON.stringify(req), redirect: 'follow', signal: ac ? ac.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    p.then(end, end);
+    return p;
   }
 
   /* ── 資料 ── */
@@ -201,9 +205,19 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     }).catch(function (e) { toast('讀取失敗：' + e.message, true); });
   }
 
-  /* ── 儲存（批次） ── */
+  /* ── 儲存（批次） ──
+     V354（12/24）：斷線沒存到的會自動再存（3 秒、10 秒，之後每 30 秒；網路恢復或回到這一頁也會馬上試）。重送的是同一個值，不會重複計算。
+     修掉兩個漏洞：①一次存好幾張考卷、中途斷線，後面幾張會不見；②後台退回的分數，按「重存」沒有真的重送（改放 held，按了才再送）。 */
+  function putBack(o, k, g, row) {   /* 放回去等下次存；這段時間又改過的欄位以新的為準 */
+    var n = o[k]; if (!n) { o[k] = { item: g.item, mode: g.mode, cls: g.cls, row: row }; return; }
+    Object.keys(row).forEach(function (f) { if (!(f in n.row)) n.row[f] = row[f]; });
+  }
+  function again() { if (Object.keys(pend).length && !saving) flush(); }
+  window.addEventListener('online', again);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) again(); });
   function queue(seat, p) {
-    var k = S.item + '|' + seat, o = pend[k] || (pend[k] = { item: S.item, mode: S.mode, cls: S.cls, row: { seat: seat } });
+    var k = S.item + '|' + seat; delete held[k];
+    var o = pend[k] || (pend[k] = { item: S.item, mode: S.mode, cls: S.cls, row: { seat: seat } });
     Object.keys(p).forEach(function (f) { o.row[f] = p[f]; });
     rowSt[k] = '⏳'; paintSt(seat);
     clearTimeout(timer); timer = setTimeout(flush, 500);
@@ -218,13 +232,15 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
       if (i >= groups.length) { saving = false; renderBar(); if (Object.keys(pend).length) flush(); return; }
       var g = groups[i];
       api({ action: 'tPut', item: g.item, mode: g.mode, cls: g.cls, rows: g.rows }).then(function (r) {
-        saveSeq++;
-        g.keys.forEach(function (k) { rowSt[k] = r.ok ? '✓' : '⚠'; paintSt(+k.split('|')[1], k); });
+        saveSeq++; fails = 0;
+        g.keys.forEach(function (k, j) { if (!r.ok) putBack(held, k, g, g.rows[j]); rowSt[k] = pend[k] ? '⏳' : r.ok ? '✓' : '⚠'; paintSt(+k.split('|')[1], k); });
         if (!r.ok) toast(r.error || '儲存失敗', true);
         next(i + 1);
       }).catch(function (e) {
-        g.keys.forEach(function (k, j) { rowSt[k] = '⚠'; pend[k] = pend[k] || { item: g.item, mode: g.mode, cls: g.cls, row: g.rows[j] }; paintSt(+k.split('|')[1], k); });
-        saving = false; toast('沒存到（' + e.message + '），網路恢復後按「重存」', true); renderBar();
+        groups.slice(i).forEach(function (g2) { g2.keys.forEach(function (k, j) { putBack(pend, k, g2, g2.rows[j]); rowSt[k] = '⚠'; paintSt(+k.split('|')[1], k); }); });
+        saving = false; fails++;
+        if (fails === 1) toast('網路不穩，還沒存到。會自動再存，先不要關掉這一頁', true);
+        renderBar(); clearTimeout(timer); timer = setTimeout(flush, fails === 1 ? 3000 : fails === 2 ? 10000 : 30000);
       });
     })(0);
   }
@@ -262,7 +278,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     var n = Object.keys(rowSt).filter(function (k) { return rowSt[k] === '⚠'; }).length;   // 只提示存失敗的（⏳ 是正在存）
     if (!n) return;
     b = document.createElement('div'); b.className = 'bar';
-    b.innerHTML = '<span class="miss">⚠ 有 ' + n + ' 筆還沒存到</span><span class="sp"></span><button class="btn pri" data-a="retry">重存</button>';
+    b.innerHTML = '<span class="miss">⚠ 有 ' + n + ' 筆還沒存到' + (Object.keys(pend).length ? '，會自動再存' : '') + '</span><span class="sp"></span><button class="btn pri" data-a="retry">' + (Object.keys(pend).length ? '馬上重存' : '重存') + '</button>';
     document.body.appendChild(b);
   }
 
@@ -683,7 +699,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     else if (a === 'go') { S.dlg = 'mode'; render(); }
     else if (a === 'setmode') { S.mode = p[1]; S.dlg = ''; S.fix = {}; if (S.item) load(); else render(); }
     else if (a === 'reload') { flush(); load(); }
-    else if (a === 'retry') { Object.keys(rowSt).forEach(function (k) { if (rowSt[k] === '⚠') delete rowSt[k]; }); flush(); renderBar(); }
+    else if (a === 'retry') { Object.keys(held).forEach(function (k) { putBack(pend, k, held[k], held[k].row); }); held = {}; Object.keys(rowSt).forEach(function (k) { if (rowSt[k] === '⚠') { if (pend[k]) rowSt[k] = '⏳'; else delete rowSt[k]; paintSt(+k.split('|')[1], k); } }); flush(); renderBar(); }
     else if (a === 'home') { flush(); S.item = ''; S.fix = {}; render(); window.scrollTo(0, 0); load(); }
     else if (a === 'cptipok') { lsPut(CPTIP, '1'); S.dlg = ''; render(); }
     else if (a === 'item') { S.item = p[1]; S.tab = 'raw'; S.fix = {}; S.cur = firstOpen(); if (!lsGet(CPTIP)) S.dlg = 'cptip'; render(); window.scrollTo(0, 0); load(); }
@@ -851,6 +867,22 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
   window.addEventListener('hashchange', function () { if (takeHash()) init(); });
   window.TUT = { voParse: voParse, voHeard: voHeard };   /* 測試用：模擬「聽到」一句話（不含學生資料） */
   init();
+})();
+</script>
+<script>
+/* V354（12/24 老師：加速）：和教學網共用 ../sw.js，檔案存在這支手機；網頁照樣先問網站拿最新版，網路慢或斷線才用存的。登入、成績、同步都不經過它。本機測試加 ?swtest 才啟用。 */
+(function () {
+  var sw = navigator.serviceWorker; if (!sw || window.top !== window) return;
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]swtest\b/.test(location.search)) return;
+  window.addEventListener('load', function () {
+    sw.register('../sw.js', { scope: '../', updateViaCache: 'none' }).then(function () { return sw.ready; }).then(function (reg) {
+      setTimeout(function () {
+        var urls = [location.origin + location.pathname].concat(performance.getEntriesByType('resource').map(function (r) { return r.name; }));
+        var send = function (more) { if (reg.active) reg.active.postMessage({ rayo: 'have', urls: urls.concat(more || []) }); };
+        send();
+      }, 3000);
+    }).catch(function () {});
+  });
 })();
 </script>
 </body>

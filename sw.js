@@ -1,9 +1,9 @@
-/* 國文教學網快取程式（Service Worker，V353，2026-12-24 老師：加速）
+/* 國文教學網快取程式（Service Worker，V353 教學網、V354 小老師 t/ 與無腦上課 tn/，2026-12-24 老師：加速）
  * 這個站上課投影在用，所以「正確」優先，分三種：
  *   1. 網址帶內容指紋的檔（?v=8 碼，tools/build.py 產生）：算 SHA-256，對得上才存；存了就直接用，不必再問網站。
  *   2. 圖片、字型、聲音：先用存的，同時背景核對，有換圖下一次就是新的。
- *   3. 其他（網頁、沒有指紋的 js/css/json）：先問網站拿最新的；1.5 秒沒回應或斷網，才用存的。
- * 不碰：小老師 t/、無腦上課 tn/、成績 score/、後台與中繼站、POST、聲音影片分段下載。
+ *   3. 其他（網頁、講稿、沒有指紋的 js/css/json）：先問網站拿最新的；1.5 秒內沒抓完或斷網，才用存的（新版在背景抓完，下次就是新的）。
+ * 不碰：成績 score/、後台與中繼站、POST、聲音影片分段下載。
  * 快取名稱一律 rayoclass- 開頭（rayo0113.github.io 底下各網站共用儲存空間，不要刪到別人的）。
  * 要整個停用：把本檔換成「install 時 skipWaiting、activate 時刪 rayoclass- 快取並 registration.unregister()」再推送。 */
 'use strict';
@@ -24,9 +24,10 @@ function plan(url, nav) {
   if (u.origin !== ROOT.origin) return CDN[u.hostname] ? { key: u.href, kind: u.hostname === 'fonts.googleapis.com' ? 'media' : 'cdn' } : null;
   if (u.pathname.indexOf(ROOT.pathname) !== 0) return null;
   var p = u.pathname.slice(ROOT.pathname.length);
-  if (/^(t|tn|score)\//.test(p) || p === 'sw.js') return null;
+  if (/^score\//.test(p) || p === 'sw.js') return null;
   if (nav || /(^|\/)$|\.html$/.test(p)) { u.search = ''; u.pathname = u.pathname.replace(/index\.html$/, ''); return { key: u.href, kind: 'page' }; }
   if (/\.(js|css|woff2?)$/.test(p) && /^\?v=[0-9a-f]{8}$/.test(u.search)) return { key: u.href, kind: 'hash', v: u.search.slice(3) };
+  if (/^\?t=\d+$/.test(u.search)) u.search = '';           /* 無腦上課抓講稿時加的時間，每次不同，不能當檔名 */
   return { key: u.href, kind: /\.(webp|png|jpe?g|gif|svg|woff2?|wav|mp3)$/i.test(p) ? 'media' : 'page' };
 }
 function find(key) { return caches.open(CACHE).then(function (c) { return c.match(key); }).catch(function () {}); }
@@ -84,7 +85,12 @@ self.addEventListener('fetch', function (e) {
     if (!old) return job.then(function (n) { return give(n, nav); });
     return new Promise(function (res) {
       var t = setTimeout(function () { res(old); }, WAIT);
-      job.then(function (n) { clearTimeout(t); res(n.status >= 500 ? old : give(n, nav)); }, function () { clearTimeout(t); res(old); });
+      var bad = function () { clearTimeout(t); res(old); };
+      job.then(function (n) {
+        if (n.status >= 500) return bad();
+        var g = give(n, nav);                                      /* 要整個檔抓完才算（網路慢時常常是開頭快、內容拖很久） */
+        return n.clone().arrayBuffer().then(function () { clearTimeout(t); res(g); });
+      }).catch(bad);
     });
   }));
 });

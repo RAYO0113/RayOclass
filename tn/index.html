@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#2b2420">
 <title>無腦上課</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://script.google.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
 <!-- 手機講稿（V217 起；V219 改成逐句講稿）
      ・平板投影翻頁 → 這頁跟著跳；平板點了某一句 → 這頁捲到那一句並標亮（位置代號 seg:第三段#2，#後面是句子序號）。
@@ -1892,7 +1892,7 @@ body.selfb #app.deck main{padding-bottom:8px}
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V345', TN_DATE = '2026-12-22';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
+  var TN_VER = 'V354', TN_DATE = '2026-12-24';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -2492,6 +2492,26 @@ body.selfb #app.deck main{padding-bottom:8px}
   start(BASE); go('cover');
   var key0 = hashKey() || lget(PASS_K);
   if (key0) tryPass(key0, true);
+})();
+</script>
+<script>
+/* V354（12/24 老師：加速）：和教學網共用 ../sw.js，檔案存在這支手機；網頁照樣先問網站拿最新版，網路慢或斷線才用存的。登入、成績、同步都不經過它。本機測試加 ?swtest 才啟用。 */
+(function () {
+  var sw = navigator.serviceWorker; if (!sw || window.top !== window) return;
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]swtest\b/.test(location.search)) return;
+  window.addEventListener('load', function () {
+    sw.register('../sw.js', { scope: '../', updateViaCache: 'none' }).then(function () { return sw.ready; }).then(function (reg) {
+      setTimeout(function () {
+        var urls = [location.origin + location.pathname].concat(performance.getEntriesByType('resource').map(function (r) { return r.name; }));
+        var send = function (more) { if (reg.active) reg.active.postMessage({ rayo: 'have', urls: urls.concat(more || []) }); };
+        var n = navigator.connection || {}; if (n.saveData || /2g|3g/.test(n.effectiveType || '')) return send();
+        /* 先把各課課文資料、長卷、畫卷外框存好（課文檔帶指紋，沒改就不會再抓），上課點開不用等 */
+        fetch('../index.html').then(function (r) { return r.text(); }).then(function (h) {
+          send((h.match(/data\/lessons\/\d+\.js\?v=[0-9a-f]{8}/g) || []).concat(['yf/index.html', 'hj/index.html']).map(function (u) { return new URL('../' + u, location.href).href; }));
+        }).catch(function () { send(); });
+      }, 3000);
+    }).catch(function () {});
+  });
 })();
 </script>
 </body>
