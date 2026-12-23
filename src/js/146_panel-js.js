@@ -10,6 +10,8 @@
    自動打勾（重要進度檢核 hw_done_v1，鍵同 v84：{課名:{班:{'項目|階段':'日期'}}}）：
      - 日曆：A卷「考試」、A卷檢討／習作檢討／課後習題檢討，日期到了 → 該格記日曆日期
      - 成績系統：習作（類型＝習作）、課本後習題（名稱含「習題／基礎練習／進階練習」）有人登記繳交日 → 「交作業」格；A卷有人訂正加分 → 「訂正加分」格
+     - V350 上課紀錄（老師 12/24「只要我在班上有過上課紀錄能自動打勾嗎」）：該班那一節真的開過習作／課後習題／A卷 → 「檢討」格記上課日期，來源 'cls'；
+       要等那一節下課；停留滿 1 分鐘（part.seen）或下課時停在那裡才算，翻過去不算；V350 以前的紀錄沒有 seen，只看起點和最後停的頁。
      - 每格自動打過一次就記 '_a:項目|階段'＝來源，老師手動取消後不會再自動打回去
      - 只在本機已從雲端拉過資料（或沒登入同步）時寫入，避免舊資料蓋掉別台（同 v108／v109）
    V126（2026-10-08，老師：日曆 0:00 就打勾是錯的，要看課表；下課時跳出今日待辦讓老師勾）：
@@ -117,11 +119,33 @@
     });
     return ch;
   }
+  /* V350：上課紀錄 → 檢討格 */
+  function fromClass(hw) {
+    var ch = false, H = get('tp_hist_v1', []), n = now(), t = ymd(n), m = n.getHours() * 60 + n.getMinutes(), known = {};
+    if (!Array.isArray(H) || !window.V82 || !V82.hwCat) return false;
+    Object.keys(LK).forEach(function (x) { known[LK[x]] = 1; });
+    H.slice().sort(function (a, b) { return String(a && a.date).localeCompare(String(b && b.date)); }).forEach(function (r) {
+      if (!r || !r.date || !r.parts || classes().indexOf(r.classId) < 0) return;
+      if (r.date > t || (r.date === t && m < toMin(r.endTime || '23:59'))) return;
+      Object.keys(r.parts).forEach(function (k) {
+        var p = r.parts[k], got = {}, c; if (!known[k] || !p || p.carried) return;
+        if ((c = V82.hwCat(p.last))) got[c] = 1;
+        if (p.seen) Object.keys(p.seen).forEach(function (x) { if (p.seen[x] >= 60000) got[x] = 1; });
+        else if ((c = V82.hwCat(p.start))) got[c] = 1;
+        Object.keys(got).forEach(function (it) {
+          var key = it + '|檢討', src = String(((hw[k] || {})[r.classId] || {})['_a:' + key] || '');
+          if (src && src.indexOf('cal:') !== 0) return;   /* 打過或老師取消過 → 不動（cal:＝10/8 以前 0:00 誤勾的，可以重算） */
+          if (mark(hw, k, r.classId, key, r.date, 'cls')) ch = true;
+        });
+      });
+    });
+    return ch;
+  }
   function autoCheck() {
     if (!safe()) return;
     var hw = get(HW, {}); if (!hw || typeof hw !== 'object') hw = {};
-    var a = fromCal(hw), b = fromGr(hw);
-    if ((a || b) && put(HW, hw)) { try { if (window.V84HW) V84HW.render(); } catch (e) {} }
+    var a = fromCal(hw), b = fromGr(hw), c = fromClass(hw);
+    if ((a || b || c) && put(HW, hw)) { try { if (window.V84HW) V84HW.render(); } catch (e) {} }
   }
 
   /* ════════ V126 下課詢問 ════════ */
@@ -255,7 +279,7 @@
       out[c] = [];
       Object.keys(LK).forEach(function (n) {
         var r = ((hw || {})[LK[n]] || {})[c] || {}, its = [];
-        PUSH.forEach(function (p) { var k = p[0] + '|檢討'; if (r[k]) its.push({ t: p[1], warn: String(r['_a:' + k] || '').indexOf('cal:') === 0 }); });
+        PUSH.forEach(function (p) { var k = p[0] + '|檢討'; if (r[k]) its.push({ t: p[1] + (r['_a:' + k] === 'cls' ? '（依上課紀錄）' : ''), warn: String(r['_a:' + k] || '').indexOf('cal:') === 0 }); });
         if (its.length) { out[c].push({ n: +n, its: its }); les[n] = 1; }
       });
     });

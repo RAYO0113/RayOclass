@@ -230,6 +230,17 @@
   function resumePos(part) { return part.last || part.max; }
   V.posText = posText; V.rangeText = rangeText; V.resumePos = resumePos;
 
+  /* V350（老師 12/24：在班上有上課紀錄就自動打勾）：這一頁屬於重要進度檢核的哪一項（看投影片種類）；146 的自動打勾也用它 */
+  var HWCAT = { iquiz: '課後習題', iadv: '課後習題', work_answers: '習作', work: '習作', ahand: 'A卷', asheet: 'A卷', aq: 'A卷' };
+  V.hwCat = function (p) { return (p && p.sid && HWCAT[String(p.sid).split('|')[0]]) || ''; };
+  /* part.seen＝{項目: 停留毫秒}：換頁時把上一頁停留的時間加進去（一頁最多算 10 分鐘），中間翻去看習作也留得下來 */
+  function addSeen(live, t) {
+    var q = live.parts[live.lessonId]; if (!q || q.carried) return;
+    var c = V.hwCat(q.last); if (!c) return;
+    var ms = Math.min(600000, Math.max(0, new Date(t) - new Date(live.lastAt)));
+    q.seen = q.seen || {}; q.seen[c] = (q.seen[c] || 0) + ms;
+  }
+
   var savedTimer = 0;
   function record(pos) {
     if (pos && !V.restoring) V.lastSeen = pos;   /* v100：記住目前位置，供「手動更新」使用 */
@@ -237,6 +248,7 @@
     var live = ensureLive(); if (!live) return;
     if (afterBell(live)) { renderChip(); return; }   /* v100：下課後不自動記錄 */
     var t = now().toISOString();
+    addSeen(live, t);
     var part = live.parts[pos.k];
     if (!part || part.carried) part = live.parts[pos.k] = { start: pos, max: pos.r ? pos : null, last: pos, firstAt: t, lastAt: t };   /* V236：接續的暫記一碰就換成真的起點 */
     else {

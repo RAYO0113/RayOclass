@@ -3405,6 +3405,17 @@ try {
   function resumePos(part) { return part.last || part.max; }
   V.posText = posText; V.rangeText = rangeText; V.resumePos = resumePos;
 
+  /* V350（老師 12/24：在班上有上課紀錄就自動打勾）：這一頁屬於重要進度檢核的哪一項（看投影片種類）；146 的自動打勾也用它 */
+  var HWCAT = { iquiz: '課後習題', iadv: '課後習題', work_answers: '習作', work: '習作', ahand: 'A卷', asheet: 'A卷', aq: 'A卷' };
+  V.hwCat = function (p) { return (p && p.sid && HWCAT[String(p.sid).split('|')[0]]) || ''; };
+  /* part.seen＝{項目: 停留毫秒}：換頁時把上一頁停留的時間加進去（一頁最多算 10 分鐘），中間翻去看習作也留得下來 */
+  function addSeen(live, t) {
+    var q = live.parts[live.lessonId]; if (!q || q.carried) return;
+    var c = V.hwCat(q.last); if (!c) return;
+    var ms = Math.min(600000, Math.max(0, new Date(t) - new Date(live.lastAt)));
+    q.seen = q.seen || {}; q.seen[c] = (q.seen[c] || 0) + ms;
+  }
+
   var savedTimer = 0;
   function record(pos) {
     if (pos && !V.restoring) V.lastSeen = pos;   /* v100：記住目前位置，供「手動更新」使用 */
@@ -3412,6 +3423,7 @@ try {
     var live = ensureLive(); if (!live) return;
     if (afterBell(live)) { renderChip(); return; }   /* v100：下課後不自動記錄 */
     var t = now().toISOString();
+    addSeen(live, t);
     var part = live.parts[pos.k];
     if (!part || part.carried) part = live.parts[pos.k] = { start: pos, max: pos.r ? pos : null, last: pos, firstAt: t, lastAt: t };   /* V236：接續的暫記一碰就換成真的起點 */
     else {
@@ -3828,7 +3840,7 @@ try {
     var row = ((d[lesson] = d[lesson] || {})[cls] = d[lesson][cls] || {});
     if (row[key]) {
       if (!confirm('取消「' + cls + '・' + short(les(lesson)) + '・' + itLabel(item) + ' ' + stLabel(item, stage) + '」的完成紀錄（' + md(row[key]) + '）？')) return;
-      delete row[key];
+      delete row[key]; if (!row['_a:' + key]) row['_a:' + key] = 'off';   /* V350：取消過的，上課紀錄不再自動打回去 */
     } else row[key] = today();
     put(K.data, d);
     render();
@@ -3871,7 +3883,7 @@ try {
           }).join('');
         }).join('') + '</tr>';
       });
-      h += '</table><div class="v84-note">點一下＝完成（自動記今天日期）；再點一下可取消。日曆排的考試／檢討日期到了、成績系統登記了繳交／訂正加分，會自動打勾。</div>';
+      h += '</table><div class="v84-note">點一下＝完成（自動記今天日期）；再點一下可取消。日曆排的考試／檢討日期到了、成績系統登記了繳交／訂正加分，會自動打勾。上課在那一班開過習作、課本後習題或 A卷（停留滿 1 分鐘，或下課時停在那裡），下課後「檢討」會自動打勾；取消後不會再自動勾回去。</div>';
     }
     el.innerHTML = h;
   }
@@ -5438,7 +5450,7 @@ try {
       var hw = get(K.hw, {});
       e.lessons.forEach(function (n) {
         var r = ((hw[LK[n]] = hw[LK[n]] || {})[e.cls] = hw[LK[n]][e.cls] || {}), key = hwKey(e);
-        if (done) delete r[key]; else if (!r[key]) r[key] = when;
+        if (done) { delete r[key]; if (!r['_a:' + key]) r['_a:' + key] = 'off'; } else if (!r[key]) r[key] = when;
       });
       put(K.hw, hw);
       if (done && e.done) { delete e.done; put(K.cal, a); }
@@ -10796,6 +10808,8 @@ try {
    自動打勾（重要進度檢核 hw_done_v1，鍵同 v84：{課名:{班:{'項目|階段':'日期'}}}）：
      - 日曆：A卷「考試」、A卷檢討／習作檢討／課後習題檢討，日期到了 → 該格記日曆日期
      - 成績系統：習作（類型＝習作）、課本後習題（名稱含「習題／基礎練習／進階練習」）有人登記繳交日 → 「交作業」格；A卷有人訂正加分 → 「訂正加分」格
+     - V350 上課紀錄（老師 12/24「只要我在班上有過上課紀錄能自動打勾嗎」）：該班那一節真的開過習作／課後習題／A卷 → 「檢討」格記上課日期，來源 'cls'；
+       要等那一節下課；停留滿 1 分鐘（part.seen）或下課時停在那裡才算，翻過去不算；V350 以前的紀錄沒有 seen，只看起點和最後停的頁。
      - 每格自動打過一次就記 '_a:項目|階段'＝來源，老師手動取消後不會再自動打回去
      - 只在本機已從雲端拉過資料（或沒登入同步）時寫入，避免舊資料蓋掉別台（同 v108／v109）
    V126（2026-10-08，老師：日曆 0:00 就打勾是錯的，要看課表；下課時跳出今日待辦讓老師勾）：
@@ -10903,11 +10917,33 @@ try {
     });
     return ch;
   }
+  /* V350：上課紀錄 → 檢討格 */
+  function fromClass(hw) {
+    var ch = false, H = get('tp_hist_v1', []), n = now(), t = ymd(n), m = n.getHours() * 60 + n.getMinutes(), known = {};
+    if (!Array.isArray(H) || !window.V82 || !V82.hwCat) return false;
+    Object.keys(LK).forEach(function (x) { known[LK[x]] = 1; });
+    H.slice().sort(function (a, b) { return String(a && a.date).localeCompare(String(b && b.date)); }).forEach(function (r) {
+      if (!r || !r.date || !r.parts || classes().indexOf(r.classId) < 0) return;
+      if (r.date > t || (r.date === t && m < toMin(r.endTime || '23:59'))) return;
+      Object.keys(r.parts).forEach(function (k) {
+        var p = r.parts[k], got = {}, c; if (!known[k] || !p || p.carried) return;
+        if ((c = V82.hwCat(p.last))) got[c] = 1;
+        if (p.seen) Object.keys(p.seen).forEach(function (x) { if (p.seen[x] >= 60000) got[x] = 1; });
+        else if ((c = V82.hwCat(p.start))) got[c] = 1;
+        Object.keys(got).forEach(function (it) {
+          var key = it + '|檢討', src = String(((hw[k] || {})[r.classId] || {})['_a:' + key] || '');
+          if (src && src.indexOf('cal:') !== 0) return;   /* 打過或老師取消過 → 不動（cal:＝10/8 以前 0:00 誤勾的，可以重算） */
+          if (mark(hw, k, r.classId, key, r.date, 'cls')) ch = true;
+        });
+      });
+    });
+    return ch;
+  }
   function autoCheck() {
     if (!safe()) return;
     var hw = get(HW, {}); if (!hw || typeof hw !== 'object') hw = {};
-    var a = fromCal(hw), b = fromGr(hw);
-    if ((a || b) && put(HW, hw)) { try { if (window.V84HW) V84HW.render(); } catch (e) {} }
+    var a = fromCal(hw), b = fromGr(hw), c = fromClass(hw);
+    if ((a || b || c) && put(HW, hw)) { try { if (window.V84HW) V84HW.render(); } catch (e) {} }
   }
 
   /* ════════ V126 下課詢問 ════════ */
@@ -11041,7 +11077,7 @@ try {
       out[c] = [];
       Object.keys(LK).forEach(function (n) {
         var r = ((hw || {})[LK[n]] || {})[c] || {}, its = [];
-        PUSH.forEach(function (p) { var k = p[0] + '|檢討'; if (r[k]) its.push({ t: p[1], warn: String(r['_a:' + k] || '').indexOf('cal:') === 0 }); });
+        PUSH.forEach(function (p) { var k = p[0] + '|檢討'; if (r[k]) its.push({ t: p[1] + (r['_a:' + k] === 'cls' ? '（依上課紀錄）' : ''), warn: String(r['_a:' + k] || '').indexOf('cal:') === 0 }); });
         if (its.length) { out[c].push({ n: +n, its: its }); les[n] = 1; }
       });
     });

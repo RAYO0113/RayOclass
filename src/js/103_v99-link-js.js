@@ -35,7 +35,7 @@
       var hw = get(K.hw, {});
       e.lessons.forEach(function (n) {
         var r = ((hw[LK[n]] = hw[LK[n]] || {})[e.cls] = hw[LK[n]][e.cls] || {}), key = hwKey(e);
-        if (done) delete r[key]; else if (!r[key]) r[key] = when;
+        if (done) { delete r[key]; if (!r['_a:' + key]) r['_a:' + key] = 'off'; } else if (!r[key]) r[key] = when;
       });
       put(K.hw, hw);
       if (done && e.done) { delete e.done; put(K.cal, a); }

@@ -42,7 +42,7 @@
     var row = ((d[lesson] = d[lesson] || {})[cls] = d[lesson][cls] || {});
     if (row[key]) {
       if (!confirm('取消「' + cls + '・' + short(les(lesson)) + '・' + itLabel(item) + ' ' + stLabel(item, stage) + '」的完成紀錄（' + md(row[key]) + '）？')) return;
-      delete row[key];
+      delete row[key]; if (!row['_a:' + key]) row['_a:' + key] = 'off';   /* V350：取消過的，上課紀錄不再自動打回去 */
     } else row[key] = today();
     put(K.data, d);
     render();
@@ -85,7 +85,7 @@
           }).join('');
         }).join('') + '</tr>';
       });
-      h += '</table><div class="v84-note">點一下＝完成（自動記今天日期）；再點一下可取消。日曆排的考試／檢討日期到了、成績系統登記了繳交／訂正加分，會自動打勾。</div>';
+      h += '</table><div class="v84-note">點一下＝完成（自動記今天日期）；再點一下可取消。日曆排的考試／檢討日期到了、成績系統登記了繳交／訂正加分，會自動打勾。上課在那一班開過習作、課本後習題或 A卷（停留滿 1 分鐘，或下課時停在那裡），下課後「檢討」會自動打勾；取消後不會再自動勾回去。</div>';
     }
     el.innerHTML = h;
   }
