@@ -16143,7 +16143,7 @@ try {
 } catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/220_v346-moyun-js.js ════ */
 try {
-/* V346 墨暈：首頁與古文封面換成一幅會動的畫（老師 12/23：不要這麼 AI、互動動畫更帥、標題像電影海報的書法字）。
+/* V348 墨暈：首頁與古文封面換成一幅會動的畫（老師 12/23：不要這麼 AI、互動動畫更帥、標題像電影海報的書法字）。
    - 整站只有一張 WebGL 畫布，在首頁／封面／投影封面之間搬來搬去；沒有動作時停止重畫，不耗電。
    - 碰畫面＝起水波（畫和字一起晃）；換課＝墨從碰的地方暈開；課名是畫在畫裡的毛筆字。
    - 只讀資料、不寫 localStorage；不攔截觸控（passive），投影畫記照舊。
@@ -16371,7 +16371,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V346';
+  window.APP_VERSION = 'V348';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();

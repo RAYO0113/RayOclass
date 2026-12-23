@@ -8696,7 +8696,7 @@ body.dark-mode .v323-h { color:#f0d9a8; }
 .tp-body .sd-note { text-align: right; color: #8a7a96; font-size: .8em; }
 @media (max-width: 640px) { .tp-body .sd-aside { float: none; width: auto; margin: .3em 0 .8em; font-size: .78em; } .tp-body .sd-card { flex-direction: row; text-align: left; } .tp-body .sd-img { width: 6em; height: 6em; } .tp-body .sd-n { text-align: left; } }
 /* ════ src/css/204_v346-moyun-css.css ════ */
-/* V346 墨暈：首頁與封面（220_v346-moyun-js.js）、頁首、頁籤收斂。只加不改；顏色同 tokens.css 色票。 */
+/* V348 墨暈：首頁與封面（220_v346-moyun-js.js）、頁首、頁籤收斂。只加不改；顏色同 tokens.css 色票。 */
 @font-face { font-family: "RayMaobi"; src: url("../fonts/raymaobi.woff2?v=2375f341") format("woff2"); font-display: swap; }
 
 /* 畫 */
