@@ -4,9 +4,20 @@
      點了蓋滿整個畫面開 hj/index.html?l=<課代號>，直接跳到這一段的「看畫」那一步。畫卷裡「✕ 回課文」（送 lbClose）關掉，回到原本那一頁。
      iframe 的 class 是 wk-hj-frame：197 認這個 class 把畫卷位置送給手機講稿；關掉就移除，197 自動退回長卷／課文的同步。
      一般畫面、投影都能開：投影時蓋在投影層上面（z-index 最高），網站的畫筆、換頁列在畫卷底下，畫卷自己有上一步／下一步。 */
-  var HJ_LESSONS = { '樂府詩選—長干行': 'changgan', '桃花源記': 'taohua' };   /* 桃花源記：老師 11/19 說上線 */
+  var HJ_LESSONS = { '樂府詩選—長干行': 'changgan', '桃花源記': 'taohua', '岳陽樓記': 'yueyang' };   /* 桃花源記：老師 11/19 說上線 */
   var BOX = 'hj-anim';
-  var TOP_FIRST = { changgan: 1, taohua: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
+  var TOP_FIRST = { changgan: 1, taohua: 1, yueyang: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
+
+  /* V350（老師 12/23：「文言文都改成長卷模式，不用另外做兩份，直接把原本的 PPT 改成畫卷」）：
+     DIRECT 裡的課，走到課文那幾頁就直接開畫卷，不停在點浮框的課文頁。關掉畫卷＝離開課文：走完全卷的回到課文後面那一頁（沒有就回課文前一頁），其他回課文前一頁。
+     課文頁資料（textPages）照舊是正本，手機講稿、進度都靠它，不刪。其他課有了畫卷、老師說好再加進來。 */
+  var DIRECT = { '岳陽樓記': 1 }, lastId = '';
+  function direct() { return !!(DIRECT[wkKey] && HJ_LESSONS[wkKey] && segOf() >= 0); }
+  function leaveText() {
+    var a = -1, z = -1; wkSlides.forEach(function (s, i) { if (s.type === 'textpage') { if (a < 0) a = i; z = i; } });
+    var done = /^(all|ask-end)/.test(lastId), to = done && z + 1 < wkSlides.length ? z + 1 : a - 1;
+    if (to >= 0) wkGoto(to);
+  }
 
   function segOf() {   /* 現在是這一課的第幾段課文（0 起算）；不是課文頁回 -1 */
     if (!wkSlides || !wkSlides[wkIdx] || wkSlides[wkIdx].type !== 'textpage') return -1;
@@ -54,6 +65,7 @@
     f.className = 'wk-hj-frame'; f.title = '課文畫卷'; f.setAttribute('allow', 'fullscreen');
     f.style.cssText = 'width:100%;height:100%;border:0;display:block';
     f.src = 'hj/index.html?l=' + key + '&v=' + encodeURIComponent(window.APP_VERSION || '') + (want ? '&go=' + encodeURIComponent(want) : '');   /* 12/9：帶版號，上線後不讀到舊畫卷 */   /* V268：直接開在這一段的看畫，不再先送卷首再跳（手機會閃一下） */
+    lastId = '';
     box.appendChild(f);
     (document.fullscreenElement || document.body).appendChild(box);
     qpMove(box); watch(box);
@@ -69,7 +81,8 @@
   window.addEventListener('message', function (e) {
     /* 11/25 老師：「畫卷的回課文失效」→ 不再要求訊息一定來自畫卷 iframe 本身（巢狀、iPad 上可能對不上）；畫卷開著、同網站送來的 lbClose 就關 */
     var b = document.getElementById(BOX);
-    if (b && e.data && e.data.lbClose && (e.origin === location.origin || e.origin === 'null')) close();
+    if (b && e.data && e.data.lbClose && (e.origin === location.origin || e.origin === 'null')) { var d = direct(); close(); if (d) leaveText(); }
+    if (b && e.data && e.data.hjStep) lastId = e.data.hjStep.id || '';
   });
 
   /* 課文頁的按鈕列加「畫卷 ▸」（一般畫面、投影各自重畫，所以每次換頁都補） */
@@ -86,6 +99,7 @@
           row.appendChild(b);
         });
       }
+      if (direct() && !document.getElementById(BOX)) setTimeout(function () { if (direct()) window.hjOpen(); }, 350);   /* 晚一點開：讓「繼續上課」（201）、手機遙控（219）先指定要開在哪一步 */
     } catch (er) { setTimeout(function () { throw er; }); }
     return r;
   };

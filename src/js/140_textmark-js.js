@@ -154,6 +154,8 @@
       var l = document.createElement('span'); l.className = 'tm-par tm-pl'; l.setAttribute('data-m', it.id); l.textContent = '(';
       var r = document.createElement('span'); r.className = 'tm-par tm-pr'; r.setAttribute('data-m', it.id); r.textContent = ')';
       insertAt(hoistAfter(mc[mc.length - 1]), r);
+      /* V350：最後一個字帶注音時，右括號移到注音後面，不夾在字和注音中間 */
+      for (var q = r; q && q !== slide; q = q.parentNode) { var nx = q.nextSibling; if (nx) { if (nx.nodeType === 1 && nx.classList.contains('tp-ruby')) nx.parentNode.insertBefore(r, nx.nextSibling); break; } }
       insertAt(hoistBefore(mc[0]), l);
       cs = chars(slide);
     });

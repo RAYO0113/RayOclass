@@ -15,6 +15,13 @@
 .tp-n > .tp-ruby-note .tp-ruby-col{ left:.16em; }
 .tp-n > .tp-ruby-note .tp-ruby-tone{ left:1.02em; }
 .tp-n:has(> .tp-ruby-note) > .tp-num{ position:relative; left:.18em; top:-.20em; margin-left:0; }
+/* V350（老師 12/23：注音擠在一起）：課文裡的注音左右留空，不壓到字；聲調放在最後一個符號的右上方，不疊在符號上 */
+.tp-ruby-book{ width:1em; margin:0 .3em 0 .2em; }
+.tp-ruby-book:has(> .tp-ruby-tone){ width:1.5em; }
+.tp-ruby-book > .tp-ruby-tone{ left:.98em; top:calc(50% - .62em); }
+.tp-ruby-book:has(.tp-ruby-char:nth-child(2)) > .tp-ruby-tone{ top:calc(50% - .1em); }
+.tp-ruby-book:has(.tp-ruby-char:nth-child(3)) > .tp-ruby-tone{ top:calc(50% + .42em); }
+.tp-ruby-book > .tp-ruby-tone-light{ left:0; width:1em; text-align:center; top:calc(50% - 1.5em); }
 body.dark-mode .tp-ruby-book{ color:#f0ece0; }
 body.dark-mode .tp-ruby-note{ color:#e2a6a6; }
 /* ===== Phase2：作者／題解 首行縮排（僅師說）===== */
