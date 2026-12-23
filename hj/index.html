@@ -32,6 +32,8 @@ header{border-bottom:1px solid var(--rk-line)} footer{border-top:1px solid var(-
 nav{display:flex;gap:.1em;flex-wrap:wrap}
 nav button{border:0;background:none;padding:.2em .5em;color:var(--rk-mute);font-weight:700;letter-spacing:.06em;position:relative}
 nav button.on{color:var(--rk-ink)}
+#otPop{position:fixed;z-index:40;max-width:min(44em,80vw);display:flex;flex-wrap:wrap;gap:.4em;padding:.7em;background:rgb(var(--rk-paper));border:1.5px solid var(--rk-line);border-radius:var(--rk-r);box-shadow:0 6px 20px rgba(0,0,0,.22);font-size:calc(var(--rk-fs) * .62)} #otPop[hidden]{display:none}
+#otPop button{border:1px solid var(--rk-line);border-radius:var(--rk-r);background:none;color:var(--rk-ink);padding:.35em .7em;font-weight:700}
 nav button.on::after{content:'';position:absolute;left:.5em;right:.5em;bottom:0;height:3px;background:var(--rk-zhu)}
 .sp{flex:1}
 .tool{border:1.5px solid var(--rk-line);background:rgba(var(--rk-paper),.75);border-radius:var(--rk-r);padding:.2em .7em;white-space:nowrap}
@@ -873,7 +875,7 @@ $$('.lg[data-kd]').forEach(g => g.onclick = () => { const s = STEPS[st.i]; if (!
   const open = ids.some(t => !layerOn(s.k, t)); ids.forEach(t => (st.ov[s.k] = st.ov[s.k] || {})[t] = open); st.anc = s.k; st.pop = open ? { k: s.k, ids } : null; draw(); st.anc = null; });
 $('#bPeek').onclick = () => { st.peek = !st.peek; draw(); };
 $('#bMode').onclick = e => { st.fast = !st.fast; e.currentTarget.textContent = st.fast ? '通讀' : '細讀'; e.currentTarget.classList.toggle('on', st.fast); if (skip(STEPS[st.i].t)) prev(); else draw(); };
-$('#bNight').onclick = e => { e.currentTarget.classList.toggle('on', document.body.classList.toggle('night')); setImgs(); };
+$('#bNight').onclick = e => { e.currentTarget.classList.toggle('on', document.body.classList.toggle('night')); setImgs(); if (!MIR && window.parent !== window) window.parent.postMessage({ hjNight: document.body.classList.contains('night') }, '*'); };
 addEventListener('online', setImgs);   /* 網路回來也補抓 */
 const relayout = () => { view.classList.add('jump'); fit(); draw(); if (MIR) mirFit(); requestAnimationFrame(() => requestAnimationFrame(() => view.classList.remove('jump'))); };
 const setZoom = z => { zoom = Math.max(.75, Math.min(1.5, Math.round(z * 100) / 100)); document.documentElement.style.setProperty('--zoom', zoom); try { localStorage.setItem('hj_zoom', zoom); } catch (e) {} relayout(); };
@@ -895,6 +897,21 @@ $('#bSm').onclick = () => setAnz(anz - .1); $('#bLg').onclick = () => setAnz(anz
     if (k === 't') { tz = Math.max(.7, Math.min(2, v)); try { localStorage.setItem('hj_tz', tz); } catch (e) {} }
     else { anz = Math.max(.8, Math.min(2, v)); document.documentElement.style.setProperty('--anz', anz); try { localStorage.setItem('hj_anz', anz); } catch (e) {} }
     show(); lay(); };
+  /* V350：教學網站「顯示設定」的字體大小滑桿，在畫卷裡也有用——網站字級從 p 改成 b，課文、筆記照同樣比例放大縮小；自己按「字級」調過就從新的大小算起 */
+  let anc = null; pop.addEventListener('pointerdown', () => { anc = null; });
+  if (!MIR) addEventListener('message', e => { const d = e.data; if (!d || e.source !== window.parent) return;
+    if (d.hjCmd === 'fs' && d.p > 0 && d.b > 0) { anc = anc || { b: d.p, t: tz, n: anz }; set('t', anc.t * d.b / anc.b); set('n', anc.n * d.b / anc.b); }
+    if (d.hjCmd === 'night' && !!d.on !== document.body.classList.contains('night')) $('#bNight').click();
+    if (d.hjTabs && !$('#nav .ot')) {   /* 這一課其他頁的籤頁（封面、作者、背景…）：課文前面的放「卷首」左邊，課文後面的放「全卷」右邊 */
+      const mk = t => { const b = document.createElement('button'); b.className = 'ot'; b.textContent = t.label; b.onclick = ev => { ev.stopPropagation(); window.parent.postMessage({ hjLeave: t.idx }, '*'); }; return b; };
+      $('#nav').prepend(...d.hjTabs.filter(t => !t.after).map(mk)); $('#nav').append(...d.hjTabs.filter(t => t.after).map(mk));
+      const one = $('#nav button').offsetHeight * 1.5, ots = $$('#nav .ot');
+      if (ots.length && $('#nav').offsetHeight > one) {   /* 排不進一行（籤頁多的課）：全部收進最左邊「其他頁 ▾」，畫面不被壓扁 */
+        const m = document.createElement('div'), b = document.createElement('button'); m.id = 'otPop'; m.hidden = true; m.append(...ots); document.body.appendChild(m);
+        b.className = 'ot'; b.textContent = '其他頁 ▾'; $('#nav').prepend(b);
+        b.onclick = ev => { ev.stopPropagation(); const r = b.getBoundingClientRect(); m.style.left = r.left + 'px'; m.style.top = (r.bottom + 6) + 'px'; m.hidden = !m.hidden; };
+        document.addEventListener('click', ev => { if (!ev.target.closest('#otPop')) m.hidden = true; }); }
+      relayout(); } });
   pop.addEventListener('input', e => { const i = e.target.closest('input[data-k]'); if (i) set(i.dataset.k, +i.value); });
   pop.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('.fsb'); if (b) set(b.dataset.k, (b.dataset.k === 't' ? tz : anz) + .05 * b.dataset.d);
     if (e.target.closest('.fsr0')) { set('t', 1); set('n', 1.15); } });

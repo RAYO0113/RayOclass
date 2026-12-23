@@ -14646,8 +14646,40 @@ try {
   /* 12/9（老師：「畫卷不能快速加分 好麻煩」）：畫卷蓋在最上層，⭐ 加分盤被壓在底下 → 開畫卷時把 ⭐ 和小盤搬進畫卷這一層，關掉再搬回 body
      老師同天再說「右邊籤頁也要留／班級進度那個」→ 班級進度籤頁（cls-tab）和拉出的面板（cls-panel）一起搬
      面板裡的「常用工具」（成績、日曆…）開的視窗也會被畫卷蓋住 → 畫卷開著時，body 新加的或剛變成顯示的視窗都搬進畫卷層；關掉畫卷全部搬回 body */
+  /* V350（老師 12/23：「畫卷 聚光燈跟籤頁的功能都會少」）：聚光燈（火炬圓鈕）、右側「顯示設定」一起搬進畫卷；
+     課文上方那排籤頁（封面、作者、背景…）送進畫卷上方的段落列，點了關畫卷、到那一頁。顯示設定的字級、日夜會連動畫卷 */
+  function frameWin() { var f = document.querySelector('#' + BOX + ' iframe'); return f && f.contentWindow; }
+  function toHj(m) { var w = frameWin(); if (w) w.postMessage(m, '*'); }
+  function dark() { return document.body.classList.contains('dark-mode'); }
+  function sendTabs() {
+    var last = -1; wkSlides.forEach(function (s, i) { if (s.type === 'textpage') last = i; });
+    toHj({ hjTabs: wkBuildSections(wkSlides).filter(function (x) { return wkSlides[x.idx] && wkSlides[x.idx].type !== 'textpage'; })
+      .map(function (x) { return { label: x.label, idx: x.idx, after: x.idx > last }; }) });
+    toHj({ hjCmd: 'night', on: dark() });
+  }
+  function spotKeys(f) {   /* 焦點在畫卷裡時，L 開關聚光燈、Esc 關聚光燈（跟課文頁一樣） */
+    try {
+      f.contentWindow.addEventListener('keydown', function (e) {
+        var t = e.target, dot = document.getElementById('spot-dot');
+        if (!window.spotToggle || (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]'))) return;
+        if (e.key === 'Escape' && dot && dot.classList.contains('on')) { window.spotToggle(false); e.preventDefault(); e.stopImmediatePropagation(); }
+        else if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey) { window.spotToggle(); e.preventDefault(); }
+      }, true);
+    } catch (er) {}
+  }
+  function baseNow() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--base-size')) || 15; }
+  var _sbs = window.setBaseSize;
+  if (typeof _sbs === 'function') window.setBaseSize = setBaseSize = function () {
+    var p = baseNow(), r = _sbs.apply(this, arguments), b = baseNow();
+    if (b !== p) toHj({ hjCmd: 'fs', p: p, b: b });
+    return r;
+  };
+  if (window.MutationObserver) {
+    var wasDark = null;
+    new MutationObserver(function () { if (dark() !== wasDark) { wasDark = dark(); toHj({ hjCmd: 'night', on: wasDark }); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
   var moved = [], mo = null;
-  function qpMove(to) { ['cls-panel', 'cls-tab', 'qp-pad', 'qp-fab'].forEach(function (id) { var el = document.getElementById(id); if (el && el.parentNode !== to) to.appendChild(el); }); }
+  function qpMove(to) { ['cls-panel', 'cls-tab', 'display-panel', 'display-tab', 'qp-pad', 'qp-fab', 'spot-layer', 'spot-dot'].forEach(function (id) { var el = document.getElementById(id); if (el && el.parentNode !== to) to.appendChild(el); }); }
   function liftIn(box, el) {
     if (!el || el.nodeType !== 1 || el === box || el.parentNode !== document.body || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) return;
     var cs = getComputedStyle(el); if (cs.display === 'none' || (cs.position !== 'fixed' && cs.position !== 'absolute')) return;
@@ -14667,7 +14699,7 @@ try {
     if (mo) { mo.disconnect(); mo = null; }
     moved.forEach(function (el) { if (el.parentNode && el.parentNode.id === BOX) document.body.appendChild(el); }); moved = [];
   }
-  function close() { unwatch(); qpMove(document.body); var b = document.getElementById(BOX); if (b) b.remove(); window.focus();
+  function close() { if (window.spotToggle) window.spotToggle(false); var dp = document.getElementById('display-panel'); if (dp) dp.classList.toggle('open', false); unwatch(); qpMove(document.body); var b = document.getElementById(BOX); if (b) b.remove(); window.focus();
     /* V268（老師 11/25「手機講稿有時候沒跟著平板」）：關掉畫卷後原本不會再送位置，手機一直停在畫卷最後一步 → 關掉就補送目前這一頁 */
     try { if (window.V217TN) window.V217TN.send(); } catch (e) {} }
 
@@ -14691,6 +14723,7 @@ try {
     function first(e) {
       if (e.source !== f.contentWindow || !e.data || !e.data.hjStep) return;
       window.removeEventListener('message', first);
+      sendTabs(); spotKeys(f);
       if (want && e.data.hjStep.id !== want) f.contentWindow.postMessage({ hjCmd: 'go', id: want }, '*');
     }
     window.addEventListener('message', first);
@@ -14700,6 +14733,10 @@ try {
     /* 11/25 老師：「畫卷的回課文失效」→ 不再要求訊息一定來自畫卷 iframe 本身（巢狀、iPad 上可能對不上）；畫卷開著、同網站送來的 lbClose 就關 */
     var b = document.getElementById(BOX);
     if (b && e.data && e.data.lbClose && (e.origin === location.origin || e.origin === 'null')) { var d = direct(); close(); if (d) leaveText(); }
+    if (b && e.data && e.source === frameWin()) {
+      if (typeof e.data.hjLeave === 'number') { close(); wkGoto(e.data.hjLeave); return; }
+      if (typeof e.data.hjNight === 'boolean' && e.data.hjNight !== dark()) toggleDarkMode();
+    }
     if (b && e.data && e.data.hjStep) lastId = e.data.hjStep.id || '';
   });
 
