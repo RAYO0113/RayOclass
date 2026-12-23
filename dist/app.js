@@ -16383,12 +16383,12 @@ try {
     g.drawImage(im, (w - iw) * .5, (h - ih) * .5, iw, ih); return c;
   }
   /* 海報式排字：直行由右到左，字有大小、左右錯落 */
-  var SZ = [1.12, .94, 1.04, .9], DX = [-.05, .09, -.08, .05];
+  var SZ = [1.2, .92, 1.06, .98], DX = [-.06, .08, -.07, .04];   /* V353：大小差拉開、字更滿（老師 12/24：不夠霸氣） */
   function letter(o, w, h) {
     var c = mk(w, h), g = c.getContext('2d'), n = Math.max.apply(null, o.cols.map(function (s) { return s.length; })), m = o.cols.length;
-    var narrow = w < h, s = Math.min(h * .8 / (n + (m > 1 ? .5 : .1)), w * (narrow ? .8 : .56) / (m * 1.08 + .4));
-    s = Math.min(s, h * .34);
-    var tw = s * 1.06 * m, right = narrow ? (w + tw) / 2 + s * .1 : Math.max(tw + s * .78, Math.min(w * o.x + tw / 2, w - s * .2));
+    var narrow = w < h, s = Math.min(h * .88 / (n + (m > 1 ? .5 : .1)), w * (narrow ? .86 : .64) / (m * 1.19 + .4));
+    s = Math.min(s, h * .4);
+    var tw = s * 1.17 * m, right = narrow ? (w + tw) / 2 + s * .1 : Math.max(tw + s * .78, Math.min(w * o.x + tw / 2, w - s * .2));
     var tall = Math.max.apply(null, o.cols.map(function (t, i) { return t.length * s + i * s * .5; })), top = Math.max(h * .06, (h - tall) / 2);
     var ink = o.dark ? '#f3e3b6' : '#191513', fog = o.dark ? 'rgba(8,8,12,.85)' : 'rgba(250,240,214,.95)';
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -16398,7 +16398,7 @@ try {
     }
     var lastX = 0;
     o.cols.forEach(function (t, i) {
-      var x = right - s * 1.06 * (i + .5), y = top + i * s * .5; lastX = x;
+      var x = right - s * 1.17 * (i + .5), y = top + i * s * .5; lastX = x;
       Array.from(t).forEach(function (ch, j) { var k = (i * 2 + j) % 4; put(ch, x + DX[k] * s, y + s * (j + .5), s * SZ[k], '$ RayMaobi,"DFKai-SB",serif'); });
     });
     var z = Math.max(15 * w / (o.cssw || w), s * .15), sx = lastX - s * .62 - z, chs = Array.from(o.sub), sy = Math.min(top + tall - chs.length * z * 1.22, h - chs.length * z * 1.22 - z);
@@ -16550,7 +16550,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V352';
+  window.APP_VERSION = 'V353';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();
