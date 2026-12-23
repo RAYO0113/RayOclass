@@ -6,6 +6,7 @@
 window.HJ = {
   lesson: '桃花源記',                  /* TB_LESSONS 的課名 */
   file: '07',                          /* data/lessons/07.js */
+  author: { dynasty: '東晉', name: '陶淵明' },   /* 課檔 author 是舊格式（整段介紹），卷首只要朝代、姓名（同 yueyang.js） */
   maxCol: 11,                          /* 文言文一行直書最多幾字（含標點） */
   clauseCol: true,                     /* 12/15 老師：一個分句一行，紫色補充才會在那個詞旁邊 */
 
