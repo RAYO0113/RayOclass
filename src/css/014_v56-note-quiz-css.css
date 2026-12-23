@@ -7,7 +7,7 @@
   border:1px solid rgba(200,147,26,.35); border-right:none;
   border-radius:12px 0 0 12px;
   writing-mode:vertical-rl; letter-spacing:2px;
-  font-family:"Noto Serif TC",serif; font-size:12px;
+  font-family:var(--rk-ming); font-size:12px;
   cursor:pointer; box-shadow:0 5px 18px rgba(0,0,0,.18);
   user-select:none;
 }

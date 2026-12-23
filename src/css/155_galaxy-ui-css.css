@@ -43,13 +43,13 @@ body.mode-senior .mode-switch::before { transform: translateX(100%); }
 .wk-sec-btn { position: relative; overflow: hidden; }
 .wk-sec-btn.v130-press { transform: scale(.92); transition: transform .1s; }
 .v130-wave { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
-  background: rgba(178,34,34,.3); pointer-events: none; animation: v130-wave .55s ease-out forwards; }
+  background: rgba(168,53,42,.3); pointer-events: none; animation: v130-wave .55s ease-out forwards; }
 .wk-sec-btn.wk-sec-active .v130-wave { background: rgba(255,255,255,.45); }
 @keyframes v130-wave { from { transform: scale(0); opacity: 1; } to { transform: scale(16); opacity: 0; } }
 
 /* ③（老師選 3甲）投影全螢幕、標記筆：底下朱紅厚邊，按下去往下陷（改自 TanimMahbub selfish-goat-90）。
    紅底狀態（滑鼠移上、標記筆開著）厚邊改深紅，才看得出立體。 */
-.wk-control-bar .wk-proj-btn { box-shadow: 0 4px 0 var(--mk-cinnabar, #b22222); margin-bottom: 4px; }
+.wk-control-bar .wk-proj-btn { box-shadow: 0 4px 0 var(--mk-cinnabar, #a8352a); margin-bottom: 4px; }
 .wk-control-bar .wk-proj-btn:hover, .wk-control-bar .wk-proj-btn.on { box-shadow: 0 4px 0 #7a1414; }
 .wk-control-bar .wk-proj-btn.v130-press { transform: translateY(3px); box-shadow: 0 1px 0 #7a1414; transition: transform .08s, box-shadow .08s; }
 

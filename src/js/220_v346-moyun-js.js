@@ -9,7 +9,7 @@
   var BG = 'img/ui/bg/', HJ = 'img/hj/';
   var M = {
     '師說': { img: BG + '8-booklover-dark.webp', t: '師/說', x: .62, dark: 1 },
-    '桃花源記': { img: HJ + 'taohua/1.webp', t: '桃花/源記', x: .3 },
+    '桃花源記': { img: HJ + 'taohua/1.webp', t: '桃花/源記', x: .22, k: .8 },
     '岳陽樓記': { img: BG + '1-fuguang-dark.webp', t: '岳陽/樓記', x: .68, dark: 1 },
     '赤壁賦': { img: BG + '7-dongpo-dark.webp', t: '赤壁賦', x: .62, dark: 1 },
     '紅樓夢': { img: BG + '2-garden-dark.webp', t: '紅樓夢', x: .6, dark: 1 },
@@ -32,8 +32,10 @@
     var m = M[key] || { t: key.length > 4 ? key.slice(0, 3) + '/' + key.slice(3) : key };
     var a = TEXTBOOK[key].author || {}, by = (a.name || '').split('，')[0], dy = String(a.dynasty || '').split('（')[0];
     return { key: key, img: m.img || BG + (WK_14.indexOf(key) >= 0 ? '2-garden-light.webp' : '1-fuguang-light.webp'),
-      cols: m.t.split('/'), x: m.x || .6, dark: !!m.dark, sub: [m.s, dy, by].filter(Boolean).join('　') };
+      cols: m.t.split('/'), x: m.x || .6, k: m.k, dark: !!m.dark, sub: [m.s, dy, by].filter(Boolean).join('　') };
   }
+
+  window.myBg = function (k) { var o = info(k); return o && o.img; };   /* V352：書案天色用 */
 
   /* ── 著色器 ── */
   var VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
@@ -85,12 +87,12 @@
     g.drawImage(im, (w - iw) * .5, (h - ih) * .5, iw, ih); return c;
   }
   /* 海報式排字：直行由右到左，字有大小、左右錯落 */
-  var SZ = [1.12, .94, 1.04, .9], DX = [-.05, .09, -.08, .05];
+  var SZ = [1.2, .92, 1.06, .98], DX = [-.06, .08, -.07, .04];   /* V353：大小差拉開、字更滿（老師 12/24：不夠霸氣） */
   function letter(o, w, h) {
     var c = mk(w, h), g = c.getContext('2d'), n = Math.max.apply(null, o.cols.map(function (s) { return s.length; })), m = o.cols.length;
-    var narrow = w < h, s = Math.min(h * .8 / (n + (m > 1 ? .5 : .1)), w * (narrow ? .8 : .56) / (m * 1.08 + .4));
-    s = Math.min(s, h * .34);
-    var tw = s * 1.06 * m, right = narrow ? (w + tw) / 2 + s * .1 : Math.max(tw + s * .78, Math.min(w * o.x + tw / 2, w - s * .2));
+    var narrow = w < h, s = Math.min(h * .88 / (n + (m > 1 ? .5 : .1)), w * (narrow ? .86 : .64) / (m * 1.19 + .4));
+    s = Math.min(s, h * .4) * (o.k || 1);
+    var tw = s * 1.17 * m, right = narrow ? (w + tw) / 2 + s * .1 : Math.max(tw + s * .78, Math.min(w * o.x + tw / 2, w - s * .2));
     var tall = Math.max.apply(null, o.cols.map(function (t, i) { return t.length * s + i * s * .5; })), top = Math.max(h * .06, (h - tall) / 2);
     var ink = o.dark ? '#f3e3b6' : '#191513', fog = o.dark ? 'rgba(8,8,12,.85)' : 'rgba(250,240,214,.95)';
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -100,7 +102,7 @@
     }
     var lastX = 0;
     o.cols.forEach(function (t, i) {
-      var x = right - s * 1.06 * (i + .5), y = top + i * s * .5; lastX = x;
+      var x = right - s * 1.17 * (i + .5), y = top + i * s * .5; lastX = x;
       Array.from(t).forEach(function (ch, j) { var k = (i * 2 + j) % 4; put(ch, x + DX[k] * s, y + s * (j + .5), s * SZ[k], '$ RayMaobi,"DFKai-SB",serif'); });
     });
     var z = Math.max(15 * w / (o.cssw || w), s * .15), sx = lastX - s * .62 - z, chs = Array.from(o.sub), sy = Math.min(top + tall - chs.length * z * 1.22, h - chs.length * z * 1.22 - z);

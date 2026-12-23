@@ -4,20 +4,20 @@
 @media (min-width:821px){
   .aq-psg, .hd-split-psg { flex:0 0 calc(66.667% - 12px); max-width:calc(66.667% - 12px); }
 }
-.rd-fsbtn { margin-left:10px; padding:2px 12px; border-radius:14px; border:1.5px solid #1e4d8c; background:#fff;
-  color:#1e4d8c; font-family:"Noto Sans TC",sans-serif; font-size:calc(var(--base-size)*0.8); cursor:pointer; vertical-align:middle; }
-.rd-fsbtn:hover { background:#1e4d8c; color:#fff; }
+.rd-fsbtn { margin-left:10px; padding:2px 12px; border-radius:14px; border:1.5px solid var(--rk-pi-zy); background:#fff;
+  color:var(--rk-pi-zy); font-family:var(--rk-ming); font-size:calc(var(--base-size)*0.8); cursor:pointer; vertical-align:middle; }
+.rd-fsbtn:hover { background:#1d4f91; color:#fff; }
 .hd-split-psg > .rd-fsbtn { display:block; margin:0 0 10px auto; }
 body.dark-mode .rd-fsbtn { background:transparent; color:#9cc0f0; border-color:#9cc0f0; }
 
 /* 原文全螢幕：蓋在一般畫面與投影全螢幕之上 */
 #rd-fs { position:fixed; inset:0; z-index:2147483000; display:flex; flex-direction:column;
   background:var(--mk-paper,#fbf7ee); color:var(--mk-ink-deep,#211710); }
-#rd-fs .rd-bar { display:flex; align-items:center; gap:12px; padding:10px 22px; border-bottom:2px solid #1e4d8c; }
-#rd-fs .rd-tt { font-family:"Noto Serif TC",serif; font-weight:700; color:#1e4d8c; letter-spacing:.15em; font-size:calc(var(--base-size)*1.1); }
+#rd-fs .rd-bar { display:flex; align-items:center; gap:12px; padding:10px 22px; border-bottom:2px solid var(--rk-pi-zy); }
+#rd-fs .rd-tt { font-family:var(--rk-ming); font-weight:700; color:var(--rk-pi-zy); letter-spacing:.15em; font-size:calc(var(--base-size)*1.1); }
 #rd-fs .rd-sp { flex:1; }
-#rd-fs .rd-bar button { padding:4px 14px; border-radius:16px; border:1.5px solid #1e4d8c; background:#fff; color:#1e4d8c;
-  font-family:"Noto Sans TC",sans-serif; font-size:calc(var(--base-size)*0.95); cursor:pointer; }
+#rd-fs .rd-bar button { padding:4px 14px; border-radius:16px; border:1.5px solid var(--rk-pi-zy); background:#fff; color:var(--rk-pi-zy);
+  font-family:var(--rk-ming); font-size:calc(var(--base-size)*0.95); cursor:pointer; }
 #rd-fs .rd-body { flex:1; overflow-y:auto; overflow-x:hidden; padding:28px 3vw 60px; }   /* V136 二改：滿版 */
 #rd-fs .rd-txt { max-width:none; margin:0; font-family:"RayGenRyuRead","Noto Serif TC",serif;   /* 源流明體（老師：宋體比較好看） */
   font-size:calc(var(--student-read-size, calc(var(--base-size)*2)) * var(--rd-scale, 1)); line-height:2.6; letter-spacing:.08em; font-weight:700; }   /* 老師：粗體比較好看 */
@@ -45,9 +45,9 @@ body.dark-mode #rd-fs .rd-pair.has-t:not(.show) .rd-o::after { color:#8fd3b4; bo
 
 /* V136：A卷題號浮框（左上角；位置照頁碼 .tp-page 的寫法） */
 .aq-float { position:fixed; top:58px; left:var(--aqf-left, 24px); z-index:9400; pointer-events:none;
-  padding:3px 12px; border:1px solid var(--mk-line,#cabb96); border-left:4px solid #1e4d8c; border-radius:5px;
+  padding:3px 12px; border:1px solid var(--mk-line,#cabb96); border-left:4px solid var(--rk-pi-zy); border-radius:5px;
   background:var(--mk-paper,#f4f0ea); box-shadow:0 2px 8px rgba(0,0,0,.10); white-space:nowrap;
-  font-family:"Noto Serif TC",serif; font-weight:700; color:#1e4d8c; font-size:calc(var(--slider-base-size, 15px) * 1.05); }
+  font-family:var(--rk-ming); font-weight:700; color:var(--rk-pi-zy); font-size:calc(var(--slider-base-size, 15px) * 1.05); }
 #wk-fullscreen .aq-float { top:52px; left:18px; z-index:9600; font-size:calc(var(--slider-base-size, 15px) * 1.25); }
 body.dark-mode .aq-float { background:var(--mk-paper,#1c1917); color:#9cc0f0; }
 @media (max-width:820px){ .aq-float { top:52px; } }
@@ -57,17 +57,17 @@ body.dark-mode .aq-float { background:var(--mk-paper,#1c1917); color:#9cc0f0; }
 #wk-fullscreen .aq-float { font-size:calc(var(--slider-base-size, 15px) * 1.1) !important; }
 /* 〈論語選〉盍各言爾志：逐句字義、句意 */
 .hg-lines { margin:6px 0 4px; }
-.hg-line { margin:10px 0; padding:8px 12px; border-left:4px solid var(--L-supp,#7c4da0); background:rgba(124,77,160,.05); border-radius:0 6px 6px 0; }
-.hg-o { font-family:"Noto Serif TC",serif; font-weight:700; font-size:1.08em; margin-bottom:4px; }
+.hg-line { margin:10px 0; padding:8px 12px; border-left:4px solid var(--L-supp,var(--rk-pi-bu)); background:rgba(111,74,120,.05); border-radius:0 6px 6px 0; }
+.hg-o { font-family:var(--rk-ming); font-weight:700; font-size:1.08em; margin-bottom:4px; }
 .hg-line .tp-abox { margin:4px 0; }
 .hg-sum { margin-top:10px; }
 /* 〈論語選〉盍各言爾志：綠色句意框（仿課文頁 textmark 句意：淡綠括號＋〔句意〕標籤，點開文字變綠加粗、說明出現在下方） */
 .hg-m { cursor:pointer; }
 .hg-m .hg-p { color:#8CCBB3; font-weight:400; }
 .hg-m .hg-mk { display:inline-block; margin-left:.25em; padding:.15em .35em; line-height:1; vertical-align:.15em;
-  border:.12em solid #0F6E56; border-radius:.3em; color:#0F6E56; font-size:.55em; font-family:"Noto Sans TC",sans-serif; font-weight:700; }
+  border:.12em solid #0F6E56; border-radius:.3em; color:#0F6E56; font-size:.55em; font-family:var(--rk-ming); font-weight:700; }
 .hg-m .hg-md { display:none; margin:.35em 0 .2em; padding:.5em .8em; border:1.5px solid #8CCBB3; border-radius:6px; background:var(--mk-paper,#fffdf8);
-  color:#0F6E56; font-size:.8em; line-height:1.8; font-weight:500; font-family:"Noto Sans TC",sans-serif; }
+  color:#0F6E56; font-size:.8em; line-height:1.8; font-weight:500; font-family:var(--rk-ming); }
 .hg-m.show { color:#0F6E56; font-weight:700; }
 .hg-m.show .hg-p { color:#0F6E56; }
 .hg-m.show .hg-mk { background:#0F6E56; color:#fff; }
@@ -75,7 +75,7 @@ body.dark-mode .aq-float { background:var(--mk-paper,#1c1917); color:#9cc0f0; }
 body.dark-mode .hg-m.show, body.dark-mode .hg-m .hg-md, body.dark-mode .hg-m .hg-mk { color:#6FD3AE; border-color:#6FD3AE; }
 body.dark-mode .hg-m .hg-md { background:#2b241c; }
 /* 盍各言爾志原文框：補充頁不用綠底（老師 10/18）→ 用網站「補充」的紫色系：米白底＋紫色左線，不和綠色句意框撞色 */
-.sp-anc:has(.hg-m) { --sp-color:#7c4da0; --sp-bg:#faf7f0; background:#faf7f0 !important; }
+.sp-anc:has(.hg-m) { --sp-color:#6f4a78; --sp-bg:#faf7f0; background:#faf7f0 !important; }
 body.dark-mode .sp-anc:has(.hg-m) { background:color-mix(in srgb, #7c4da0 10%, var(--mk-paper,#1c1917)) !important; }
 /* 盍各言爾志：出處放進原文框、靠右 */
 .sp-anc .hg-src { text-align:right; font-size:.68em; font-weight:400; opacity:.75; margin-top:.2em; }

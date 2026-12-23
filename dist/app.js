@@ -12047,7 +12047,9 @@ try {
     if (ctl && hd) {
       var narrow = innerWidth <= 820, pTop = narrow ? 52 : 58, pH = 30;
       var c = ctl.getBoundingClientRect(), h = hd.getBoundingClientRect();
-      if (c.bottom > pTop - 4 && c.top < pTop + pH) {                 /* 標題列的按鈕還在頁碼那一帶 */
+      if (innerWidth > 600 && c.bottom > pH) {                          /* V352：標題列還在畫面上 → 頁碼跟高職／高中同一列，不壓到標記筆 */
+        top = Math.round(c.top + (c.height - pH) / 2) + 'px'; right = Math.round(innerWidth - c.left + 14) + 'px';
+      } else if (c.bottom > pTop - 4 && c.top < pTop + pH) {                 /* 標題列的按鈕還在頁碼那一帶 */
         if (narrow) top = Math.round(h.bottom + 6) + 'px';
         else right = Math.round(innerWidth - c.left + 10) + 'px';
       }
@@ -13521,7 +13523,7 @@ try {
 
   /* ── ⭐ 位置：存成畫面比例，換解析度（投影機／iPad）也不會跑出畫面 ── */
   function place() {
-    var p = get(POS_K, { x: 0.01, y: 0.62 }), w = innerWidth, h = innerHeight, s = 52;
+    var p = get(POS_K, { x: 0.96, y: 0.11 }), w = innerWidth, h = innerHeight, s = 52;
     var x = Math.max(4, Math.min(w - s - 4, p.x * w)), y = Math.max(4, Math.min(h - s - 4, p.y * h));
     fab.style.left = x + 'px'; fab.style.top = y + 'px';
     if (st.open) placePad();
@@ -16305,7 +16307,7 @@ try {
   var BG = 'img/ui/bg/', HJ = 'img/hj/';
   var M = {
     '師說': { img: BG + '8-booklover-dark.webp', t: '師/說', x: .62, dark: 1 },
-    '桃花源記': { img: HJ + 'taohua/1.webp', t: '桃花/源記', x: .3 },
+    '桃花源記': { img: HJ + 'taohua/1.webp', t: '桃花/源記', x: .22, k: .8 },
     '岳陽樓記': { img: BG + '1-fuguang-dark.webp', t: '岳陽/樓記', x: .68, dark: 1 },
     '赤壁賦': { img: BG + '7-dongpo-dark.webp', t: '赤壁賦', x: .62, dark: 1 },
     '紅樓夢': { img: BG + '2-garden-dark.webp', t: '紅樓夢', x: .6, dark: 1 },
@@ -16328,8 +16330,10 @@ try {
     var m = M[key] || { t: key.length > 4 ? key.slice(0, 3) + '/' + key.slice(3) : key };
     var a = TEXTBOOK[key].author || {}, by = (a.name || '').split('，')[0], dy = String(a.dynasty || '').split('（')[0];
     return { key: key, img: m.img || BG + (WK_14.indexOf(key) >= 0 ? '2-garden-light.webp' : '1-fuguang-light.webp'),
-      cols: m.t.split('/'), x: m.x || .6, dark: !!m.dark, sub: [m.s, dy, by].filter(Boolean).join('　') };
+      cols: m.t.split('/'), x: m.x || .6, k: m.k, dark: !!m.dark, sub: [m.s, dy, by].filter(Boolean).join('　') };
   }
+
+  window.myBg = function (k) { var o = info(k); return o && o.img; };   /* V352：書案天色用 */
 
   /* ── 著色器 ── */
   var VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
@@ -16381,12 +16385,12 @@ try {
     g.drawImage(im, (w - iw) * .5, (h - ih) * .5, iw, ih); return c;
   }
   /* 海報式排字：直行由右到左，字有大小、左右錯落 */
-  var SZ = [1.12, .94, 1.04, .9], DX = [-.05, .09, -.08, .05];
+  var SZ = [1.2, .92, 1.06, .98], DX = [-.06, .08, -.07, .04];   /* V353：大小差拉開、字更滿（老師 12/24：不夠霸氣） */
   function letter(o, w, h) {
     var c = mk(w, h), g = c.getContext('2d'), n = Math.max.apply(null, o.cols.map(function (s) { return s.length; })), m = o.cols.length;
-    var narrow = w < h, s = Math.min(h * .8 / (n + (m > 1 ? .5 : .1)), w * (narrow ? .8 : .56) / (m * 1.08 + .4));
-    s = Math.min(s, h * .34);
-    var tw = s * 1.06 * m, right = narrow ? (w + tw) / 2 + s * .1 : Math.max(tw + s * .78, Math.min(w * o.x + tw / 2, w - s * .2));
+    var narrow = w < h, s = Math.min(h * .88 / (n + (m > 1 ? .5 : .1)), w * (narrow ? .86 : .64) / (m * 1.19 + .4));
+    s = Math.min(s, h * .4) * (o.k || 1);
+    var tw = s * 1.17 * m, right = narrow ? (w + tw) / 2 + s * .1 : Math.max(tw + s * .78, Math.min(w * o.x + tw / 2, w - s * .2));
     var tall = Math.max.apply(null, o.cols.map(function (t, i) { return t.length * s + i * s * .5; })), top = Math.max(h * .06, (h - tall) / 2);
     var ink = o.dark ? '#f3e3b6' : '#191513', fog = o.dark ? 'rgba(8,8,12,.85)' : 'rgba(250,240,214,.95)';
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -16396,7 +16400,7 @@ try {
     }
     var lastX = 0;
     o.cols.forEach(function (t, i) {
-      var x = right - s * 1.06 * (i + .5), y = top + i * s * .5; lastX = x;
+      var x = right - s * 1.17 * (i + .5), y = top + i * s * .5; lastX = x;
       Array.from(t).forEach(function (ch, j) { var k = (i * 2 + j) % 4; put(ch, x + DX[k] * s, y + s * (j + .5), s * SZ[k], '$ RayMaobi,"DFKai-SB",serif'); });
     });
     var z = Math.max(15 * w / (o.cssw || w), s * .15), sx = lastX - s * .62 - z, chs = Array.from(o.sub), sy = Math.min(top + tall - chs.length * z * 1.22, h - chs.length * z * 1.22 - z);
@@ -16507,11 +16511,67 @@ try {
   wkCloseProj = function () { var r = _c.apply(this, arguments); later(); return r; };
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
+/* ════ src/js/221_v352-juan-js.js ════ */
+try {
+/* V352 夜讀展卷：書案的天色跟著這一課的封面畫走；手機頁籤自動捲到現在這一格。
+   只讀資料、不寫 localStorage。封面圖縮到極小再放大＝模糊，不用 CSS blur，平板不耗電。 */
+(function () {
+  'use strict';
+  var sky = document.createElement('div'); sky.id = 'jn-sky'; sky.setAttribute('aria-hidden', 'true'); sky.innerHTML = '<i></i><i></i>';
+  document.body.insertBefore(sky, document.body.firstChild);
+  var L = sky.children, at = 0, now = '', DEF = 'img/ui/bg/1-fuguang-dark.webp';
+  function paint(src) {
+    if (src === now) return; now = src;
+    var im = new Image();
+    im.onload = function () {
+      if (src !== now) return;
+      var a = document.createElement('canvas'), b = document.createElement('canvas');
+      a.width = 20; a.height = 14; b.width = 160; b.height = 112;
+      a.getContext('2d').drawImage(im, 0, 0, 20, 14);
+      var g = b.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, 160, 112);
+      at = 1 - at; L[at].style.backgroundImage = 'url(' + b.toDataURL('image/jpeg', .85) + ')';
+      L[at].className = 'on'; L[1 - at].className = '';
+    };
+    im.src = src;
+  }
+  function sync() {
+    var h = document.querySelector('#wk-slide-area .my-home .my-host');
+    var k = h ? h.getAttribute('data-my') : (typeof wkSlides !== 'undefined' && wkSlides[wkIdx] && wkSlides[wkIdx].key) || document.body.getAttribute('data-wk');
+    paint((k && window.myBg && window.myBg(k)) || DEF);
+  }
+  function tab() {
+    var s = document.getElementById('wk-sections'), b = s && s.querySelector('.wk-sec-active');
+    if (b && s.scrollWidth > s.clientWidth + 4) s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2;
+  }
+  var q = 0; function later() { if (q) return; q = setTimeout(function () { q = 0; sync(); tab(); }, 30); }
+  ['wk-slide-area', 'wk-sections'].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(later).observe(el, { childList: true, subtree: id === 'wk-sections', attributes: id === 'wk-sections', attributeFilter: id === 'wk-sections' ? ['class'] : undefined }); });
+  sync();
+})();
+} catch (e) { setTimeout(function () { throw e; }); }
+/* ════ src/js/221_v353-sw-js.js ════ */
+try {
+/* V353（12/24 老師：國文教學網也加速）：sw.js 把看過的檔案存在這台平板／電腦，下次打開只要拿網頁本身；斷網也開得起來。
+   只在教學網首頁啟用（學生版課文頁、分享站會共用這支程式，不啟用）；本機測試要加 ?swtest 才啟用，免得影響改版檢查。 */
+(function () {
+  var sw = navigator.serviceWorker; if (!sw || window.top !== window) return;
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (local ? !/[?&]swtest\b/.test(location.search) : !/^\/RayOclass\/(index\.html)?$/.test(location.pathname)) return;
+  function go() {
+    sw.register('sw.js', { updateViaCache: 'none' }).then(function () { return sw.ready; }).then(function (reg) {
+      setTimeout(function () {
+        if (!reg.active) return;
+        reg.active.postMessage({ rayo: 'have', urls: [location.origin + location.pathname].concat(performance.getEntriesByType('resource').map(function (r) { return r.name; })) });
+      }, 3000);
+    }).catch(function () {});
+  }
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+})();
+} catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/136_v113-ver-js.js ════ */
 try {
 
 (function () {
-  window.APP_VERSION = 'V352';
+  window.APP_VERSION = 'V355';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();

@@ -23,7 +23,7 @@
 
 /* 滑桿元件（固定 px，不隨字級縮放） */
 .v61-fs{ display:inline-flex; align-items:center; gap:8px; flex:0 0 auto;
-  font-family:"Noto Sans TC",sans-serif; font-size:14px; font-weight:400; letter-spacing:0; line-height:1; color:#8a7560; }
+  font-family:var(--rk-ming); font-size:14px; font-weight:400; letter-spacing:0; line-height:1; color:#8a7560; }
 .v61-fs input[type=range]{ width:130px; height:32px; margin:0; accent-color:#7a2e2e; cursor:pointer; }
 .v61-fs .v61-fs-v{ min-width:3.2em; text-align:right; font-variant-numeric:tabular-nums; color:#7a2e2e; }
 body.dark-mode .v61-fs{ color:#bba99a; }
@@ -35,6 +35,6 @@ body.dark-mode .v61-fs .v61-fs-v{ color:#e6b0a8; }
 /* 補充卡標題列：放在標題右側；✕ 關閉另外掛在 body、實際約佔右側 97px → 右側留白加大到 120px */
 #v60-bk-ov .v60-bk-head[data-v61fs]{ padding-right:120px; }
 #v60-bk-ov .v60-bk-head .v61-fs{ margin-left:auto; }
-#v60-bk-ov .v61-fs input[type=range]{ accent-color:#7c4da0; }
-#v60-bk-ov .v61-fs .v61-fs-v{ color:#7c4da0; }
+#v60-bk-ov .v61-fs input[type=range]{ accent-color:var(--rk-pi-bu); }
+#v60-bk-ov .v61-fs .v61-fs-v{ color:var(--rk-pi-bu); }
 body.dark-mode #v60-bk-ov .v61-fs .v61-fs-v{ color:#d7bdf0; }

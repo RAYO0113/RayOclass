@@ -22,12 +22,12 @@
 .wks-pcover .pc-no { color: #1f3f6e; font-size: calc(var(--base-size) * 0.85); letter-spacing: 0.18em; font-weight: 700; }
 .wks-pcover .pc-body { position: relative; z-index: 1; margin: 28px 0; }
 .wks-pcover .pc-title {
-  font-family: "Noto Serif TC", serif; font-weight: 900; margin: 0;
+  font-family: var(--rk-ming); font-weight: 900; margin: 0;
   font-size: calc(var(--base-size) * 3.6); line-height: 1.15; letter-spacing: 0.1em; color: #14243a;
 }
 .wks-pcover .pc-rule { width: 76px; height: 5px; background: #c44a3a; margin: 22px 0 18px; }
 .wks-pcover .pc-author {
-  font-family: "Noto Serif TC", serif; font-size: calc(var(--base-size) * 1.45);
+  font-family: var(--rk-ming); font-size: calc(var(--base-size) * 1.45);
   letter-spacing: 0.2em; font-weight: 700; color: #22364f;
   display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
 }
@@ -39,7 +39,7 @@
 .wks-pcover .pc-sub { margin-top: 14px; font-size: calc(var(--base-size) * 0.85); color: #5b6b80; letter-spacing: 0.08em; }
 .wks-pcover .pc-deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .wks-pcover .pc-q {              /* 右側淡淡的大引號（包在 pc-deco 內裁切，不撐出捲軸） */
-  position: absolute; right: 34px; font-family: "Noto Serif TC", serif; font-weight: 900;
+  position: absolute; right: 34px; font-family: var(--rk-ming); font-weight: 900;
   font-size: calc(var(--base-size) * 9); line-height: 1; color: rgba(31,63,110,0.09); pointer-events: none;
 }
 .wks-pcover .pc-q1 { top: 18px; }

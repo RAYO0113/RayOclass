@@ -2,7 +2,7 @@
 /* ===== Phase2：課本／注釋 直式注音（符號直排、聲調獨立定位；不使用旋轉）===== */
 .tp-ruby{ display:inline-block; position:relative; width:1.06em; height:1em;
   vertical-align:.32em; line-height:1; font-size:.40em; font-weight:700; margin:0 .14em 0 .03em;
-  font-family:"Noto Sans TC",sans-serif; letter-spacing:0; white-space:nowrap; pointer-events:none; }
+  font-family:var(--rk-ming); letter-spacing:0; white-space:nowrap; pointer-events:none; }
 .tp-ruby-col{ position:absolute; left:0; top:50%; display:flex; flex-direction:column; align-items:center;
   transform:translateY(-50%); }
 .tp-ruby-char{ display:block; line-height:1.04; }
@@ -35,4 +35,4 @@ body.dark-mode .tp-ruby-note{ color:#e2a6a6; }
   background:var(--mk-paper-warm,#f7f2e6); white-space:nowrap; }
 body.dark-mode .wks-asheet .as-unit{ background:var(--mk-paper-warm,#221d18); }
 .wks-asheet .as-grp{ display:inline-flex; flex-wrap:nowrap; gap:8px; padding:5px 8px;
-  border:1px dashed var(--L-supp,#7c4da0); border-radius:7px; break-inside:avoid; }
+  border:1px dashed var(--L-supp,var(--rk-pi-bu)); border-radius:7px; break-inside:avoid; }

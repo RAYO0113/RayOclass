@@ -2,29 +2,29 @@
 /* ════ v32：筆法／字義補充視覺統一 ════ */
 /* 筆法：與句意同級字級，改用紫色補充系統 */
 .tp-style {
-  font-family: "Noto Sans TC", sans-serif !important;
+  font-family: var(--rk-ming) !important;
   font-size: calc(var(--base-size)*1.12) !important;
   line-height: 1.85 !important;
-  color: var(--L-supp,#7c4da0) !important;
-  border-left: 3px solid var(--L-supp,#7c4da0) !important;
-  background: var(--L-supp-bg,rgba(124,77,160,.10)) !important;
+  color: var(--L-supp,var(--rk-pi-bu)) !important;
+  border-left: 3px solid var(--L-supp,var(--rk-pi-bu)) !important;
+  background: var(--L-supp-bg,rgba(111,74,120,.10)) !important;
   padding: 7px 13px !important;
   margin-top: 5px !important;
   border-radius: 2px;
 }
-.tp-style b { color: var(--L-supp,#7c4da0) !important; font-size:1em !important; }
-.tp-stk { background: var(--L-supp,#7c4da0) !important; }
-.tp-lb-s { color: var(--L-supp,#7c4da0) !important; border-color: var(--L-supp,#7c4da0) !important; }
-.tp-lb-s.on, .tp-lb-s:hover { background: var(--L-supp,#7c4da0) !important; color:#fff !important; }
+.tp-style b { color: var(--L-supp,var(--rk-pi-bu)) !important; font-size:1em !important; }
+.tp-stk { background: var(--L-supp,#6f4a78) !important; }
+.tp-lb-s { color: var(--L-supp,var(--rk-pi-bu)) !important; border-color: var(--L-supp,var(--rk-pi-bu)) !important; }
+.tp-lb-s.on, .tp-lb-s:hover { background: var(--L-supp,#6f4a78) !important; color:#fff !important; }
 #wk-fullscreen .tp-style { font-size: calc(var(--base-size)*1.32) !important; }
 
 /* 長篇補充與字義補充：統一成紫色芫荽浮框 */
 .tp-g, .tp-p {
-  color: var(--L-supp,#7c4da0) !important;
+  color: var(--L-supp,var(--rk-pi-bu)) !important;
   cursor: pointer;
-  border-bottom: 1px dashed var(--L-supp,#7c4da0) !important;
+  border-bottom: 1px dashed var(--L-supp,var(--rk-pi-bu)) !important;
   position: relative;
-  font-family: "Noto Serif TC","Zen Old Mincho",serif;
+  font-family: var(--rk-ming);
 }
 .tp-gd, .tp-pd {
   display:none;
@@ -38,10 +38,10 @@
   white-space:normal;
   box-sizing:border-box;
   padding:5px 10px;
-  border:1px solid var(--L-supp,#7c4da0);
+  border:1px solid var(--L-supp,var(--rk-pi-bu));
   border-radius:5px;
   background:var(--mk-paper,#fffdf8);
-  color:var(--L-supp,#7c4da0);
+  color:var(--L-supp,var(--rk-pi-bu));
   font-family:"Iansui","Noto Sans TC",sans-serif !important;
   font-size:.86em;
   line-height:1.6;

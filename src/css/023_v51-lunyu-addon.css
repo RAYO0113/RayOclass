@@ -24,7 +24,7 @@
 
 /* ===== 字體：課本教材內容（註釋/字義/字音/補充 popup）恢復正式教材字體，不用芫荽體 ===== */
 .tp-note, .tp-gd, .tp-zd, .tp-pd, .tp-src,
-.tp-gd, .tp-zd{ font-family: "Noto Serif TC","Zen Old Mincho",serif !important; }
+.tp-gd, .tp-zd{ font-family: var(--rk-ming) !important; }
 /* 芫荽體（Iansui）僅用於「學生需要抄寫的浮框」 */
 .student-copy-popup{
   font-family: "Iansui","芫荽","Noto Serif TC",serif !important;
@@ -36,36 +36,36 @@
 .zy-wrap{ margin:10px 0 4px; }
 .zy-hint{ font-size:0.82em; color:var(--muted,#8a7a66); margin:4px 0 8px; line-height:1.6; }
 .zy-viewport{ width:100%; max-width:100%; height:clamp(260px,54vh,560px); overflow:hidden;
-  border:2px solid var(--L-supp,#7c4da0); border-radius:10px; background:#efe9df; }
+  border:2px solid var(--L-supp,var(--rk-pi-bu)); border-radius:10px; background:#efe9df; }
 #wk-fullscreen .zy-viewport{ height:clamp(320px,64vh,760px); }
 body.dark-mode .zy-viewport{ background:#1c1917; }
 .zy-track{ position:relative; height:100%; display:inline-block; white-space:nowrap;
   transform:translateX(0); transition:transform .5s ease; will-change:transform; }
 .zy-img{ height:100%; width:auto; max-width:none; display:block; user-select:none; -webkit-user-drag:none; }
 .zy-lbl{ position:absolute; transform:translate(-50%,0); white-space:nowrap;
-  font-family:"Noto Serif TC",serif; font-size:var(--student-map-label-size); font-weight:700;
-  color:#5a2e2e; background:rgba(255,255,255,0.88); border:1px solid var(--L-supp,#7c4da0);
+  font-family:var(--rk-ming); font-size:var(--student-map-label-size); font-weight:700;
+  color:#5a2e2e; background:rgba(255,255,255,0.88); border:1px solid var(--L-supp,var(--rk-pi-bu));
   border-radius:12px; padding:2px 12px; box-shadow:0 1px 5px rgba(0,0,0,.18); }
-.zy-lbl.on{ background:var(--L-supp,#7c4da0); color:#fff; }
-.zy-cap{ margin-top:10px; padding:10px 14px; border-left:5px solid var(--L-supp,#7c4da0);
-  background:rgba(124,77,160,0.06); border-radius:6px; }
+.zy-lbl.on{ background:var(--L-supp,#6f4a78); color:#fff; }
+.zy-cap{ margin-top:10px; padding:10px 14px; border-left:5px solid var(--L-supp,var(--rk-pi-bu));
+  background:rgba(111,74,120,0.06); border-radius:6px; }
 body.dark-mode .zy-cap{ background:rgba(124,77,160,0.14); }
-.zy-cap-item{ display:none; font-family:"Noto Serif TC",serif; font-size:var(--student-read-size);
+.zy-cap-item{ display:none; font-family:var(--rk-ming); font-size:var(--student-read-size);
   line-height:1.8; margin:5px 0; }
 .zy-cap-item.on{ display:block; }
-.zy-cap-h{ color:var(--L-supp,#7c4da0); margin-right:10px; }
+.zy-cap-h{ color:var(--L-supp,var(--rk-pi-bu)); margin-right:10px; }
 .zy-ctrl{ margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-.zy-btn{ border:1px solid var(--L-supp,#7c4da0); background:var(--L-supp,#7c4da0); color:#fff;
+.zy-btn{ border:1px solid var(--L-supp,var(--rk-pi-bu)); background:var(--L-supp,#6f4a78); color:#fff;
   border-radius:6px; padding:6px 14px; cursor:pointer; font-size:calc(var(--base-size)*0.95); }
 .zy-btn[disabled]{ opacity:0.4; cursor:default; }
-.zy-ind{ color:var(--L-supp,#7c4da0); font-weight:700; margin-left:4px; font-size:calc(var(--base-size)*0.95); }
+.zy-ind{ color:var(--L-supp,var(--rk-pi-bu)); font-weight:700; margin-left:4px; font-size:calc(var(--base-size)*0.95); }
 
 /* ===== 四科十哲表 ===== */
 .ly-table{ border-collapse:collapse; width:100%; margin:6px 0; font-size:calc(var(--base-size)*0.98); }
 .ly-table th,.ly-table td{ border:1px solid var(--line,#d9cdb8); padding:6px 9px; vertical-align:top; line-height:1.7; }
 #wk-fullscreen .ly-table{ font-size:var(--student-read-size); }
-.ly-table th{ background:rgba(124,77,160,0.12); color:var(--L-supp,#7c4da0); white-space:nowrap; }
-.ly-table td:first-child{ background:rgba(124,77,160,0.06); color:var(--L-supp,#7c4da0); font-weight:700; text-align:center; white-space:nowrap; }
+.ly-table th{ background:rgba(111,74,120,0.12); color:var(--L-supp,var(--rk-pi-bu)); white-space:nowrap; }
+.ly-table td:first-child{ background:rgba(111,74,120,0.06); color:var(--L-supp,var(--rk-pi-bu)); font-weight:700; text-align:center; white-space:nowrap; }
 
 /* ===== 作者圖 ===== */
 .au-fig{ float:right; margin:0 0 10px 16px; text-align:center; max-width:34%; }

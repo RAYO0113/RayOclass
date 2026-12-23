@@ -9,16 +9,16 @@
 .v91-lab {
   position:absolute; transform:translateY(-100%);
   white-space:nowrap; pointer-events:none; z-index:3;
-  font-family:"Noto Sans TC",sans-serif; font-weight:800;
+  font-family:var(--rk-ming); font-weight:800;
   font-size:0.8em; line-height:1.2; letter-spacing:0.02em;
-  color:var(--L-rhet,#c0392b);
+  color:var(--L-rhet,var(--rk-pi-rh));
 }
 /* 大框深紅、裡面的小框維持原本淺紅（老師：顏色相近會亂）；大框內再有大框時深淺交錯 */
 .v91-frame {
   position:absolute; pointer-events:none; z-index:2; box-sizing:border-box;
   border:2.5px solid #a3160c; border-radius:5px;
 }
-.v91-frame.v91-light { border:2px solid var(--L-rhet,#c0392b); }
+.v91-frame.v91-light { border:2px solid var(--L-rhet,var(--rk-pi-rh)); }
 body.dark-mode .v91-frame { border-color:#ffb4aa; }
 body.dark-mode .v91-frame.v91-light { border-color:var(--L-rhet,#FF5151); }
 
