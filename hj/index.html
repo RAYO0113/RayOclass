@@ -275,6 +275,7 @@ td.blk.on{color:inherit;background:none;animation:hbpop .4s cubic-bezier(.3,1.7,
   .lead{gap:1em} .tq{right:calc(var(--ov) + .6em)}
 }
 body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留畫與字卡 */
+.emb .ot{display:none}
 @media (prefers-reduced-motion:reduce){*{transition-duration:0s;animation-duration:0s;animation-delay:0s}}
 </style>
 </head>
@@ -286,6 +287,7 @@ body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留
     <button class="tool" id="bSm" hidden>A−</button><button class="tool" id="bLg" hidden>A＋</button><button class="tool" id="bFs" title="字級：課文、筆記分開調">字級</button>
     <button class="tool" id="bNight" title="日／夜">☾</button>
     <button class="tool" id="bFull" title="全螢幕">⛶</button>
+    <button class="tool" id="bBig" hidden title="放大到整個視窗／縮回網頁裡">⛶ 放大</button>
     <button class="tool" id="bClose" hidden>✕ 回課文</button></header>
   <div id="view" class="jump"><div id="roll"></div><div id="stage"></div><div id="cap"></div></div>
   <footer><button class="tool" id="bPrev">← 上一步</button><span class="pg" id="pg" title="點一下開目錄"></span><button class="nx" id="bNext">下一步 ▸</button><button class="tool" id="bToc" title="目錄：點一下直接跳到任何一句、提問、補充（T）">☰ 目錄</button><button class="tool" id="bPen" title="畫筆：在畫卷上畫線、螢光、橡皮擦（Esc 關）">✎ 筆</button><!-- 12/8 老師：筆放在下一步右邊 -->
@@ -901,6 +903,8 @@ $('#bSm').onclick = () => setAnz(anz - .1); $('#bLg').onclick = () => setAnz(anz
   let anc = null; pop.addEventListener('pointerdown', () => { anc = null; });
   if (!MIR) addEventListener('message', e => { const d = e.data; if (!d || e.source !== window.parent) return;
     if (d.hjCmd === 'fs' && d.p > 0 && d.b > 0) { anc = anc || { b: d.p, t: tz, n: anz }; set('t', anc.t * d.b / anc.b); set('n', anc.n * d.b / anc.b); }
+    if (d.hjCmd === 'embed') {   /* V351：嵌在教學網站的課文區（籤頁網站那邊就有，這裡不重複）；放大後才出現 */
+      document.body.classList.toggle('emb', !!d.on); $('#bBig').hidden = !d.tog; $('#bBig').textContent = d.on ? '⛶ 放大' : '✕ 縮小'; $('#bClose').hidden = !d.back; relayout(); }
     if (d.hjCmd === 'night' && !!d.on !== document.body.classList.contains('night')) $('#bNight').click();
     if (d.hjTabs && !$('#nav .ot')) {   /* 這一課其他頁的籤頁（封面、作者、背景…）：課文前面的放「卷首」左邊，課文後面的放「全卷」右邊 */
       const mk = t => { const b = document.createElement('button'); b.className = 'ot'; b.textContent = t.label; b.onclick = ev => { ev.stopPropagation(); window.parent.postMessage({ hjLeave: t.idx }, '*'); }; return b; };
@@ -919,6 +923,7 @@ $('#bSm').onclick = () => setAnz(anz - .1); $('#bLg').onclick = () => setAnz(anz
   document.addEventListener('click', e => { if (!pop.hidden && !e.target.closest('#fsPop,#bFs')) { pop.hidden = true; $('#bFs').classList.remove('on'); } });
   if (MIR) $('#bFs').hidden = true; }
 $('#bFull').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); else document.exitFullscreen && document.exitFullscreen(); };
+$('#bBig').onclick = () => window.parent.postMessage({ hjBig: 1 }, '*');
 $('#shX').onclick = closeSheet; $('#shP').onclick = prev; $('#shN').onclick = next;   /* 12/11 老師：「畫卷後面那些補充都沒有下一頁」→ 補充頁整頁蓋住底下的「下一步」，紙上自己也放上一步／下一步 */
 if (MIR) $$('.shNv').forEach(b => b.hidden = true); $('#sheet').onclick = e => { if (MIR) return; if (e.target.id === 'sheet') return closeSheet();
   const fg = e.target.closest('.frmGo'); if (fg) return openFrame(fg.dataset.src);

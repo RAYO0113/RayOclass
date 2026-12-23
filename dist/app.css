@@ -8752,3 +8752,7 @@ body.dark-mode .v323-h { color:#f0d9a8; }
   .wk-welcome.my-home { height: auto; }
   .my-home .my-host { flex: none; height: 62vh; }
 }
+
+/* V351 課文畫卷嵌在課文區（198）：底下原本的課文頁藏起來，只留位置 */
+#wk-slide-area.hj-on > * { visibility: hidden; }
+#wk-slide-area.hj-on { overflow: hidden; }

@@ -97,7 +97,7 @@
   window.V82_SUBGO = function (pos) {
     var sb = pos && pos.sub; if (!sb) return;
     if (sb.t === 'hj') {
-      if (document.getElementById('hj-anim') || typeof window.hjOpen !== 'function') return;
+      if (typeof window.hjOpen !== 'function' || (window.hjGo && window.hjGo(sb.id))) return;   /* V351：畫卷已經開著（嵌在頁面裡）→ 直接跳到那一步 */
       window.__hjWant = sb.id;   /* 198 的 hjOpen 會用它當開場那一步（用完清掉） */
       window.hjOpen();
       return;

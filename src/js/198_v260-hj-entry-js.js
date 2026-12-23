@@ -19,6 +19,40 @@
     if (to >= 0) wkGoto(to);
   }
 
+  /* V351（老師 12/24：「畫卷能不能不要預設全螢幕」）：平常嵌在課文區（左邊課文清單、上方籤頁都在），按「⛶ 放大」才蓋滿視窗；投影全螢幕、手機窄畫面照舊蓋滿。
+     iframe 一搬家就會重新載入，所以框一直掛在 body：嵌入＝用 absolute 對齊課文區，放大＝改成 fixed，不重載。
+     嵌入時畫卷走到哪一段，網站的頁碼、籤頁跟著（sync）；點網站籤頁、◀▶ 換段，畫卷跟著跳。 */
+  var want0 = '', emb = false, sync = false, live = false, boxKey = '', boxSeg = -1;
+  function boxEl() { return document.getElementById(BOX); }
+  function area() { return document.getElementById('wk-slide-area'); }
+  function canEmbed() { return !wkProjMode && innerWidth >= 760 && !!area(); }
+  function place() {
+    var b = boxEl(), a = area(); if (!b || !emb || !a) return;
+    var r = a.getBoundingClientRect();
+    if (!r.width) { b.style.visibility = 'hidden'; return; }
+    var h = Math.max(480, innerHeight - (r.top + scrollY) - 14);
+    a.style.height = h + 'px'; r = a.getBoundingClientRect();
+    b.style.cssText = 'position:absolute;z-index:5;overflow:hidden;border-radius:6px;background:#F4F0E7;left:' + (r.left + scrollX) + 'px;top:' + (r.top + scrollY) + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+  }
+  function setEmb(on) {
+    var b = boxEl(), a = area(); if (!b) return; emb = on;
+    if (a) { a.classList.toggle('hj-on', on); if (!on) a.style.height = ''; }
+    if (on) { spotOff(); unwatch(); qpMove(document.body); place(); }
+    else { b.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#F4F0E7'; qpMove(b); watch(b); }
+    toHj({ hjCmd: 'embed', on: on, tog: !wkProjMode && innerWidth >= 760, back: wkProjMode || innerWidth < 760 || !DIRECT[boxKey] });
+    if (!on) sendTabs();   /* 要在 embed 之後送：籤頁先顯示出來才量得到寬度 */
+  }
+  function segPages() { var o = []; wkSlides.forEach(function (s, i) { if (s.type === 'textpage') o.push(i); }); return o; }
+  function follow(id) {   /* 畫卷走到別段 → 網站頁碼、籤頁跟上 */
+    var P = segPages(), m = /^(?:[a-z]+-)?(\d+)/.exec(id), n = m ? +m[1] : /^(all|ask-end)/.test(id) ? P.length - 1 : 0;
+    if (P[n] == null) return; boxSeg = n; if (P[n] === wkIdx) return;
+    sync = true; try { wkIdx = P[n]; wkRenderCurrent(); } finally { sync = false; }
+  }
+  window.hjGo = function (id) { if (!boxEl()) return false; toHj({ hjCmd: 'go', id: id }); return true; };
+  function spotOff() { if (window.spotToggle) window.spotToggle(false); var dp = document.getElementById('display-panel'); if (dp) dp.classList.toggle('open', false); }
+  addEventListener('resize', function () { if (!boxEl()) return; if (emb && !canEmbed()) setEmb(false); else place(); });
+  if (window.ResizeObserver && area()) new ResizeObserver(function () { place(); }).observe(area().parentNode);
+
   function segOf() {   /* 現在是這一課的第幾段課文（0 起算）；不是課文頁回 -1 */
     if (!wkSlides || !wkSlides[wkIdx] || wkSlides[wkIdx].type !== 'textpage') return -1;
     var n = 0;
@@ -68,7 +102,7 @@
     moved.push(el); box.appendChild(el);
   }
   function watch(box) {
-    if (!window.MutationObserver) return;
+    if (!window.MutationObserver || mo) return;   /* 只裝一個：漏掉的會把下一次開的畫卷搬走 */
     mo = new MutationObserver(function (list) {
       list.forEach(function (m) {
         if (m.type === 'childList') m.addedNodes.forEach(function (n) { liftIn(box, n); });
@@ -81,7 +115,7 @@
     if (mo) { mo.disconnect(); mo = null; }
     moved.forEach(function (el) { if (el.parentNode && el.parentNode.id === BOX) document.body.appendChild(el); }); moved = [];
   }
-  function close() { if (window.spotToggle) window.spotToggle(false); var dp = document.getElementById('display-panel'); if (dp) dp.classList.toggle('open', false); unwatch(); qpMove(document.body); var b = document.getElementById(BOX); if (b) b.remove(); window.focus();
+  function close() { if (!emb) spotOff(); emb = false; live = false; var ar = area(); if (ar) { ar.classList.remove('hj-on'); ar.style.height = ''; } unwatch(); qpMove(document.body); var b = document.getElementById(BOX); if (b) b.remove(); window.focus();
     /* V268（老師 11/25「手機講稿有時候沒跟著平板」）：關掉畫卷後原本不會再送位置，手機一直停在畫卷最後一步 → 關掉就補送目前這一頁 */
     try { if (window.V217TN) window.V217TN.send(); } catch (e) {} }
 
@@ -89,7 +123,7 @@
     var key = HJ_LESSONS[wkKey]; if (!key || document.getElementById(BOX)) return;
     var seg = segOf(), want = window.__hjWant || (seg > 0 || (seg === 0 && !TOP_FIRST[key]) ? 'pan-' + seg : null);   /* V276：「繼續上課」可指定開在哪一步（201） */
     /* V281（老師 12/3）：長干行第一段開畫卷＝開在卷首（題目「長干行」），不直接跳第一段；V282 桃花源記也比照 */
-    window.__hjWant = null;
+    window.__hjWant = null; boxKey = wkKey; boxSeg = seg; live = !want; want0 = want || '';
     var box = document.createElement('div');
     box.id = BOX;
     box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#F4F0E7';
@@ -100,16 +134,16 @@
     lastId = '';
     box.appendChild(f);
     (document.fullscreenElement || document.body).appendChild(box);
-    qpMove(box); watch(box);
+    setEmb(canEmbed());
     /* 畫卷第一次回報位置（剛載入＝卷首）時，跳到這一段的看畫 */
     function first(e) {
       if (e.source !== f.contentWindow || !e.data || !e.data.hjStep) return;
       window.removeEventListener('message', first);
-      sendTabs(); spotKeys(f);
+      setEmb(emb); if (emb) toHj({ hjCmd: 'night', on: dark() }); spotKeys(f);
       if (want && e.data.hjStep.id !== want) f.contentWindow.postMessage({ hjCmd: 'go', id: want }, '*');
     }
     window.addEventListener('message', first);
-    setTimeout(function () { try { f.focus(); } catch (er) {} }, 400);
+    setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (er) {} }, 400);
   };
   window.addEventListener('message', function (e) {
     /* 11/25 老師：「畫卷的回課文失效」→ 不再要求訊息一定來自畫卷 iframe 本身（巢狀、iPad 上可能對不上）；畫卷開著、同網站送來的 lbClose 就關 */
@@ -119,7 +153,12 @@
       if (typeof e.data.hjLeave === 'number') { close(); wkGoto(e.data.hjLeave); return; }
       if (typeof e.data.hjNight === 'boolean' && e.data.hjNight !== dark()) toggleDarkMode();
     }
-    if (b && e.data && e.data.hjStep) lastId = e.data.hjStep.id || '';
+    if (b && e.data && e.source === frameWin() && e.data.hjBig) setEmb(!emb);
+    if (b && e.data && e.data.hjStep) {
+      lastId = e.data.hjStep.id || '';
+      if (!live && (/^pan-/.test(lastId) || lastId === want0)) live = true;
+      if (live && e.source === frameWin() && !wkProjMode) follow(lastId);
+    }
   });
 
   /* 課文頁的按鈕列加「畫卷 ▸」（一般畫面、投影各自重畫，所以每次換頁都補） */
@@ -127,6 +166,11 @@
   wkRenderCurrent = function () {
     var r = _render.apply(this, arguments);
     try {
+      if (!sync && boxEl() && !wkProjMode) {   /* V351：畫卷嵌在頁面裡時，換到別頁就收起來；換到別段就跳過去 */
+        var sg = segOf();
+        if (sg < 0 || wkKey !== boxKey) close();
+        else if (sg !== boxSeg) { boxSeg = sg; window.hjGo('pan-' + sg); }
+      }
       if (HJ_LESSONS[wkKey] && segOf() >= 0) {
         document.querySelectorAll('#wk-slide-area .tp-btns, #wkfs-body .tp-btns').forEach(function (row) {
           if (row.querySelector('.tp-b-hj')) return;
@@ -136,8 +180,24 @@
           row.appendChild(b);
         });
       }
+      if (direct() && canEmbed()) area().classList.add('hj-on'); else if (!boxEl() && area()) area().classList.remove('hj-on');
+      place();
       if (direct() && !document.getElementById(BOX)) setTimeout(function () { if (direct()) window.hjOpen(); }, 350);   /* 晚一點開：讓「繼續上課」（201）、手機遙控（219）先指定要開在哪一步 */
     } catch (er) { setTimeout(function () { throw er; }); }
     return r;
   };
+  var _goto = wkGoto;   /* 已經在這一段，再點一次籤頁 → 畫卷回到這一段開頭 */
+  wkGoto = function (idx) { var same = emb && boxEl() && idx === wkIdx, r = _goto.apply(this, arguments); if (same && segOf() >= 0) window.hjGo('pan-' + segOf()); return r; };
+  function keep(fn) {   /* 進出投影全螢幕：畫卷重開在同一步 */
+    return function () {
+      var had = !!boxEl(), id = lastId; if (had) close();
+      if (had && id) window.__hjWant = id;
+      var r = fn.apply(this, arguments);
+      if (had) setTimeout(function () { if (segOf() >= 0) window.hjOpen(); }, 400);
+      return r;
+    };
+  }
+  wkOpenProj = keep(wkOpenProj); wkCloseProj = keep(wkCloseProj);
+  /* 別的功能把課文區換成別的內容（作文講義等）→ 收起畫卷 */
+  if (window.MutationObserver && area()) new MutationObserver(function () { if (emb && boxEl() && !area().querySelector('.tp-line')) close(); }).observe(area(), { childList: true });
 })();
