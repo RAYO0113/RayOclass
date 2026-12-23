@@ -7133,6 +7133,12 @@ body.dark-mode #v126-ask button.v126-ok { background:#3f7a68; border-color:#3f7a
 #v126-ask .v126-b { flex-wrap:wrap; justify-content:flex-end; }
 #v126-ask .v338-at { flex-basis:100%; justify-content:flex-end; }
 #v126-ask .v338-at select { max-width:100%; }
+/* V349：「上到哪句」選單的長句子把按鈕區撐出視窗 → 進度文字獨占一行，按鈕、選單排在下面 */
+#v126-ask .v324-pl li { flex-wrap:wrap; }
+#v126-ask .v324-pl .v126-t, #v126-ask .v324-pl .v126-b { flex:1 1 100%; min-width:0; }
+#v126-ask .v324-pl .v126-b { justify-content:flex-start; }
+#v126-ask .v324-pl .v338-at { flex:1 1 100%; min-width:0; justify-content:flex-start; font-size:1em; }
+#v126-ask .v324-pl .v338-at select { flex:1 1 0; width:0; font-size:1em; padding:6px; }
 /* ════ src/css/149_guide-css.css ════ */
 /* V126 追問引導（148_guide-js）：提問裡一題一題追問，點一下看答案並出現下一問；全部問完出現「小結論」（學生抄）。
    資料是 ask 陣列裡的 HTML：.gd > .gd-q（主問題）＋ .gd-s×N（追問，.gd-sq 問／.gd-sa 答）＋ .gd-end（小結論）＋ .gd-all（全部展開） */
