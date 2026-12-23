@@ -29,8 +29,8 @@
 }
 /* 「生乎吾前／生乎吾後」本身是藍色字義標記；點開後浮框仍維持紫色補充系統。 */
 .tp-p.tp-p-blue {
-  color: var(--L-gloss,#1f6fb2) !important;
-  border-bottom-color: var(--L-gloss,#1f6fb2) !important;
+  color: var(--L-gloss,var(--rk-pi-zy)) !important;
+  border-bottom-color: var(--L-gloss,var(--rk-pi-zy)) !important;
 }
 /* 頁碼固定在視窗右上角；課文往下捲時仍一直看得到。
    只有頁碼的字級跟隨右下角滑桿（--slider-base-size）。 */

@@ -152,7 +152,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     req.t = lsGet(TK);
     if (S.me && S.me.all && !('cls' in req)) req.cls = S.cls;   // 測試帳號：目前選的班
     else if (!S.me && !('cls' in req) && lsGet('tutor_cls')) req.cls = lsGet('tutor_cls');   // 12/3：開頁時 tWho、tLoad 同時送，還不知道是誰 → 帶上次選的班（不是自己的班後台會忽略）
-    var ac = window.AbortController ? new AbortController() : null, to = ac && setTimeout(function () { ac.abort(); }, 40000);   /* V354：網路卡住 40 秒就當作失敗，不要一直停在 ⏳ */
+    var ac = window.AbortController ? new AbortController() : null, to = ac && setTimeout(function () { ac.abort(); }, 40000);   /* V355：網路卡住 40 秒就當作失敗，不要一直停在 ⏳ */
     var end = function () { clearTimeout(to); };
     var p = fetch(CFG.api, { method: 'POST', body: JSON.stringify(req), redirect: 'follow', signal: ac ? ac.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
@@ -206,7 +206,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
   }
 
   /* ── 儲存（批次） ──
-     V354（12/24）：斷線沒存到的會自動再存（3 秒、10 秒，之後每 30 秒；網路恢復或回到這一頁也會馬上試）。重送的是同一個值，不會重複計算。
+     V355（12/24）：斷線沒存到的會自動再存（3 秒、10 秒，之後每 30 秒；網路恢復或回到這一頁也會馬上試）。重送的是同一個值，不會重複計算。
      修掉兩個漏洞：①一次存好幾張考卷、中途斷線，後面幾張會不見；②後台退回的分數，按「重存」沒有真的重送（改放 held，按了才再送）。 */
   function putBack(o, k, g, row) {   /* 放回去等下次存；這段時間又改過的欄位以新的為準 */
     var n = o[k]; if (!n) { o[k] = { item: g.item, mode: g.mode, cls: g.cls, row: row }; return; }
@@ -870,7 +870,7 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
 })();
 </script>
 <script>
-/* V354（12/24 老師：加速）：和教學網共用 ../sw.js，檔案存在這支手機；網頁照樣先問網站拿最新版，網路慢或斷線才用存的。登入、成績、同步都不經過它。本機測試加 ?swtest 才啟用。 */
+/* V355（12/24 老師：加速）：和教學網共用 ../sw.js，檔案存在這支手機；網頁照樣先問網站拿最新版，網路慢或斷線才用存的。登入、成績、同步都不經過它。本機測試加 ?swtest 才啟用。 */
 (function () {
   var sw = navigator.serviceWorker; if (!sw || window.top !== window) return;
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]swtest\b/.test(location.search)) return;

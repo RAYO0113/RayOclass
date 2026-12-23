@@ -4,7 +4,7 @@
 body.dark-mode #v88-ver { color:rgba(220,200,170,.45); }
 body.v56-proj-open #v88-ver { display:none; }
 /* 原句直接放在舞台；出處改小字 */
-.v88-by { font-family:"Noto Sans TC",sans-serif; font-size:.5em; color:var(--mk-ink-soft,#6b5a42); letter-spacing:0; margin-left:.4em; white-space:nowrap; }
+.v88-by { font-family:var(--rk-ming); font-size:.5em; color:var(--mk-ink-soft,#6b5a42); letter-spacing:0; margin-left:.4em; white-space:nowrap; }
 .v88-byline { position:absolute; top:-2px; right:12px; font-size:calc(var(--base-size) * 1.6); line-height:1; }
 #wk-fullscreen .v88-byline { font-size:calc(var(--base-size) * 1.9); }
 .v88 .v73-stage { margin-top:6px; }

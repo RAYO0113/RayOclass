@@ -11,7 +11,7 @@
   display:flex; align-items:baseline; gap:12px;
   padding:2px 0 10px; margin-bottom:8px;
   border-bottom:1px solid var(--mk-line,#cabb96);
-  font-family:"Noto Serif TC","Zen Old Mincho",serif;
+  font-family:var(--rk-ming);
   font-weight:700; font-size:1.12em;
 }
 .wk-ao-kicker { font-size:.82em; color:var(--mk-ink-soft,#6b5a42); font-weight:500; }
@@ -26,7 +26,7 @@
   font-family:"Iansui","Noto Sans TC",sans-serif;
   font-size:.88em; font-weight:700;
   color:var(--L-gloss,#1689a6);
-  background:rgba(31,111,178,.055);
+  background:rgba(29,79,145,.055);
 }
 .wk-ao-icon {
   display:inline-grid; place-items:center;

@@ -1,5 +1,5 @@
 /* V190：〈論語選〉「孔子的一生」地圖動畫（176_v190-kzlife-js）。內文跟著頁面字級（V187 規則），標題類用 class 名含 head／title／hint 排除。 */
-.kzl { --kzl-c: var(--sp-color, #b03a2e); --kzl-red: #d0312d; margin-top: .2em; }
+.kzl { --kzl-c: var(--sp-color, #a8352a); --kzl-red: #d0312d; margin-top: .2em; }
 .kzl-tl { display: flex; flex-wrap: wrap; gap: .25em .7em; align-items: flex-end; margin-bottom: .5em; }
 .kzl-grp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .2em; padding: .15em .3em .25em; border-radius: .5em; background: var(--mk-paper-warm, #f7f2e6); }
 .kzl-grp-head { font-style: normal; font-size: 15px; color: var(--mk-ink-soft, #6b5a42); margin-right: .2em; }
@@ -13,10 +13,10 @@
 .kzl-mapbox { position: relative; }
 .kzl-map { display: block; width: 100%; height: auto; }
 .kzl-bg { fill: #f5ecd8; stroke: #d9c7a3; stroke-width: 2; }
-.kzl-compass { font-size: 22px; fill: #8a7a5e; font-family: "Noto Serif TC", serif; }
+.kzl-compass { font-size: 22px; fill: #8a7a5e; font-family: var(--rk-ming); }
 .kzl-compass-a { fill: #8a7a5e; }
 .kzl-pl circle { fill: #fff; stroke: #9a8a6e; stroke-width: 2; }
-.kzl-pl text { font-size: 28px; font-weight: 700; fill: #9a8a6e; font-family: "Noto Serif TC", serif; paint-order: stroke; stroke: #f5ecd8; stroke-width: 5px; }
+.kzl-pl text { font-size: 28px; font-weight: 700; fill: #9a8a6e; font-family: var(--rk-ming); paint-order: stroke; stroke: #f5ecd8; stroke-width: 5px; }
 .kzl-pl.sm text { font-size: 22px; font-weight: 400; }
 .kzl-pl.on circle { stroke: var(--kzl-red); }
 .kzl-pl.on text { fill: #5a3e22; }
@@ -33,7 +33,7 @@
 .kzl-yr { color: var(--mk-ink-soft, #6b5a42); font-size: .8em; }
 .kzl-title { font-size: 1.05em; font-weight: 900; color: var(--kzl-c); border-bottom: 2px solid color-mix(in srgb, var(--kzl-c) 35%, transparent); padding-bottom: .15em; margin-bottom: .3em; }
 .kzl-txt b { color: var(--kzl-c); }
-.kzl-q { color: #7c4da0; }
+.kzl-q { color: var(--rk-pi-bu); }
 
 .kzl-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; margin-top: .6em; }
 .kzl-btn { font-family: inherit; font-size: 16px; padding: .35em .9em; border-radius: .5em; border: 1.5px solid var(--kzl-c); background: var(--surface, #fffdf8);
@@ -58,17 +58,17 @@ body.dark-mode .kzl-q { color: #c8a2e8; }
 body.dark-mode .kzl-grp { background: #221d18; }
 
 /* V191：〈論語選〉作者·補充｜儒家（字級跟內文一樣，用顏色區分） */
-.wks-info-body .rj-k { color: var(--sp-color, #b03a2e); }
+.wks-info-body .rj-k { color: var(--sp-color, var(--rk-pi-rh)); }
 .rj-evo, .rj-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; margin: .3em 0 .5em; }
-.rj-step, .rj-f { display: inline-flex; flex-direction: column; align-items: center; padding: .25em .9em; border: 2px solid var(--sp-color, #b03a2e);
+.rj-step, .rj-f { display: inline-flex; flex-direction: column; align-items: center; padding: .25em .9em; border: 2px solid var(--sp-color, var(--rk-pi-rh));
   border-radius: .5em; background: var(--surface, #fffdf8); line-height: 1.45; text-align: center; }
 .rj-step i { font-style: normal; color: var(--mk-ink-soft, #6b5a42); }
-.rj-step em { font-style: normal; font-weight: 900; color: var(--sp-color, #b03a2e); }
-.rj-f b { color: var(--sp-color, #b03a2e); }
-.rj-arr { color: var(--sp-color, #b03a2e); font-weight: 900; }
-.rj-tb th { color: var(--sp-color, #b03a2e); background: color-mix(in srgb, var(--sp-color, #b03a2e) 10%, transparent); }
-.rj-tb td:first-child { color: var(--sp-color, #b03a2e); background: color-mix(in srgb, var(--sp-color, #b03a2e) 6%, transparent); }
-.wks-info-body .rj-n { color: var(--sp-color, #b03a2e); }
+.rj-step em { font-style: normal; font-weight: 900; color: var(--sp-color, var(--rk-pi-rh)); }
+.rj-f b { color: var(--sp-color, var(--rk-pi-rh)); }
+.rj-arr { color: var(--sp-color, var(--rk-pi-rh)); font-weight: 900; }
+.rj-tb th { color: var(--sp-color, var(--rk-pi-rh)); background: color-mix(in srgb, var(--sp-color, #a8352a) 10%, transparent); }
+.rj-tb td:first-child { color: var(--sp-color, var(--rk-pi-rh)); background: color-mix(in srgb, var(--sp-color, #a8352a) 6%, transparent); }
+.wks-info-body .rj-n { color: var(--sp-color, var(--rk-pi-rh)); }
 body.dark-mode .rj-step, body.dark-mode .rj-f { background: #221d18; }
 .wks-info-body .rj-tb th, .wks-info-body .rj-tb td { width: 31%; }
 :is(#wk-fullscreen, #wk-slide-area) .wks-info-body .rj-tb tr > :first-child { white-space: nowrap !important; width: 1%; }
@@ -76,7 +76,7 @@ body.dark-mode .rj-step, body.dark-mode .rj-f { background: #221d18; }
 /* V193：孔子的一生 地圖底圖（今省界）＋中國小地圖 */
 .kzl-bg { fill: #dfe9ee; }
 .kzl-prov path { fill: #f5ecd8; stroke: #c9b48c; stroke-width: 1.5; stroke-dasharray: 6 4; }
-.kzl-prov-n { font-size: 20px; fill: #b3a283; font-family: "Noto Serif TC", serif; letter-spacing: 2px; }
+.kzl-prov-n { font-size: 20px; fill: #b3a283; font-family: var(--rk-ming); letter-spacing: 2px; }
 .kzl-inset-bg { fill: #fffdf8; stroke: #c9b48c; stroke-width: 1.5; opacity: .95; }
 .kzl-inset-land { fill: #e3d5b5; stroke: #b9a47c; stroke-width: .4; }
 .kzl-inset-box { fill: none; stroke: #d0312d; stroke-width: 2; }
@@ -93,13 +93,13 @@ body.dark-mode .kzl-inset-land { fill: #4a3f30; stroke: #6e604c; }
 /* V193：〈論語選〉課前小標頁（178_v193-secpage-js） */
 .kz-sec { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 420px; padding: 2em 2.4em !important; }
 #wkfs-body .kz-sec { min-height: calc(100vh - 140px); }
-.kz-sec-head { display: flex; align-items: center; gap: .5em; padding-bottom: .35em; border-bottom: 4px solid var(--kzl-red, #b03a2e); margin-bottom: .9em; }
-.kz-sec-head-no { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: #b03a2e; color: #fff;
-  font-size: 44px; font-weight: 900; font-family: "Noto Serif TC", serif; }
-.kz-sec-title { font-size: 56px; font-weight: 900; color: #b03a2e; letter-spacing: .12em; font-family: "Noto Serif TC", serif; }
+.kz-sec-head { display: flex; align-items: center; gap: .5em; padding-bottom: .35em; border-bottom: 4px solid var(--kzl-red, var(--rk-pi-rh)); margin-bottom: .9em; }
+.kz-sec-head-no { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: #a8352a; color: #fff;
+  font-size: 44px; font-weight: 900; font-family: var(--rk-ming); }
+.kz-sec-title { font-size: 56px; font-weight: 900; color: var(--rk-pi-rh); letter-spacing: .12em; font-family: var(--rk-ming); }
 .kz-sec-hint { display: flex; flex-wrap: wrap; gap: .5em .9em; font-size: 24px; color: var(--mk-ink-soft, #6b5a42); }
 .kz-sec-hint-i { display: inline-flex; align-items: center; gap: .35em; }
-.kz-sec-hint-i b { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; border-radius: 50%; border: 2px solid #b03a2e; color: #b03a2e; font-size: .8em; }
+.kz-sec-hint-i b { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; border-radius: 50%; border: 2px solid var(--rk-pi-rh); color: var(--rk-pi-rh); font-size: .8em; }
 body.dark-mode .kz-sec-title { color: #ff8a7a; }
 body.dark-mode .kz-sec-hint-i b { border-color: #ff8a7a; color: #ff8a7a; }
 /* V199：弟子人物像放大（老師 11/2：太小） */

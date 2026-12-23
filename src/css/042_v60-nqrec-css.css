@@ -8,7 +8,7 @@
 #nq2-v60dlg .v60-bx{ width:min(94vw,640px); max-height:100%; overflow-y:auto; box-sizing:border-box;
   background:var(--q-surface); color:var(--q-ink); border:1px solid var(--q-line); border-top:5px solid var(--q-gold);
   border-radius:14px; padding:18px 22px; box-shadow:0 16px 44px rgba(0,0,0,.3); }
-#nq2-v60dlg h3{ margin:0 0 12px; font-size:22px; font-family:"Noto Serif TC",serif; }
+#nq2-v60dlg h3{ margin:0 0 12px; font-size:22px; font-family:var(--rk-ming); }
 #nq2-v60dlg .v60-lb{ font-size:15px; color:var(--q-muted); margin:10px 0 6px; }
 #nq2-v60dlg .v60-cls{ display:flex; flex-wrap:wrap; gap:8px; }
 #nq2-v60dlg .v60-cls label{ display:flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; font-size:18px;
