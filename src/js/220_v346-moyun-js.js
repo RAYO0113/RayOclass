@@ -35,6 +35,8 @@
       cols: m.t.split('/'), x: m.x || .6, dark: !!m.dark, sub: [m.s, dy, by].filter(Boolean).join('　') };
   }
 
+  window.myBg = function (k) { var o = info(k); return o && o.img; };   /* V352：書案天色用 */
+
   /* ── 著色器 ── */
   var VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
   var FS = 'precision highp float;varying vec2 v;uniform sampler2D A,B,T;uniform float asp,now,bleed,wr;uniform vec2 org,box;uniform vec3 R[12];' +

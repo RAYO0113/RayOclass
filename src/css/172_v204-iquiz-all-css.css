@@ -2,12 +2,12 @@
    覆蓋 171_v203 的縮排與透明底（171 不改）。 */
 .wks-iquiz .iq-opts { margin-left: 0; gap: 0; }
 .wks-iquiz .iq-opt { border-color: transparent; padding: 6px 12px; }
-.wks-iquiz .iq-opt:nth-child(odd) { background: rgba(124, 77, 160, .08); }
+.wks-iquiz .iq-opt:nth-child(odd) { background: rgba(111,74,120, .08); }
 .wks-iquiz .iq-opt:nth-child(even) { background: rgba(201, 162, 39, .10); }
-.wks-iquiz .iq-opt:hover { border-color: var(--L-supp, #7c4da0); }
-.wks-iquiz .iq-opt.right.on { border-color: var(--L-gloss, #1f6fb2); background: rgba(31, 111, 178, .12); }
+.wks-iquiz .iq-opt:hover { border-color: var(--L-supp, var(--rk-pi-bu)); }
+.wks-iquiz .iq-opt.right.on { border-color: var(--L-gloss, var(--rk-pi-zy)); background: rgba(29,79,145, .12); }
 body.dark-mode .wks-iquiz .iq-opt:nth-child(odd) { background: rgba(190, 150, 230, .10); }
 body.dark-mode .wks-iquiz .iq-opt:nth-child(even) { background: rgba(230, 200, 110, .08); }
-.wks-iquiz .iq-all { background: var(--L-supp, #7c4da0); color: #fff; font-weight: 700; font-size: 1em;
+.wks-iquiz .iq-all { background: var(--L-supp, #6f4a78); color: #fff; font-weight: 700; font-size: 1em;
   padding: 6px 18px; border-radius: 6px; letter-spacing: .1em; }
 .wks-iquiz .iq-all:hover { filter: brightness(1.1); }

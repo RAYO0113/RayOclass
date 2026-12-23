@@ -3,9 +3,9 @@
    ③ 全螢幕「關閉浮框」移到下方換頁列；換頁列變矮，多留空間給課文。 */
 #note-quiz-tab { display:none !important; }
 #cls-panel .cls-head .v136-nq { margin-left:auto; margin-right:8px; padding:3px 12px; border-radius:14px; cursor:pointer;
-  border:1.5px solid var(--L-supp,#7c4da0); background:transparent; color:var(--L-supp,#7c4da0);
-  font-family:"Noto Sans TC",sans-serif; font-size:13px; font-weight:700; }
-#cls-panel .cls-head .v136-nq:hover { background:var(--L-supp,#7c4da0); color:#fff; }
+  border:1.5px solid var(--L-supp,var(--rk-pi-bu)); background:transparent; color:var(--L-supp,var(--rk-pi-bu));
+  font-family:var(--rk-ming); font-size:13px; font-weight:700; }
+#cls-panel .cls-head .v136-nq:hover { background:var(--L-supp,#6f4a78); color:#fff; }
 
 #wk-fullscreen .wkfs-footer { padding:3px 16px !important; gap:18px !important; min-height:0 !important; }
 #wk-fullscreen .wkfs-footer .wkfs-nav { min-width:52px !important; min-height:32px !important; height:32px !important; font-size:20px !important; padding:0 10px !important; line-height:1 !important; }

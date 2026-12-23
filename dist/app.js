@@ -12047,7 +12047,9 @@ try {
     if (ctl && hd) {
       var narrow = innerWidth <= 820, pTop = narrow ? 52 : 58, pH = 30;
       var c = ctl.getBoundingClientRect(), h = hd.getBoundingClientRect();
-      if (c.bottom > pTop - 4 && c.top < pTop + pH) {                 /* 標題列的按鈕還在頁碼那一帶 */
+      if (innerWidth > 600 && c.bottom > pH) {                          /* V352：標題列還在畫面上 → 頁碼跟高職／高中同一列，不壓到標記筆 */
+        top = Math.round(c.top + (c.height - pH) / 2) + 'px'; right = Math.round(innerWidth - c.left + 14) + 'px';
+      } else if (c.bottom > pTop - 4 && c.top < pTop + pH) {                 /* 標題列的按鈕還在頁碼那一帶 */
         if (narrow) top = Math.round(h.bottom + 6) + 'px';
         else right = Math.round(innerWidth - c.left + 10) + 'px';
       }
@@ -13521,7 +13523,7 @@ try {
 
   /* ── ⭐ 位置：存成畫面比例，換解析度（投影機／iPad）也不會跑出畫面 ── */
   function place() {
-    var p = get(POS_K, { x: 0.01, y: 0.62 }), w = innerWidth, h = innerHeight, s = 52;
+    var p = get(POS_K, { x: 0.96, y: 0.11 }), w = innerWidth, h = innerHeight, s = 52;
     var x = Math.max(4, Math.min(w - s - 4, p.x * w)), y = Math.max(4, Math.min(h - s - 4, p.y * h));
     fab.style.left = x + 'px'; fab.style.top = y + 'px';
     if (st.open) placePad();
@@ -16329,6 +16331,8 @@ try {
       cols: m.t.split('/'), x: m.x || .6, dark: !!m.dark, sub: [m.s, dy, by].filter(Boolean).join('　') };
   }
 
+  window.myBg = function (k) { var o = info(k); return o && o.img; };   /* V352：書案天色用 */
+
   /* ── 著色器 ── */
   var VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
   var FS = 'precision highp float;varying vec2 v;uniform sampler2D A,B,T;uniform float asp,now,bleed,wr;uniform vec2 org,box;uniform vec3 R[12];' +
@@ -16505,11 +16509,48 @@ try {
   wkCloseProj = function () { var r = _c.apply(this, arguments); later(); return r; };
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
+/* ════ src/js/221_v352-juan-js.js ════ */
+try {
+/* V352 夜讀展卷：書案的天色跟著這一課的封面畫走；手機頁籤自動捲到現在這一格。
+   只讀資料、不寫 localStorage。封面圖縮到極小再放大＝模糊，不用 CSS blur，平板不耗電。 */
+(function () {
+  'use strict';
+  var sky = document.createElement('div'); sky.id = 'jn-sky'; sky.setAttribute('aria-hidden', 'true'); sky.innerHTML = '<i></i><i></i>';
+  document.body.insertBefore(sky, document.body.firstChild);
+  var L = sky.children, at = 0, now = '', DEF = 'img/ui/bg/1-fuguang-dark.webp';
+  function paint(src) {
+    if (src === now) return; now = src;
+    var im = new Image();
+    im.onload = function () {
+      if (src !== now) return;
+      var a = document.createElement('canvas'), b = document.createElement('canvas');
+      a.width = 20; a.height = 14; b.width = 160; b.height = 112;
+      a.getContext('2d').drawImage(im, 0, 0, 20, 14);
+      var g = b.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, 160, 112);
+      at = 1 - at; L[at].style.backgroundImage = 'url(' + b.toDataURL('image/jpeg', .85) + ')';
+      L[at].className = 'on'; L[1 - at].className = '';
+    };
+    im.src = src;
+  }
+  function sync() {
+    var h = document.querySelector('#wk-slide-area .my-home .my-host');
+    var k = h ? h.getAttribute('data-my') : (typeof wkSlides !== 'undefined' && wkSlides[wkIdx] && wkSlides[wkIdx].key) || document.body.getAttribute('data-wk');
+    paint((k && window.myBg && window.myBg(k)) || DEF);
+  }
+  function tab() {
+    var s = document.getElementById('wk-sections'), b = s && s.querySelector('.wk-sec-active');
+    if (b && s.scrollWidth > s.clientWidth + 4) s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2;
+  }
+  var q = 0; function later() { if (q) return; q = setTimeout(function () { q = 0; sync(); tab(); }, 30); }
+  ['wk-slide-area', 'wk-sections'].forEach(function (id) { var el = document.getElementById(id); if (el) new MutationObserver(later).observe(el, { childList: true, subtree: id === 'wk-sections', attributes: id === 'wk-sections', attributeFilter: id === 'wk-sections' ? ['class'] : undefined }); });
+  sync();
+})();
+} catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/136_v113-ver-js.js ════ */
 try {
 
 (function () {
-  window.APP_VERSION = 'V351';
+  window.APP_VERSION = 'V352';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();

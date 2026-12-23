@@ -1,16 +1,16 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&display=swap');
-.ss-zong{ display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; margin:0 4px; vertical-align:middle; background:#132B50; color:#E8C874; border:1px solid #C9A227; border-radius:7px; font-size:14px; cursor:pointer; font-weight:500; line-height:1; font-family:'Noto Serif TC',serif; }
+.ss-zong{ display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; margin:0 4px; vertical-align:middle; background:#132B50; color:#E8C874; border:1px solid #C9A227; border-radius:7px; font-size:14px; cursor:pointer; font-weight:500; line-height:1; font-family:var(--rk-ming); }
 .ss-zong:active{ background:#0E2247; }
 #ss-anno-ov{ position:fixed; inset:0; background:rgba(15,20,35,.55); display:none; align-items:center; justify-content:center; z-index:11000; padding:12px; }
 #ss-anno-ov.show{ display:flex; }
-#ss-anno-ov .ss-sheet{ font-family:'Noto Serif TC',serif; width:min(94vw,900px); max-height:88vh; background:#FBF8F0; border:1px solid #C9A227; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; color:#2A2320; line-height:1.6; }
+#ss-anno-ov .ss-sheet{ font-family:var(--rk-ming); width:min(94vw,900px); max-height:88vh; background:#FBF8F0; border:1px solid #C9A227; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; color:#2A2320; line-height:1.6; }
 #ss-anno-ov .ss-head{ position:relative; background:#132B50; padding:14px 16px; overflow:hidden; flex:0 0 auto; }
 #ss-anno-ov .ss-head svg{ position:absolute; inset:0; width:100%; height:100%; opacity:.5; }
 #ss-anno-ov .ss-hr{ position:relative; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 #ss-anno-ov .ss-ttl{ font-size:20px; letter-spacing:2px; font-weight:700; flex:1 1 auto; background:linear-gradient(100deg,#9A7A1E,#E8C874,#FFF3C8,#E8C874,#9A7A1E); background-size:200% auto; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:ssShine 3s linear infinite; }
 @keyframes ssShine{ 0%{ background-position:180% center; } 100%{ background-position:-180% center; } }
-#ss-anno-ov .ss-copy{ background:#FFF6EE; color:#C0392B; border:1px solid #E8B4AC; font-size:13px; padding:6px 10px; border-radius:8px; font-weight:500; white-space:nowrap; }
+#ss-anno-ov .ss-copy{ background:#FFF6EE; color:var(--rk-pi-rh); border:1px solid #E8B4AC; font-size:13px; padding:6px 10px; border-radius:8px; font-weight:500; white-space:nowrap; }
 #ss-anno-ov .ss-close{ background:#0E2247; border:1px solid #C9A227; color:#E8C874; font-size:15px; padding:9px 14px; border-radius:10px; cursor:pointer; min-height:44px; white-space:nowrap; }
 #ss-anno-ov .ss-tools{ flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:8px 16px; border-bottom:1px solid #E7DCC2; }
 #ss-anno-ov .ss-tools input[type=range]{ width:130px; accent-color:#155FBF; }

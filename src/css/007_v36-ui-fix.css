@@ -30,21 +30,21 @@
 
 /* 藍色：字義／字音補充，包括「生乎吾前／後」；浮框同樣是藍色芫荽。 */
 .tp-g, .tp-p.tp-p-blue, .tp-z {
-  color:var(--L-gloss,#1f6fb2) !important;
-  border-bottom-color:var(--L-gloss,#1f6fb2) !important;
+  color:var(--L-gloss,var(--rk-pi-zy)) !important;
+  border-bottom-color:var(--L-gloss,var(--rk-pi-zy)) !important;
 }
 .tp-gd, .tp-zd, .tp-p.tp-p-blue > .tp-pd {
-  color:var(--L-gloss,#1f6fb2) !important;
-  border:1px solid var(--L-gloss,#1f6fb2) !important;
+  color:var(--L-gloss,var(--rk-pi-zy)) !important;
+  border:1px solid var(--L-gloss,var(--rk-pi-zy)) !important;
   font-family:"Iansui","Noto Sans TC",sans-serif !important;
   background:var(--mk-paper,#fffdf8) !important;
 }
 
 /* 紫色：典故／由來／其他文獻／其他說法。 */
-.tp-p { color:var(--L-supp,#7c4da0) !important; border-bottom-color:var(--L-supp,#7c4da0) !important; }
+.tp-p { color:var(--L-supp,var(--rk-pi-bu)) !important; border-bottom-color:var(--L-supp,var(--rk-pi-bu)) !important; }
 .tp-pd {
-  color:var(--L-supp,#7c4da0) !important;
-  border:1px solid var(--L-supp,#7c4da0) !important;
+  color:var(--L-supp,var(--rk-pi-bu)) !important;
+  border:1px solid var(--L-supp,var(--rk-pi-bu)) !important;
   font-family:"Iansui","Noto Sans TC",sans-serif !important;
   background:var(--mk-paper,#fffdf8) !important;
 }
@@ -61,13 +61,13 @@ body.dark-mode #tab-wenxue, body.dark-mode #wk-fullscreen { --L-rhet:#bd8d8d; --
 /* 習作：明確提供獨立的「答案總覽」入口。 */
 .wk-work-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:-2px; margin-bottom:10px; }
 .wk-work-answer-link, .wk-work-back-link {
-  appearance:none; border:1px solid var(--L-gloss,#1f6fb2); color:var(--L-gloss,#1f6fb2);
-  background:rgba(31,111,178,.055); border-radius:5px; padding:6px 12px;
+  appearance:none; border:1px solid var(--L-gloss,var(--rk-pi-zy)); color:var(--L-gloss,var(--rk-pi-zy));
+  background:rgba(29,79,145,.055); border-radius:5px; padding:6px 12px;
   font:inherit; cursor:pointer;
 }
-.wk-work-answer-link:hover, .wk-work-back-link:hover { background:rgba(31,111,178,.11); }
+.wk-work-answer-link:hover, .wk-work-back-link:hover { background:rgba(29,79,145,.11); }
 .wk-wa-qhead { cursor:pointer; }
-.wk-wa-ans { font-weight:800; color:var(--L-gloss,#1f6fb2); }
+.wk-wa-ans { font-weight:800; color:var(--L-gloss,var(--rk-pi-zy)); }
 
 /* 師說由現有 A 卷／題庫組成的習作：表格版與選擇題都沿用原習作介面。 */
 .wks-work .wk-head, .wks-workanswers .wk-head { min-width:0; }

@@ -37,7 +37,7 @@
 
   /* ── ⭐ 位置：存成畫面比例，換解析度（投影機／iPad）也不會跑出畫面 ── */
   function place() {
-    var p = get(POS_K, { x: 0.01, y: 0.62 }), w = innerWidth, h = innerHeight, s = 52;
+    var p = get(POS_K, { x: 0.96, y: 0.11 }), w = innerWidth, h = innerHeight, s = 52;
     var x = Math.max(4, Math.min(w - s - 4, p.x * w)), y = Math.max(4, Math.min(h - s - 4, p.y * h));
     fab.style.left = x + 'px'; fab.style.top = y + 'px';
     if (st.open) placePad();

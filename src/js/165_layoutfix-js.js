@@ -45,7 +45,9 @@
     if (ctl && hd) {
       var narrow = innerWidth <= 820, pTop = narrow ? 52 : 58, pH = 30;
       var c = ctl.getBoundingClientRect(), h = hd.getBoundingClientRect();
-      if (c.bottom > pTop - 4 && c.top < pTop + pH) {                 /* 標題列的按鈕還在頁碼那一帶 */
+      if (innerWidth > 600 && c.bottom > pH) {                          /* V352：標題列還在畫面上 → 頁碼跟高職／高中同一列，不壓到標記筆 */
+        top = Math.round(c.top + (c.height - pH) / 2) + 'px'; right = Math.round(innerWidth - c.left + 14) + 'px';
+      } else if (c.bottom > pTop - 4 && c.top < pTop + pH) {                 /* 標題列的按鈕還在頁碼那一帶 */
         if (narrow) top = Math.round(h.bottom + 6) + 'px';
         else right = Math.round(innerWidth - c.left + 10) + 'px';
       }

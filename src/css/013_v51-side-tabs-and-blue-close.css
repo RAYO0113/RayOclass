@@ -19,7 +19,7 @@
   border-radius:10px 0 0 10px;
   background:var(--ink,#33271a);
   color:var(--gold,#c8931a);
-  font-family:"Noto Serif TC",serif;
+  font-family:var(--rk-ming);
   font-size:12px;
   font-weight:700;
   letter-spacing:2px;
