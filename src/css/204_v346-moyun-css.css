@@ -15,13 +15,6 @@
 .wk-slide-area:has(> .my-home)::after { display: none; }
 .wk-welcome.my-home { gap: 0; align-items: stretch; justify-content: flex-start; min-height: 0; height: calc(100vh - 176px); min-height: 480px; }
 .my-home .my-host { flex: 1 1 auto; min-height: 0; }
-.my-strip { flex: none; display: flex; align-items: stretch; justify-content: flex-start; gap: 1.6em; padding: .9em 0 0; }
-.my-list { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 0; overflow-x: auto; min-width: 0; }
-.my-it { writing-mode: vertical-rl; flex: none; min-width: 48px; height: 9.4em; padding: .5em 0 0; border: 0; border-top: 3px solid transparent; background: none; color: var(--mk-ink); font: 400 17px/48px "RayGenRyuRead", "Noto Serif TC", serif; letter-spacing: .12em; text-align: start; cursor: pointer; transition: color .3s, border-color .3s; } /* rk-allow：觸控尺寸要固定 */
-.my-it[aria-pressed="true"] { color: var(--mk-cinnabar); font-weight: 700; border-top-color: var(--mk-cinnabar); }
-.my-go { flex: none; align-self: flex-start; min-height: 52px; padding: 0 1.3em; border: 0; border-radius: 6px; background: #a8352a; color: #fbefdc; font: 700 19px/1 "RayGenRyuRead", "Noto Serif TC", serif; letter-spacing: .12em; cursor: pointer; transition: transform .12s; } /* rk-allow：觸控尺寸要固定 */
-.my-go:active { transform: translateY(2px) scale(.98); }
-.my-it:focus-visible, .my-go:focus-visible { outline: 3px solid #b08d57; outline-offset: -3px; }
 
 /* 頁首：金箔毛筆字，拿掉光暈與浮水印 */
 .site-header { padding: 8px 24px; background: #1a1209; }
@@ -46,7 +39,4 @@
   .site-header { padding: 8px 14px; }
   .wk-welcome.my-home { height: auto; }
   .my-home .my-host { flex: none; height: 62vh; }
-  .my-strip { flex-direction: column; }
-  .my-go { align-self: stretch; }
 }
-@media (prefers-reduced-motion: reduce) { .my-it, .my-go { transition: none; } }

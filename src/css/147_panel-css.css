@@ -1,27 +1,28 @@
-/* V123 班級進度面板改版（146_panel-js）：青綠山水色系＋山水圖朦版。字一律放在不透明的卡片上，圖只當標題與今天卡的底。 */
+/* V123 班級進度面板（146_panel-js）。V350（老師 12/24：底圖和網站格格不入）：拿掉青綠山水圖，改用全站色票——宣紙底、墨黑標題列（同頁首）、朱紅重點；日夜跟著色票走。 */
 #cls-panel.v123 {
-  --sx-ink:#1f3036; --sx-muted:#5a6f75; --sx-qing:#2c5f73; --sx-qing-d:#22495a; --sx-lu:#4f8a78; --sx-lu-bg:#e3f0ea;
-  --sx-mist:#eef4f2; --sx-paper:#ffffff; --sx-line:#c9d9d4; --sx-warn:#a0522d; --sx-veil:rgba(244,249,247,.80); --sx-veil-img:rgba(244,249,247,.42);
+  --sx-ink:var(--mk-ink); --sx-muted:var(--mk-ink-soft); --sx-qing:#a8352a; --sx-qing-d:var(--mk-ink-deep); --sx-lu:var(--mk-green); --sx-lu-bg:#e6eddf;
+  --sx-mist:#fbf6ec; --sx-paper:#fffdf8; --sx-line:#dccfb2; --sx-warn:#a0522d; --sx-bar:#1a1209; --sx-gold:#e8c56a;
   background:var(--sx-mist); border-left:1px solid var(--sx-line); color:var(--sx-ink); width:420px;
   font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
 }
 body.dark-mode #cls-panel.v123 {
-  --sx-ink:#e4eeeb; --sx-muted:#9fb4b6; --sx-qing:#7fb6c8; --sx-qing-d:#a6d0dd; --sx-lu:#8cc4ae; --sx-lu-bg:#203631;
-  --sx-mist:#141c1e; --sx-paper:#1d2729; --sx-line:#34474a; --sx-warn:#e09a76; --sx-veil:rgba(16,24,26,.80); --sx-veil-img:rgba(16,24,26,.62);
+  --sx-lu:#8cc4ae; --sx-lu-bg:#203631; --sx-mist:#1c1917; --sx-paper:#26211a; --sx-line:#463a29; --sx-warn:#e09a76;
 }
 @media (max-width:700px){ #cls-panel.v123 { width:100%; } }
 
-/* 標題列：山水圖＋朦版 */
+/* 標題列：同頁首的墨黑＋金字 */
 #cls-panel.v123 .cls-head { position:relative; gap:8px; padding:14px 14px 12px; color:var(--sx-ink);
-  background:linear-gradient(var(--sx-veil-img),var(--sx-veil-img)), url("../img/ui/shanshui.webp") center 30%/cover no-repeat; border-bottom:1px solid var(--sx-line); }
-#cls-panel.v123 .cls-title { font-family:"Noto Serif TC",serif; font-size:19px; font-weight:700; letter-spacing:3px; color:var(--sx-qing-d); text-shadow:0 0 6px var(--sx-mist),0 0 12px var(--sx-mist); }
-#cls-panel.v123 .cls-x { color:var(--sx-ink); background:var(--sx-paper); border:1px solid var(--sx-line); border-radius:8px; width:34px; height:34px; }
+  background:var(--sx-bar); border-bottom:1px solid var(--sx-line); }
+#cls-panel.v123 .cls-title { font-family:"Noto Serif TC",serif; font-size:19px; font-weight:700; letter-spacing:3px; color:var(--sx-gold); white-space:nowrap; }
+@media (max-width:700px){ #cls-panel.v123 .cls-title { letter-spacing:0; } #cls-panel.v123 .cls-head .v136-nq { margin-right:0; padding:8px; } }
+#cls-panel.v123 .cls-x { color:var(--sx-gold); background:none; border:1px solid rgba(232,197,106,.45); border-radius:8px; width:34px; height:34px; }
 #v123-syncbtn { display:flex; flex-direction:column; align-items:center; line-height:1.15; padding:6px 10px; border-radius:8px; cursor:pointer;
-  border:1px solid var(--sx-line); background:var(--sx-paper); color:var(--sx-qing-d); font:600 13px/1.2 inherit; font-family:inherit; }
-#v123-syncbtn small { font-weight:400; font-size:11px; color:var(--sx-muted); }
+  border:1px solid rgba(232,197,106,.45); background:none; color:var(--sx-gold); font:600 13px/1.2 inherit; font-family:inherit; }
+#v123-syncbtn small { font-weight:400; font-size:11px; color:#d8c8a4; }
+#cls-panel.v123 .cls-head .v136-nq { padding:8px 12px; border:1px solid rgba(232,197,106,.45); border-radius:8px; color:var(--sx-gold); }
 
 /* 今天卡 */
-#v123-now { padding:12px; background:linear-gradient(var(--sx-veil-img),var(--sx-veil-img)), url("../img/ui/shanshui.webp") center 75%/cover no-repeat; border-bottom:1px solid var(--sx-line); }
+#v123-now { padding:12px; background:var(--sx-mist); border-bottom:1px solid var(--sx-line); }
 #cls-panel.v123 #v82-box { background:var(--sx-paper); border:1px solid var(--sx-line); border-radius:10px; padding:10px 12px; color:var(--sx-ink); }
 #cls-panel.v123 #v82-box .v82-now { color:var(--sx-qing-d); font-size:14px; }
 #cls-panel.v123 #v82-box button[onclick^="V82.toggleSched"], #cls-panel.v123 #v82-box button[onclick^="V82.disable"], #cls-panel.v123 #v82-sched { display:none !important; }
@@ -81,9 +82,9 @@ body.dark-mode #v123-tl .v123-tl-檢討 .v123-tag { background:#1f3340; color:#9
   background:var(--sx-mist); border-left:1px solid var(--sx-line); box-shadow:-6px 0 26px rgba(0,0,0,.18); }
 @media (max-width:700px){ #cls-panel.v123 .v123-sheet { width:100%; max-width:none; } }
 #cls-panel.v123.open .v123-sheet.show { display:flex; }
-.v123-sh-h { display:flex; align-items:center; gap:10px; padding:12px; color:var(--sx-qing-d); font:700 17px "Noto Serif TC",serif; text-shadow:0 0 6px var(--sx-mist),0 0 12px var(--sx-mist);
-  background:linear-gradient(var(--sx-veil-img),var(--sx-veil-img)), url("../img/ui/shanshui.webp") center 30%/cover no-repeat; border-bottom:1px solid var(--sx-line); }
-.v123-sh-h .v123-back { font:600 14px inherit; font-family:inherit; padding:7px 12px; border-radius:8px; border:1px solid var(--sx-line); background:var(--sx-paper); color:var(--sx-ink); cursor:pointer; }
+.v123-sh-h { display:flex; align-items:center; gap:10px; padding:12px; color:var(--sx-gold); font:700 17px "Noto Serif TC",serif;
+  background:var(--sx-bar); border-bottom:1px solid var(--sx-line); }
+.v123-sh-h .v123-back { font:600 14px inherit; font-family:inherit; padding:7px 12px; border-radius:8px; border:1px solid rgba(232,197,106,.45); background:none; color:var(--sx-gold); cursor:pointer; }
 .v123-sh-b { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px; }
 .v123-sh-b > * + * { margin-top:12px; }
 #cls-panel.v123 .v123-sh-b #v84-hw, #cls-panel.v123 .v123-sh-b #v114-cls, #cls-panel.v123 .v123-sh-b #v122-swap,
@@ -133,25 +134,25 @@ body.dark-mode #cls-panel.v123 #v84-hw button.v84-c.v84-fx.done { background:#3a
 .v126-push tr > th:first-child { font-family:"Noto Serif TC",serif; color:var(--sx-qing-d); white-space:nowrap; }
 .v126-warn { color:var(--sx-warn); font-weight:700; margin-right:2px; }
 /* V126 下課詢問（面板外、蓋在全螢幕投影 9550 與工具頁 9605 之上） */
-#v126-ask { position:fixed; inset:0; z-index:9700; background:rgba(20,32,36,.38); display:flex; align-items:center; justify-content:center; padding:16px; }
-#v126-ask .v126-card { background:#fff; color:#1f3036; border:1px solid #c9d9d4; border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.25); width:min(460px,100%); max-height:86vh; overflow:auto; padding:16px 18px; }
-#v126-ask .v126-h { font-family:"Noto Serif TC",serif; font-size:20px; font-weight:700; color:#22495a; }
-#v126-ask .v126-sub { color:#5a6f75; font-size:14px; margin:2px 0 10px; }
+#v126-ask { position:fixed; inset:0; z-index:9700; background:rgba(26,18,9,.42); display:flex; align-items:center; justify-content:center; padding:16px; }
+#v126-ask .v126-card { background:#fffdf8; color:#33271a; border:1px solid #dccfb2; border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.25); width:min(460px,100%); max-height:86vh; overflow:auto; padding:16px 18px; }
+#v126-ask .v126-h { font-family:"Noto Serif TC",serif; font-size:20px; font-weight:700; color:#211710; }
+#v126-ask .v126-sub { color:#6b5a42; font-size:14px; margin:2px 0 10px; }
 #v126-ask ul { list-style:none; margin:0; padding:0; }
-#v126-ask li { display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid #e3ece9; }
+#v126-ask li { display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid #ece2cb; }
 #v126-ask .v126-t { flex:1; font-size:16px; }
 #v126-ask .v126-b { display:flex; gap:6px; flex-shrink:0; }
-#v126-ask button { font:inherit; font-size:15px; border:1px solid #c9d9d4; background:#fff; color:#1f3036; border-radius:8px; padding:7px 12px; cursor:pointer; }
-#v126-ask button.v126-ok { background:#4f8a78; border-color:#4f8a78; color:#fff; }
-#v126-ask .v126-f { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #e3ece9; }
-#v126-ask .v126-mut { color:#5a6f75; font-size:12px; flex:1; min-width:180px; }
+#v126-ask button { font:inherit; font-size:15px; border:1px solid #dccfb2; background:#fffdf8; color:#33271a; border-radius:8px; padding:7px 12px; cursor:pointer; }
+#v126-ask button.v126-ok { background:#a8352a; border-color:#a8352a; color:#fff; }
+#v126-ask .v126-f { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #ece2cb; }
+#v126-ask .v126-mut { color:#6b5a42; font-size:12px; flex:1; min-width:180px; }
 body.dark-mode #v126-ask { background:rgba(0,0,0,.55); }
-body.dark-mode #v126-ask .v126-card { background:#1e2a2d; color:#dfe9e6; border-color:#38494d; }
-body.dark-mode #v126-ask .v126-h { color:#9ccbe0; }
-body.dark-mode #v126-ask .v126-sub, body.dark-mode #v126-ask .v126-mut { color:#9fb3b0; }
-body.dark-mode #v126-ask li, body.dark-mode #v126-ask .v126-f { border-color:#33433f; }
-body.dark-mode #v126-ask button { background:#26353a; color:#dfe9e6; border-color:#3f5257; }
-body.dark-mode #v126-ask button.v126-ok { background:#3f7a68; border-color:#3f7a68; color:#fff; }
+body.dark-mode #v126-ask .v126-card { background:#26211a; color:#e6d7b9; border-color:#463a29; }
+body.dark-mode #v126-ask .v126-h { color:#f1e7d5; }
+body.dark-mode #v126-ask .v126-sub, body.dark-mode #v126-ask .v126-mut { color:#a89878; }
+body.dark-mode #v126-ask li, body.dark-mode #v126-ask .v126-f { border-color:#3a3023; }
+body.dark-mode #v126-ask button { background:#2e271e; color:#e6d7b9; border-color:#54462f; }
+body.dark-mode #v126-ask button.v126-ok { background:#a8352a; border-color:#a8352a; color:#fff; }
 /* V338：下課彈窗「上到第幾句」選單另起一行 */
 #v126-ask .v126-b { flex-wrap:wrap; justify-content:flex-end; }
 #v126-ask .v338-at { flex-basis:100%; justify-content:flex-end; }

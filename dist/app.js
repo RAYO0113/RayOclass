@@ -16386,20 +16386,9 @@ try {
   }
   function home() {
     var w = document.querySelector('#wk-slide-area .wk-welcome'); if (!w || w._my2) return; w._my2 = 1;
-    var sel = start(), names = HOME.filter(info);
+    /* V350：老師 12/24 說畫下面的課名列、「開始上課」不需要 → 只留畫；選課走左邊課文清單 */
     w.className = 'wk-welcome my-home';
-    w.innerHTML = '<div class="my-host" data-my="' + esc(sel) + '"></div><div class="my-strip"><div class="my-list">' + names.map(function (k) {
-      return '<button type="button" class="my-it" data-k="' + esc(k) + '">' + esc(k.split('—').pop().replace('子路曾皙冉有公西華', '')) + '</button>'; }).join('') +
-      '</div><button type="button" class="my-go">開始上課</button></div>';
-    function mark() { w.querySelectorAll('.my-it').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-k') === sel ? 'true' : 'false'); }); w.querySelector('.my-host').setAttribute('data-my', sel); }
-    w.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      if (b.classList.contains('my-go') || b.getAttribute('data-k') === sel) { showWenxue(sel); return; }
-      sel = b.getAttribute('data-k'); mark();
-      var r = b.getBoundingClientRect(), q = host ? host.getBoundingClientRect() : r;
-      show(sel, [(r.left + r.width / 2 - q.left) / q.width, 1]);
-    });
-    mark();
+    w.innerHTML = '<div class="my-host" data-my="' + esc(start()) + '"></div>';
   }
 
   /* 頁籤、按鈕前面的小圖示：包起來藏掉，文字內容不變（其他程式仍用 textContent 判斷） */
