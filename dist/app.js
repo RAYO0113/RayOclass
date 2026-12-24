@@ -1152,8 +1152,8 @@ try {
       if (hit) wkInkRedraw();
     }
     function erasing(){ return st.active && st.color === ERASE; }
-    canvas.addEventListener('pointerdown', function(e){ lastPt = null; if (erasing()) eraseAt(e); });
-    canvas.addEventListener('pointermove', function(e){ if (erasing() && (e.buttons || st.drawing)) eraseAt(e); });
+    canvas.addEventListener('pointerdown', function(e){ if (e.pointerType === 'touch' && st.penSeen) return; lastPt = null; if (erasing()) eraseAt(e); });
+    canvas.addEventListener('pointermove', function(e){ if (e.pointerType === 'touch' && st.penSeen) return; if (erasing() && (e.buttons || st.drawing)) eraseAt(e); });
     var cleanup = function(){
       lastPt = null;
       setTimeout(function(){
@@ -3712,28 +3712,40 @@ try {
       var tabs = document.getElementById('cls-tabs');
       if (tabs) tabs.parentNode.insertBefore(el, tabs.nextSibling); else panel.appendChild(el);
     }
+    var mo = el.querySelector('.v82-more'), moreOpen = !!(mo && mo.open), opened = {};   /* 同一班重畫時保留展開 */
+    if (el.__cls === clsCur) el.querySelectorAll('details[data-k]').forEach(function (d) { if (d.open) opened[d.getAttribute('data-k')] = 1; });
+    else moreOpen = false;
+    el.__cls = clsCur;
     var ents = entries(clsCur), by = {}, order = [];
     ents.forEach(function (e) { if (!by[e.k]) { by[e.k] = []; order.push(e.k); } by[e.k].push(e); });
-    var h = '<div class="v82-h">' + esc(clsCur) + '・自動上課進度</div>';
+    /* V362（老師 12/24：很多重複）：每課一張卡只寫一次最近進度；其餘紀錄收進「之前的紀錄」，不再和「繼續上課」的選單重複 */
+    var h = '', cq = esc(JSON.stringify(clsCur));
     if (!order.length) h += '<div class="v82-empty">尚無自動紀錄（上課時間開啟課文後會自動記錄）</div>';
-    order.forEach(function (k) {
-      var list = by[k], last = list.filter(function (e) { return !e.part.carried; })[0] || list[0], ri = 0;
-      h += '<div class="v82-les"><div class="v82-les-h"><span>《' + esc(k) + '》</span>' +
-        '<button type="button" onclick="V82.pickResume(' + esc(JSON.stringify(clsCur)) + ',' + esc(JSON.stringify(k)) + ',this)">繼續上課</button></div>' +
-        '<div>最近一次：' + fmtDate(last.rec) + ' 第' + last.rec.period + '節　上到：' + esc(posText(resumePos(last.part))) +
-        (last.live ? '<span class="v82-live">本節進行中</span>' : '') + '</div><ul>' +
-        list.slice(0, 12).map(function (e, i) {
-          var j = e.part.carried ? 99 : ri++;   /* V236：「從這繼續」編號跳過接續紀錄，和 top3 對齊 */
-          return (i === 3 ? '</ul><details class="v100-older"><summary>更早的紀錄（' + (Math.min(list.length, 12) - 3) + '）</summary><ul>' : '') +
-            '<li>' + fmtDate(e.rec) + ' 第' + e.rec.period + '節 → ' + esc(rangeText(e.part)) +
-            (e.rec.manualAt ? '<span class="v82-tag">手動更新</span>' : '') +
-            (e.part.carried ? '<span class="v82-tag" title="這節沒換頁也沒點句子，記的是上一節結束時的畫面">接續上節畫面</span>' : '') +
-            (j < 3 ? '<button type="button" class="v100-from" onclick="V82.resumeEntry(' + esc(JSON.stringify(clsCur)) + ',' + esc(JSON.stringify(k)) + ',' + j + ')">從這繼續</button>' :
-              e.part.carried && i < 3 && !e.live ? '<button type="button" class="v100-from" onclick="V82.resumeCarried(' + esc(JSON.stringify(e.rec.id)) + ',' + esc(JSON.stringify(k)) + ')">從這繼續</button>' : '') +
-            (e.rec.classSource === 'manual' ? '<span class="v82-tag">調課</span>' : '') +
-            (e.live ? '<span class="v82-live">進行中</span>' : '<button type="button" class="v82-del" onclick="V82.delRec(' + esc(JSON.stringify(e.rec.id)) + ')">✕</button>') + '</li>';
-        }).join('') + '</ul>' + (list.length > 3 ? '</details>' : '') + '</div>';
+    order.forEach(function (k, n) {
+      var list = by[k].slice(0, 12), last = list.filter(function (e) { return !e.part.carried; })[0] || list[0], ri = 0, kq = esc(JSON.stringify(k));
+      function when(e) { return fmtDate(e.rec) + ' 第' + e.rec.period + '節'; }
+      function tail(e) {
+        return (e.rec.manualAt ? '<span class="v82-tag">手動更新</span>' : '') +
+          (e.part.carried ? '<span class="v82-tag" title="這節沒換頁也沒點句子，記的是上一節結束時的畫面">接續上節畫面</span>' : '') +
+          (e.rec.classSource === 'manual' ? '<span class="v82-tag">調課</span>' : '') +
+          (e.live ? '<span class="v82-live">進行中</span>' : '');
+      }
+      function del(e) { return e.live ? '' : '<button type="button" class="v82-del" title="刪除這筆" onclick="V82.delRec(' + esc(JSON.stringify(e.rec.id)) + ')">✕</button>'; }
+      var go = 'V82.' + (last.part.carried ? 'resumeCarried(' + esc(JSON.stringify(last.rec.id)) : 'resume(' + cq) + ',' + kq + ')';
+      var older = list.map(function (e, i) {
+        var j = e.part.carried ? 99 : ri++;   /* V236：「從這繼續」編號跳過接續紀錄，和 top3 對齊 */
+        if (e === last) return '';
+        var from = j < 3 ? 'V82.resumeEntry(' + cq + ',' + kq + ',' + j + ')' :
+          e.part.carried && i < 3 && !e.live ? 'V82.resumeCarried(' + esc(JSON.stringify(e.rec.id)) + ',' + kq + ')' : '';
+        return '<li><span class="v82-tx"><small>' + when(e) + tail(e) + '</small>' + esc(rangeText(e.part)) + '</span>' +
+          (from ? '<button type="button" class="v100-from" onclick="' + from + '">從這繼續</button>' : '') + del(e) + '</li>';
+      }).join('');
+      if (n === 3) h += '<details class="v82-more"' + (moreOpen ? ' open' : '') + '><summary>其他課文（' + (order.length - 3) + '）</summary>';
+      h += '<div class="v82-les"><div class="v82-les-h"><span>' + esc(k) + '</span><button type="button" onclick="' + go + '">繼續上課</button></div>' +
+        '<div class="v82-last"><span class="v82-tx"><small>' + when(last) + tail(last) + '</small>' + esc(rangeText(last.part)) + '</span>' + del(last) + '</div>' +
+        (older ? '<details class="v100-older" data-k="' + esc(k) + '"' + (opened[k] ? ' open' : '') + '><summary>之前的紀錄（' + (list.length - 1) + '）</summary><ul>' + older + '</ul></details>' : '') + '</div>';
     });
+    if (order.length > 3) h += '</details>';
     el.innerHTML = h;
   }
 
@@ -5657,7 +5669,7 @@ try {
       el.addEventListener('keydown', function (e) { e.stopPropagation(); });
     }
     if (el.previousElementSibling !== auto) auto.parentNode.insertBefore(el, auto.nextSibling);
-    var cls = clsCur, h = '<div class="v101-h"><span>＋ 補登過去進度（' + esc(cls) + '）</span><i>' + (F.open ? '收起 ▾' : '展開 ▸') + '</i></div>';
+    var cls = clsCur, h = '<div class="v101-h"><span>＋ 補登過去進度</span><i>' + (F.open ? '收起 ▾' : '展開 ▸') + '</i></div>';
     if (F.open) {
       if (!F.date) F.date = ymd(new Date());
       var pf = periodsFor(cls, F.date);
@@ -10802,7 +10814,7 @@ try {
      標題列：班級進度 ……［☁ 同步／備份］［✕］
      今天卡（山水底）：#v82-box（本節改為／繼續上課／備課模式；「課表」「本裝置停用」按鈕移到別處）
      常用工具：日曆（#v98-open）、成績（#v106-open）、小考紀錄（#v108-open）、重要進度檢核（#v84-hw）、課表／調課（課表＋#v122-swap）、📘 教學進度（#v114-cls）
-     四班分頁（#cls-tabs）→ 課堂自動記錄：#v82-cls-auto＋#v101-entry＋時間線（日曆該班作業考試＋舊的手動紀錄 cls_records_v1）
+     四班分頁（#cls-tabs）→ 課堂自動記錄：#v82-cls-auto＋#v101-entry＋舊的手動紀錄 cls_records_v1（V362 起不列日曆的作業考試）
      本裝置設定（收合）：啟用／停用自動記錄上課進度
    工具頁（.v123-sheet）蓋在面板上，「← 返回」回到面板；原本的入口按鈕藏在 #v123-hide 裡（點工具格＝點原按鈕）。
    自動打勾（重要進度檢核 hw_done_v1，鍵同 v84：{課名:{班:{'項目|階段':'日期'}}}）：
@@ -11038,7 +11050,7 @@ try {
   var TOOLS = [
     ['cal', '📅', '日曆', '考試・作業'], ['gr', '📒', '成績', '登記・加減分'], ['nq', '📝', '小考紀錄', '訂正・給學生看'],
     ['hw', '✅', '重要進度檢核', '交作業・檢討'], ['sched', '🔁', '課表／調課', '預先調課'], ['plan', '📘', '教學進度', '老師專用'],
-    ['stu', '🎓', '班級網站', '新版・學生版・小老師頁']];
+    ['stu', '🎓', '班級網站', '學生・小老師']];
   var SHEETS = { hw: '✅ 重要進度檢核', sched: '🔁 課表／調課', plan: '📘 教學進度', stu: '🎓 班級網站／小老師頁', sync: '☁ 同步／備份' };
 
   /* 10/7：學生班級網站（stu115）的密碼——老師輸入一次，存在 stu_pw_v1（雲端同步，學生端 stuGet 讀不到），
@@ -11129,8 +11141,7 @@ try {
     tools.innerHTML = '<div class="v123-cap">常用工具</div><div class="v123-grid">' + TOOLS.map(function (x) {
       return '<button type="button" data-v123t="' + x[0] + '"><span class="v123-ic">' + x[1] + '</span><b>' + x[2] + '</b><small>' + x[3] + '</small></button>';
     }).join('') + '</div>';
-    var rec = el('v123-rec'), recHead = el('v123-rec-h'), tl = el('v123-tl');
-    recHead.innerHTML = esc(cur()) + '・課堂自動記錄';
+    var rec = el('v123-rec'), tl = el('v123-tl');   /* V362：班名頁籤已寫，不再重複標題 */
     renderTl(tl);
     var dev = el('v123-dev');
     if (!dev.__v123) { dev.__v123 = 1; dev.addEventListener('click', onDev); }
@@ -11139,7 +11150,7 @@ try {
 
     place(P, [head, nowCard, tools, tabs, rec, dev, hide]);
     place(nowCard, [$('v82-box')]);
-    place(rec, [recHead, $('v82-cls-auto'), $('v101-entry'), tl]);
+    place(rec, [$('v82-cls-auto'), $('v101-entry'), tl]);
     place(hide, [$('v98-open'), $('v106-open'), $('v108-open'), $('v107-open'), P.querySelector('.cls-form'), $('cls-list')]);
 
     /* 工具頁 */
@@ -11168,33 +11179,25 @@ try {
     if (sheet === 'sched' && window.V122SWAP) { var sw = $('v122-swap'); if (sw && sw.querySelector('[data-v122="tog"]') && !sw.querySelector('.v122-form')) sw.querySelector('[data-v122="tog"]').click(); }
   }
 
+  /* V362（老師 12/24：日曆有的外面就不用放）：只留日曆裡沒有的舊手動紀錄（cls_records_v1）；沒有就整塊不顯示 */
   function renderTl(box) {
-    var c = cur(), t = ymd(now()), rows = [];
-    var cal = get(CAL, []); cal = Array.isArray(cal) ? cal : [];
-    cal.forEach(function (e) {
-      if (!e || e.cls !== c || !e.date) return;
-      var ls = (e.lessons || []).map(function (n) { return 'L' + n; }).join('、');
-      rows.push({ d: e.date, tag: e.kind === '考試' ? '考試' : /檢討$/.test(e.item) ? '檢討' : '作業', t: String(e.item).replace('課後習題', '課本後習題') + (ls ? ' ' + ls : '') + (e.note ? '（' + e.note + '）' : ''), cal: 1 });
-    });
-    var mine = []; try { mine = (clsLoad() || {})[c] || []; } catch (e) {}
+    var c = cur(), mine = [], rows = [];
+    try { mine = (clsLoad() || {})[c] || []; } catch (e) {}
     mine.forEach(function (r, i) { if (r && r.d) rows.push({ d: r.d, tag: r.k || '紀錄', h: r.t, i: i }); });
-    rows.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
-    var next = rows.filter(function (r) { return r.d >= t; }), past = rows.filter(function (r) { return r.d < t; }).reverse();
-    function row(r) {
+    rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    var old = box.querySelector('details'), open = box.__cls === c && old && old.open;
+    box.__cls = c;
+    box.style.display = rows.length ? '' : 'none';
+    box.innerHTML = rows.length ? '<details class="v123-past"' + (open ? ' open' : '') + '><summary>以前手動記的（' + rows.length + '）</summary><ul>' + rows.map(function (r) {
       return '<li class="v123-tl-' + esc(r.tag) + '"><span class="v123-d">' + md(r.d) + '</span><span class="v123-tag">' + esc(r.tag) + '</span>' +
-        '<span class="v123-tx">' + (r.cal ? esc(r.t) : r.h) + '</span>' +
-        (r.cal ? '<button type="button" data-v123="cal" title="在日曆裡看">📅</button>' : '<button type="button" data-v123="del|' + r.i + '" title="刪除這筆">✕</button>') + '</li>';
-    }
-    var h = '<div class="v123-sub">接下來（日曆）</div>' + (next.length ? '<ul>' + next.slice(0, 6).map(row).join('') + '</ul>' : '<div class="v123-mut">日曆上還沒排。按「常用工具 → 日曆」新增作業或考試。</div>');
-    if (past.length) h += '<details class="v123-past"><summary>已經過去的（' + past.length + '）</summary><ul>' + past.slice(0, 40).map(row).join('') + '</ul></details>';
-    box.innerHTML = h;
+        '<span class="v123-tx">' + r.h + '</span><button type="button" data-v123="del|' + r.i + '" title="刪除這筆">✕</button></li>';
+    }).join('') + '</ul></details>' : '';
     if (!box.__v123) {
       box.__v123 = 1;
       box.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-v123]'); if (!b) return;
         var a = b.getAttribute('data-v123');
-        if (a === 'cal') { var o = $('v98-open'); if (o) o.click(); }
-        else if (a.indexOf('del|') === 0 && typeof clsDel === 'function') clsDel(+a.slice(4));
+        if (a.indexOf('del|') === 0 && typeof clsDel === 'function') clsDel(+a.slice(4));
       });
     }
   }
@@ -11869,17 +11872,21 @@ try {
     });
   }
 
+  function penSeen() { try { return sessionStorage.getItem('rk_pen_seen') === '1'; } catch (er) { return false; } }
+  function penSet() { try { sessionStorage.setItem('rk_pen_seen', '1'); } catch (er) {} }
   function onDown(e) {
     if (!on || e.button > 0) return;
     if (e.target.closest && e.target.closest('.hm-ui,#hm-bar,#hm-pop')) return;
     var sl = activeSlideAt(e.target); if (!sl) return;
+    /* V356：手腕靠著不要跟著劃（用過 Apple Pencil 就只認筆，跟畫筆共用 rk_pen_seen），一次只認一個 pointer */
+    if (e.pointerType === 'pen') penSet(); else if (e.pointerType === 'touch' && penSeen()) { e.preventDefault(); e.stopPropagation(); return; }
     hidePop();
     var md = model(sl), cs = measure(md);
-    drag = { sl: sl, md: md, cs: cs, x: e.clientX, y: e.clientY, i0: hit(cs, e.clientX, e.clientY), moved: false, sp: null, tgt: e.target };
+    drag = { pid: e.pointerId, sl: sl, md: md, cs: cs, x: e.clientX, y: e.clientY, i0: hit(cs, e.clientX, e.clientY), moved: false, sp: null, tgt: e.target };
     e.preventDefault(); e.stopPropagation();
   }
   function onMove(e) {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pid) return;
     if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
     if (drag.moved) {
       if (drag.i0 < 0) drag.i0 = hit(drag.cs, e.clientX, e.clientY);    /* 從空白處開始劃 → 碰到第一個字當起點 */
@@ -11889,7 +11896,7 @@ try {
     e.preventDefault(); e.stopPropagation();
   }
   function onUp(e) {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pid) return;
     var d = drag; drag = null; clearPv();
     e.preventDefault(); e.stopPropagation();
     if (!d.moved) {
@@ -11990,7 +11997,7 @@ try {
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('pointermove', onMove, true);
     document.addEventListener('pointerup', onUp, true);
-    document.addEventListener('pointercancel', function () { drag = null; clearPv(); }, true);
+    document.addEventListener('pointercancel', function (e) { if (drag && e.pointerId !== drag.pid) return; drag = null; clearPv(); }, true);
     ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'contextmenu'].forEach(function (t) { document.addEventListener(t, swallow, { capture: true, passive: false }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && on) { toggle(false); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     document.addEventListener('pointerdown', function (e) { if (pop && popId && !(e.target.closest && e.target.closest('#hm-pop'))) { if (!on || !activeSlideAt(e.target)) hidePop(); } }, true);
@@ -12527,15 +12534,18 @@ try {
   }, true);
 
   /* ②③ 模式：pen＝畫（畫布攔觸控）；不是 pen＝觸控筆（可點按鈕）。不呼叫 wkInkToggle（它關閉時會清除本頁） */
+  function mark() { document.querySelectorAll('.wk-ink-color').forEach(function (x) { x.classList.toggle('on', x.dataset.color === st.color); }); }
   function setPen(on) {
     var layer = $('wk-ink-layer'); if (!layer) return;
     st.active = !!on; if (!on) st.drawing = false;
     layer.classList.toggle('active', !!on);
     var tb = $('v137-touch'); if (tb) tb.classList.toggle('on', !on);
+    if (!on && st.penSeen) { mark(); fit(); return; }   /* V358：用 Apple Pencil 時不用切換，選好的顏色、橡皮擦留著 */
     if (!on) document.querySelectorAll('.wk-ink-color').forEach(function (x) { x.classList.remove('on'); });
     if (!on) { var er = $('wk-ink-eraser'); if (er && er.classList.contains('on')) er.click(); }
     fit();
   }
+  window.V137pen = setPen;
   /* 全螢幕時畫記層放到 body 最上層（蓋過浮框，觸控筆模式畫布不攔觸控），畫布只蓋標題列～換頁列之間 */
   function place(open) {
     var layer = $('wk-ink-layer'); if (!layer) return;
@@ -12569,12 +12579,12 @@ try {
     var c = document.createElement('button'); c.type = 'button'; c.id = 'v137-clear'; c.className = 'wk-ink-btn'; c.textContent = '清除';
     c.title = '清除本頁筆跡'; c.addEventListener('click', function () { if (typeof wkInkClear === 'function') wkInkClear(); });
     left.appendChild(c);
-    var er = $('wk-ink-eraser'); if (er) er.addEventListener('click', function () { if (er.classList.contains('on') && !st.active) setPen(true); });
+    var er = $('wk-ink-eraser'); if (er) er.addEventListener('click', function () { if (er.classList.contains('on') && !st.active && !st.penSeen) setPen(true); });
   }
   function wrapColors() {
     ['wkInkColor', 'wkInkHighlighter'].forEach(function (n) {
       var f = window[n]; if (typeof f !== 'function' || f._v137) return;
-      window[n] = function () { if (!st.active) setPen(true); return f.apply(this, arguments); };
+      window[n] = function () { if (!st.active && !st.penSeen) setPen(true); return f.apply(this, arguments); };
       window[n]._v137 = true;
     });
   }
@@ -14778,7 +14788,7 @@ try {
 
   window.hjOpen = function () {
     var key = HJ_LESSONS[wkKey]; if (!key || document.getElementById(BOX)) return;
-    var seg = segOf(), want = window.__hjWant || (seg > 0 || (seg === 0 && !TOP_FIRST[key]) ? 'pan-' + seg : null);   /* V276：「繼續上課」可指定開在哪一步（201） */
+    var seg = segOf(), want = window.__hjWant || (seg > 0 || (seg === 0 && !TOP_FIRST[key]) ? seg + '-0' : null);   /* V359：整段課文上完才看圖，一段的開頭＝第一句 */   /* V276：「繼續上課」可指定開在哪一步（201） */
     /* V281（老師 12/3）：長干行第一段開畫卷＝開在卷首（題目「長干行」），不直接跳第一段；V282 桃花源記也比照 */
     window.__hjWant = null; boxKey = wkKey; boxSeg = seg; live = !want; want0 = want || '';
     var box = document.createElement('div');
@@ -14813,7 +14823,7 @@ try {
     if (b && e.data && e.source === frameWin() && e.data.hjBig) setEmb(!emb);
     if (b && e.data && e.data.hjStep) {
       lastId = e.data.hjStep.id || '';
-      if (!live && (/^pan-/.test(lastId) || lastId === want0)) live = true;
+      if (!live && (/^(pan-)?\d/.test(lastId) || lastId === want0)) live = true;
       if (live && e.source === frameWin() && !wkProjMode) follow(lastId);
     }
   });
@@ -14826,7 +14836,7 @@ try {
       if (!sync && boxEl() && !wkProjMode) {   /* V351：畫卷嵌在頁面裡時，換到別頁就收起來；換到別段就跳過去 */
         var sg = segOf();
         if (sg < 0 || wkKey !== boxKey) close();
-        else if (sg !== boxSeg) { boxSeg = sg; window.hjGo('pan-' + sg); }
+        else if (sg !== boxSeg) { boxSeg = sg; window.hjGo(sg + '-0'); }
       }
       if (HJ_LESSONS[wkKey] && segOf() >= 0) {
         document.querySelectorAll('#wk-slide-area .tp-btns, #wkfs-body .tp-btns').forEach(function (row) {
@@ -14844,7 +14854,7 @@ try {
     return r;
   };
   var _goto = wkGoto;   /* 已經在這一段，再點一次籤頁 → 畫卷回到這一段開頭 */
-  wkGoto = function (idx) { var same = emb && boxEl() && idx === wkIdx, r = _goto.apply(this, arguments); if (same && segOf() >= 0) window.hjGo('pan-' + segOf()); return r; };
+  wkGoto = function (idx) { var same = emb && boxEl() && idx === wkIdx, r = _goto.apply(this, arguments); if (same && segOf() >= 0) window.hjGo(segOf() + '-0'); return r; };
   function keep(fn) {   /* 進出投影全螢幕：畫卷重開在同一步 */
     return function () {
       var had = !!boxEl(), id = lastId; if (had) close();
@@ -15096,8 +15106,8 @@ try {
   var CG = '樂府詩選—長干行', TH = '桃花源記', MM = '茫茫人海中的一名女孩', JD = '極短篇小說選';
   var YF = ["封面","作者","題解","講義填空·A","流變·入口","流變·總表1","流變·總表2","流變·總表3","流變·常識","簡介","名稱·名稱由來","名稱·狹義廣義","名稱·三類","名稱·更廣義","特色·精神","特色·特色","特色·形式","特色·標題","特色·分類","講義填空·B","發展·兩漢","發展·魏晉","發展·南北朝","發展·隋","發展·唐","發展·中唐","新樂府·新樂府運動","新樂府·性質","新樂府·精神","新樂府·理論","新樂府作品·杜甫","新樂府作品·白居易","新樂府作品·元稹","影響·詩體","影響·詩人","與古詩·比較","講義填空·CD","代表作","考點·101統測","考點·105統測","考點·108指考","考點·109統測","考點·111學測","考點·105學測","考點·L1","挑戰"];
   var HJ = {
-    changgan: ["lead","ask-lead-0","ask-lead-0/a","pan-0","0-0","0-1","0-2","pian-0","hb-0","ask-0-0","ask-0-0/a","ext-0-0","pan-1","1-0","1-1","pian-1","hb-1","ask-1-0","ask-1-0/a","ext-1-0","pan-2","2-0","2-1","pian-2","hb-2","ask-2-0","ask-2-0/a","pan-3","3-0","3-1","pian-3","hb-3","ask-3-0","ask-3-0/a","pan-4","4-0","4-1","4-2","4-3","pian-4","hb-4","ask-4-0","ask-4-0/a","ask-4-1","ask-4-1/a","pan-5","5-0","5-1","pian-5","hb-5","ask-5-0","ask-5-0/a","ask-5-1","ask-5-1/a","all","ask-end-0","ask-end-0/a","ask-end-1","ask-end-1/a","ask-end-2","ask-end-2/a"],
-    taohua: ["lead","ask-lead-0","ask-lead-0/a","pan-0","0-0","ask-0-0","ask-0-0/a","pan-0-1","0-1","ask-0-1","ask-0-1/a","0-2","pan-0-2","0-3","0-4","pian-0","xi-0","hb-0","pan-1","pan-1-1","1-0","ask-1-0","ask-1-0/a","pan-1-2","1-1","1-2","pan-1-3","1-3","pan-1-4","1-4","ask-1-1","ask-1-1/a","1-5","pan-1-5","1-6","ask-1-2","ask-1-2/a","1-7","ask-1-3","ask-1-3/a","1-8","pan-1-6","1-9","1-10","pian-1","xi-1","hb-1","pan-2","2-0","ask-2-0","ask-2-0/a","pan-2-1","2-1","ask-2-1","ask-2-1/a","pan-2-2","2-2","pan-2-3","2-3","ask-2-2","ask-2-2/a","2-4","pian-2","xi-2","hb-2","ext-2-0","ext-2-1","ext-2-2","all","ask-end-0","ask-end-0/a"]
+    changgan: ["lead","ask-lead-0","ask-lead-0/a","0-0","0-1","0-2","pan-0","pian-0","hb-0","ask-0-0","ask-0-0/a","ext-0-0","1-0","1-1","pan-1","pian-1","hb-1","ask-1-0","ask-1-0/a","ext-1-0","2-0","2-1","pan-2","pian-2","hb-2","ask-2-0","ask-2-0/a","3-0","3-1","pan-3","pian-3","hb-3","ask-3-0","ask-3-0/a","4-0","4-1","4-2","4-3","pan-4","pian-4","hb-4","ask-4-0","ask-4-0/a","ask-4-1","ask-4-1/a","5-0","5-1","pan-5","pian-5","hb-5","ask-5-0","ask-5-0/a","ask-5-1","ask-5-1/a","all","ask-end-0","ask-end-0/a","ask-end-1","ask-end-1/a","ask-end-2","ask-end-2/a"],
+    taohua: ["lead","ask-lead-0","ask-lead-0/a","0-0","ask-0-0","ask-0-0/a","0-1","ask-0-1","ask-0-1/a","0-2","0-3","0-4","pan-0","pan-0-1","pan-0-2","pian-0","xi-0","hb-0","1-0","ask-1-0","ask-1-0/a","1-1","1-2","1-3","1-4","ask-1-1","ask-1-1/a","1-5","1-6","ask-1-2","ask-1-2/a","1-7","ask-1-3","ask-1-3/a","1-8","1-9","1-10","pan-1","pan-1-1","pan-1-2","pan-1-3","pan-1-4","pan-1-5","pan-1-6","pian-1","xi-1","hb-1","2-0","ask-2-0","ask-2-0/a","2-1","ask-2-1","ask-2-1/a","2-2","2-3","ask-2-2","ask-2-2/a","2-4","pan-2","pan-2-1","pan-2-2","pan-2-3","pian-2","xi-2","hb-2","ext-2-0","ext-2-1","ext-2-2","ext-2-3","ext-2-4","ext-2-5","ext-2-6","all","ask-end-0","ask-end-0/a"]
   };
   /* 長卷章節（網站投影片名稱）→ 第一頁：舊紀錄沒有 sub 時用 */
   var YF_CH = { '作者': '作者', '題解': '題解', '詩的流變': '流變·入口', '樂府詩': '簡介', '樂府代表作': '代表作' };
@@ -15143,9 +15153,9 @@ try {
     if (m && p.k === CG) { var fk = YF_CH[m[1]]; if (fk) return axFind(function (x) { return x.kind === 'yf' && x.id === fk; }); }
     if (p.seg) {   /* 課文頁 → 畫卷同一段（點到句子就到那一句） */
       var s = segIdx(p.k, p.seg); if (s < 0) return -1;
-      var want = p.li != null ? s + '-' + p.li : 'pan-' + s;
+      var want = p.li != null ? s + '-' + p.li : s + '-0';
       i = axFind(function (x) { return x.kind === 'hj' && x.l === l && x.id === want; });
-      if (i < 0) i = axFind(function (x) { return x.kind === 'hj' && x.l === l && x.id === 'pan-' + s; });
+      if (i < 0) i = axFind(function (x) { return x.kind === 'hj' && x.l === l && x.id === s + '-0'; });
       return i;
     }
     if (p.k === TH) return axFind(function (x) { return x.k === TH; });   /* 桃花源記其他頁（題解等）→ 畫卷開頭 */
@@ -16260,6 +16270,9 @@ try {
       if (!dir) return false;
       zf.contentDocument.body.dispatchEvent(new zf.contentWindow.KeyboardEvent('keydown', { key: c.c === 'next' ? 'ArrowRight' : 'ArrowLeft', bubbles: true, cancelable: true })); return true;
     }
+    var lx = window.LXP && window.LXP.frame(), lm = c.c === 'go' && /^lx:(.+)$/.exec(c.id);   /* V361：理想世界長卷（223）開著時，指令給長卷 */
+    if (lm) { if (typeof wkKey === 'undefined' || c.k !== wkKey || !onStage()) return false; if (lx) return post(lx, { lxCmd: 'go', key: lm[1] }); window.LXP.open(lm[1]); return true; }
+    if (lx) { if (dir) return post(lx, { lxCmd: c.c }); if (c.c !== 'go') return false; window.LXP.close(); }
     if (c.c === 'go') return goPage(c);
     if (hj) return post(hj, { hjCmd: c.c, id: c.id, sub: c.sub, off: c.off });
     if (!dir || !onStage()) return false;
@@ -16548,6 +16561,126 @@ try {
   sync();
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
+/* ════ src/js/222_v358-penauto-js.js ════ */
+try {
+/* V358 投影畫筆不用切換（老師 12/24）：Apple Pencil 碰到內容就寫，手指照常點按、捲動。
+   用過 Apple Pencil 之後（st.penSeen）：點顏色、螢光筆、橡皮擦只是「換筆」，不再切到畫筆模式；「觸控筆」鈕用不到，收起來（body.pen-auto）。
+   沒用過筆（電腦滑鼠、手指畫）照舊：點顏色＝畫，點「觸控筆」＝可以點按鈕。
+   做法：筆的事件改送一份給 #wk-ink-canvas，原本 015（畫）、036（橡皮擦）、170（跟著捲動）的程式照用，不改它們。
+   樂府長卷在投影是另一個 iframe，筆落在裡面主網頁收不到，所以把同一個攔截裝進那個 iframe，座標加上框的位置。 */
+(function () {
+  'use strict';
+  var st = window.wkInkState; if (!st) return;
+  var UI = 'button,a,input,select,textarea,label,audio,video,[contenteditable="true"],.wkfs-header,.wkfs-footer,#wk-ink-toolbar,.hm-ui,nav,header,footer';
+  var PAGE = '#wk-fullscreen,#ss-anno-ov,#v60-bk-ov,.aq-float,.tp-popup-detached';
+  /* 筆直接寫、手指直接點（老師 12/24：「筆跟觸控要一直切換，很麻煩」）。教學網 222 與畫卷 hj/index.html 各有一份，改一份要一起改。
+     在 window 最前面攔 Apple Pencil：ok(目標) 是 true 才拿來寫字，按鈕、面板照常點；手指完全不攔。
+     寫字當中和剛停筆 0.5 秒內碰到內容的手（手腕）不算點按、不捲頁。 */
+  function penHook(win, o) {
+    var id = null, last = 0, palm = {}, cap = { capture: true, passive: false };
+    function stop(e) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); }
+    function each(l, f) { for (var i = 0; i < l.length; i++) f(l[i]); }
+    win.addEventListener('pointerdown', function (e) {
+      if (e.__fw || e.pointerType !== 'pen' || !o.ok(e.target)) return;
+      if (id !== null) o.up(e);
+      id = e.pointerId; stop(e); o.down(e);
+    }, cap);
+    win.addEventListener('pointermove', function (e) { if (e.__fw || id === null || e.pointerId !== id) return; stop(e); o.move(e); }, cap);
+    ['pointerup', 'pointercancel'].forEach(function (t) { win.addEventListener(t, function (e) { if (e.__fw || id === null || e.pointerId !== id) return; id = null; last = Date.now(); stop(e); o.up(e); }, cap); });
+    win.addEventListener('touchstart', function (e) {
+      if (id !== null) { each(e.touches, function (t) { palm[t.identifier] = 1; }); stop(e); }
+      else if (Date.now() - last < 500 && o.ok(e.target)) { each(e.changedTouches, function (t) { palm[t.identifier] = 1; }); stop(e); }
+    }, cap);
+    win.addEventListener('touchmove', function (e) { if (id !== null) stop(e); }, cap);
+    ['touchend', 'touchcancel'].forEach(function (t) { win.addEventListener(t, function (e) { var hit = false; each(e.changedTouches, function (x) { if (palm[x.identifier]) { hit = true; delete palm[x.identifier]; } }); if (hit) stop(e); }, cap); });
+    ['click', 'mousedown', 'mouseup'].forEach(function (t) { win.addEventListener(t, function (e) { if ((id !== null || Date.now() - last < 400) && e.isTrusted && o.ok(e.target)) stop(e); }, cap); });
+    ['contextmenu', 'selectstart', 'dragstart'].forEach(function (t) { win.addEventListener(t, function (e) { if (id !== null || Date.now() - last < 500) stop(e); }, cap); });
+  }
+  function fsOpen() { return document.body.classList.contains('v137-fs'); }
+  function free() { return fsOpen() && !document.body.classList.contains('hm-on') && !document.getElementById('hj-anim'); }   /* 標記筆開著、畫卷蓋著時不接手 */
+  function auto() {
+    if (!st.penSeen) return;
+    document.body.classList.add('pen-auto');
+    if (st.active && window.V137pen) window.V137pen(false);
+  }
+  function send(type, e, dx, dy) {
+    var c = document.getElementById('wk-ink-canvas'); if (!c) return;
+    st.active = true;   /* 只在送事件的當下算「畫筆開著」；圖層不加 .active，手指才點得到底下 */
+    var v = new PointerEvent(type, { pointerId: e.pointerId, pointerType: 'pen', isPrimary: true, pressure: e.pressure, buttons: e.buttons, clientX: e.clientX + dx, clientY: e.clientY + dy, bubbles: false, cancelable: true });
+    v.__fw = 1;   /* 自己轉送的，window 上的攔截不要再接（不然無限循環） */
+    try { c.dispatchEvent(v); }
+    finally { st.active = false; }
+  }
+  function opts(ok, off) {
+    var hand = function (type) { return function (e) { var d = off(); send(type, e, d[0], d[1]); }; };
+    return { ok: ok, down: function (e) { hand('pointerdown')(e); auto(); }, move: hand('pointermove'), up: hand('pointerup') };
+  }
+  penHook(window, opts(function (t) { return free() && !st.active && !!(t && t.closest) && !!t.closest(PAGE) && !t.closest(UI); }, function () { return [0, 0]; }));
+  /* 已經切在畫筆模式時第一次用到筆：寫完這一筆就改成不用切換 */
+  ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, function (e) { if (e.pointerType === 'pen') setTimeout(auto, 0); }, true); });
+
+  function hookFrame(f) {
+    function go() {
+      try {
+        var w = f.contentWindow; if (!w || w.__penAuto || !w.document || w.location.href === 'about:blank') return; w.__penAuto = 1;
+        penHook(w, opts(function (t) { return free() && !st.active && !!(t && t.closest) && !t.closest(UI); }, function () { var r = f.getBoundingClientRect(); return [r.left, r.top]; }));
+      } catch (er) {}
+    }
+    f.addEventListener('load', go); go();
+  }
+  function boot() {
+    try { if (sessionStorage.getItem('rk_pen_seen') === '1') st.penSeen = true; } catch (er) {}
+    auto();
+    var fs = document.getElementById('wk-fullscreen'); if (!fs) return;
+    fs.querySelectorAll(':scope > iframe.wk-yf-frame').forEach(hookFrame);
+    new MutationObserver(function (l) { l.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.tagName === 'IFRAME' && n.classList.contains('wk-yf-frame')) hookFrame(n); }); }); }).observe(fs, { childList: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); }); else setTimeout(boot, 60);
+})();
+} catch (e) { setTimeout(function () { throw e; }); }
+/* ════ src/js/223_v360-lx-js.js ════ */
+try {
+(function () {
+  /* V360（2026-12-24 老師：「製作新的長卷統整頁，放在課後統整」）
+     〈桃花源記〉課文頁「統整」籤頁 →「開啟理想世界長卷」：把 hj/lx.html 蓋在畫面最上層。
+     蓋版用 188_v240-l7-tabs-js 的 #l7-anim（樣式在 182），長卷裡「✕ 回課文」送 lbClose，由 188 關掉。
+     按鈕寫在課檔 07.js extras.supplement「課後統整·理想世界」，平常 hidden；有這支程式的地方（教學網站）才顯示（樣式 206_v360-lx-css）。 */
+  window.lxOpen = function (key) {   /* key＝直接開到哪一頁（手機遙控用），沒給就從卷首 */
+    if (document.getElementById('l7-anim')) return;
+    cur = null;
+    var box = document.createElement('div');
+    box.id = 'l7-anim';
+    box.innerHTML = '<iframe src="hj/lx.html' + (typeof key === 'string' ? '#' + encodeURIComponent(key) : '') + '" title="理想世界長卷" allow="fullscreen"></iframe>';
+    (document.fullscreenElement || document.body).appendChild(box);
+    setTimeout(function () { var f = box.querySelector('iframe'); if (f) f.focus(); }, 300);
+  };
+
+  /* V361（老師 12/24：「這同步到講稿了嗎？後面的 10 題練習題有同步了嗎？我講稿要能先看到答案」）
+     長卷每走一步送 lxStep（見 hj/lx.html），這裡記下來交給 186 的講稿同步：位置代號 lx:<頁>#<步>，挑戰題再接 @<十題代號>。
+     長卷有兩個開法：課文頁蓋版（#l7-anim）、畫卷裡面（畫卷的 #frm）；兩種都認，關掉就回到原本的位置。
+     ⚠ V217TN_EXT 又包一層（AGENTS §10.3 同名陷阱）：順序 223 → 201 → 200 → 197 → 196；長卷沒開時照原本的。 */
+  var cur = null, was = false, prev = window.V217TN_EXT;
+  function hjFrame() { var f = document.querySelectorAll('iframe.wk-hj-frame'); for (var i = 0; i < f.length; i++) if (f[i].style.display !== 'none' && f[i].getClientRects().length > 0) return f[i]; return null; }
+  function lxFrame() {
+    var a = document.querySelector('#l7-anim iframe'); if (a) return /hj\/lx\.html/.test(a.getAttribute('src') || '') ? a : null;
+    var h = hjFrame(), f = null; try { f = h && h.contentDocument.querySelector('#frm.on iframe'); } catch (e) {}
+    return f && /^lx\.html/.test(f.getAttribute('src') || '') ? f : null;
+  }
+  function now() { if (window.V217TN && window.V217TN.now) window.V217TN.now(); }
+  window.LXP = { frame: lxFrame, open: window.lxOpen, close: function () {
+    if (document.querySelector('#l7-anim')) window.postMessage({ lbClose: 1 }, location.origin); else { var h = hjFrame(); if (h) h.contentWindow.postMessage({ cjClose: 1 }, location.origin); } } };
+  window.V217TN_EXT = function (s) {
+    if (cur && lxFrame()) return { id: ('lx:' + cur.key + '#' + cur.step + (cur.q ? '@' + cur.q : '')).slice(0, 80), h: ('理想世界　' + cur.h).slice(0, 40) + '（' + (cur.i + 1) + '/' + cur.n + '）' };
+    return prev ? prev(s) : null;
+  };
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || typeof d !== 'object' || !d.lxStep || e.origin !== location.origin || !lxFrame()) return;   /* 不比對 e.source：iPad 巢狀 iframe 對不上（規範 §9） */
+    var x = d.lxStep; cur = { key: String(x.key || '').replace(/[#@~]/g, '').slice(0, 20), step: +x.step || 0, h: String(x.h || '').replace(/[⟫⟪]/g, ''), i: +x.i || 0, n: +x.n || 0, q: String(x.q || '').replace(/[^0-9a-z-]/g, '').slice(0, 48) };
+    was = true; now();
+  });
+  setInterval(function () { var o = !!lxFrame(); if (o === was) return; was = o; if (cur) now(); }, 500);   /* 關掉、或畫卷裡再打開（不會重新載入）→ 補送一次 */
+})();
+} catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/221_v353-sw-js.js ════ */
 try {
 /* V353（12/24 老師：國文教學網也加速）：sw.js 把看過的檔案存在這台平板／電腦，下次打開只要拿網頁本身；斷網也開得起來。
@@ -16571,7 +16704,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V355';
+  window.APP_VERSION = 'V363';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();
