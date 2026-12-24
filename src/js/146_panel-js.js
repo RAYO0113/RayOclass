@@ -4,7 +4,7 @@
      標題列：班級進度 ……［☁ 同步／備份］［✕］
      今天卡（山水底）：#v82-box（本節改為／繼續上課／備課模式；「課表」「本裝置停用」按鈕移到別處）
      常用工具：日曆（#v98-open）、成績（#v106-open）、小考紀錄（#v108-open）、重要進度檢核（#v84-hw）、課表／調課（課表＋#v122-swap）、📘 教學進度（#v114-cls）
-     四班分頁（#cls-tabs）→ 課堂自動記錄：#v82-cls-auto＋#v101-entry＋時間線（日曆該班作業考試＋舊的手動紀錄 cls_records_v1）
+     四班分頁（#cls-tabs）→ 課堂自動記錄：#v82-cls-auto＋#v101-entry＋舊的手動紀錄 cls_records_v1（V362 起不列日曆的作業考試）
      本裝置設定（收合）：啟用／停用自動記錄上課進度
    工具頁（.v123-sheet）蓋在面板上，「← 返回」回到面板；原本的入口按鈕藏在 #v123-hide 裡（點工具格＝點原按鈕）。
    自動打勾（重要進度檢核 hw_done_v1，鍵同 v84：{課名:{班:{'項目|階段':'日期'}}}）：
@@ -240,7 +240,7 @@
   var TOOLS = [
     ['cal', '📅', '日曆', '考試・作業'], ['gr', '📒', '成績', '登記・加減分'], ['nq', '📝', '小考紀錄', '訂正・給學生看'],
     ['hw', '✅', '重要進度檢核', '交作業・檢討'], ['sched', '🔁', '課表／調課', '預先調課'], ['plan', '📘', '教學進度', '老師專用'],
-    ['stu', '🎓', '班級網站', '新版・學生版・小老師頁']];
+    ['stu', '🎓', '班級網站', '學生・小老師']];
   var SHEETS = { hw: '✅ 重要進度檢核', sched: '🔁 課表／調課', plan: '📘 教學進度', stu: '🎓 班級網站／小老師頁', sync: '☁ 同步／備份' };
 
   /* 10/7：學生班級網站（stu115）的密碼——老師輸入一次，存在 stu_pw_v1（雲端同步，學生端 stuGet 讀不到），
@@ -331,8 +331,7 @@
     tools.innerHTML = '<div class="v123-cap">常用工具</div><div class="v123-grid">' + TOOLS.map(function (x) {
       return '<button type="button" data-v123t="' + x[0] + '"><span class="v123-ic">' + x[1] + '</span><b>' + x[2] + '</b><small>' + x[3] + '</small></button>';
     }).join('') + '</div>';
-    var rec = el('v123-rec'), recHead = el('v123-rec-h'), tl = el('v123-tl');
-    recHead.innerHTML = esc(cur()) + '・課堂自動記錄';
+    var rec = el('v123-rec'), tl = el('v123-tl');   /* V362：班名頁籤已寫，不再重複標題 */
     renderTl(tl);
     var dev = el('v123-dev');
     if (!dev.__v123) { dev.__v123 = 1; dev.addEventListener('click', onDev); }
@@ -341,7 +340,7 @@
 
     place(P, [head, nowCard, tools, tabs, rec, dev, hide]);
     place(nowCard, [$('v82-box')]);
-    place(rec, [recHead, $('v82-cls-auto'), $('v101-entry'), tl]);
+    place(rec, [$('v82-cls-auto'), $('v101-entry'), tl]);
     place(hide, [$('v98-open'), $('v106-open'), $('v108-open'), $('v107-open'), P.querySelector('.cls-form'), $('cls-list')]);
 
     /* 工具頁 */
@@ -370,33 +369,25 @@
     if (sheet === 'sched' && window.V122SWAP) { var sw = $('v122-swap'); if (sw && sw.querySelector('[data-v122="tog"]') && !sw.querySelector('.v122-form')) sw.querySelector('[data-v122="tog"]').click(); }
   }
 
+  /* V362（老師 12/24：日曆有的外面就不用放）：只留日曆裡沒有的舊手動紀錄（cls_records_v1）；沒有就整塊不顯示 */
   function renderTl(box) {
-    var c = cur(), t = ymd(now()), rows = [];
-    var cal = get(CAL, []); cal = Array.isArray(cal) ? cal : [];
-    cal.forEach(function (e) {
-      if (!e || e.cls !== c || !e.date) return;
-      var ls = (e.lessons || []).map(function (n) { return 'L' + n; }).join('、');
-      rows.push({ d: e.date, tag: e.kind === '考試' ? '考試' : /檢討$/.test(e.item) ? '檢討' : '作業', t: String(e.item).replace('課後習題', '課本後習題') + (ls ? ' ' + ls : '') + (e.note ? '（' + e.note + '）' : ''), cal: 1 });
-    });
-    var mine = []; try { mine = (clsLoad() || {})[c] || []; } catch (e) {}
+    var c = cur(), mine = [], rows = [];
+    try { mine = (clsLoad() || {})[c] || []; } catch (e) {}
     mine.forEach(function (r, i) { if (r && r.d) rows.push({ d: r.d, tag: r.k || '紀錄', h: r.t, i: i }); });
-    rows.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
-    var next = rows.filter(function (r) { return r.d >= t; }), past = rows.filter(function (r) { return r.d < t; }).reverse();
-    function row(r) {
+    rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    var old = box.querySelector('details'), open = box.__cls === c && old && old.open;
+    box.__cls = c;
+    box.style.display = rows.length ? '' : 'none';
+    box.innerHTML = rows.length ? '<details class="v123-past"' + (open ? ' open' : '') + '><summary>以前手動記的（' + rows.length + '）</summary><ul>' + rows.map(function (r) {
       return '<li class="v123-tl-' + esc(r.tag) + '"><span class="v123-d">' + md(r.d) + '</span><span class="v123-tag">' + esc(r.tag) + '</span>' +
-        '<span class="v123-tx">' + (r.cal ? esc(r.t) : r.h) + '</span>' +
-        (r.cal ? '<button type="button" data-v123="cal" title="在日曆裡看">📅</button>' : '<button type="button" data-v123="del|' + r.i + '" title="刪除這筆">✕</button>') + '</li>';
-    }
-    var h = '<div class="v123-sub">接下來（日曆）</div>' + (next.length ? '<ul>' + next.slice(0, 6).map(row).join('') + '</ul>' : '<div class="v123-mut">日曆上還沒排。按「常用工具 → 日曆」新增作業或考試。</div>');
-    if (past.length) h += '<details class="v123-past"><summary>已經過去的（' + past.length + '）</summary><ul>' + past.slice(0, 40).map(row).join('') + '</ul></details>';
-    box.innerHTML = h;
+        '<span class="v123-tx">' + r.h + '</span><button type="button" data-v123="del|' + r.i + '" title="刪除這筆">✕</button></li>';
+    }).join('') + '</ul></details>' : '';
     if (!box.__v123) {
       box.__v123 = 1;
       box.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-v123]'); if (!b) return;
         var a = b.getAttribute('data-v123');
-        if (a === 'cal') { var o = $('v98-open'); if (o) o.click(); }
-        else if (a.indexOf('del|') === 0 && typeof clsDel === 'function') clsDel(+a.slice(4));
+        if (a.indexOf('del|') === 0 && typeof clsDel === 'function') clsDel(+a.slice(4));
       });
     }
   }

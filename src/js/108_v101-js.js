@@ -119,7 +119,7 @@
       el.addEventListener('keydown', function (e) { e.stopPropagation(); });
     }
     if (el.previousElementSibling !== auto) auto.parentNode.insertBefore(el, auto.nextSibling);
-    var cls = clsCur, h = '<div class="v101-h"><span>＋ 補登過去進度（' + esc(cls) + '）</span><i>' + (F.open ? '收起 ▾' : '展開 ▸') + '</i></div>';
+    var cls = clsCur, h = '<div class="v101-h"><span>＋ 補登過去進度</span><i>' + (F.open ? '收起 ▾' : '展開 ▸') + '</i></div>';
     if (F.open) {
       if (!F.date) F.date = ymd(new Date());
       var pf = periodsFor(cls, F.date);

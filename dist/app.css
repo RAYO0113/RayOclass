@@ -7021,8 +7021,8 @@ body.dark-mode #cls-panel.v123 {
 /* 常用工具 */
 #v123-tools { padding:10px 12px 12px; border-bottom:1px solid var(--sx-line); }
 .v123-cap, #cls-panel.v123 .v123-sub { font-size:12px; font-weight:700; color:var(--sx-muted); letter-spacing:1px; margin:0 0 6px; display:flex; align-items:center; gap:6px; }
-.v123-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-.v123-grid button { display:flex; flex-direction:column; align-items:center; gap:1px; padding:10px 4px 8px; border-radius:10px; cursor:pointer;
+.v123-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.v123-grid button { display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 2px 7px; border-radius:10px; cursor:pointer;
   border:1px solid var(--sx-line); background:var(--sx-paper); color:var(--sx-ink); -webkit-tap-highlight-color:transparent; }
 .v123-grid button:active { transform:scale(.97); }
 .v123-grid .v123-ic { font-size:22px; line-height:1.1; }
@@ -7036,9 +7036,19 @@ body.dark-mode #cls-panel.v123 {
 
 /* 課堂自動記錄 */
 #v123-rec { margin:0 12px 12px; background:var(--sx-paper); border:1px solid var(--sx-line); border-top:3px solid var(--sx-qing); border-radius:0 0 10px 10px; }
-#v123-rec-h { padding:10px 12px 4px; font-family:var(--rk-ming); font-weight:700; font-size:15px; color:var(--sx-qing-d); }
 #cls-panel.v123 #v82-cls-auto { border-bottom:1px dashed var(--sx-line); max-height:none; padding:6px 12px 8px; }
-#cls-panel.v123 #v82-cls-auto .v82-h { color:var(--sx-lu); }
+/* V362：每課一張卡（課名＋繼續上課／最近一次／之前的紀錄） */
+#cls-panel.v123 #v82-cls-auto { padding-top:12px; }
+#v82-cls-auto .v82-les-h span { font-family:var(--rk-ming); font-size:15px; }
+#v82-cls-auto .v82-last, #v82-cls-auto .v82-les li { display:flex; align-items:center; gap:4px; }
+#v82-cls-auto .v82-tx { flex:1; min-width:0; line-height:1.5; }
+#v82-cls-auto .v82-tx small { display:block; font-size:12px; color:var(--sx-muted); }
+#v82-cls-auto .v82-les ul { list-style:none; padding:0; }
+#v82-cls-auto .v82-les li { padding:5px 0; border-top:1px solid var(--sx-line); }
+#v82-cls-auto button.v100-from { flex:0 0 auto; padding:5px 8px; }
+#v82-cls-auto .v82-del { flex:0 0 auto; min-width:32px; min-height:32px; }
+#v82-cls-auto details.v100-older { margin-top:4px; }
+#v82-cls-auto details.v100-older summary, #v82-cls-auto .v82-more > summary { cursor:pointer; color:var(--sx-muted); font-size:12px; padding:5px 0; }
 #cls-panel.v123 #v101-entry { border-bottom:1px dashed var(--sx-line); }
 #v123-tl { padding:8px 12px 10px; }
 #v123-tl ul { list-style:none; margin:0; padding:0; }
@@ -7051,7 +7061,7 @@ body.dark-mode #v123-tl .v123-tl-考試 .v123-tag { background:#3a2a22; color:#e
 body.dark-mode #v123-tl .v123-tl-檢討 .v123-tag { background:#1f3340; color:#9ccbe0; }
 #v123-tl .v123-tx { flex:1; min-width:0; line-height:1.5; }
 #v123-tl button { flex:0 0 auto; border:1px solid var(--sx-line); background:var(--sx-paper); color:var(--sx-muted); border-radius:6px; padding:2px 7px; cursor:pointer; }
-#v123-tl details summary { cursor:pointer; color:var(--sx-muted); font-size:12px; margin-top:8px; }
+#v123-tl details summary { cursor:pointer; color:var(--sx-muted); font-size:12px; }
 .v123-mut { color:var(--sx-muted); font-size:12px; margin:4px 0; line-height:1.5; }
 
 /* 本裝置設定 */

@@ -3712,28 +3712,40 @@ try {
       var tabs = document.getElementById('cls-tabs');
       if (tabs) tabs.parentNode.insertBefore(el, tabs.nextSibling); else panel.appendChild(el);
     }
+    var mo = el.querySelector('.v82-more'), moreOpen = !!(mo && mo.open), opened = {};   /* 同一班重畫時保留展開 */
+    if (el.__cls === clsCur) el.querySelectorAll('details[data-k]').forEach(function (d) { if (d.open) opened[d.getAttribute('data-k')] = 1; });
+    else moreOpen = false;
+    el.__cls = clsCur;
     var ents = entries(clsCur), by = {}, order = [];
     ents.forEach(function (e) { if (!by[e.k]) { by[e.k] = []; order.push(e.k); } by[e.k].push(e); });
-    var h = '<div class="v82-h">' + esc(clsCur) + '・自動上課進度</div>';
+    /* V362（老師 12/24：很多重複）：每課一張卡只寫一次最近進度；其餘紀錄收進「之前的紀錄」，不再和「繼續上課」的選單重複 */
+    var h = '', cq = esc(JSON.stringify(clsCur));
     if (!order.length) h += '<div class="v82-empty">尚無自動紀錄（上課時間開啟課文後會自動記錄）</div>';
-    order.forEach(function (k) {
-      var list = by[k], last = list.filter(function (e) { return !e.part.carried; })[0] || list[0], ri = 0;
-      h += '<div class="v82-les"><div class="v82-les-h"><span>《' + esc(k) + '》</span>' +
-        '<button type="button" onclick="V82.pickResume(' + esc(JSON.stringify(clsCur)) + ',' + esc(JSON.stringify(k)) + ',this)">繼續上課</button></div>' +
-        '<div>最近一次：' + fmtDate(last.rec) + ' 第' + last.rec.period + '節　上到：' + esc(posText(resumePos(last.part))) +
-        (last.live ? '<span class="v82-live">本節進行中</span>' : '') + '</div><ul>' +
-        list.slice(0, 12).map(function (e, i) {
-          var j = e.part.carried ? 99 : ri++;   /* V236：「從這繼續」編號跳過接續紀錄，和 top3 對齊 */
-          return (i === 3 ? '</ul><details class="v100-older"><summary>更早的紀錄（' + (Math.min(list.length, 12) - 3) + '）</summary><ul>' : '') +
-            '<li>' + fmtDate(e.rec) + ' 第' + e.rec.period + '節 → ' + esc(rangeText(e.part)) +
-            (e.rec.manualAt ? '<span class="v82-tag">手動更新</span>' : '') +
-            (e.part.carried ? '<span class="v82-tag" title="這節沒換頁也沒點句子，記的是上一節結束時的畫面">接續上節畫面</span>' : '') +
-            (j < 3 ? '<button type="button" class="v100-from" onclick="V82.resumeEntry(' + esc(JSON.stringify(clsCur)) + ',' + esc(JSON.stringify(k)) + ',' + j + ')">從這繼續</button>' :
-              e.part.carried && i < 3 && !e.live ? '<button type="button" class="v100-from" onclick="V82.resumeCarried(' + esc(JSON.stringify(e.rec.id)) + ',' + esc(JSON.stringify(k)) + ')">從這繼續</button>' : '') +
-            (e.rec.classSource === 'manual' ? '<span class="v82-tag">調課</span>' : '') +
-            (e.live ? '<span class="v82-live">進行中</span>' : '<button type="button" class="v82-del" onclick="V82.delRec(' + esc(JSON.stringify(e.rec.id)) + ')">✕</button>') + '</li>';
-        }).join('') + '</ul>' + (list.length > 3 ? '</details>' : '') + '</div>';
+    order.forEach(function (k, n) {
+      var list = by[k].slice(0, 12), last = list.filter(function (e) { return !e.part.carried; })[0] || list[0], ri = 0, kq = esc(JSON.stringify(k));
+      function when(e) { return fmtDate(e.rec) + ' 第' + e.rec.period + '節'; }
+      function tail(e) {
+        return (e.rec.manualAt ? '<span class="v82-tag">手動更新</span>' : '') +
+          (e.part.carried ? '<span class="v82-tag" title="這節沒換頁也沒點句子，記的是上一節結束時的畫面">接續上節畫面</span>' : '') +
+          (e.rec.classSource === 'manual' ? '<span class="v82-tag">調課</span>' : '') +
+          (e.live ? '<span class="v82-live">進行中</span>' : '');
+      }
+      function del(e) { return e.live ? '' : '<button type="button" class="v82-del" title="刪除這筆" onclick="V82.delRec(' + esc(JSON.stringify(e.rec.id)) + ')">✕</button>'; }
+      var go = 'V82.' + (last.part.carried ? 'resumeCarried(' + esc(JSON.stringify(last.rec.id)) : 'resume(' + cq) + ',' + kq + ')';
+      var older = list.map(function (e, i) {
+        var j = e.part.carried ? 99 : ri++;   /* V236：「從這繼續」編號跳過接續紀錄，和 top3 對齊 */
+        if (e === last) return '';
+        var from = j < 3 ? 'V82.resumeEntry(' + cq + ',' + kq + ',' + j + ')' :
+          e.part.carried && i < 3 && !e.live ? 'V82.resumeCarried(' + esc(JSON.stringify(e.rec.id)) + ',' + kq + ')' : '';
+        return '<li><span class="v82-tx"><small>' + when(e) + tail(e) + '</small>' + esc(rangeText(e.part)) + '</span>' +
+          (from ? '<button type="button" class="v100-from" onclick="' + from + '">從這繼續</button>' : '') + del(e) + '</li>';
+      }).join('');
+      if (n === 3) h += '<details class="v82-more"' + (moreOpen ? ' open' : '') + '><summary>其他課文（' + (order.length - 3) + '）</summary>';
+      h += '<div class="v82-les"><div class="v82-les-h"><span>' + esc(k) + '</span><button type="button" onclick="' + go + '">繼續上課</button></div>' +
+        '<div class="v82-last"><span class="v82-tx"><small>' + when(last) + tail(last) + '</small>' + esc(rangeText(last.part)) + '</span>' + del(last) + '</div>' +
+        (older ? '<details class="v100-older" data-k="' + esc(k) + '"' + (opened[k] ? ' open' : '') + '><summary>之前的紀錄（' + (list.length - 1) + '）</summary><ul>' + older + '</ul></details>' : '') + '</div>';
     });
+    if (order.length > 3) h += '</details>';
     el.innerHTML = h;
   }
 
@@ -5657,7 +5669,7 @@ try {
       el.addEventListener('keydown', function (e) { e.stopPropagation(); });
     }
     if (el.previousElementSibling !== auto) auto.parentNode.insertBefore(el, auto.nextSibling);
-    var cls = clsCur, h = '<div class="v101-h"><span>＋ 補登過去進度（' + esc(cls) + '）</span><i>' + (F.open ? '收起 ▾' : '展開 ▸') + '</i></div>';
+    var cls = clsCur, h = '<div class="v101-h"><span>＋ 補登過去進度</span><i>' + (F.open ? '收起 ▾' : '展開 ▸') + '</i></div>';
     if (F.open) {
       if (!F.date) F.date = ymd(new Date());
       var pf = periodsFor(cls, F.date);
@@ -10802,7 +10814,7 @@ try {
      標題列：班級進度 ……［☁ 同步／備份］［✕］
      今天卡（山水底）：#v82-box（本節改為／繼續上課／備課模式；「課表」「本裝置停用」按鈕移到別處）
      常用工具：日曆（#v98-open）、成績（#v106-open）、小考紀錄（#v108-open）、重要進度檢核（#v84-hw）、課表／調課（課表＋#v122-swap）、📘 教學進度（#v114-cls）
-     四班分頁（#cls-tabs）→ 課堂自動記錄：#v82-cls-auto＋#v101-entry＋時間線（日曆該班作業考試＋舊的手動紀錄 cls_records_v1）
+     四班分頁（#cls-tabs）→ 課堂自動記錄：#v82-cls-auto＋#v101-entry＋舊的手動紀錄 cls_records_v1（V362 起不列日曆的作業考試）
      本裝置設定（收合）：啟用／停用自動記錄上課進度
    工具頁（.v123-sheet）蓋在面板上，「← 返回」回到面板；原本的入口按鈕藏在 #v123-hide 裡（點工具格＝點原按鈕）。
    自動打勾（重要進度檢核 hw_done_v1，鍵同 v84：{課名:{班:{'項目|階段':'日期'}}}）：
@@ -11038,7 +11050,7 @@ try {
   var TOOLS = [
     ['cal', '📅', '日曆', '考試・作業'], ['gr', '📒', '成績', '登記・加減分'], ['nq', '📝', '小考紀錄', '訂正・給學生看'],
     ['hw', '✅', '重要進度檢核', '交作業・檢討'], ['sched', '🔁', '課表／調課', '預先調課'], ['plan', '📘', '教學進度', '老師專用'],
-    ['stu', '🎓', '班級網站', '新版・學生版・小老師頁']];
+    ['stu', '🎓', '班級網站', '學生・小老師']];
   var SHEETS = { hw: '✅ 重要進度檢核', sched: '🔁 課表／調課', plan: '📘 教學進度', stu: '🎓 班級網站／小老師頁', sync: '☁ 同步／備份' };
 
   /* 10/7：學生班級網站（stu115）的密碼——老師輸入一次，存在 stu_pw_v1（雲端同步，學生端 stuGet 讀不到），
@@ -11129,8 +11141,7 @@ try {
     tools.innerHTML = '<div class="v123-cap">常用工具</div><div class="v123-grid">' + TOOLS.map(function (x) {
       return '<button type="button" data-v123t="' + x[0] + '"><span class="v123-ic">' + x[1] + '</span><b>' + x[2] + '</b><small>' + x[3] + '</small></button>';
     }).join('') + '</div>';
-    var rec = el('v123-rec'), recHead = el('v123-rec-h'), tl = el('v123-tl');
-    recHead.innerHTML = esc(cur()) + '・課堂自動記錄';
+    var rec = el('v123-rec'), tl = el('v123-tl');   /* V362：班名頁籤已寫，不再重複標題 */
     renderTl(tl);
     var dev = el('v123-dev');
     if (!dev.__v123) { dev.__v123 = 1; dev.addEventListener('click', onDev); }
@@ -11139,7 +11150,7 @@ try {
 
     place(P, [head, nowCard, tools, tabs, rec, dev, hide]);
     place(nowCard, [$('v82-box')]);
-    place(rec, [recHead, $('v82-cls-auto'), $('v101-entry'), tl]);
+    place(rec, [$('v82-cls-auto'), $('v101-entry'), tl]);
     place(hide, [$('v98-open'), $('v106-open'), $('v108-open'), $('v107-open'), P.querySelector('.cls-form'), $('cls-list')]);
 
     /* 工具頁 */
@@ -11168,33 +11179,25 @@ try {
     if (sheet === 'sched' && window.V122SWAP) { var sw = $('v122-swap'); if (sw && sw.querySelector('[data-v122="tog"]') && !sw.querySelector('.v122-form')) sw.querySelector('[data-v122="tog"]').click(); }
   }
 
+  /* V362（老師 12/24：日曆有的外面就不用放）：只留日曆裡沒有的舊手動紀錄（cls_records_v1）；沒有就整塊不顯示 */
   function renderTl(box) {
-    var c = cur(), t = ymd(now()), rows = [];
-    var cal = get(CAL, []); cal = Array.isArray(cal) ? cal : [];
-    cal.forEach(function (e) {
-      if (!e || e.cls !== c || !e.date) return;
-      var ls = (e.lessons || []).map(function (n) { return 'L' + n; }).join('、');
-      rows.push({ d: e.date, tag: e.kind === '考試' ? '考試' : /檢討$/.test(e.item) ? '檢討' : '作業', t: String(e.item).replace('課後習題', '課本後習題') + (ls ? ' ' + ls : '') + (e.note ? '（' + e.note + '）' : ''), cal: 1 });
-    });
-    var mine = []; try { mine = (clsLoad() || {})[c] || []; } catch (e) {}
+    var c = cur(), mine = [], rows = [];
+    try { mine = (clsLoad() || {})[c] || []; } catch (e) {}
     mine.forEach(function (r, i) { if (r && r.d) rows.push({ d: r.d, tag: r.k || '紀錄', h: r.t, i: i }); });
-    rows.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
-    var next = rows.filter(function (r) { return r.d >= t; }), past = rows.filter(function (r) { return r.d < t; }).reverse();
-    function row(r) {
+    rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    var old = box.querySelector('details'), open = box.__cls === c && old && old.open;
+    box.__cls = c;
+    box.style.display = rows.length ? '' : 'none';
+    box.innerHTML = rows.length ? '<details class="v123-past"' + (open ? ' open' : '') + '><summary>以前手動記的（' + rows.length + '）</summary><ul>' + rows.map(function (r) {
       return '<li class="v123-tl-' + esc(r.tag) + '"><span class="v123-d">' + md(r.d) + '</span><span class="v123-tag">' + esc(r.tag) + '</span>' +
-        '<span class="v123-tx">' + (r.cal ? esc(r.t) : r.h) + '</span>' +
-        (r.cal ? '<button type="button" data-v123="cal" title="在日曆裡看">📅</button>' : '<button type="button" data-v123="del|' + r.i + '" title="刪除這筆">✕</button>') + '</li>';
-    }
-    var h = '<div class="v123-sub">接下來（日曆）</div>' + (next.length ? '<ul>' + next.slice(0, 6).map(row).join('') + '</ul>' : '<div class="v123-mut">日曆上還沒排。按「常用工具 → 日曆」新增作業或考試。</div>');
-    if (past.length) h += '<details class="v123-past"><summary>已經過去的（' + past.length + '）</summary><ul>' + past.slice(0, 40).map(row).join('') + '</ul></details>';
-    box.innerHTML = h;
+        '<span class="v123-tx">' + r.h + '</span><button type="button" data-v123="del|' + r.i + '" title="刪除這筆">✕</button></li>';
+    }).join('') + '</ul></details>' : '';
     if (!box.__v123) {
       box.__v123 = 1;
       box.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-v123]'); if (!b) return;
         var a = b.getAttribute('data-v123');
-        if (a === 'cal') { var o = $('v98-open'); if (o) o.click(); }
-        else if (a.indexOf('del|') === 0 && typeof clsDel === 'function') clsDel(+a.slice(4));
+        if (a.indexOf('del|') === 0 && typeof clsDel === 'function') clsDel(+a.slice(4));
       });
     }
   }
@@ -16699,7 +16702,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V361';
+  window.APP_VERSION = 'V362';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();
