@@ -16630,13 +16630,13 @@ try {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); }); else setTimeout(boot, 60);
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
-/* ════ src/js/223_v361-lx-js.js ════ */
+/* ════ src/js/223_v360-lx-js.js ════ */
 try {
 (function () {
-  /* V361（2026-12-24 老師：「製作新的長卷統整頁，放在課後統整」）
+  /* V360（2026-12-24 老師：「製作新的長卷統整頁，放在課後統整」）
      〈桃花源記〉課文頁「統整」籤頁 →「開啟理想世界長卷」：把 hj/lx.html 蓋在畫面最上層。
      蓋版用 188_v240-l7-tabs-js 的 #l7-anim（樣式在 182），長卷裡「✕ 回課文」送 lbClose，由 188 關掉。
-     按鈕寫在課檔 07.js extras.supplement「課後統整·理想世界」，平常 hidden；有這支程式的地方（教學網站）才顯示（樣式 206_v361-lx-css）。 */
+     按鈕寫在課檔 07.js extras.supplement「課後統整·理想世界」，平常 hidden；有這支程式的地方（教學網站）才顯示（樣式 206_v360-lx-css）。 */
   window.lxOpen = function () {
     if (document.getElementById('l7-anim')) return;
     var box = document.createElement('div');
@@ -16670,7 +16670,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V361';
+  window.APP_VERSION = 'V360';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();
