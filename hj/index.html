@@ -245,17 +245,28 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 /* 12/8 直式注音（老師：「注音符號的第幾聲都會跑掉」）：符號由上往下直排、不旋轉；二三四聲放在最後一個符號右邊，輕聲放在最上面。
    旁批的「字音」（zyRuby 產生）和補充頁課檔裡的 .tp-ruby 共用這一套；聲調字已收進源流明體子集，跟著 A＋／A－、夜間模式走 */
 .zh,#sheet .tp-ruby{display:inline-block;position:relative;writing-mode:vertical-rl;text-orientation:upright;line-height:1.08;letter-spacing:0;white-space:nowrap;vertical-align:middle;margin:0 .55em 0 .12em}
-.zh{font-size:.8em;margin:.15em .55em .15em .12em}
-#sheet .tp-ruby{font-size:.55em;font-weight:400;color:var(--rk-mute)}
+/* 12/24 老師：「現在的注音字太小了，看不清楚」→ 課文旁 .32em→.6em（三個符號 .5em）、加粗、旁批 .8em→1em、補充頁 .55em→.75em */
+.zh{font-size:1em;margin:.15em .55em .15em .12em}
+#sheet .tp-ruby{font-size:.75em;font-weight:400;color:var(--rk-mute)}
 .zh .tp-ruby-col,#sheet .tp-ruby-col,.zh .tp-ruby-char,#sheet .tp-ruby-char{display:inline}
 .zh .tp-ruby-tone,#sheet .tp-ruby-tone{position:absolute;writing-mode:horizontal-tb;left:100%;bottom:.2em;font-size:.75em;line-height:1}
 .zh .tp-ruby-tone-light,#sheet .tp-ruby-tone-light{left:50%;bottom:auto;top:0;transform:translateX(-50%)}
 .zh:has(>.tp-ruby-tone-light),#sheet .tp-ruby:has(>.tp-ruby-tone-light){padding-top:.6em}
 /* 12/13 課文旁直接標注音（老師：「注音直接放在課文旁，不要跑掉」）：貼在那個字右邊、上下置中，不佔課文的位置、不用點 */
 .col i:has(>.py){position:relative}
-.col:has(i>.py){padding-right:.5em}   /* 有注音的那一行右邊多留位置，注音不碰到右邊那一行 */
-.col i>.py{position:absolute;left:100%;top:50%;transform:translateY(-50%);font-size:.4em;font-weight:400;-webkit-text-stroke:0;letter-spacing:0;line-height:1;pointer-events:none}
-.col i>.py .zh{margin:0 .8em 0 .15em}
+.col:has(i>.py){padding-right:.92em}   /* 有注音的那一行右邊多留位置，注音不碰到右邊那一行 */
+.col i>.py{position:absolute;left:100%;top:50%;transform:translateY(-50%);font-size:.6em;font-weight:700;-webkit-text-stroke:0;letter-spacing:0;line-height:1;pointer-events:none}
+.col i>.py .zh{font-size:1em;margin:0 .7em 0 .1em} .col i>.py:has(.tp-ruby-char:nth-child(3)){font-size:.5em}   /* 三個符號的字小一點，才不會碰到上下字的注音 */
+/* 12/24 老師：「長卷上完多做一頁與桃花源詩的對照，整理詩文連結，注音注釋都要，附上詩翻譯」→ extras type 'poem'：左詩句（注音直接標）、右語譯和課文對應句，同色＝詩文呼應的詞；注釋在下面 */
+#sheet .pp.pm{width:96vw;max-width:none} #sheet .pp.pm h3{font-size:.62em;margin:0} #sheet .pp.pm h3 span{flex:1 1 auto;font-size:1.25em}
+.pmr{display:grid;grid-template-columns:auto 1fr;gap:.1em 1em;padding:.35em 0 .4em;border-top:1px solid var(--rk-line);align-items:center} .pmr:first-child{border-top:0}
+.pmr .pms{font-size:var(--rk-t-l);font-weight:700;line-height:1.35;white-space:nowrap} .pmr .pms div{display:flex;align-items:center;min-height:1.9em;width:9.2em}
+.pmr .pms .zh{font-size:.56em;font-weight:400;-webkit-text-stroke:0;margin:0 .6em 0 .05em;color:var(--rk-ink)}
+.pmr .pmt{line-height:1.5} .pmr .pmj{margin-top:.15em;padding:.2em .6em;border-left:4px solid var(--rk-pi-yi);background:color-mix(in srgb,var(--rk-pi-yi) 8%,transparent);font-weight:700;line-height:1.5}
+.pmr .pmj small{font-size:var(--rk-t-xs);color:var(--rk-pi-yi);margin-right:.6em} .pmr .pmj .zh{font-size:.62em;font-weight:400;-webkit-text-stroke:0}
+.pmr .pmn{font-size:.82em;line-height:1.5;margin-top:.15em} .pmr .pmn .zh{font-size:.8em} .pmr .pmn span.n{margin-right:1.1em} .pmr .pmn b{color:var(--rk-pi-nt)}
+.pmr .l1{color:var(--rk-pi-rh)} .pmr .l2{color:var(--rk-pi-zy)}
+@media(max-width:600px){.pmr{grid-template-columns:1fr}}
 .def{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);padding:.35em .8em;border-radius:0 var(--rk-r) var(--rk-r) 0}
 .qz{margin-top:.6em} .qz .qq{font-size:var(--rk-t-l);font-weight:700;line-height:1.7;padding:.4em .8em;background:var(--rk-card);border:1px solid var(--rk-line);border-radius:var(--rk-r);min-height:3.4em}
 .qz .qq small{display:block;font-size:.55em;color:var(--rk-mute);font-weight:400}
@@ -277,6 +288,9 @@ td.blk.on{color:inherit;background:none;animation:hbpop .4s cubic-bezier(.3,1.7,
 body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留畫與字卡 */
 .emb .ot{display:none}
 @media (prefers-reduced-motion:reduce){*{transition-duration:0s;animation-duration:0s;animation-delay:0s}}
+/* 12/24（老師：「寫字會變成選取，把網站框起來問我要不要複製」）：iPad 上手指、筆、手腕壓著都不選字、不跳「複製」 */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body input,body textarea,body [contenteditable="true"]{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -574,15 +588,17 @@ function tightCols() {
   cs.filter(over).forEach(c => { c.classList.add('tight'); for (let z = 97; z >= 40 && over(c); z -= 3) c.style.fontSize = `calc(var(--rk-t-l) * ${z / 100})`; if (over(c)) c.style.fontSize = ''; });
   segs.forEach((g, i) => { g.style.display = hid[i]; });
 }
-/* ───────── 步驟：畫 → 字卡 → 畫（段旨）→ 卡 ───────── */
+/* ───────── 步驟：字卡（整段課文）→ 畫（這一段的圖依序）→ 段旨 → 卡 ─────────
+   12/24 老師：「應該是上完課文，再展示圖片」「整段上完再看圖」→ 取代 11/17 的先看圖再上課文 */
 const STEPS = [{ t: 'lead' }];
 /* V336（12/18 老師：上課沒講到「漁人＝愚人」，因為長卷的提問都擠在整段讀完之後，一般課文頁是接在那一句）：
    設定檔提問可寫 at:句（0 起算）＝接在那一句後面出現；沒寫 at 的照舊在段旨、講義空格之後。代號不變（ask-段-題） */
 const askSteps = (where, p, at) => (ASKS[where] || []).forEach((a, j) => { if ((a.at == null ? null : a.at) !== (at == null ? null : at)) return; STEPS.push({ t: 'ask', p, at, id: `ask-${where}-${j}` }); STEPS.push({ t: 'ans', p, at, id: `ask-${where}-${j}` }); });
 askSteps('lead');
-TP.forEach((p, pi) => { STEPS.push({ t: 'pan', p: pi });
-  p.lines.forEach((l, li) => { const k = pi + '-' + li, d = LN[k]; SC[pi].forEach(c => { if (c.si && c.from === li) STEPS.push({ t: 'pan', p: pi, sc: c.si }); }); STEPS.push({ t: 'line', p: pi, k }); askSteps(pi, pi, li);
+TP.forEach((p, pi) => {
+  p.lines.forEach((l, li) => { const k = pi + '-' + li, d = LN[k]; STEPS.push({ t: 'line', p: pi, k }); askSteps(pi, pi, li);
     /* 11/25 第二版：注釋、字義、句意、修辭都收起來，點了才開 → 一句只有一步（課文），不再有 /note、/mean */ });
+  SC[pi].forEach(c => STEPS.push(c.si ? { t: 'pan', p: pi, sc: c.si } : { t: 'pan', p: pi }));
   STEPS.push({ t: 'pian', p: pi });
   if (TP[pi].xi) STEPS.push({ t: 'xi', p: pi, id: 'xi-' + pi });
   if (HB[pi]) STEPS.push({ t: 'hb', p: pi, id: 'hb-' + pi });
@@ -694,7 +710,7 @@ function draw() {
   if (ROWS) overviewRows();
   else if (OVW) { const vw = view.clientWidth, W = roll.scrollWidth, sc = Math.min(1, vw * .96 / W); roll.style.transform = `translateX(${(vw - W * sc) / 2}px) scale(${sc})`; } else rollTo(s.p != null ? panEl(s) : $('.lead'));
   cap.innerHTML = st.peek ? '看畫中。再按一次「看畫」回到字卡。'
-    : s.t === 'pan' ? (H.segNote ? `<small>${H.segNote.text}</small>` : '')   /* 12/15 老師：看畫時下面的小說明框拿掉 */
+    : s.k && /-0$/.test(s.k) ? (H.segNote ? `<small>${H.segNote.text}</small>` : '')   /* 12/15 老師：看畫時下面的小說明框拿掉；12/24 標段號的提醒跟著移到每段第一句 */
     : s.t === 'all' ? TP.map((q, i) => `<i style="--c:${(PANS[i] || {}).c || 'var(--rk-mute)'}">${q.seg}　${q.pian}</i>`).join('→') : '';
   if (roll.classList.contains('rows')) overviewRows();   /* 圖例填好才量得到它的高度 */
   if (s.t === 'ext') openExt(s.id, st.i !== st.last); else { closeFrame(); if ($('#sheet').classList.contains('on') && st.i !== st.last) closeSheet(); }   /* 12/11：往回翻也收起（補充頁上有上一步了） */   /* 互動頁只在剛進這一步時自動開（重排版、調字級不會再跳出來） */
@@ -744,7 +760,7 @@ const box = label => { const b = ALL.flatMap(p => p.boxes || []).find(x => x.lab
 /* 課檔 extras.supplement 的補充頁（11/25 老師：「句意字義修辭補充等都補充上去」）：設定檔 extras 寫 { type: 'sup', label: '補充·真實人物' } */
 const supOf = label => { const b = ((L.extras || {}).supplement || []).find(x => x.label === label); if (!b) throw new Error('課檔沒有這個補充頁：' + label); return b; };
 /* 段析（課檔 textPages[].xi）：段旨那一步的圖例列出「段析」鈕，點了才打開（同注釋，預設收起） */
-function openXi(pi) { $('#shT').textContent = '段析：' + TP[pi].seg; $('#sheet .pp').classList.remove('rh'); $('#shB').innerHTML = `<div class="sup">${TP[pi].xi}</div>`; $('#sheet').classList.add('on'); }
+function openXi(pi) { $('#shT').textContent = '段析：' + TP[pi].seg; $('#sheet .pp').classList.remove('rh', 'pm'); $('#sheet .pp').style.fontSize = ''; $('#shB').innerHTML = `<div class="sup">${TP[pi].xi}</div>`; $('#sheet').classList.add('on'); }
 function closeSheet() { $('#sheet').classList.remove('on'); closeFrame(); }
 /* 12/8：type 'frame'＝全螢幕開另一個互動頁（hj/ 底下的 html，例如 cj.html 長江水路）。設定檔寫 { type:'frame', name:'標題', src:'cj.html', desc:'說明' }。
    到這一步：整頁紙放說明＋「開啟」鈕，並直接全螢幕打開；互動頁按「✕ 回畫卷」送 {cjClose:1} 收起，回到整頁紙（可再開）。鏡像（手機講稿）只放說明，不載入 */
@@ -772,14 +788,21 @@ const hv2Of = x => {
   const body = `<div class="hvp">補充講義 ${x.page}</div>` + secs.map(s => `<h4 class="hvh">${s.title}</h4>` + s.blocks.map(b => b[0] === 'table' ? tbl(b[2]) : '').join('')).join('');
   return { head: x.name, body };
 };
+/* 12/24 詩文對照：x.rows＝[{ s:[上句,下句], tr:語譯, ji:課文對應句（沒有就不寫）, nt:[[詞,解釋]] }]；注音直接打在字後面，{1|詞}{2|詞}＝詩文同色 */
+const poemOf = x => { const f = t => zyRuby(t).replace(/\{([12])\|([^{}]+)\}/g, '<span class="l$1">$2</span>');
+  return { head: x.name, body: x.rows.map(r => `<div class="pmr"><div class="pms">${r.s.map(t => `<div><span>${f(t)}</span></div>`).join('')}</div><div><div class="pmt">${f(r.tr)}</div>${r.ji ? `<div class="pmj"><small>課文</small>${f(r.ji)}</div>` : ''}${r.nt ? `<div class="pmn">${r.nt.map(n => `<span class="n"><b>${n[0]}</b>：${f(n[1])}</span>`).join('')}</div>` : ''}</div></div>`).join('') }; };
+/* 整頁（含上面按鈕）自動縮放到剛好一個畫面、字盡量大，字級滑桿調多大都不會破版；手機照一般字級上下滑 */
+const fitPoem = () => { const p = $('#sheet .pp'); p.style.fontSize = ''; if (!p.classList.contains('pm') || MIR || innerWidth < 768) return;
+  let a = 10, b = 60; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; p.style.fontSize = m + 'px'; if (p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1 && p.offsetHeight <= innerHeight * .96) a = m; else b = m; } p.style.fontSize = a + 'px'; };
+addEventListener('resize', () => { if ($('#sheet').classList.contains('on')) fitPoem(); });
 function openExt(id, arrive) {
   /* 12/8：type 'page'＝設定檔自己帶的補充頁 { type:'page', name:'標題', body:'HTML' }（PPT 有、課檔沒有、太長放不進直書旁批的補充） */
   window.__pickGo = null; delete $("#shB").dataset.lock;   /* 12/11 老師「示現挑戰題壞掉了」：「相」挑戰答對後直接按下一步，鎖沒解開，示現題按了沒反應 → 每開一頁補充都先解鎖 */
-  const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : x.type === 'frame' ? { head: x.name, body: `<p>${x.desc || ''}</p>${MIR ? '<p>（平板上全螢幕播放互動頁）</p>' : `<button class="tool frmGo" data-src="${x.src}">▶ 開啟${x.name}</button>`}` } : null;
+  const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : x.type === 'poem' ? poemOf(x) : x.type === 'frame' ? { head: x.name, body: `<p>${x.desc || ''}</p>${MIR ? '<p>（平板上全螢幕播放互動頁）</p>' : `<button class="tool frmGo" data-src="${x.src}">▶ 開啟${x.name}</button>`}` } : null;
   $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name + (x.sub ? '（' + x.sub + '）' : '') : '補充：' + (sp ? sp.head : x.type === 'pick' ? x.name : x.box);
-  $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet').classList.add('on');
+  $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet .pp').classList.toggle('pm', x.type === 'poem'); $('#sheet .pp').style.fontSize = ''; $('#sheet').classList.add('on');
   if (x.type === 'frame' && !MIR && arrive) openFrame(x.src); else if (x.type !== 'frame') closeFrame();   /* 12/14：從互動頁往回翻到別的補充頁，互動頁要收起 */
-  if (sp) B.innerHTML = `<div class="sup">${sp.body.replace(/(<img[^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1../')}</div>`;   /* 課檔的補充頁（11/25）：圖的路徑是網站根目錄起算，這裡在 hj/ 底下要加 ../ */
+  if (sp) { B.innerHTML = `<div class="sup">${sp.body.replace(/(<img[^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1../')}</div>`; if (x.type === 'poem') fitPoem(); }   /* 課檔的補充頁（11/25）：圖的路徑是網站根目錄起算，這裡在 hj/ 底下要加 ../ */
   else if (x.type === 'rhetQuiz') {
     const R = rows(box(x.box)), def = ($('div', R.t) || {}).textContent || '';
     /* 題目：補充框表裡的例句（類型＝那一列），加上本課標了這種修辭的句子。
@@ -835,7 +858,7 @@ function openExt(id, arrive) {
 }
 /* ───────── 操作 ───────── */
 $('#nav').innerHTML = `<button data-p="-1">卷首</button>` + TP.map((p, i) => `<button data-p="${i}">${p.seg}</button>`).join('') + `<button data-p="-2">全卷</button>`;
-$$('#nav button').forEach(b => b.onclick = () => { const p = +b.dataset.p; go(p === -1 ? 0 : p === -2 ? idx(s => s.t === 'all') : idx(s => s.t === 'pan' && s.p === p)); });
+$$('#nav button').forEach(b => b.onclick = () => { const p = +b.dataset.p; go(p === -1 ? 0 : p === -2 ? idx(s => s.t === 'all') : idx(s => s.p === p)); });   /* 第幾段＝那一段第一步（課文第一句） */
 $('#bNext').onclick = next; $('#bPrev').onclick = prev;
 /* ── 目錄（12/13）：照 STEPS 分段列出；提問只列題目那一步（回答在同一張卡上點開） ── */
 /* 12/13 老師：「快速跳頁換成畫面小圖」→ 每一格用那一步的畫當底；句子疊直排小紙條、提問／講義／補充疊一張小卡，像畫面縮小 */
@@ -1151,15 +1174,59 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
       for (let j = 0; j < s.p.length; j++) { const a = s.p[j], b = s.p[j + 1] || a, ax = a[0] * W, ay = a[1] * Hh, bx = b[0] * W, by = b[1] * Hh, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
         const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)), ex = ax + t * dx - px, ey = ay + t * dy - py; if (ex * ex + ey * ey <= r * r) { hit = i; break; } } }
     if (hit >= 0) { L.splice(hit, 1); save(); render(); } }
-  cv.addEventListener('pointerdown', e => { if (!open || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {}
-    if (tool === 'e') { cur = { erase: 1 }; erase(e); return; }
-    cur = { c: tool, w: NEED[tool][1], p: [pt(e)] }; render(); });
-  cv.addEventListener('pointermove', e => { if (!cur) return; e.preventDefault();
+  /* 12/24（老師：「我的手會靠在平板上寫字，不要讓手腕一直畫三角形」）：
+     ① 一筆只認一個 pointer（原本手腕和筆的點接成同一條線，就變三角形）；② 用過 Apple Pencil 後只認筆，手指手掌都不畫（記在 sessionStorage，關掉分頁才重算；沒用過筆照舊能用手指畫）；
+     ③ 手腕比筆先碰到時，筆一落下就把手腕剛畫的那一筆收掉。touchstart 一定要擋（passive:false），iPad 只擋 pointerdown 還是會長按選取。 */
+  const PK = 'rk_pen_seen'; let penSeen = false; try { penSeen = sessionStorage.getItem(PK) === '1'; } catch (e) {}
+  let palm = null;   /* 最近一筆手指畫的：{ k, s, t } */
+  ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'contextmenu', 'selectstart', 'dragstart'].forEach(t => cv.addEventListener(t, e => { if (open && e.cancelable) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('selectstart', e => { if (open && !(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }, true);
+  const pDown = e => { e.preventDefault();
+    if (e.pointerType === 'pen') {
+      if (!penSeen) { penSeen = true; try { sessionStorage.setItem(PK, '1'); } catch (er) {}
+        if (palm && Date.now() - palm.t < 1500) { const L = ink[palm.k] || [], n = L.indexOf(palm.s); if (n >= 0) { L.splice(n, 1); save(); } } palm = null; }
+      if (cur && cur.pt !== 'pen') cur = null;
+    } else if (e.pointerType === 'touch' && penSeen) return;
+    if (cur && !e.isPrimary) return;   /* 第二根手指不算 */
+    if (cur) end({ pointerId: cur.id });   /* 前一筆沒收到放開 → 先收好 */
+    if (cv.classList.contains('on')) try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    if (tool === 'e') { cur = { erase: 1, id: e.pointerId, pt: e.pointerType }; erase(e); return; }
+    cur = { c: tool, w: NEED[tool][1], p: [pt(e)], id: e.pointerId, pt: e.pointerType }; render(); };
+  cv.addEventListener('pointerdown', e => { if (!open || (e.pointerType === 'mouse' && e.button !== 0)) return; pDown(e); });
+  const pMove = e => { if (!cur || e.pointerId !== cur.id) return; e.preventDefault();
     if (cur.erase) { erase(e); return; }
-    (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(x => { const q = pt(x), l = cur.p[cur.p.length - 1]; if (Math.abs(q[0] - l[0]) * W + Math.abs(q[1] - l[1]) * Hh > 1.5) cur.p.push(q); }); render(); });
-  const end = e => { if (!cur) return; if (!cur.erase) { const k = key(); (ink[k] = ink[k] || []).push(cur); save(); } cur = null; render(); };
+    (ce => ce.length ? ce : [e])(e.getCoalescedEvents ? e.getCoalescedEvents() : []).forEach(x => { const q = pt(x), l = cur.p[cur.p.length - 1]; if (Math.abs(q[0] - l[0]) * W + Math.abs(q[1] - l[1]) * Hh > 1.5) cur.p.push(q); }); render(); };
+  cv.addEventListener('pointermove', pMove);
+  const end = e => { if (!cur || e.pointerId !== cur.id) return; if (!cur.erase) { const k = key(), s = { c: cur.c, w: cur.w, p: cur.p }; (ink[k] = ink[k] || []).push(s); if (cur.pt === 'touch') palm = { k, s, t: Date.now() }; save(); } cur = null; render(); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  function sync() { cv.classList.toggle('on', open); bar.classList.toggle('on', open); $('#bPen').classList.toggle('on', open); $('#bPen2').classList.toggle('on', open); $$b().forEach(b => b.classList.toggle('on', b.dataset.t === tool)); cv.style.display = 'block'; render(); }
+  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { if (penSeen) sync(); }));   /* 第一次用到筆：寫完這一筆，畫布就不再擋手指 */
+  /* 筆直接寫、手指直接點（老師 12/24：「筆跟觸控要一直切換，很麻煩」）。教學網 src/js/222 與畫卷 hj/index.html 各有一份，改一份要一起改。
+     在 window 最前面攔 Apple Pencil：ok(目標) 是 true 才拿來寫字，按鈕、面板照常點；手指完全不攔。
+     寫字當中和剛停筆 0.5 秒內碰到內容的手（手腕）不算點按、不捲頁。 */
+  function penHook(win, o) {
+    var id = null, last = 0, palm = {}, cap = { capture: true, passive: false };
+    function stop(e) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); }
+    function each(l, f) { for (var i = 0; i < l.length; i++) f(l[i]); }
+    win.addEventListener('pointerdown', function (e) {
+      if (e.__fw || e.pointerType !== 'pen' || !o.ok(e.target)) return;
+      if (id !== null) o.up(e);
+      id = e.pointerId; stop(e); o.down(e);
+    }, cap);
+    win.addEventListener('pointermove', function (e) { if (e.__fw || id === null || e.pointerId !== id) return; stop(e); o.move(e); }, cap);
+    ['pointerup', 'pointercancel'].forEach(function (t) { win.addEventListener(t, function (e) { if (e.__fw || id === null || e.pointerId !== id) return; id = null; last = Date.now(); stop(e); o.up(e); }, cap); });
+    win.addEventListener('touchstart', function (e) {
+      if (id !== null) { each(e.touches, function (t) { palm[t.identifier] = 1; }); stop(e); }
+      else if (Date.now() - last < 500 && o.ok(e.target)) { each(e.changedTouches, function (t) { palm[t.identifier] = 1; }); stop(e); }
+    }, cap);
+    win.addEventListener('touchmove', function (e) { if (id !== null) stop(e); }, cap);
+    ['touchend', 'touchcancel'].forEach(function (t) { win.addEventListener(t, function (e) { var hit = false; each(e.changedTouches, function (x) { if (palm[x.identifier]) { hit = true; delete palm[x.identifier]; } }); if (hit) stop(e); }, cap); });
+    ['click', 'mousedown', 'mouseup'].forEach(function (t) { win.addEventListener(t, function (e) { if ((id !== null || Date.now() - last < 400) && e.isTrusted && o.ok(e.target)) stop(e); }, cap); });
+    ['contextmenu', 'selectstart', 'dragstart'].forEach(function (t) { win.addEventListener(t, function (e) { if (id !== null || Date.now() - last < 500) stop(e); }, cap); });
+  }
+  const PUI = 'button,a,input,select,textarea,label,header,footer,nav,#penBar,#toc,#fsPop,#otPop,#frm';
+  penHook(window, { ok: t => !cv.classList.contains('on') && !!(t && t.closest) && !!t.closest('#view,#sheet') && !t.closest(PUI), down: pDown, move: pMove, up: end });
+  function sync() { cv.classList.toggle('on', open && !penSeen);   /* 用過 Apple Pencil：筆直接寫、手指直接點，「筆」鈕只開關顏色列 */
+     bar.classList.toggle('on', open); $('#bPen').classList.toggle('on', open); $('#bPen2').classList.toggle('on', open); $$b().forEach(b => b.classList.toggle('on', b.dataset.t === tool)); cv.style.display = 'block'; render(); }
   const $$b = () => [...bar.querySelectorAll('[data-t]')];
   bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.t) tool = b.dataset.t; else if (b.dataset.a === 'clr') { delete ink[key()]; save(); } else if (b.dataset.a === 'x') open = false; sync(); });

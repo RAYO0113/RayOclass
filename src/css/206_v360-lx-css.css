@@ -1,0 +1,2 @@
+/* V360（2026-12-24）：〈桃花源記〉「統整」籤頁的「開啟理想世界長卷」鈕。課檔裡是 hidden，教學網站有這份樣式才顯示 */
+.lx-go[hidden] { display: inline-block; margin: .6em 0 .2em; border: 0; background: var(--rk-seal); color: var(--rk-seal-ink); border-radius: var(--rk-r-seal); padding: .35em 1.2em; font: inherit; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(251,239,220,.5), 0 2px 5px rgba(0,0,0,.25); }

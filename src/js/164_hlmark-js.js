@@ -194,17 +194,21 @@
     });
   }
 
+  function penSeen() { try { return sessionStorage.getItem('rk_pen_seen') === '1'; } catch (er) { return false; } }
+  function penSet() { try { sessionStorage.setItem('rk_pen_seen', '1'); } catch (er) {} }
   function onDown(e) {
     if (!on || e.button > 0) return;
     if (e.target.closest && e.target.closest('.hm-ui,#hm-bar,#hm-pop')) return;
     var sl = activeSlideAt(e.target); if (!sl) return;
+    /* V356：手腕靠著不要跟著劃（用過 Apple Pencil 就只認筆，跟畫筆共用 rk_pen_seen），一次只認一個 pointer */
+    if (e.pointerType === 'pen') penSet(); else if (e.pointerType === 'touch' && penSeen()) { e.preventDefault(); e.stopPropagation(); return; }
     hidePop();
     var md = model(sl), cs = measure(md);
-    drag = { sl: sl, md: md, cs: cs, x: e.clientX, y: e.clientY, i0: hit(cs, e.clientX, e.clientY), moved: false, sp: null, tgt: e.target };
+    drag = { pid: e.pointerId, sl: sl, md: md, cs: cs, x: e.clientX, y: e.clientY, i0: hit(cs, e.clientX, e.clientY), moved: false, sp: null, tgt: e.target };
     e.preventDefault(); e.stopPropagation();
   }
   function onMove(e) {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pid) return;
     if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
     if (drag.moved) {
       if (drag.i0 < 0) drag.i0 = hit(drag.cs, e.clientX, e.clientY);    /* 從空白處開始劃 → 碰到第一個字當起點 */
@@ -214,7 +218,7 @@
     e.preventDefault(); e.stopPropagation();
   }
   function onUp(e) {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pid) return;
     var d = drag; drag = null; clearPv();
     e.preventDefault(); e.stopPropagation();
     if (!d.moved) {
@@ -315,7 +319,7 @@
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('pointermove', onMove, true);
     document.addEventListener('pointerup', onUp, true);
-    document.addEventListener('pointercancel', function () { drag = null; clearPv(); }, true);
+    document.addEventListener('pointercancel', function (e) { if (drag && e.pointerId !== drag.pid) return; drag = null; clearPv(); }, true);
     ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'contextmenu'].forEach(function (t) { document.addEventListener(t, swallow, { capture: true, passive: false }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && on) { toggle(false); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     document.addEventListener('pointerdown', function (e) { if (pop && popId && !(e.target.closest && e.target.closest('#hm-pop'))) { if (!on || !activeSlideAt(e.target)) hidePop(); } }, true);

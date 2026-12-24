@@ -591,8 +591,8 @@
       if (hit) wkInkRedraw();
     }
     function erasing(){ return st.active && st.color === ERASE; }
-    canvas.addEventListener('pointerdown', function(e){ lastPt = null; if (erasing()) eraseAt(e); });
-    canvas.addEventListener('pointermove', function(e){ if (erasing() && (e.buttons || st.drawing)) eraseAt(e); });
+    canvas.addEventListener('pointerdown', function(e){ if (e.pointerType === 'touch' && st.penSeen) return; lastPt = null; if (erasing()) eraseAt(e); });
+    canvas.addEventListener('pointermove', function(e){ if (e.pointerType === 'touch' && st.penSeen) return; if (erasing() && (e.buttons || st.drawing)) eraseAt(e); });
     var cleanup = function(){
       lastPt = null;
       setTimeout(function(){

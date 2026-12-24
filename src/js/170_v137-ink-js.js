@@ -44,15 +44,18 @@
   }, true);
 
   /* ②③ 模式：pen＝畫（畫布攔觸控）；不是 pen＝觸控筆（可點按鈕）。不呼叫 wkInkToggle（它關閉時會清除本頁） */
+  function mark() { document.querySelectorAll('.wk-ink-color').forEach(function (x) { x.classList.toggle('on', x.dataset.color === st.color); }); }
   function setPen(on) {
     var layer = $('wk-ink-layer'); if (!layer) return;
     st.active = !!on; if (!on) st.drawing = false;
     layer.classList.toggle('active', !!on);
     var tb = $('v137-touch'); if (tb) tb.classList.toggle('on', !on);
+    if (!on && st.penSeen) { mark(); fit(); return; }   /* V358：用 Apple Pencil 時不用切換，選好的顏色、橡皮擦留著 */
     if (!on) document.querySelectorAll('.wk-ink-color').forEach(function (x) { x.classList.remove('on'); });
     if (!on) { var er = $('wk-ink-eraser'); if (er && er.classList.contains('on')) er.click(); }
     fit();
   }
+  window.V137pen = setPen;
   /* 全螢幕時畫記層放到 body 最上層（蓋過浮框，觸控筆模式畫布不攔觸控），畫布只蓋標題列～換頁列之間 */
   function place(open) {
     var layer = $('wk-ink-layer'); if (!layer) return;
@@ -86,12 +89,12 @@
     var c = document.createElement('button'); c.type = 'button'; c.id = 'v137-clear'; c.className = 'wk-ink-btn'; c.textContent = '清除';
     c.title = '清除本頁筆跡'; c.addEventListener('click', function () { if (typeof wkInkClear === 'function') wkInkClear(); });
     left.appendChild(c);
-    var er = $('wk-ink-eraser'); if (er) er.addEventListener('click', function () { if (er.classList.contains('on') && !st.active) setPen(true); });
+    var er = $('wk-ink-eraser'); if (er) er.addEventListener('click', function () { if (er.classList.contains('on') && !st.active && !st.penSeen) setPen(true); });
   }
   function wrapColors() {
     ['wkInkColor', 'wkInkHighlighter'].forEach(function (n) {
       var f = window[n]; if (typeof f !== 'function' || f._v137) return;
-      window[n] = function () { if (!st.active) setPen(true); return f.apply(this, arguments); };
+      window[n] = function () { if (!st.active && !st.penSeen) setPen(true); return f.apply(this, arguments); };
       window[n]._v137 = true;
     });
   }

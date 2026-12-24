@@ -2573,15 +2573,26 @@ function wkInkBind(){
   const st = window.wkInkState;
   c.addEventListener('pointerdown', function(e){
     if (!st.active || (e.pointerType !== 'pen' && e.pointerType !== 'touch' && e.pointerType !== 'mouse')) return;
+    /* V356（老師 12/24：「我的手會靠在平板上寫字，不要讓手腕一直畫三角形」）：一筆只認一個 pointer；用過 Apple Pencil 後不認手指手掌（跟畫卷 hj/ 共用 sessionStorage rk_pen_seen） */
+    let seen = false; try { seen = sessionStorage.getItem('rk_pen_seen') === '1'; } catch(er){}
+    if (seen) st.penSeen = true;
+    if (e.pointerType === 'touch' && st.penSeen) { e.preventDefault(); return; }
+    if (e.pointerType === 'pen') {
+      const drop = st.drawing && st.ptype === 'touch' ? st.current : (!st.penSeen && st.palm && Date.now() - st.palm.t < 1500 ? st.palm.s : null);
+      if (drop) { const a = wkInkCurrentStrokes(), n = a.indexOf(drop); if (n >= 0) a.splice(n, 1); st.drawing = false; st.current = null; wkInkRedraw(); }
+      st.palm = null; st.penSeen = true; try { sessionStorage.setItem('rk_pen_seen', '1'); } catch(er){}
+    }
+    if (st.drawing && !e.isPrimary) { e.preventDefault(); return; }   /* 第二根手指不算；isPrimary＝前一筆沒收到放開，直接開新的一筆 */
+    st.pid = e.pointerId; st.ptype = e.pointerType;
     st.drawing = true;
-    c.setPointerCapture(e.pointerId);
+    if (e.isTrusted) { try { c.setPointerCapture(e.pointerId); } catch(er){} }   /* V358：222 轉送來的筆不用抓 */
     const p = wkInkPoint(e);
     st.current = {color:st.color, size:st.size, points:[p]};
     wkInkCurrentStrokes().push(st.current);
     e.preventDefault();
   }, {passive:false});
   c.addEventListener('pointermove', function(e){
-    if (!st.active || !st.drawing || !st.current) return;
+    if (!st.active || !st.drawing || !st.current || e.pointerId !== st.pid) return;
     const p = wkInkPoint(e);
     const pts = st.current.points;
     const last = pts[pts.length-1];
@@ -2592,7 +2603,8 @@ function wkInkBind(){
     e.preventDefault();
   }, {passive:false});
   const end = function(e){
-    if (!st.drawing) return;
+    if (!st.drawing || e.pointerId !== st.pid) return;
+    if (st.ptype === 'touch') st.palm = { s: st.current, t: Date.now() };
     st.drawing=false; st.current=null;
     if (c.hasPointerCapture && c.hasPointerCapture(e.pointerId)) c.releasePointerCapture(e.pointerId);
     if (e && e.preventDefault) e.preventDefault();

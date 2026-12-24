@@ -233,6 +233,9 @@ body.night #hm-pv div{mix-blend-mode:screen}
 #hm-pop{position:fixed;z-index:61;display:none;align-items:center;gap:6px;padding:6px 8px;border-radius:22px;background:rgba(32,24,18,.92);box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #hm-pop button{font-size:14px;border:3px solid transparent;border-radius:50%;width:28px;height:28px;padding:0}
 #hm-pop .tx{width:auto;border-radius:18px;background:rgba(255,255,255,.14);color:#fff;padding:0 10px;height:30px;border:0}
+/* 12/24（老師：「寫字會變成選取，把網站框起來問我要不要複製」）：iPad 上手指、筆、手腕壓著都不選字、不跳「複製」 */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body input,body textarea,body [contenteditable="true"]{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -586,19 +589,23 @@ if (EMB) {
       e.style.cssText = `left:${q.left}px;top:${q.top + q.height * .38}px;width:${q.width}px;height:${q.height * .54}px;background:${COL[HM.c]}8c`; L.appendChild(e); }); }
   let drag = null;
   const inStage = e => e.target.closest && e.target.closest('#stage') && !e.target.closest('.hm-ui');
-  document.addEventListener('pointerdown', e => { if (!HM.on || e.button > 0 || !inStage(e)) return; hidePop();
-    const md = model(), cs = measure(md); drag = { md, cs, x: e.clientX, y: e.clientY, i0: hit(cs, e.clientX, e.clientY), moved: false, sp: null, tgt: e.target };
+  document.addEventListener('pointerdown', e => { if (!HM.on || e.button > 0 || !inStage(e)) return;
+    /* 12/24：手腕靠著不要跟著劃（用過 Apple Pencil 就只認筆，跟網站畫筆共用 rk_pen_seen），一次只認一個 pointer */
+    let seen = false; try { if (e.pointerType === 'pen') sessionStorage.setItem('rk_pen_seen', '1'); seen = sessionStorage.getItem('rk_pen_seen') === '1'; } catch (er) {}
+    if (e.pointerType === 'touch' && seen) { e.preventDefault(); e.stopPropagation(); return; }
+    hidePop();
+    const md = model(), cs = measure(md); drag = { pid: e.pointerId, md, cs, x: e.clientX, y: e.clientY, i0: hit(cs, e.clientX, e.clientY), moved: false, sp: null, tgt: e.target };
     e.preventDefault(); e.stopPropagation(); }, true);
-  document.addEventListener('pointermove', e => { if (!drag) return; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
+  document.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.pid) return; if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
     if (drag.moved) { if (drag.i0 < 0) drag.i0 = hit(drag.cs, e.clientX, e.clientY); const i1 = hit(drag.cs, e.clientX, e.clientY);
       if (i1 >= 0 && drag.i0 >= 0) { let a = Math.min(drag.i0, i1), b = Math.max(drag.i0, i1) + 1; const s = drag.md.s; while (a < b && /\s/.test(s[a])) a++; while (b > a && /\s/.test(s[b - 1])) b--; drag.sp = b > a ? { a, b } : null; showPv(drag); } }
     e.preventDefault(); e.stopPropagation(); }, true);
-  document.addEventListener('pointerup', e => { if (!drag) return; const d = drag; drag = null; showPv(null); e.preventDefault(); e.stopPropagation();
+  document.addEventListener('pointerup', e => { if (!drag || e.pointerId !== drag.pid) return; const d = drag; drag = null; showPv(null); e.preventDefault(); e.stopPropagation();
     if (!d.moved) { const hm = d.tgt.closest && d.tgt.closest('.hm-m'); if (hm) showPop(hm.dataset.id, e.clientX, e.clientY); return; }
     if (!d.sp) return; const s = d.md.s, m = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), k: hKey(), c: HM.c,
       text: s.slice(d.sp.a, d.sp.b), pre: s.slice(Math.max(0, d.sp.a - CTX), d.sp.a), post: s.slice(d.sp.b, d.sp.b + CTX), off: d.sp.a, t: new Date().toISOString() };
     const all = hLoad(); all.push(m); hSave(all); hApply(); }, true);
-  document.addEventListener('pointercancel', () => { drag = null; showPv(null); }, true);
+  document.addEventListener('pointercancel', e => { if (drag && e.pointerId !== drag.pid) return; drag = null; showPv(null); }, true);
   ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'contextmenu'].forEach(t => document.addEventListener(t, e => { if (HM.on && inStage(e)) { e.preventDefault(); e.stopPropagation(); } }, { capture: true, passive: false }));
   /* 點已標的字：換色／刪除 */
   let pop = null; function hidePop() { if (pop) pop.style.display = 'none'; HM.id = 0; }
