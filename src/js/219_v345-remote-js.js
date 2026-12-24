@@ -33,6 +33,9 @@
       if (!dir) return false;
       zf.contentDocument.body.dispatchEvent(new zf.contentWindow.KeyboardEvent('keydown', { key: c.c === 'next' ? 'ArrowRight' : 'ArrowLeft', bubbles: true, cancelable: true })); return true;
     }
+    var lx = window.LXP && window.LXP.frame(), lm = c.c === 'go' && /^lx:(.+)$/.exec(c.id);   /* V361：理想世界長卷（223）開著時，指令給長卷 */
+    if (lm) { if (typeof wkKey === 'undefined' || c.k !== wkKey || !onStage()) return false; if (lx) return post(lx, { lxCmd: 'go', key: lm[1] }); window.LXP.open(lm[1]); return true; }
+    if (lx) { if (dir) return post(lx, { lxCmd: c.c }); if (c.c !== 'go') return false; window.LXP.close(); }
     if (c.c === 'go') return goPage(c);
     if (hj) return post(hj, { hjCmd: c.c, id: c.id, sub: c.sub, off: c.off });
     if (!dir || !onStage()) return false;

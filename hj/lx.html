@@ -137,6 +137,12 @@ body.night .bg.nodark{filter:brightness(.32) saturate(.7)}
   .tl{display:grid;direction:ltr;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:.4em} .tl .ax{display:none}
   .tl button{writing-mode:horizontal-tb;grid-row:auto!important;grid-column:auto!important;min-height:0;padding:.3em .5em;flex-wrap:wrap} /* rk-allow：手機把時間線改成兩欄，要蓋過行內 grid-column */
 }
+/* 手機講稿的鏡像（?mirror=1）：只留內容、全部打開；紅框＝平板現在這一步，淡的＝還沒出 */
+body.mir header,body.mir footer,body.mir .jin,body.mir #bar,body.mir .tq,body.mir .bg{display:none}
+body.mir #app{grid-template-rows:minmax(0,1fr)} body.mir .pn{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:.4em .7em}
+body.mir #juan{transition:none} body.mir .bd{padding:0 6px} body.mir .sc{align-content:start;padding-bottom:2em} body.mir .st{transition:none} body.mir .mdim{opacity:.5}
+body.mir .mcur{outline:3px solid var(--rk-zhu);outline-offset:1px;border-radius:var(--rk-r-s)}
+body.mir .tb .mcur{outline:0;border-radius:0;background:color-mix(in srgb,var(--rk-zhu) 16%,transparent)}   /* 表格一列好幾格：整列上底色 */
 @media (prefers-reduced-motion:reduce){#juan,.bg{transition:none}.st.pop,.opts .ok,.opts .no{animation:none}}
 html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
@@ -164,7 +170,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 </div>
 <div id="tip"></div>
 <div id="err"></div>
-<script src="lx-data.js"></script>
+<script src="lx-data.js?v=c27d9e13"></script>
 <script>
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -172,6 +178,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fail = m => { const e = $('#err'); e.textContent = m; e.style.display = 'block'; console.error(m); };
 const { CH, S, QUIZ, TL } = window.LX;
 const st = { i: -1, cz: 1, night: false, bg: '' };
+const MIR = /[?&]mirror=1/.test(location.search);   /* 手機講稿上半的鏡像 */
 
 /* ── 文字標記 ──
    注音直接打在字後面（徙ㄒㄧˇ）→ 直式小注音；{詞|解釋}＝點了才開的字義；{詞|文：…}＝文法、{詞|補：…}＝補充 */
@@ -224,6 +231,37 @@ function fit(i) {
 }
 addEventListener('resize', () => { [st.i - 1, st.i, st.i + 1].forEach(n => PN[n] && fit(n)); });
 
+/* ── 手機講稿同步（V361，老師 12/24：「這同步到講稿了嗎？後面的 10 題練習題有同步了嗎？我講稿要能先看到答案」）──
+   平板：每換一頁、每走一步、挑戰每換一題，送 lxStep {key, step, h, i, n, q} 給外面每一層（課文頁直接開、或畫卷裡面開都收得到）；
+         q＝挑戰抽到的十題代號，照順序，一開始就全部送，手機才能先看到答案。網站 223 轉送，位置代號 lx:<頁>#<步>@<十題代號>。
+   鏡像（?mirror=1，手機 tn/ 用）：收 {lxCmd:'mirror', key, step, q, ans}。遙控器：{lxCmd:'next'|'prev'|'go'}。 */
+let QZ = null, tT = 0;
+const up = m => { for (let w = window; w !== w.parent;) { w = w.parent; w.postMessage(m, '*'); } };
+const h2Of = i => { const h = $('h2', PN[i]); if (!h) return S[i].t; const c = h.cloneNode(true); $$('.zh', c).forEach(x => x.remove()); return c.textContent.trim(); };
+function tell() {
+  if (MIR || window.parent === window) return;
+  clearTimeout(tT); tT = setTimeout(() => { const s = S[st.i], qz = s.type === 'quiz' && QZ;
+    up({ lxStep: { key: s.key, step: qz ? qz.n : Math.max(0, ST[st.i].filter(g => g[0].classList.contains('show')).length - 1), h: h2Of(st.i), i: st.i, n: S.length, q: qz ? qz.ids.join('-') : '' } }); }, 0);
+}
+const stepText = (i, g) => { if (S[i].type === 'tl') return g[0].classList.contains('wa') ? '外國的理想世界' : '中國的理想世界';
+  const c = g[0].cloneNode(true); $$('.zh', c).forEach(x => x.remove());
+  const b = c.matches('.cd') && $('b', c); return (b ? b : $('.zi,.tr', c) ? { textContent: '字義、語譯' } : c).textContent.replace(/\s+/g, ' ').trim().slice(0, 44); };
+function mirror(d) {
+  const n = S.findIndex(s => s.key === d.key); if (n < 0) return;
+  if (n !== st.i) go(n, { now: 1 });
+  let cur = null;
+  if (S[n].type === 'quiz') {
+    const ids = String(d.q || '').split('-').filter(Boolean), q = ids.length ? QUIZ.find(x => LX.qid(x) === ids[d.step]) : null;
+    $('.qz', PN[n]).innerHTML = q ? `<div class="kick">第 ${d.step + 1}／${ids.length} 題</div><div class="yw">${ruby(q.t)}</div>${d.ans ? `<div class="opts"><button class="ok">${q.a}</button></div><div class="tr">${ruby(q.why)}</div>` : ''}` : `<div class="say">${ids.length ? '十題答完了' : '平板開到這一頁，就會照抽到的順序列出十題答案'}</div>`;
+  } else ST[n].forEach((g, j) => g.forEach(e => { const on = j === d.step; e.classList.toggle('mcur', on); e.classList.toggle('mdim', d.step >= 0 && j > d.step); if (on && !cur) cur = e; }));
+  const sc = $('.sc', PN[n]); sc.scrollTop = cur ? sc.scrollTop + cur.getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight * .25 : 0;   /* 不用 scrollIntoView：會連手機外層一起捲 */
+}
+addEventListener('message', e => {
+  const d = e.data, c = d && d.lxCmd; if (!c || e.origin !== location.origin) return;
+  if (MIR) { if (c === 'mirror') mirror(d); else if (c === 'zoom') { st.cz = clamp(+d.z || 1, .5, 1.8) * .8; if (st.i >= 0) fit(st.i); } return; }
+  if (c === 'next') next(); else if (c === 'prev') go(st.i - 1); else if (c === 'go') { const n = S.findIndex(s => s.key === d.key); if (n >= 0) go(n); }
+});
+
 /* ── 換頁 ── */
 function setBg() {
   const s = S[st.i], c = CH[s.ch], ui = !c.bg.includes('/'), url = ui ? `../img/ui/bg/${c.bg}-${st.night ? 'dark' : 'light'}.webp` : `../img/hj/${c.bg}.webp`;
@@ -237,14 +275,14 @@ function go(i, o = {}) {
   st.i = i; PN.forEach((p, n) => { p.classList.toggle('near', Math.abs(n - i) <= 1 || p.classList.contains('cur')); }); PN.forEach((p, n) => p.classList.toggle('cur', n === i));
   setTimeout(() => PN.forEach((p, n) => p.classList.toggle('near', Math.abs(n - st.i) <= 1)), 950);
   fit(i); $('#juan').style.transform = `translateX(${i * 100}%)`; setBg();
-  if (S[i].type === 'quiz') quiz(PN[i]);
+  if (S[i].type === 'quiz' && !MIR) quiz(PN[i]);
   if (ST[i].length && !ST[i][0][0].classList.contains('show')) setTimeout(() => { if (st.i === i) { show(ST[i][0], 1); label(); } }, o.now ? 0 : 420);
   $('#tip').style.display = 'none'; $('.sc', PN[i]).scrollTop = 0;
   $$('#sts button').forEach((b, n) => b.classList.toggle('on', n === S[i].ch)); const b = $('#sts .on'); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   $('#pg').textContent = `${i + 1}／${S.length}`; $('#bar').style.transform = `scaleX(${(i + 1) / S.length})`; $('#bPrev').disabled = i === 0;
   try { history.replaceState(null, '', '#' + i); } catch (e) {} label();
 }
-function label() { const p = pend(st.i); $('#bNext').textContent = p ? '下一步 ▶' : st.i === S.length - 1 ? '完' : '下一頁 ▶'; $('#bNext').disabled = !p && st.i === S.length - 1; $('#bAll').classList.toggle('on', !p && ST[st.i].length > 1); }
+function label() { const p = pend(st.i); $('#bNext').textContent = p ? '下一步 ▶' : st.i === S.length - 1 ? '完' : '下一頁 ▶'; $('#bNext').disabled = !p && st.i === S.length - 1; $('#bAll').classList.toggle('on', !p && ST[st.i].length > 1); tell(); }
 function next() { const g = pend(st.i); if (g) { show(g, 1); const e = g[g.length - 1], sc = $('.sc', PN[st.i]); if (e.getBoundingClientRect().bottom > sc.getBoundingClientRect().bottom) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); label(); } else go(st.i + 1); }
 $('#bNext').onclick = next; $('#bPrev').onclick = () => go(st.i - 1);
 $('#bAll').onclick = () => { if (pend(st.i)) ST[st.i].forEach(g => show(g)); else ST[st.i].slice(1).forEach(g => g.forEach(e => e.classList.remove('show', 'pop'))); label(); };
@@ -270,7 +308,7 @@ function quiz(p) {
   const B = $('.qz', p); if (B.dataset.on) return; B.dataset.on = 1;
   const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   let Q = mix(QUIZ).slice(0, 10), n = 0, right = 0, miss = false;
-  const dr = () => { const q = Q[n];
+  const dr = () => { const q = Q[n]; QZ = { n, ids: Q.map(LX.qid) }; tell();
     if (!q) { B.innerHTML = `<div class="q">完成！第一次就答對 ${right}／${Q.length} 題</div><button class="nx">再玩一次</button>`; $('button', B).onclick = () => { Q = mix(QUIZ).slice(0, 10); n = right = 0; dr(); }; fit(st.i); return; }
     miss = false; B.innerHTML = `<div class="kick">第 ${n + 1}／${Q.length} 題</div><div class="yw">${ruby(q.t)}</div><div class="opts">${mix([q.a, ...q.x]).map(o => `<button>${o}</button>`).join('')}</div><div class="why"></div>`;
     clause($('.yw', B)); $$('.opts button', B).forEach(b => b.onclick = () => { if (B.dataset.lock) return;
@@ -280,9 +318,12 @@ function quiz(p) {
   dr();
 }
 
-setCz(+(() => { try { return localStorage.getItem('lx_cz'); } catch (e) { return 0; } })() || 1);
-const boot = () => { if (/[?&]show=1/.test(location.search)) { $('#juan').style.transition = 'none'; ST.forEach(a => a.forEach(g => show(g))); }   /* 檢查用：?show=1＝每頁全部顯示 */
-  go(clamp(parseInt(location.hash.slice(1), 10) || 0, 0, S.length - 1), { now: 1 }); };
+if (MIR) { document.body.classList.add('mir'); st.cz = .8 * (+(new URLSearchParams(location.search).get('z')) || 1); }
+else setCz(+(() => { try { return localStorage.getItem('lx_cz'); } catch (e) { return 0; } })() || 1);
+const boot = () => { if (MIR || /[?&]show=1/.test(location.search)) { $('#juan').style.transition = 'none'; ST.forEach(a => a.forEach(g => show(g))); }   /* 檢查用：?show=1＝每頁全部顯示 */
+  const hk = decodeURIComponent(location.hash.slice(1)), kn = S.findIndex(s => s.key === hk);   /* #頁碼，或 #頁的代號（手機「讓平板跳到這一頁」） */
+  go(kn >= 0 ? kn : clamp(parseInt(hk, 10) || 0, 0, S.length - 1), { now: 1 });
+  if (MIR) window.parent.postMessage({ lxReady: 1, steps: Object.fromEntries(S.map((s, i) => [s.key, ST[i].map(g => stepText(i, g))])) }, '*'); };
 (document.fonts && document.fonts.ready ? Promise.race([document.fonts.load('700 20px RayGenRyuRead').then(() => document.fonts.ready), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(boot, boot);
 window.LX_DEBUG = { S, ST, PN, go, fit, next, show, pend, st, TIPS };
 </script>

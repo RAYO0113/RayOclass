@@ -28,11 +28,12 @@ button,select,input{font:inherit;color:inherit}
 button,summary{cursor:pointer}
 /* V258 長卷鏡像 */
 #yfm{height:46vh;border-bottom:2px solid var(--line);background:#f7eed6}
-#yfm iframe{width:100%;height:100%;border:0;display:block}
+#yfm iframe,#lxm iframe{width:100%;height:100%;border:0;display:block}
+#lxm{height:46vh;border-bottom:2px solid var(--line);background:#f7eed6}   /* V361 理想世界長卷鏡像 */
 /* 12/17 鏡像字級鈕（老師：講稿字級控制不了上半長卷，字太大、預設全開就超出畫面） */
-#yfm,#hjm{position:relative}
+#yfm,#hjm,#lxm{position:relative}
 .mzb{position:absolute;left:6px;bottom:3px;z-index:3;display:flex;gap:4px}
-#hjm iframe{width:calc(100% - 26px)!important}   /* 右上角有講稿的「頁／卷」把手（#tabs，26px 寬），畫卷讓出來，目前那一行才不會被蓋住 */
+#hjm iframe,#lxm iframe{width:calc(100% - 26px)!important}   /* 右上角有講稿的「頁／卷」把手（#tabs，26px 寬），畫卷讓出來，目前那一行才不會被蓋住 */
 .mzb button{border:1px solid var(--line);background:rgba(255,255,255,.88);border-radius:999px;padding:0 9px;font-size:12px;line-height:20px;font-weight:700;color:var(--pri);box-shadow:0 1px 4px rgba(0,0,0,.18)}
 /* V271 預覽：下一步的畫面（目前鏡像縮小一點，講稿才不會被擠出畫面） */
 #nxm{border-bottom:2px solid var(--line);background:#f3e6c8}
@@ -456,8 +457,10 @@ body.rlon .pnl{padding-bottom:0}body.rlon .pnl-h{padding-bottom:6px;padding-top:
 #dkc,#dksz,#pgs,#rcb,#bk{display:none}
 #app.deck #dkc{display:block;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}#app.deck #dksz{display:block;color:var(--pri);font-weight:700}
 #app.deck #pgs{display:flex;gap:3px;margin-top:3px;height:4px}#pgs i{flex:1;border-radius:3px;background:var(--line)}#pgs i.d{background:#c99b7f}#pgs i.c{background:#e8892b}
-#app.deck #yfm,#app.deck #hjm{flex:none;height:clamp(170px,29dvh,250px)}
-#app.deck.big #yfm,#app.deck.big #hjm{height:52dvh}#app.deck.off #yfm,#app.deck.off #hjm{height:0;border:0;overflow:hidden}
+#app.deck #yfm,#app.deck #hjm,#app.deck #lxm{flex:none;height:clamp(170px,29dvh,250px)}
+#app.deck.big #yfm,#app.deck.big #hjm,#app.deck.big #lxm{height:52dvh}#app.deck.off #yfm,#app.deck.off #hjm,#app.deck.off #lxm{height:0;border:0;overflow:hidden}
+.pl .lxa{color:var(--cm);font-weight:700}.pl .lxq{font-weight:700}
+.lxz .rw b{font-size:1.2em}.lxz .qt{color:var(--mut);font-size:.92em}.lxz .wy{display:none;font-size:.92em}.lxz .rw.lit .wy{display:block}.lxz .rw.lit .qt{color:var(--ink)}   /* 挑戰題：先看答案，再看題目 */
 #app.deck main{flex:1;min-height:0;width:100%;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;padding:8px 10px;position:relative}
 #app.deck main::after{content:"";display:block;height:65%}
 #dk{font-size:calc(18px*var(--fz,1))}
@@ -572,6 +575,7 @@ body.selfb #app.deck main{padding-bottom:8px}
   </div>
   <div id="yfm" class="hide"><div class="mzb"><button type="button" data-mz="-1" title="長卷字小一點">A−</button><button type="button" data-mz="1" title="長卷字大一點">A+</button></div></div>
   <div id="hjm" class="hide"><div class="mzb"><button type="button" data-mz="-1" title="畫卷字小一點">A−</button><button type="button" data-mz="1" title="畫卷字大一點">A+</button></div></div>
+  <div id="lxm" class="hide"><div class="mzb"><button type="button" data-mz="-1" title="長卷字小一點">A−</button><button type="button" data-mz="1" title="長卷字大一點">A+</button></div></div>
   <div id="zwm" class="hide"></div>
   <div id="nxm" class="hide"><div id="nxmh"></div><div id="nxmb"></div></div>
   <main id="main"></main>
@@ -643,9 +647,9 @@ body.selfb #app.deck main{padding-bottom:8px}
   function hjZ() { return Math.round(mzv() * 100) / 100; }
   function mzSend() {
     var hz = hjZ(), yz = mzv();
-    [[typeof HM !== 'undefined' && HM.f, 'h'], [typeof YM !== 'undefined' && YM.f, 'y'], [typeof NM !== 'undefined' && NM.f, NM && NM.kind ? NM.kind.charAt(0) : '']].forEach(function (x) {
+    [[typeof HM !== 'undefined' && HM.f, 'h'], [typeof YM !== 'undefined' && YM.f, 'y'], [typeof NM !== 'undefined' && NM.f, NM && NM.kind ? NM.kind.charAt(0) : ''], [typeof LM !== 'undefined' && LM.f, 'l']].forEach(function (x) {
       var f = x[0]; if (!f || !f.contentWindow) return;
-      try { f.contentWindow.postMessage(x[1] === 'y' ? { yfZoom: yz } : { hjCmd: 'zoom', z: hz }, '*'); } catch (e) {}
+      try { f.contentWindow.postMessage(x[1] === 'y' ? { yfZoom: yz } : x[1] === 'l' ? { lxCmd: 'zoom', z: hz } : { hjCmd: 'zoom', z: hz }, '*'); } catch (e) {}
     });
   }
   document.addEventListener('click', function (e) {
@@ -796,6 +800,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     function addX(pre) { ext.forEach(function (a) { if (!!a.pre === pre && !seen[a.id]) { seen[a.id] = 1; var an = anchorOf(L, a.id); list.push({ id: a.id, h: a.h, n: an ? an.notes.length : 0 }); } }); }
     var yp = yfPages(L.k); if (yp) Object.keys(yp).forEach(function (key) { list.push({ id: 'yf:' + key, h: '長卷　' + key }); });   /* V258 */
     var hq = hjOf(L.k); if (hq) (hq.d.steps || []).forEach(function (x) { list.push({ id: 'hj:' + hq.code + ':' + x[0], h: '畫卷　' + x[1] }); });   /* V259（解鎖後才有） */
+    lxKeys(L.k).forEach(function (key) { list.push({ id: 'lx:' + key, h: '理想世界　' + D.lx[L.k].pages[key].t }); });   /* V361 */
     addX(true);
     if (d && d.textPages) d.textPages.forEach(function (p) { var id = 'seg:' + p.seg, a = anchorOf(L, id); seen[id] = 1; list.push({ id: id, h: a ? a.h : p.seg, n: a ? a.notes.length : 0 }); });
     var GL = guideOf(L.k); if (GL && GL.afterLabel && !seen['info:' + GL.afterLabel]) { seen['info:' + GL.afterLabel] = 1; list.push({ id: 'info:' + GL.afterLabel, h: '課後延伸｜談志（教師引導）' }); }   /* V231 */
@@ -1209,6 +1214,31 @@ body.selfb #app.deck main{padding-bottom:8px}
     }
     return { t: t, h: '<div class="empty">作文檢討講義：上面是平板的同一頁。亮的＝已經出的條目，淡的＝還沒出，紅框＝剛出的那一條。<br>往左右滑可以自己翻頁（切成自己翻）。</div>', zw: { d: m[1], p: +m[2] } };
   }
+  /* ── V361（老師 12/24：「這同步到講稿了嗎？後面的 10 題練習題有同步了嗎？我講稿要能先看到答案喔」）理想世界長卷（hj/lx.html）──
+     平板送來 lx:<頁>#<第幾步>；挑戰題是 lx:挑戰#<第幾題>@<十題代號>（平板一開到挑戰頁就把十題順序全部送來，所以十題答案一次看得到）。
+     上半：同一頁長卷（../hj/lx.html?mirror=1，內容全開，紅框＝平板現在那一步、淡的＝還沒出）。
+     下半：講稿（加密檔的 lx[課名].pages[頁] = {t:頁名, l:[[從第幾步開始, 講稿], …]}），正在講的那一段框橘色；解鎖後才有。
+     挑戰題的題目與答案讀 ../hj/lx-data.js（和平板同一份），用代號對，不會對錯題；沒連平板時列出全部題目和答案。 */
+  var LM = { f: null, ready: false, on: false, key: '', step: -1, q: '', st: {} }, LXD = 0;
+  function lxKeys(k) { var o = D && D.lx && D.lx[k]; return o ? Object.keys(o.pages) : []; }
+  function lxSend() { if (LM.on && LM.ready && LM.f && LM.f.contentWindow) LM.f.contentWindow.postMessage({ lxCmd: 'mirror', key: LM.key, step: LM.step, q: LM.q, ans: unlocked ? 1 : 0 }, '*'); }
+  function lxMirror(o) {
+    var box = $('lxm'); LM.on = !!o; box.classList.toggle('hide', !o);
+    if (!o) return;
+    LM.key = o.key; LM.step = o.step; LM.q = o.q;
+    if (!LM.f) { var f = document.createElement('iframe'); f.title = '理想世界長卷'; f.tabIndex = -1; f.src = '../hj/lx.html?mirror=1&z=' + hjZ() + '&t=' + TN_VER; box.appendChild(f); LM.f = f; }
+    lxSend();
+  }
+  window.addEventListener('message', function (e) { if (LM.f && e.source === LM.f.contentWindow && e.data && e.data.lxReady) { LM.ready = true; LM.st = e.data.steps || {}; lxSend(); if (LM.on) deckPaint(); } });
+  function lxData() {
+    if (!LXD) { LXD = 1; var c = document.createElement('script'); c.src = '../hj/lx-data.js?t=' + TN_VER; c.onload = function () { if (LM.on) { DK.sig = ''; deckPaint(); } }; c.onerror = function () { LXD = 0; }; document.head.appendChild(c); }
+    return window.LX && window.LX.qid ? window.LX : null;
+  }
+  function lxPage(k, id) {
+    var m = /^lx:(.+)$/.exec(id || ''); if (!m) return null;
+    var o = D && D.lx && D.lx[k], p = o && o.pages[m[1]];
+    return { t: '理想世界　' + (p ? p.t : m[1]), h: unlocked ? '' : lockedHTML(), lx: m[1] };
+  }
   function hjOf(k) { var o = D && D.hj; if (!o) return null; for (var c in o) if (o[c] && o[c].lesson === k) return { code: c, d: o[c] }; return null; }
   function hjNote(d, st) {
     var base = st.replace(/\/(?:a|note|mean)$/, ''), n = (d.notes || {})[base], h = '';
@@ -1270,7 +1300,7 @@ body.selfb #app.deck main{padding-bottom:8px}
   function pageBody(L, id) {
     var A = anchorOf(L, id);
     var P = (L && /^seg:/.test(id)) ? pageOf(L.k, id.slice(4)) : null;
-    var X = zwPage(id) || (L ? (practice(L.k, id) || extraPage(L.k, id) || yfPage(L.k, id) || hjPage(L.k, id)) : null);   /* 12/9：作文檢討不屬於哪一課 */   /* V223：課後習題／習作／A卷頁；V232：補充、說明頁；V258：長卷頁；V259：畫卷 */
+    var X = zwPage(id) || (L ? (practice(L.k, id) || extraPage(L.k, id) || yfPage(L.k, id) || hjPage(L.k, id) || lxPage(L.k, id)) : null);   /* 12/9：作文檢討不屬於哪一課 */   /* V223：課後習題／習作／A卷頁；V232：補充、說明頁；V258：長卷頁；V259：畫卷 */
     var h = '';
     if (P) {
       h += segHTML(L, A, P);
@@ -1288,7 +1318,9 @@ body.selfb #app.deck main{padding-bottom:8px}
     return { A: A, P: P, X: X, h: h, t: X && X.t ? X.t : A ? A.h : P ? P.seg + (P.sub ? '　' + plain(P.sub) : '') : '' };
   }
   /* V268：下一頁是什麼。畫卷＝講稿裡的步驟表往後一步；其他頁＝平板送來的（186 把下一頁代號接在 h 後面，見 poll()） */
+  function lxStep(L, id, d) { var ks = L ? lxKeys(L.k) : [], i = ks.indexOf(id.slice(3)), k = i < 0 ? '' : ks[i + d]; return k ? { id: 'lx:' + k, t: D.lx[L.k].pages[k].t } : null; }   /* V361：理想世界長卷照頁序 */
   function nextOf(L, id) {
+    if (/^lx:/.test(id || '')) return lxStep(L, id, 1);
     var m = /^hj:([\w-]+):(.+)$/.exec(id || '');
     if (m) { var d = D && D.hj && D.hj[m[1]], st = d ? d.steps || [] : [];
       for (var i = 0; i < st.length - 1; i++) if (st[i][0] === m[2]) return { id: 'hj:' + m[1] + ':' + st[i + 1][0], t: '畫卷　' + st[i + 1][1] };
@@ -1408,7 +1440,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     if (DK.sig !== sig) { DK.sig = sig; $('main').innerHTML = '<div id="curp">' + a.B.h + '</div>'; $('main').scrollTop = 0; }
     DK.cur = DK.next = null; bkShow(false); dkBar(0, -1); $('nxt').textContent = !unlocked ? '解鎖講稿後，這裡會寫下一步' : a.nxT || '看平板畫面';
   }
-  function deckPaint() { var a = DK.a; if (!a || !$('app').classList.contains('deck')) return; if (a.B.X.hj) dkHj(a); else dkYf(a); }
+  function deckPaint() { var a = DK.a; if (!a || !$('app').classList.contains('deck')) return; if (a.B.X.hj) dkHj(a); else if (a.B.X.lx) dkLx(a); else dkYf(a); }
   function dkHj(a) {
     var code = a.B.X.hj.l, st = a.B.X.hj.id, b = dkBase(st), d = unlocked && D && D.hj && D.hj[code], C = d ? dkCards(d) : [], i = -1;
     C.some(function (c, j) { if (c.b === b) { i = j; return true; } return false; });
@@ -1439,6 +1471,29 @@ body.selfb #app.deck main{padding-bottom:8px}
     $('nxt').textContent = qa ? '打開回答' : hb ? '填空格 ' + hb.textContent : nx ? (nx.g !== c.g ? nx.g + '　' : '') + nx.k + (nx.t ? '：' + nx.t.replace(/<[^>]+>/g, '') : '') : '這一課結束';
     DK.next = qa ? DK.cur.querySelector('[data-t="ans"]') : hb ? hb : nx ? by[nx.b] : null;
     glide(lit && (lit.closest('.cd') !== DK.cur || yOf(lit) + lit.offsetHeight - yOf(DK.cur) > $('main').clientHeight * .8) ? lit : DK.cur);
+  }
+  function dkLx(a) {   /* V361：理想世界長卷 */
+    var key = a.B.X.lx, o = D && D.lx && D.lx[a.k], p = o && o.pages[key], quiz = key === '挑戰', M = $('main');
+    if (!unlocked) { dkRaw(a); $('wpg').textContent = a.B.t; return; }
+    var l = p ? p.l : [[0, '這一頁沒有講稿，看上面的畫面。']], P = LM.st[key] || [], st = LM.step, X = quiz ? lxData() : null, ids = quiz ? LM.q.split('-').filter(Boolean) : [], cur = null;
+    var sig = ['lx', key, LM.q, X ? 1 : 0].join('|');
+    if (DK.sig !== sig) {
+      DK.sig = sig;
+      var h = l.map(function (x) { return '<div class="pl" data-s="' + x[0] + '">' + esc(x[1]).replace(/【[^】]*】/g, '<em>$&</em>').replace(/（答：[^）]*）/g, '<span class="lxa">$&</span>').replace(/^問：[^？]*？/, '<span class="lxq">$&</span>') + '</div>'; }).join('');
+      if (quiz) {
+        var by = {}; if (X) X.QUIZ.forEach(function (q) { by[X.qid(q)] = q; });
+        var Q = !X ? [] : ids.length ? ids.map(function (i) { return by[i] || null; }) : X.QUIZ;
+        h += X ? '<div class="lxz">' + (ids.length ? '' : '<div class="pl"><b>全部 ' + Q.length + ' 題（平板每次抽十題，開到挑戰頁就會照順序排好）</b></div>') + Q.map(function (q, n) {
+          return '<div class="rw c-a" data-n="' + n + '"><span class="k1">' + (ids.length ? '第 ' + (n + 1) + ' 題' : '・') + '</span><div>' + (q ? '<b>' + esc(q.a) + '</b><div class="qt">' + esc(q.t.replace(/[ㄅ-ㄩˊˇˋ˙]/g, '')) + '</div><div class="wy">' + esc(q.why) + '</div>' : '<b>平板的題目版本不同</b><div class="qt">平板重新整理一次就會對上</div>') + '</div></div>'; }).join('') + '</div>' : '<div class="pl">題庫載入中…</div>';
+      }
+      M.innerHTML = '<div id="dk">' + h + (o && o.by ? '<div class="dksrc">' + esc(o.by) + '</div>' : '') + '</div>'; M.scrollTop = 0;
+    }
+    if (quiz) [].forEach.call(M.querySelectorAll('.rw[data-n]'), function (e) { var n = +e.getAttribute('data-n'), on = ids.length > 0 && n === st; e.classList.toggle('lit', on); e.classList.toggle('seen', ids.length > 0 && n < st); if (on) cur = e; });
+    else { var E = [].slice.call(M.querySelectorAll('.pl')); if (st >= 0) E.forEach(function (e) { if (+e.getAttribute('data-s') <= st) cur = e; }); E.forEach(function (e) { e.classList.toggle('cur', e === cur); }); }
+    $('wpg').textContent = p ? p.t : a.B.t; if (quiz) dkBar(ids.length, st); else dkBar(P.length, st);
+    $('nxt').textContent = !quiz && st >= 0 && P[st + 1] ? P[st + 1] : a.nxT ? '換頁：' + a.nxT : '長卷結束';
+    DK.cur = cur || $('dk').firstElementChild; DK.next = cur ? cur.nextElementSibling : null;
+    glide(DK.cur);
   }
   function dkYf(a) {
     var key = a.B.X.yf, pg = yfPages(a.k), t = unlocked && pg ? pg[key] || (/^讀詩·/.test(key) ? pg['代表作·' + key.slice(3)] || pg['代表作'] : '') : '';
@@ -1483,7 +1538,7 @@ body.selfb #app.deck main{padding-bottom:8px}
       var l = e.target.closest('.lgb'); if (l) { l.closest('.rw').classList.add('full'); return; }
       var b = e.target.closest('.cd>.ti'); if (b && !b.parentNode.classList.contains('cur')) b.parentNode.classList.toggle('op');
     });
-    $('dksz').onclick = function () { DK.sz = (DK.sz + 1) % 3; var c = $('app').classList; c.toggle('big', DK.sz === 1); c.toggle('off', DK.sz === 2); this.textContent = ['畫面放大', '畫面收起', '顯示畫面'][DK.sz]; glide(DK.cur); setTimeout(function () { yfSend(); hjSend(); }, 120); };
+    $('dksz').onclick = function () { DK.sz = (DK.sz + 1) % 3; var c = $('app').classList; c.toggle('big', DK.sz === 1); c.toggle('off', DK.sz === 2); this.textContent = ['畫面放大', '畫面收起', '顯示畫面'][DK.sz]; glide(DK.cur); setTimeout(function () { yfSend(); hjSend(); lxSend(); }, 120); };
   })();
   /* 上一步：畫卷照步驟表往前一步；其他頁＝手機記得的前一個位置（換頁才算，同一頁換錨點不算） */
   var PV = { cur: null, prev: null };
@@ -1496,11 +1551,12 @@ body.selfb #app.deck main{padding-bottom:8px}
   /* V280：自己翻（備課）時沒有平板送的下一頁 → 照籤頁的頁面順序取下一頁（長卷、畫卷頁不算，避免多開鏡像） */
   function listNext(L, id) {
     if (!L || !id) return null;
-    var list = pageList(L).filter(function (a) { return !/^(yf|hj):/.test(a.id); });
+    var list = pageList(L).filter(function (a) { return !/^(yf|hj|lx):/.test(a.id); });
     for (var i = 0; i < list.length - 1; i++) if (list[i].id === id) return { id: list[i + 1].id, t: list[i + 1].h };
     return null;
   }
   function prevOf(L, id) {
+    if (/^lx:/.test(id || '')) return lxStep(L, id, -1);
     var m = /^hj:([\w-]+):(.+)$/.exec(id || '');
     if (m) { var d = D && D.hj && D.hj[m[1]], st = d ? d.steps || [] : [];
       for (var i = 1; i < st.length; i++) if (st[i][0] === m[2]) return { id: 'hj:' + m[1] + ':' + st[i - 1][0], t: '畫卷　' + st[i - 1][1] };
@@ -1514,7 +1570,7 @@ body.selfb #app.deck main{padding-bottom:8px}
       '① 平板開教學網站並登入登記密碼（成績系統的那組）。<br>② 手機開這頁，保持「跟著平板」。平板翻到哪頁，這裡就跳到哪頁。<br>' +
       '③ 平板上點句子開頭那顆淡淡的小點（或句子本身），這裡會捲到那一句並框起來；小點閃綠＝手機收到了。<br>' +
       '　「⋯」裡的色塊＝分類開關：句意綠、字義黃、修辭紫、翻譯灰、提問藍、考點紅框；點一下收起那一類，再點打開。A−／A+ 調字級。<br>④ 想先看別頁：點右邊的小把手展開籤頁（總＝本課總提醒、前＝課前／作者／題解、一二三＝課文各段、卷＝長卷畫卷、習＝課後習題、作＝習作、後＝補充延伸），點一頁就跳過去並切成自己翻；看完點「↩ 跟回平板」。<br>' +
-      '⑤ 備課時不用開平板，直接選課、選頁就能看。<br>　長卷頁：上面是平板現在的畫面，中間是講稿（要解鎖），最下面寫下一步。<br>　畫卷頁：上面是平板現在的畫面；中間是講稿，正在講的框橘色，平板點開的那一條移到最上面、講過的打勾往下沉；最下面寫下一步，點它可以先看。「畫面放大」再按一次＝收起平板畫面。<br>　遙控平板：按右下角「遙控」（或「⋯」裡的「遙控平板」）打開，紅色「下一步」和「上一步」就會翻平板；畫卷裡點一條講稿＝平板打開那一條，再點一次收起。左右滑只有手機自己翻。<br>⑥ 考點：用老師專屬網址（掃 QR code）打開就自動解鎖；建議把那個網址「加入主畫面」，以後點圖示就好。';
+      '⑤ 備課時不用開平板，直接選課、選頁就能看。<br>　長卷頁：上面是平板現在的畫面，中間是講稿（要解鎖），最下面寫下一步。<br>　畫卷頁：上面是平板現在的畫面；中間是講稿，正在講的框橘色，平板點開的那一條移到最上面、講過的打勾往下沉；最下面寫下一步，點它可以先看。「畫面放大」再按一次＝收起平板畫面。<br>　理想世界長卷：跟著平板走，正在講的那一段框橘色；開到「挑戰」就照平板抽到的順序列出十題答案。<br>　遙控平板：按右下角「遙控」（或「⋯」裡的「遙控平板」）打開，紅色「下一步」和「上一步」就會翻平板；畫卷裡點一條講稿＝平板打開那一條，再點一次收起。左右滑只有手機自己翻。<br>⑥ 考點：用老師專屬網址（掃 QR code）打開就自動解鎖；建議把那個網址「加入主畫面」，以後點圖示就好。';
   }
   function render() {
     var raw = S.follow && S.pos ? S.pos.id : S.viewId, sp = splitId(raw);
@@ -1526,6 +1582,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     YM.a = (sp.tag || '').charAt(0) === '@' ? sp.tag.slice(1) : ''; HM.sub = '';   /* V276 */
     yfMirror(X && X.yf ? { key: X.yf, step: sp.li } : null);
     hjMirror(X && X.hj ? X.hj : null);   /* V259 */
+    lxMirror(X && X.lx ? { key: X.lx, step: sp.li, q: YM.a } : null);   /* V361：挑戰題的十題代號在 @ 後面 */
     zwMirror(X && X.zw ? { d: X.zw.d, p: X.zw.p, s: sp.li < 0 ? 999 : sp.li } : null);   /* 12/9：自己翻（沒有 #條數）＝整頁全亮 */
     $('wls').textContent = L ? L.name : '';
     $('wpg').textContent = B.t || (S.follow && S.pos ? (S.pos.h || '（這頁）') + (lessonOf(S.pos.k) ? '' : '　（這課還沒有講稿）') : '本課總提醒');
@@ -1537,7 +1594,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     $('wnx').innerHTML = (pvT ? '◂ 上一步 <b>' + esc(pvT) + '</b>' + (nxT ? '<br>' : '') : '') + (nxT ? '下一頁 ▸ <b>' + esc(nxT) + '</b>' : '');
     $('prev').classList.toggle('on', PREV);
     howtoFill();
-    var dk = !!(X && (X.yf || X.hj)), was = $('app').classList.contains('deck');
+    var dk = !!(X && (X.yf || X.hj || X.lx)), was = $('app').classList.contains('deck');
     if (dk !== was) { $('app').classList.toggle('deck', dk); applyFs(); DK.sig = ''; scrollTo(0, 0); }
     if (dk) {   /* V344：畫卷、長卷＝新畫面，只改變動的地方，不整頁重畫 */
       $('nxpane').classList.add('hide'); document.body.classList.remove('nxpon'); nxMirror(null); $('app').classList.toggle('nonx', !PREV);
@@ -1589,7 +1646,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     if (L.overview && L.overview.length) { add('總', '總', 'tz'); g['總'].dot = true; }
     list.forEach(function (a, j) {
       var m = a.id;
-      if (/^(yf|hj):/.test(m)) add('卷', '卷', 'tj', a);
+      if (/^(yf|hj|lx):/.test(m)) add('卷', '卷', 'tj', a);
       else if (/^seg:/.test(m)) add(m, segLab(m.slice(4), TABS.filter(function (t) { return t.cls === 'ts'; }).length), 'ts', a);
       else if (/^(q|iadv):/.test(m)) add('習', '習', 'tq', a);
       else if (/^work/.test(m)) add('作', '作', 'tw', a);
@@ -1640,6 +1697,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     S.li = key; S.sp = sp;
     var at = (sp.tag || '').charAt(0) === '@' ? sp.tag.slice(1) : '';   /* V276：錨點 */
     if (YM.on) { YM.step = sp.li; YM.a = at; yfSend(); deckPaint(); return; }   /* V258：長卷頁 → 鏡像框出那一步；V276：講稿標出那一行 */
+    if (LM.on) { LM.step = sp.li; LM.q = at; lxSend(); deckPaint(); return; }   /* V361 */
     if (HM.on) { HM.sub = at; hjSend(); deckPaint(); return; }   /* V259：畫卷頁 → 講稿回到最上面；V276：寫出老師點開哪一條 */
     var m = $('curp') || $('main');   /* V268：只在本頁找（下面可能接著下一頁預覽） */
     var all = m.querySelectorAll('.ln.cur, .tg.cur'); for (var i = 0; i < all.length; i++) all[i].classList.remove('cur');
@@ -1788,7 +1846,7 @@ body.selfb #app.deck main{padding-bottom:8px}
      不算滑動：從螢幕左右邊緣 24px 內開始（讓 iOS 的返回手勢）、在可左右捲的表格／選單／籤頁／輸入框裡、斜滑或太慢。 */
   function listPrev(L, id) {
     if (!L || !id) return null;
-    var list = pageList(L).filter(function (a) { return !/^(yf|hj):/.test(a.id); });
+    var list = pageList(L).filter(function (a) { return !/^(yf|hj|lx):/.test(a.id); });
     for (var i = 1; i < list.length; i++) if (list[i].id === id) return { id: list[i - 1].id, t: list[i - 1].h };
     return null;
   }
@@ -1796,8 +1854,8 @@ body.selfb #app.deck main{padding-bottom:8px}
     var raw = S.follow && S.pos ? S.pos.id : S.viewId, id = splitId(raw).id, k = S.follow && S.pos ? S.pos.k : S.viewK, L = lessonOf(k);
     var zm = /^zwr:([\w-]+):(\d+)$/.exec(id), zp = zm ? +zm[2] + dir : 0;   /* 12/9：作文檢討頁照頁碼翻 */
     if (zm) { if (zp < 1 || (ZM.n && zp > ZM.n)) { swipeTip(dir > 0 ? '已經是最後一頁' : '已經是第一頁'); return; } tabGo('zwr:' + zm[1] + ':' + zp); swipeTip((dir > 0 ? '下一頁 ▸ ' : '◂ 上一頁 ') + '第 ' + zp + ' 頁'); return; }
-    var T = /^hj:/.test(id) ? (dir > 0 ? nextOf(L, id) : prevOf(L, id)) : (dir > 0 ? listNext(L, id) : listPrev(L, id));
-    if (!T && !id && dir > 0 && L) { var f = pageList(L).filter(function (a) { return !/^(yf|hj):/.test(a.id); })[0]; if (f) T = { id: f.id, t: f.h }; }   /* 在本課總提醒（還沒選頁）往左滑＝第一頁 */
+    var T = /^(hj|lx):/.test(id) ? (dir > 0 ? nextOf(L, id) : prevOf(L, id)) : (dir > 0 ? listNext(L, id) : listPrev(L, id));
+    if (!T && !id && dir > 0 && L) { var f = pageList(L).filter(function (a) { return !/^(yf|hj|lx):/.test(a.id); })[0]; if (f) T = { id: f.id, t: f.h }; }   /* 在本課總提醒（還沒選頁）往左滑＝第一頁 */
     if (!T || !T.id) { swipeTip(dir > 0 ? '已經是最後一頁' : '已經是第一頁'); return; }
     tabGo(T.id); swipeTip((dir > 0 ? '下一頁 ▸ ' : '◂ 上一頁 ') + (T.t || ''));
   }
@@ -1892,7 +1950,7 @@ body.selfb #app.deck main{padding-bottom:8px}
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V355', TN_DATE = '2026-12-24';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
+  var TN_VER = 'V361', TN_DATE = '2026-12-24';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
@@ -2507,7 +2565,7 @@ body.selfb #app.deck main{padding-bottom:8px}
         var n = navigator.connection || {}; if (n.saveData || /2g|3g/.test(n.effectiveType || '')) return send();
         /* 先把各課課文資料、長卷、畫卷外框存好（課文檔帶指紋，沒改就不會再抓），上課點開不用等 */
         fetch('../index.html').then(function (r) { return r.text(); }).then(function (h) {
-          send((h.match(/data\/lessons\/\d+\.js\?v=[0-9a-f]{8}/g) || []).concat(['yf/index.html', 'hj/index.html']).map(function (u) { return new URL('../' + u, location.href).href; }));
+          send((h.match(/data\/lessons\/\d+\.js\?v=[0-9a-f]{8}/g) || []).concat(['yf/index.html', 'hj/index.html', 'hj/lx.html']).map(function (u) { return new URL('../' + u, location.href).href; }));
         }).catch(function () { send(); });
       }, 3000);
     }).catch(function () {});
