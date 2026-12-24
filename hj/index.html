@@ -277,6 +277,9 @@ td.blk.on{color:inherit;background:none;animation:hbpop .4s cubic-bezier(.3,1.7,
 body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留畫與字卡 */
 .emb .ot{display:none}
 @media (prefers-reduced-motion:reduce){*{transition-duration:0s;animation-duration:0s;animation-delay:0s}}
+/* 12/24（老師：「寫字會變成選取，把網站框起來問我要不要複製」）：iPad 上手指、筆、手腕壓著都不選字、不跳「複製」 */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body input,body textarea,body [contenteditable="true"]{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -1151,13 +1154,28 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
       for (let j = 0; j < s.p.length; j++) { const a = s.p[j], b = s.p[j + 1] || a, ax = a[0] * W, ay = a[1] * Hh, bx = b[0] * W, by = b[1] * Hh, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
         const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)), ex = ax + t * dx - px, ey = ay + t * dy - py; if (ex * ex + ey * ey <= r * r) { hit = i; break; } } }
     if (hit >= 0) { L.splice(hit, 1); save(); render(); } }
-  cv.addEventListener('pointerdown', e => { if (!open || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) {}
-    if (tool === 'e') { cur = { erase: 1 }; erase(e); return; }
-    cur = { c: tool, w: NEED[tool][1], p: [pt(e)] }; render(); });
-  cv.addEventListener('pointermove', e => { if (!cur) return; e.preventDefault();
+  /* 12/24（老師：「我的手會靠在平板上寫字，不要讓手腕一直畫三角形」）：
+     ① 一筆只認一個 pointer（原本手腕和筆的點接成同一條線，就變三角形）；② 用過 Apple Pencil 後只認筆，手指手掌都不畫（記在 sessionStorage，關掉分頁才重算；沒用過筆照舊能用手指畫）；
+     ③ 手腕比筆先碰到時，筆一落下就把手腕剛畫的那一筆收掉。touchstart 一定要擋（passive:false），iPad 只擋 pointerdown 還是會長按選取。 */
+  const PK = 'rk_pen_seen'; let penSeen = false; try { penSeen = sessionStorage.getItem(PK) === '1'; } catch (e) {}
+  let palm = null;   /* 最近一筆手指畫的：{ k, s, t } */
+  ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'contextmenu', 'selectstart', 'dragstart'].forEach(t => cv.addEventListener(t, e => { if (open && e.cancelable) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('selectstart', e => { if (open && !(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }, true);
+  cv.addEventListener('pointerdown', e => { if (!open || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault();
+    if (e.pointerType === 'pen') {
+      if (!penSeen) { penSeen = true; try { sessionStorage.setItem(PK, '1'); } catch (er) {}
+        if (palm && Date.now() - palm.t < 1500) { const L = ink[palm.k] || [], n = L.indexOf(palm.s); if (n >= 0) { L.splice(n, 1); save(); } } palm = null; }
+      if (cur && cur.pt !== 'pen') cur = null;
+    } else if (e.pointerType === 'touch' && penSeen) return;
+    if (cur && !e.isPrimary) return;   /* 第二根手指不算 */
+    if (cur) end({ pointerId: cur.id });   /* 前一筆沒收到放開 → 先收好 */
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    if (tool === 'e') { cur = { erase: 1, id: e.pointerId, pt: e.pointerType }; erase(e); return; }
+    cur = { c: tool, w: NEED[tool][1], p: [pt(e)], id: e.pointerId, pt: e.pointerType }; render(); });
+  cv.addEventListener('pointermove', e => { if (!cur || e.pointerId !== cur.id) return; e.preventDefault();
     if (cur.erase) { erase(e); return; }
-    (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(x => { const q = pt(x), l = cur.p[cur.p.length - 1]; if (Math.abs(q[0] - l[0]) * W + Math.abs(q[1] - l[1]) * Hh > 1.5) cur.p.push(q); }); render(); });
-  const end = e => { if (!cur) return; if (!cur.erase) { const k = key(); (ink[k] = ink[k] || []).push(cur); save(); } cur = null; render(); };
+    (ce => ce.length ? ce : [e])(e.getCoalescedEvents ? e.getCoalescedEvents() : []).forEach(x => { const q = pt(x), l = cur.p[cur.p.length - 1]; if (Math.abs(q[0] - l[0]) * W + Math.abs(q[1] - l[1]) * Hh > 1.5) cur.p.push(q); }); render(); });
+  const end = e => { if (!cur || e.pointerId !== cur.id) return; if (!cur.erase) { const k = key(), s = { c: cur.c, w: cur.w, p: cur.p }; (ink[k] = ink[k] || []).push(s); if (cur.pt === 'touch') palm = { k, s, t: Date.now() }; save(); } cur = null; render(); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   function sync() { cv.classList.toggle('on', open); bar.classList.toggle('on', open); $('#bPen').classList.toggle('on', open); $('#bPen2').classList.toggle('on', open); $$b().forEach(b => b.classList.toggle('on', b.dataset.t === tool)); cv.style.display = 'block'; render(); }
   const $$b = () => [...bar.querySelectorAll('[data-t]')];
