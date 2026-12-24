@@ -14784,7 +14784,7 @@ try {
 
   window.hjOpen = function () {
     var key = HJ_LESSONS[wkKey]; if (!key || document.getElementById(BOX)) return;
-    var seg = segOf(), want = window.__hjWant || (seg > 0 || (seg === 0 && !TOP_FIRST[key]) ? 'pan-' + seg : null);   /* V276：「繼續上課」可指定開在哪一步（201） */
+    var seg = segOf(), want = window.__hjWant || (seg > 0 || (seg === 0 && !TOP_FIRST[key]) ? seg + '-0' : null);   /* V359：整段課文上完才看圖，一段的開頭＝第一句 */   /* V276：「繼續上課」可指定開在哪一步（201） */
     /* V281（老師 12/3）：長干行第一段開畫卷＝開在卷首（題目「長干行」），不直接跳第一段；V282 桃花源記也比照 */
     window.__hjWant = null; boxKey = wkKey; boxSeg = seg; live = !want; want0 = want || '';
     var box = document.createElement('div');
@@ -14819,7 +14819,7 @@ try {
     if (b && e.data && e.source === frameWin() && e.data.hjBig) setEmb(!emb);
     if (b && e.data && e.data.hjStep) {
       lastId = e.data.hjStep.id || '';
-      if (!live && (/^pan-/.test(lastId) || lastId === want0)) live = true;
+      if (!live && (/^(pan-)?\d/.test(lastId) || lastId === want0)) live = true;
       if (live && e.source === frameWin() && !wkProjMode) follow(lastId);
     }
   });
@@ -14832,7 +14832,7 @@ try {
       if (!sync && boxEl() && !wkProjMode) {   /* V351：畫卷嵌在頁面裡時，換到別頁就收起來；換到別段就跳過去 */
         var sg = segOf();
         if (sg < 0 || wkKey !== boxKey) close();
-        else if (sg !== boxSeg) { boxSeg = sg; window.hjGo('pan-' + sg); }
+        else if (sg !== boxSeg) { boxSeg = sg; window.hjGo(sg + '-0'); }
       }
       if (HJ_LESSONS[wkKey] && segOf() >= 0) {
         document.querySelectorAll('#wk-slide-area .tp-btns, #wkfs-body .tp-btns').forEach(function (row) {
@@ -14850,7 +14850,7 @@ try {
     return r;
   };
   var _goto = wkGoto;   /* 已經在這一段，再點一次籤頁 → 畫卷回到這一段開頭 */
-  wkGoto = function (idx) { var same = emb && boxEl() && idx === wkIdx, r = _goto.apply(this, arguments); if (same && segOf() >= 0) window.hjGo('pan-' + segOf()); return r; };
+  wkGoto = function (idx) { var same = emb && boxEl() && idx === wkIdx, r = _goto.apply(this, arguments); if (same && segOf() >= 0) window.hjGo(segOf() + '-0'); return r; };
   function keep(fn) {   /* 進出投影全螢幕：畫卷重開在同一步 */
     return function () {
       var had = !!boxEl(), id = lastId; if (had) close();
@@ -15102,8 +15102,8 @@ try {
   var CG = '樂府詩選—長干行', TH = '桃花源記', MM = '茫茫人海中的一名女孩', JD = '極短篇小說選';
   var YF = ["封面","作者","題解","講義填空·A","流變·入口","流變·總表1","流變·總表2","流變·總表3","流變·常識","簡介","名稱·名稱由來","名稱·狹義廣義","名稱·三類","名稱·更廣義","特色·精神","特色·特色","特色·形式","特色·標題","特色·分類","講義填空·B","發展·兩漢","發展·魏晉","發展·南北朝","發展·隋","發展·唐","發展·中唐","新樂府·新樂府運動","新樂府·性質","新樂府·精神","新樂府·理論","新樂府作品·杜甫","新樂府作品·白居易","新樂府作品·元稹","影響·詩體","影響·詩人","與古詩·比較","講義填空·CD","代表作","考點·101統測","考點·105統測","考點·108指考","考點·109統測","考點·111學測","考點·105學測","考點·L1","挑戰"];
   var HJ = {
-    changgan: ["lead","ask-lead-0","ask-lead-0/a","pan-0","0-0","0-1","0-2","pian-0","hb-0","ask-0-0","ask-0-0/a","ext-0-0","pan-1","1-0","1-1","pian-1","hb-1","ask-1-0","ask-1-0/a","ext-1-0","pan-2","2-0","2-1","pian-2","hb-2","ask-2-0","ask-2-0/a","pan-3","3-0","3-1","pian-3","hb-3","ask-3-0","ask-3-0/a","pan-4","4-0","4-1","4-2","4-3","pian-4","hb-4","ask-4-0","ask-4-0/a","ask-4-1","ask-4-1/a","pan-5","5-0","5-1","pian-5","hb-5","ask-5-0","ask-5-0/a","ask-5-1","ask-5-1/a","all","ask-end-0","ask-end-0/a","ask-end-1","ask-end-1/a","ask-end-2","ask-end-2/a"],
-    taohua: ["lead","ask-lead-0","ask-lead-0/a","pan-0","0-0","ask-0-0","ask-0-0/a","pan-0-1","0-1","ask-0-1","ask-0-1/a","0-2","pan-0-2","0-3","0-4","pian-0","xi-0","hb-0","pan-1","pan-1-1","1-0","ask-1-0","ask-1-0/a","pan-1-2","1-1","1-2","pan-1-3","1-3","pan-1-4","1-4","ask-1-1","ask-1-1/a","1-5","pan-1-5","1-6","ask-1-2","ask-1-2/a","1-7","ask-1-3","ask-1-3/a","1-8","pan-1-6","1-9","1-10","pian-1","xi-1","hb-1","pan-2","2-0","ask-2-0","ask-2-0/a","pan-2-1","2-1","ask-2-1","ask-2-1/a","pan-2-2","2-2","pan-2-3","2-3","ask-2-2","ask-2-2/a","2-4","pian-2","xi-2","hb-2","ext-2-0","ext-2-1","ext-2-2","all","ask-end-0","ask-end-0/a"]
+    changgan: ["lead","ask-lead-0","ask-lead-0/a","0-0","0-1","0-2","pan-0","pian-0","hb-0","ask-0-0","ask-0-0/a","ext-0-0","1-0","1-1","pan-1","pian-1","hb-1","ask-1-0","ask-1-0/a","ext-1-0","2-0","2-1","pan-2","pian-2","hb-2","ask-2-0","ask-2-0/a","3-0","3-1","pan-3","pian-3","hb-3","ask-3-0","ask-3-0/a","4-0","4-1","4-2","4-3","pan-4","pian-4","hb-4","ask-4-0","ask-4-0/a","ask-4-1","ask-4-1/a","5-0","5-1","pan-5","pian-5","hb-5","ask-5-0","ask-5-0/a","ask-5-1","ask-5-1/a","all","ask-end-0","ask-end-0/a","ask-end-1","ask-end-1/a","ask-end-2","ask-end-2/a"],
+    taohua: ["lead","ask-lead-0","ask-lead-0/a","0-0","ask-0-0","ask-0-0/a","0-1","ask-0-1","ask-0-1/a","0-2","0-3","0-4","pan-0","pan-0-1","pan-0-2","pian-0","xi-0","hb-0","1-0","ask-1-0","ask-1-0/a","1-1","1-2","1-3","1-4","ask-1-1","ask-1-1/a","1-5","1-6","ask-1-2","ask-1-2/a","1-7","ask-1-3","ask-1-3/a","1-8","1-9","1-10","pan-1","pan-1-1","pan-1-2","pan-1-3","pan-1-4","pan-1-5","pan-1-6","pian-1","xi-1","hb-1","2-0","ask-2-0","ask-2-0/a","2-1","ask-2-1","ask-2-1/a","2-2","2-3","ask-2-2","ask-2-2/a","2-4","pan-2","pan-2-1","pan-2-2","pan-2-3","pian-2","xi-2","hb-2","ext-2-0","ext-2-1","ext-2-2","all","ask-end-0","ask-end-0/a"]
   };
   /* 長卷章節（網站投影片名稱）→ 第一頁：舊紀錄沒有 sub 時用 */
   var YF_CH = { '作者': '作者', '題解': '題解', '詩的流變': '流變·入口', '樂府詩': '簡介', '樂府代表作': '代表作' };
@@ -15149,9 +15149,9 @@ try {
     if (m && p.k === CG) { var fk = YF_CH[m[1]]; if (fk) return axFind(function (x) { return x.kind === 'yf' && x.id === fk; }); }
     if (p.seg) {   /* 課文頁 → 畫卷同一段（點到句子就到那一句） */
       var s = segIdx(p.k, p.seg); if (s < 0) return -1;
-      var want = p.li != null ? s + '-' + p.li : 'pan-' + s;
+      var want = p.li != null ? s + '-' + p.li : s + '-0';
       i = axFind(function (x) { return x.kind === 'hj' && x.l === l && x.id === want; });
-      if (i < 0) i = axFind(function (x) { return x.kind === 'hj' && x.l === l && x.id === 'pan-' + s; });
+      if (i < 0) i = axFind(function (x) { return x.kind === 'hj' && x.l === l && x.id === s + '-0'; });
       return i;
     }
     if (p.k === TH) return axFind(function (x) { return x.k === TH; });   /* 桃花源記其他頁（題解等）→ 畫卷開頭 */
@@ -16653,7 +16653,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V358';
+  window.APP_VERSION = 'V359';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();

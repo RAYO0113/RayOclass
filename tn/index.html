@@ -1342,7 +1342,7 @@ body.selfb #app.deck main{padding-bottom:8px}
       if (n.q) tt = n.q.replace(/<br\s*\/?>/g, ' ');
       else if (/^xi-/.test(b)) tt = '這一段的重點';
       else if (/^hb-/.test(b)) tt = '對答案';
-      else if (/^pan-/.test(b)) tt = '先看圖，不用講稿';
+      else if (/^pan-/.test(b)) tt = '看圖，不用講稿';
       else if (n.text) tt = n.text;
       out.push({ b: b, g: g, k: k, t: tt });
     });

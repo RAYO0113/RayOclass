@@ -577,15 +577,17 @@ function tightCols() {
   cs.filter(over).forEach(c => { c.classList.add('tight'); for (let z = 97; z >= 40 && over(c); z -= 3) c.style.fontSize = `calc(var(--rk-t-l) * ${z / 100})`; if (over(c)) c.style.fontSize = ''; });
   segs.forEach((g, i) => { g.style.display = hid[i]; });
 }
-/* ───────── 步驟：畫 → 字卡 → 畫（段旨）→ 卡 ───────── */
+/* ───────── 步驟：字卡（整段課文）→ 畫（這一段的圖依序）→ 段旨 → 卡 ─────────
+   12/24 老師：「應該是上完課文，再展示圖片」「整段上完再看圖」→ 取代 11/17 的先看圖再上課文 */
 const STEPS = [{ t: 'lead' }];
 /* V336（12/18 老師：上課沒講到「漁人＝愚人」，因為長卷的提問都擠在整段讀完之後，一般課文頁是接在那一句）：
    設定檔提問可寫 at:句（0 起算）＝接在那一句後面出現；沒寫 at 的照舊在段旨、講義空格之後。代號不變（ask-段-題） */
 const askSteps = (where, p, at) => (ASKS[where] || []).forEach((a, j) => { if ((a.at == null ? null : a.at) !== (at == null ? null : at)) return; STEPS.push({ t: 'ask', p, at, id: `ask-${where}-${j}` }); STEPS.push({ t: 'ans', p, at, id: `ask-${where}-${j}` }); });
 askSteps('lead');
-TP.forEach((p, pi) => { STEPS.push({ t: 'pan', p: pi });
-  p.lines.forEach((l, li) => { const k = pi + '-' + li, d = LN[k]; SC[pi].forEach(c => { if (c.si && c.from === li) STEPS.push({ t: 'pan', p: pi, sc: c.si }); }); STEPS.push({ t: 'line', p: pi, k }); askSteps(pi, pi, li);
+TP.forEach((p, pi) => {
+  p.lines.forEach((l, li) => { const k = pi + '-' + li, d = LN[k]; STEPS.push({ t: 'line', p: pi, k }); askSteps(pi, pi, li);
     /* 11/25 第二版：注釋、字義、句意、修辭都收起來，點了才開 → 一句只有一步（課文），不再有 /note、/mean */ });
+  SC[pi].forEach(c => STEPS.push(c.si ? { t: 'pan', p: pi, sc: c.si } : { t: 'pan', p: pi }));
   STEPS.push({ t: 'pian', p: pi });
   if (TP[pi].xi) STEPS.push({ t: 'xi', p: pi, id: 'xi-' + pi });
   if (HB[pi]) STEPS.push({ t: 'hb', p: pi, id: 'hb-' + pi });
@@ -697,7 +699,7 @@ function draw() {
   if (ROWS) overviewRows();
   else if (OVW) { const vw = view.clientWidth, W = roll.scrollWidth, sc = Math.min(1, vw * .96 / W); roll.style.transform = `translateX(${(vw - W * sc) / 2}px) scale(${sc})`; } else rollTo(s.p != null ? panEl(s) : $('.lead'));
   cap.innerHTML = st.peek ? '看畫中。再按一次「看畫」回到字卡。'
-    : s.t === 'pan' ? (H.segNote ? `<small>${H.segNote.text}</small>` : '')   /* 12/15 老師：看畫時下面的小說明框拿掉 */
+    : s.k && /-0$/.test(s.k) ? (H.segNote ? `<small>${H.segNote.text}</small>` : '')   /* 12/15 老師：看畫時下面的小說明框拿掉；12/24 標段號的提醒跟著移到每段第一句 */
     : s.t === 'all' ? TP.map((q, i) => `<i style="--c:${(PANS[i] || {}).c || 'var(--rk-mute)'}">${q.seg}　${q.pian}</i>`).join('→') : '';
   if (roll.classList.contains('rows')) overviewRows();   /* 圖例填好才量得到它的高度 */
   if (s.t === 'ext') openExt(s.id, st.i !== st.last); else { closeFrame(); if ($('#sheet').classList.contains('on') && st.i !== st.last) closeSheet(); }   /* 12/11：往回翻也收起（補充頁上有上一步了） */   /* 互動頁只在剛進這一步時自動開（重排版、調字級不會再跳出來） */
@@ -838,7 +840,7 @@ function openExt(id, arrive) {
 }
 /* ───────── 操作 ───────── */
 $('#nav').innerHTML = `<button data-p="-1">卷首</button>` + TP.map((p, i) => `<button data-p="${i}">${p.seg}</button>`).join('') + `<button data-p="-2">全卷</button>`;
-$$('#nav button').forEach(b => b.onclick = () => { const p = +b.dataset.p; go(p === -1 ? 0 : p === -2 ? idx(s => s.t === 'all') : idx(s => s.t === 'pan' && s.p === p)); });
+$$('#nav button').forEach(b => b.onclick = () => { const p = +b.dataset.p; go(p === -1 ? 0 : p === -2 ? idx(s => s.t === 'all') : idx(s => s.p === p)); });   /* 第幾段＝那一段第一步（課文第一句） */
 $('#bNext').onclick = next; $('#bPrev').onclick = prev;
 /* ── 目錄（12/13）：照 STEPS 分段列出；提問只列題目那一步（回答在同一張卡上點開） ── */
 /* 12/13 老師：「快速跳頁換成畫面小圖」→ 每一格用那一步的畫當底；句子疊直排小紙條、提問／講義／補充疊一張小卡，像畫面縮小 */

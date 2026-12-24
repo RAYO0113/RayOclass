@@ -121,7 +121,7 @@
 
   window.hjOpen = function () {
     var key = HJ_LESSONS[wkKey]; if (!key || document.getElementById(BOX)) return;
-    var seg = segOf(), want = window.__hjWant || (seg > 0 || (seg === 0 && !TOP_FIRST[key]) ? 'pan-' + seg : null);   /* V276：「繼續上課」可指定開在哪一步（201） */
+    var seg = segOf(), want = window.__hjWant || (seg > 0 || (seg === 0 && !TOP_FIRST[key]) ? seg + '-0' : null);   /* V359：整段課文上完才看圖，一段的開頭＝第一句 */   /* V276：「繼續上課」可指定開在哪一步（201） */
     /* V281（老師 12/3）：長干行第一段開畫卷＝開在卷首（題目「長干行」），不直接跳第一段；V282 桃花源記也比照 */
     window.__hjWant = null; boxKey = wkKey; boxSeg = seg; live = !want; want0 = want || '';
     var box = document.createElement('div');
@@ -156,7 +156,7 @@
     if (b && e.data && e.source === frameWin() && e.data.hjBig) setEmb(!emb);
     if (b && e.data && e.data.hjStep) {
       lastId = e.data.hjStep.id || '';
-      if (!live && (/^pan-/.test(lastId) || lastId === want0)) live = true;
+      if (!live && (/^(pan-)?\d/.test(lastId) || lastId === want0)) live = true;
       if (live && e.source === frameWin() && !wkProjMode) follow(lastId);
     }
   });
@@ -169,7 +169,7 @@
       if (!sync && boxEl() && !wkProjMode) {   /* V351：畫卷嵌在頁面裡時，換到別頁就收起來；換到別段就跳過去 */
         var sg = segOf();
         if (sg < 0 || wkKey !== boxKey) close();
-        else if (sg !== boxSeg) { boxSeg = sg; window.hjGo('pan-' + sg); }
+        else if (sg !== boxSeg) { boxSeg = sg; window.hjGo(sg + '-0'); }
       }
       if (HJ_LESSONS[wkKey] && segOf() >= 0) {
         document.querySelectorAll('#wk-slide-area .tp-btns, #wkfs-body .tp-btns').forEach(function (row) {
@@ -187,7 +187,7 @@
     return r;
   };
   var _goto = wkGoto;   /* 已經在這一段，再點一次籤頁 → 畫卷回到這一段開頭 */
-  wkGoto = function (idx) { var same = emb && boxEl() && idx === wkIdx, r = _goto.apply(this, arguments); if (same && segOf() >= 0) window.hjGo('pan-' + segOf()); return r; };
+  wkGoto = function (idx) { var same = emb && boxEl() && idx === wkIdx, r = _goto.apply(this, arguments); if (same && segOf() >= 0) window.hjGo(segOf() + '-0'); return r; };
   function keep(fn) {   /* 進出投影全螢幕：畫卷重開在同一步 */
     return function () {
       var had = !!boxEl(), id = lastId; if (had) close();
