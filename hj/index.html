@@ -245,17 +245,28 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 /* 12/8 直式注音（老師：「注音符號的第幾聲都會跑掉」）：符號由上往下直排、不旋轉；二三四聲放在最後一個符號右邊，輕聲放在最上面。
    旁批的「字音」（zyRuby 產生）和補充頁課檔裡的 .tp-ruby 共用這一套；聲調字已收進源流明體子集，跟著 A＋／A－、夜間模式走 */
 .zh,#sheet .tp-ruby{display:inline-block;position:relative;writing-mode:vertical-rl;text-orientation:upright;line-height:1.08;letter-spacing:0;white-space:nowrap;vertical-align:middle;margin:0 .55em 0 .12em}
-.zh{font-size:.8em;margin:.15em .55em .15em .12em}
-#sheet .tp-ruby{font-size:.55em;font-weight:400;color:var(--rk-mute)}
+/* 12/24 老師：「現在的注音字太小了，看不清楚」→ 課文旁 .32em→.6em（三個符號 .5em）、加粗、旁批 .8em→1em、補充頁 .55em→.75em */
+.zh{font-size:1em;margin:.15em .55em .15em .12em}
+#sheet .tp-ruby{font-size:.75em;font-weight:400;color:var(--rk-mute)}
 .zh .tp-ruby-col,#sheet .tp-ruby-col,.zh .tp-ruby-char,#sheet .tp-ruby-char{display:inline}
 .zh .tp-ruby-tone,#sheet .tp-ruby-tone{position:absolute;writing-mode:horizontal-tb;left:100%;bottom:.2em;font-size:.75em;line-height:1}
 .zh .tp-ruby-tone-light,#sheet .tp-ruby-tone-light{left:50%;bottom:auto;top:0;transform:translateX(-50%)}
 .zh:has(>.tp-ruby-tone-light),#sheet .tp-ruby:has(>.tp-ruby-tone-light){padding-top:.6em}
 /* 12/13 課文旁直接標注音（老師：「注音直接放在課文旁，不要跑掉」）：貼在那個字右邊、上下置中，不佔課文的位置、不用點 */
 .col i:has(>.py){position:relative}
-.col:has(i>.py){padding-right:.5em}   /* 有注音的那一行右邊多留位置，注音不碰到右邊那一行 */
-.col i>.py{position:absolute;left:100%;top:50%;transform:translateY(-50%);font-size:.4em;font-weight:400;-webkit-text-stroke:0;letter-spacing:0;line-height:1;pointer-events:none}
-.col i>.py .zh{margin:0 .8em 0 .15em}
+.col:has(i>.py){padding-right:.92em}   /* 有注音的那一行右邊多留位置，注音不碰到右邊那一行 */
+.col i>.py{position:absolute;left:100%;top:50%;transform:translateY(-50%);font-size:.6em;font-weight:700;-webkit-text-stroke:0;letter-spacing:0;line-height:1;pointer-events:none}
+.col i>.py .zh{font-size:1em;margin:0 .7em 0 .1em} .col i>.py:has(.tp-ruby-char:nth-child(3)){font-size:.5em}   /* 三個符號的字小一點，才不會碰到上下字的注音 */
+/* 12/24 老師：「長卷上完多做一頁與桃花源詩的對照，整理詩文連結，注音注釋都要，附上詩翻譯」→ extras type 'poem'：左詩句（注音直接標）、右語譯和課文對應句，同色＝詩文呼應的詞；注釋在下面 */
+#sheet .pp.pm{width:96vw;max-width:none} #sheet .pp.pm h3{font-size:.62em;margin:0} #sheet .pp.pm h3 span{flex:1 1 auto;font-size:1.25em}
+.pmr{display:grid;grid-template-columns:auto 1fr;gap:.1em 1em;padding:.35em 0 .4em;border-top:1px solid var(--rk-line);align-items:center} .pmr:first-child{border-top:0}
+.pmr .pms{font-size:var(--rk-t-l);font-weight:700;line-height:1.35;white-space:nowrap} .pmr .pms div{display:flex;align-items:center;min-height:1.9em;width:9.2em}
+.pmr .pms .zh{font-size:.56em;font-weight:400;-webkit-text-stroke:0;margin:0 .6em 0 .05em;color:var(--rk-ink)}
+.pmr .pmt{line-height:1.5} .pmr .pmj{margin-top:.15em;padding:.2em .6em;border-left:4px solid var(--rk-pi-yi);background:color-mix(in srgb,var(--rk-pi-yi) 8%,transparent);font-weight:700;line-height:1.5}
+.pmr .pmj small{font-size:var(--rk-t-xs);color:var(--rk-pi-yi);margin-right:.6em} .pmr .pmj .zh{font-size:.62em;font-weight:400;-webkit-text-stroke:0}
+.pmr .pmn{font-size:.82em;line-height:1.5;margin-top:.15em} .pmr .pmn .zh{font-size:.8em} .pmr .pmn span.n{margin-right:1.1em} .pmr .pmn b{color:var(--rk-pi-nt)}
+.pmr .l1{color:var(--rk-pi-rh)} .pmr .l2{color:var(--rk-pi-zy)}
+@media(max-width:600px){.pmr{grid-template-columns:1fr}}
 .def{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);padding:.35em .8em;border-radius:0 var(--rk-r) var(--rk-r) 0}
 .qz{margin-top:.6em} .qz .qq{font-size:var(--rk-t-l);font-weight:700;line-height:1.7;padding:.4em .8em;background:var(--rk-card);border:1px solid var(--rk-line);border-radius:var(--rk-r);min-height:3.4em}
 .qz .qq small{display:block;font-size:.55em;color:var(--rk-mute);font-weight:400}
@@ -749,7 +760,7 @@ const box = label => { const b = ALL.flatMap(p => p.boxes || []).find(x => x.lab
 /* 課檔 extras.supplement 的補充頁（11/25 老師：「句意字義修辭補充等都補充上去」）：設定檔 extras 寫 { type: 'sup', label: '補充·真實人物' } */
 const supOf = label => { const b = ((L.extras || {}).supplement || []).find(x => x.label === label); if (!b) throw new Error('課檔沒有這個補充頁：' + label); return b; };
 /* 段析（課檔 textPages[].xi）：段旨那一步的圖例列出「段析」鈕，點了才打開（同注釋，預設收起） */
-function openXi(pi) { $('#shT').textContent = '段析：' + TP[pi].seg; $('#sheet .pp').classList.remove('rh'); $('#shB').innerHTML = `<div class="sup">${TP[pi].xi}</div>`; $('#sheet').classList.add('on'); }
+function openXi(pi) { $('#shT').textContent = '段析：' + TP[pi].seg; $('#sheet .pp').classList.remove('rh', 'pm'); $('#sheet .pp').style.fontSize = ''; $('#shB').innerHTML = `<div class="sup">${TP[pi].xi}</div>`; $('#sheet').classList.add('on'); }
 function closeSheet() { $('#sheet').classList.remove('on'); closeFrame(); }
 /* 12/8：type 'frame'＝全螢幕開另一個互動頁（hj/ 底下的 html，例如 cj.html 長江水路）。設定檔寫 { type:'frame', name:'標題', src:'cj.html', desc:'說明' }。
    到這一步：整頁紙放說明＋「開啟」鈕，並直接全螢幕打開；互動頁按「✕ 回畫卷」送 {cjClose:1} 收起，回到整頁紙（可再開）。鏡像（手機講稿）只放說明，不載入 */
@@ -777,14 +788,21 @@ const hv2Of = x => {
   const body = `<div class="hvp">補充講義 ${x.page}</div>` + secs.map(s => `<h4 class="hvh">${s.title}</h4>` + s.blocks.map(b => b[0] === 'table' ? tbl(b[2]) : '').join('')).join('');
   return { head: x.name, body };
 };
+/* 12/24 詩文對照：x.rows＝[{ s:[上句,下句], tr:語譯, ji:課文對應句（沒有就不寫）, nt:[[詞,解釋]] }]；注音直接打在字後面，{1|詞}{2|詞}＝詩文同色 */
+const poemOf = x => { const f = t => zyRuby(t).replace(/\{([12])\|([^{}]+)\}/g, '<span class="l$1">$2</span>');
+  return { head: x.name, body: x.rows.map(r => `<div class="pmr"><div class="pms">${r.s.map(t => `<div><span>${f(t)}</span></div>`).join('')}</div><div><div class="pmt">${f(r.tr)}</div>${r.ji ? `<div class="pmj"><small>課文</small>${f(r.ji)}</div>` : ''}${r.nt ? `<div class="pmn">${r.nt.map(n => `<span class="n"><b>${n[0]}</b>：${f(n[1])}</span>`).join('')}</div>` : ''}</div></div>`).join('') }; };
+/* 整頁（含上面按鈕）自動縮放到剛好一個畫面、字盡量大，字級滑桿調多大都不會破版；手機照一般字級上下滑 */
+const fitPoem = () => { const p = $('#sheet .pp'); p.style.fontSize = ''; if (!p.classList.contains('pm') || MIR || innerWidth < 768) return;
+  let a = 10, b = 60; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; p.style.fontSize = m + 'px'; if (p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1 && p.offsetHeight <= innerHeight * .96) a = m; else b = m; } p.style.fontSize = a + 'px'; };
+addEventListener('resize', () => { if ($('#sheet').classList.contains('on')) fitPoem(); });
 function openExt(id, arrive) {
   /* 12/8：type 'page'＝設定檔自己帶的補充頁 { type:'page', name:'標題', body:'HTML' }（PPT 有、課檔沒有、太長放不進直書旁批的補充） */
   window.__pickGo = null; delete $("#shB").dataset.lock;   /* 12/11 老師「示現挑戰題壞掉了」：「相」挑戰答對後直接按下一步，鎖沒解開，示現題按了沒反應 → 每開一頁補充都先解鎖 */
-  const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : x.type === 'frame' ? { head: x.name, body: `<p>${x.desc || ''}</p>${MIR ? '<p>（平板上全螢幕播放互動頁）</p>' : `<button class="tool frmGo" data-src="${x.src}">▶ 開啟${x.name}</button>`}` } : null;
+  const c = CARDS.find(x => x.id === id), x = c.x, B = $('#shB'), sp = x.type === 'sup' ? supOf(x.label) : x.type === 'page' ? { head: x.name, body: x.body } : x.type === 'hv2' ? hv2Of(x) : x.type === 'poem' ? poemOf(x) : x.type === 'frame' ? { head: x.name, body: `<p>${x.desc || ''}</p>${MIR ? '<p>（平板上全螢幕播放互動頁）</p>' : `<button class="tool frmGo" data-src="${x.src}">▶ 開啟${x.name}</button>`}` } : null;
   $('#shT').textContent = x.type === 'rhetQuiz' ? '修辭：' + x.name + (x.sub ? '（' + x.sub + '）' : '') : '補充：' + (sp ? sp.head : x.type === 'pick' ? x.name : x.box);
-  $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet').classList.add('on');
+  $('#sheet .pp').classList.toggle('rh', x.type === 'rhetQuiz'); $('#sheet .pp').classList.toggle('pm', x.type === 'poem'); $('#sheet .pp').style.fontSize = ''; $('#sheet').classList.add('on');
   if (x.type === 'frame' && !MIR && arrive) openFrame(x.src); else if (x.type !== 'frame') closeFrame();   /* 12/14：從互動頁往回翻到別的補充頁，互動頁要收起 */
-  if (sp) B.innerHTML = `<div class="sup">${sp.body.replace(/(<img[^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1../')}</div>`;   /* 課檔的補充頁（11/25）：圖的路徑是網站根目錄起算，這裡在 hj/ 底下要加 ../ */
+  if (sp) { B.innerHTML = `<div class="sup">${sp.body.replace(/(<img[^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1../')}</div>`; if (x.type === 'poem') fitPoem(); }   /* 課檔的補充頁（11/25）：圖的路徑是網站根目錄起算，這裡在 hj/ 底下要加 ../ */
   else if (x.type === 'rhetQuiz') {
     const R = rows(box(x.box)), def = ($('div', R.t) || {}).textContent || '';
     /* 題目：補充框表裡的例句（類型＝那一列），加上本課標了這種修辭的句子。

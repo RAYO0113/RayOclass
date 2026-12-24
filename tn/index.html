@@ -1429,7 +1429,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     sub.split('+').forEach(function (x) { if (!x) return; var m = /^(\d+-\d+)\.(\w+)$/.exec(x), q = /^(q\d+)(?:ok)?$/.exec(x), key = m ? m[1] + '|' + m[2] : b + '|' + (q ? q[1] : x); on[key] = 1; SEEN[code + '|' + key] = 1; });
     Object.keys(by).forEach(function (bb) {
       var e = by[bb], any = false;
-      [].forEach.call(e.querySelectorAll('[data-t]'), function (r) { var key = bb + '|' + r.getAttribute('data-t'), o = !!on[key]; if (o) { any = true; if (!lit || bb === b) lit = lit && !r.contains(lit) && lit.closest('.cd') === e ? lit : r; } r.classList.toggle('lit', o); r.classList.toggle('seen', !o && !!SEEN[code + '|' + key]); });
+      [].forEach.call(e.querySelectorAll('[data-t]'), function (r) { var key = bb + '|' + r.getAttribute('data-t'), o = !!on[key]; if (o) { any = true; if (!lit || bb === b) lit = lit && !r.contains(lit) && lit.closest('.cd') === e ? lit : r; } r.classList.toggle('lit', o); r.classList.toggle('seen', !o && !!SEEN[code + '|' + key] && !/^nt/.test(r.getAttribute('data-t')));   /* 12/24 老師：「講稿打勾，注釋不需要」→ 注釋不打勾、不變淡、不沉到下面 */ });
       if (any && bb !== b) e.classList.add('op');
       if (/^\d+-\d+$/.test(bb) || /^ext-/.test(bb)) sink(e.querySelector('.bd'), function (r) { return r.classList.contains('lit') ? 0 : r.classList.contains('seen') ? 2 : 1; });
     });
