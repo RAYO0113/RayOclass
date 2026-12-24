@@ -75,12 +75,16 @@ body:not(.dark-mode) table.v75-yb td { border-color: rgba(107,74,43,.32); }
 .wks-book-page:empty { display: none; }   /* 沒有課本頁碼的頁，原本會留一顆空白標籤 */
 
 /* ── 右側拉籤 ── */
-#cls-tab, #display-tab, #wk-ink-tab, #tp-close-blue-tab, body.dark-mode #cls-tab, body.dark-mode #display-tab { background: #1a1209; color: #f0cd62; border-color: rgba(240,205,98,.45); border-radius: var(--rk-r) 0 0 var(--rk-r); font-size: 1em; box-shadow: none; opacity: 1; }
+#cls-tab, #display-tab, #wk-ink-tab, #tp-close-blue-tab, body.dark-mode #cls-tab, body.dark-mode #display-tab { background: #1a1209; color: #f0cd62; border-color: rgba(240,205,98,.45); border-radius: var(--rk-r) 0 0 var(--rk-r); font-size: 16px; box-shadow: none; opacity: 1; }
+/* V357（老師 12/24：「右邊頁籤字會被擋」）：字級固定，不跟課文字級放大（原本 1em，字一大「班級進度」的「度」被下面的「顯示設定」蓋住）；兩個頁籤之間留空隙 */
+#cls-tab, #display-tab { height: 100px; white-space: nowrap; }
+#display-tab { top: calc(34% + 108px); }
 
 /* ── 投影全螢幕上下列 ── */
 #wk-fullscreen .wkfs-header, #wk-fullscreen .wkfs-footer { background: #1a1209; }
 
 @media (max-width: 820px) {
+  #cls-tab, #display-tab, body.dark-mode #cls-tab, body.dark-mode #display-tab { height: 84px; font-size: 14px; }
   .site-main { padding: 6px 60px 28px 12px; }
   .wenxue-sidebar { border-bottom: 1px solid rgba(201,167,100,.35); padding-bottom: 6px; }
 }
