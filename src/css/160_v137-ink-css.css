@@ -20,3 +20,6 @@ body.v137-fs #wk-ink-layer:not(.active), body.v137-fs #wk-ink-layer:not(.active)
   body.v137-fs #wk-ink-toolbar .wk-ink-btn { padding:0 7px !important; font-size:12px !important; }
   body.v137-fs #wk-ink-toolbar .wk-ink-color { width:22px !important; height:22px !important; min-width:22px !important; }
 }
+/* V358（老師 12/24：「筆跟觸控要一直切換，很麻煩」）：用過 Apple Pencil 就是筆寫、手指點，「觸控筆」鈕收起來；手腕壓著也不選字 */
+body.pen-auto #v137-touch { display:none !important; }
+body.v137-fs.pen-auto #wk-fullscreen, body.v137-fs.pen-auto #wk-fullscreen * { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }

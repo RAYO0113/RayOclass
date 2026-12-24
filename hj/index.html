@@ -1161,7 +1161,7 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
   let palm = null;   /* 最近一筆手指畫的：{ k, s, t } */
   ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'contextmenu', 'selectstart', 'dragstart'].forEach(t => cv.addEventListener(t, e => { if (open && e.cancelable) e.preventDefault(); }, { passive: false }));
   document.addEventListener('selectstart', e => { if (open && !(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }, true);
-  cv.addEventListener('pointerdown', e => { if (!open || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault();
+  const pDown = e => { e.preventDefault();
     if (e.pointerType === 'pen') {
       if (!penSeen) { penSeen = true; try { sessionStorage.setItem(PK, '1'); } catch (er) {}
         if (palm && Date.now() - palm.t < 1500) { const L = ink[palm.k] || [], n = L.indexOf(palm.s); if (n >= 0) { L.splice(n, 1); save(); } } palm = null; }
@@ -1169,15 +1169,44 @@ if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts
     } else if (e.pointerType === 'touch' && penSeen) return;
     if (cur && !e.isPrimary) return;   /* 第二根手指不算 */
     if (cur) end({ pointerId: cur.id });   /* 前一筆沒收到放開 → 先收好 */
-    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    if (cv.classList.contains('on')) try { cv.setPointerCapture(e.pointerId); } catch (er) {}
     if (tool === 'e') { cur = { erase: 1, id: e.pointerId, pt: e.pointerType }; erase(e); return; }
-    cur = { c: tool, w: NEED[tool][1], p: [pt(e)], id: e.pointerId, pt: e.pointerType }; render(); });
-  cv.addEventListener('pointermove', e => { if (!cur || e.pointerId !== cur.id) return; e.preventDefault();
+    cur = { c: tool, w: NEED[tool][1], p: [pt(e)], id: e.pointerId, pt: e.pointerType }; render(); };
+  cv.addEventListener('pointerdown', e => { if (!open || (e.pointerType === 'mouse' && e.button !== 0)) return; pDown(e); });
+  const pMove = e => { if (!cur || e.pointerId !== cur.id) return; e.preventDefault();
     if (cur.erase) { erase(e); return; }
-    (ce => ce.length ? ce : [e])(e.getCoalescedEvents ? e.getCoalescedEvents() : []).forEach(x => { const q = pt(x), l = cur.p[cur.p.length - 1]; if (Math.abs(q[0] - l[0]) * W + Math.abs(q[1] - l[1]) * Hh > 1.5) cur.p.push(q); }); render(); });
+    (ce => ce.length ? ce : [e])(e.getCoalescedEvents ? e.getCoalescedEvents() : []).forEach(x => { const q = pt(x), l = cur.p[cur.p.length - 1]; if (Math.abs(q[0] - l[0]) * W + Math.abs(q[1] - l[1]) * Hh > 1.5) cur.p.push(q); }); render(); };
+  cv.addEventListener('pointermove', pMove);
   const end = e => { if (!cur || e.pointerId !== cur.id) return; if (!cur.erase) { const k = key(), s = { c: cur.c, w: cur.w, p: cur.p }; (ink[k] = ink[k] || []).push(s); if (cur.pt === 'touch') palm = { k, s, t: Date.now() }; save(); } cur = null; render(); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
-  function sync() { cv.classList.toggle('on', open); bar.classList.toggle('on', open); $('#bPen').classList.toggle('on', open); $('#bPen2').classList.toggle('on', open); $$b().forEach(b => b.classList.toggle('on', b.dataset.t === tool)); cv.style.display = 'block'; render(); }
+  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { if (penSeen) sync(); }));   /* 第一次用到筆：寫完這一筆，畫布就不再擋手指 */
+  /* 筆直接寫、手指直接點（老師 12/24：「筆跟觸控要一直切換，很麻煩」）。教學網 src/js/222 與畫卷 hj/index.html 各有一份，改一份要一起改。
+     在 window 最前面攔 Apple Pencil：ok(目標) 是 true 才拿來寫字，按鈕、面板照常點；手指完全不攔。
+     寫字當中和剛停筆 0.5 秒內碰到內容的手（手腕）不算點按、不捲頁。 */
+  function penHook(win, o) {
+    var id = null, last = 0, palm = {}, cap = { capture: true, passive: false };
+    function stop(e) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); }
+    function each(l, f) { for (var i = 0; i < l.length; i++) f(l[i]); }
+    win.addEventListener('pointerdown', function (e) {
+      if (e.__fw || e.pointerType !== 'pen' || !o.ok(e.target)) return;
+      if (id !== null) o.up(e);
+      id = e.pointerId; stop(e); o.down(e);
+    }, cap);
+    win.addEventListener('pointermove', function (e) { if (e.__fw || id === null || e.pointerId !== id) return; stop(e); o.move(e); }, cap);
+    ['pointerup', 'pointercancel'].forEach(function (t) { win.addEventListener(t, function (e) { if (e.__fw || id === null || e.pointerId !== id) return; id = null; last = Date.now(); stop(e); o.up(e); }, cap); });
+    win.addEventListener('touchstart', function (e) {
+      if (id !== null) { each(e.touches, function (t) { palm[t.identifier] = 1; }); stop(e); }
+      else if (Date.now() - last < 500 && o.ok(e.target)) { each(e.changedTouches, function (t) { palm[t.identifier] = 1; }); stop(e); }
+    }, cap);
+    win.addEventListener('touchmove', function (e) { if (id !== null) stop(e); }, cap);
+    ['touchend', 'touchcancel'].forEach(function (t) { win.addEventListener(t, function (e) { var hit = false; each(e.changedTouches, function (x) { if (palm[x.identifier]) { hit = true; delete palm[x.identifier]; } }); if (hit) stop(e); }, cap); });
+    ['click', 'mousedown', 'mouseup'].forEach(function (t) { win.addEventListener(t, function (e) { if ((id !== null || Date.now() - last < 400) && e.isTrusted && o.ok(e.target)) stop(e); }, cap); });
+    ['contextmenu', 'selectstart', 'dragstart'].forEach(function (t) { win.addEventListener(t, function (e) { if (id !== null || Date.now() - last < 500) stop(e); }, cap); });
+  }
+  const PUI = 'button,a,input,select,textarea,label,header,footer,nav,#penBar,#toc,#fsPop,#otPop,#frm';
+  penHook(window, { ok: t => !cv.classList.contains('on') && !!(t && t.closest) && !!t.closest('#view,#sheet') && !t.closest(PUI), down: pDown, move: pMove, up: end });
+  function sync() { cv.classList.toggle('on', open && !penSeen);   /* 用過 Apple Pencil：筆直接寫、手指直接點，「筆」鈕只開關顏色列 */
+     bar.classList.toggle('on', open); $('#bPen').classList.toggle('on', open); $('#bPen2').classList.toggle('on', open); $$b().forEach(b => b.classList.toggle('on', b.dataset.t === tool)); cv.style.display = 'block'; render(); }
   const $$b = () => [...bar.querySelectorAll('[data-t]')];
   bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.t) tool = b.dataset.t; else if (b.dataset.a === 'clr') { delete ink[key()]; save(); } else if (b.dataset.a === 'x') open = false; sync(); });

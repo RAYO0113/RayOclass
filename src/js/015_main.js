@@ -2585,7 +2585,7 @@ function wkInkBind(){
     if (st.drawing && !e.isPrimary) { e.preventDefault(); return; }   /* 第二根手指不算；isPrimary＝前一筆沒收到放開，直接開新的一筆 */
     st.pid = e.pointerId; st.ptype = e.pointerType;
     st.drawing = true;
-    c.setPointerCapture(e.pointerId);
+    if (e.isTrusted) { try { c.setPointerCapture(e.pointerId); } catch(er){} }   /* V358：222 轉送來的筆不用抓 */
     const p = wkInkPoint(e);
     st.current = {color:st.color, size:st.size, points:[p]};
     wkInkCurrentStrokes().push(st.current);

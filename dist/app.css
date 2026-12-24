@@ -7504,6 +7504,9 @@ body.v137-fs #wk-ink-layer:not(.active), body.v137-fs #wk-ink-layer:not(.active)
   body.v137-fs #wk-ink-toolbar .wk-ink-btn { padding:0 7px !important; font-size:12px !important; }
   body.v137-fs #wk-ink-toolbar .wk-ink-color { width:22px !important; height:22px !important; min-width:22px !important; }
 }
+/* V358（老師 12/24：「筆跟觸控要一直切換，很麻煩」）：用過 Apple Pencil 就是筆寫、手指點，「觸控筆」鈕收起來；手腕壓著也不選字 */
+body.pen-auto #v137-touch { display:none !important; }
+body.v137-fs.pen-auto #wk-fullscreen, body.v137-fs.pen-auto #wk-fullscreen * { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 /* ════ src/css/161_v139-author-photo-css.css ════ */
 /* V139 作家去背破框照片（〈火車線〉作者·課本「自然寫作作家比較」表名欄）
    人像底部貼齊色框底、頭部超出色框上緣（破框）；尺寸用 em，跟著表格字級（一般／全螢幕）一起縮放。 */
