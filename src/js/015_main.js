@@ -9,6 +9,10 @@ const TEXTBOOK = (function () {
     var m = '課文資料沒有完整載入（' + N + ' 課只讀到 ' + a.length + ' 課），請重新整理網頁。';
     alert(m); throw new Error(m);
   }
+  if (!window.RAYO_AQ) {   /* V363：A卷加密檔沒載到，頁數會變（筆跡照頁碼存），一樣停下來 */
+    var m2 = 'A卷資料沒有完整載入，請重新整理網頁。';
+    alert(m2); throw new Error(m2);
+  }
   return o;
 })();
 
@@ -2247,7 +2251,8 @@ function wkRenderSlideHTML(slide) {
       '<div class="as-top"><span class="as-tag">A卷</span><span class="as-title">對答案</span>' +
       '<button class="as-all" onclick="asAll(this)">顯示全部答案</button></div>' +
       '<div class="as-rows">' + rows.join('') + '</div>' +
-      '<div class="as-hint">點題號→跳到該題檢討；點問號→顯示答案；虛線框為題組（不拆行）</div></div>';
+      '<div class="as-hint">點題號→跳到該題檢討；點問號→顯示答案；虛線框為題組（不拆行）' +
+      (window.RAYO_AQ && RAYO_AQ.on() ? '　<button type="button" class="aq-lock-btn" onclick="if(confirm(\'鎖上這台裝置的 A卷？（公用電腦用完請鎖上）\'))RAYO_AQ.lock()" style="font:inherit;padding:.1em .7em;border-radius:.6em;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer">🔒 鎖上 A卷</button>' : '　<button type="button" class="aq-lock-btn" onclick="RAYO_AQ.ask()" style="font:inherit;padding:.1em .7em;border-radius:.6em;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer">輸入 A卷密碼</button>') + '</div></div>';
   }
   /* ── A卷：逐題檢討 ── */
   if (slide.type === 'aq') {

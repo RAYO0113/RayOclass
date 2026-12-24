@@ -586,6 +586,8 @@ body.selfb #app.deck main{padding-bottom:8px}
   <div id="tdraw" class="hide"><div class="td-h"><b id="tdT"></b><button type="button" class="btn" id="tdX" aria-label="關閉">✕</button></div><div class="td-b" id="tdB"></div></div>
 </div>
 
+<script src="../aq/data.js?v=a64e1b43"></script>
+<script src="../aq/aq.js?v=dc354dfa"></script>
 <script>
 (function () {
   'use strict';
@@ -688,7 +690,8 @@ body.selfb #app.deck main{padding-bottom:8px}
       var m = html.match(new RegExp('data/lessons/' + f + '\\.js\\?v=([0-9a-f]+)'));
       var s = document.createElement('script');
       s.src = '../data/lessons/' + f + '.js' + (m ? '?v=' + m[1] : '?t=' + Date.now());
-      s.onload = function () { var hit = (window.TB_LESSONS || []).filter(function (x) { return x[0] === k; })[0]; TB[k] = hit ? hit[1] : {}; render(); };
+      s.onload = function () { var hit = (window.TB_LESSONS || []).filter(function (x) { return x[0] === k; })[0]; if (hit && window.RAYO_AQ) RAYO_AQ.attach([hit]);   /* V363：A卷在加密檔 aq/ */
+        TB[k] = hit ? hit[1] : {}; render(); };
       s.onerror = function () { TB[k] = {}; };
       document.head.appendChild(s);
     });
@@ -1018,6 +1021,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     var d = TB[k]; if (!d) return { t: '', h: LESSON_FILE[k] ? '<div class="empty">資料載入中…</div>' : '<div class="empty">這課沒有網站資料</div>' };
     var ty = m[1], v = m[2], h = '', t = '';
     if (/^a/.test(ty) && !unlocked) return { t: 'A卷', h: '<div class="empty">A卷答案要先解鎖考點才看得到（避免學生看到）。</div>' + lockedHTML() };
+    if (/^a/.test(ty) && !(window.RAYO_AQ && RAYO_AQ.on())) return { t: 'A卷', h: '<div class="empty">🔒 A卷已上鎖。這支手機輸入一次 A卷密碼就會打開（和講稿密碼不同組）。<br><button type="button" class="btn on" style="margin-top:10px" onclick="RAYO_AQ.ask()">輸入 A卷密碼</button></div>' };   /* V363 */
     if (ty === 'q') { var q = (d.basicQ || []).filter(function (x) { return String(x.n) === v; })[0]; t = '基礎練習 第 ' + v + ' 題'; h = q ? quizHTML(q, '基礎練習') : ''; }
     else if (ty === 'qall') { t = '課後習題　基礎練習'; h = (d.basicQ || []).map(function (x) { return quizHTML(x, '基礎練習'); }).join(''); }
     else if (ty === 'iadv') { var s1 = (d.advQ || []).filter(function (x) { return (x.head || '') === v; })[0] || (d.advQ || [])[0]; t = plain(s1 ? s1.head : '進階練習'); h = s1 ? secHTML(s1, '進階') : ''; }
@@ -1897,6 +1901,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     var cur = S.follow && S.pos ? S.pos.k : S.viewK;
     S.follow = false; S.viewK = lessonOf(cur) ? cur : S.viewK; S.viewId = b.getAttribute('data-id'); render(); scrollTo(0, 0);
   });
+  window.addEventListener('rayo-aq', function () { render(); });   /* V363：A卷解鎖後重畫 */
   $('lsel').onchange = function () { S.follow = false; S.viewK = this.value; S.viewId = ''; render(); scrollTo(0, 0); };
   $('lockb').onclick = function () { if (!confirm('鎖上後要重新輸入講稿密碼，確定？')) return; lrm(PASS_K); location.reload(); };
 

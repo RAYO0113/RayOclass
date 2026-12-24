@@ -2,12 +2,15 @@
 # 用法：python tools/build.py
 # 目前做：CSS 依 src/index.src.html 裡的順序接成 dist/app.css（只在第一個 src/css 的位置放一個 <link>）。
 #   - 029 的 @import Google 字型：與 index 開頭 <link> 重複（開頭的權重還更多），合併時移除（@import 在檔案中間本來就無效）。
-import io, os, re, hashlib
+import io, os, re, hashlib, subprocess, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 def rd(p): return io.open(os.path.join(ROOT, p), encoding='utf-8', newline='').read()
 def wr(p, s):
     os.makedirs(os.path.dirname(os.path.join(ROOT, p)) or ROOT, exist_ok=True)
     with io.open(os.path.join(ROOT, p), 'w', encoding='utf-8', newline='') as f: f.write(s)
+
+# A卷不能以明文放進公開倉庫（V363）：課檔或程式裡還有明文就不建置
+if subprocess.run(['node', 'tools/aq.js', 'check'], cwd=ROOT).returncode: sys.exit(1)
 
 src = rd('src/index.src.html')
 links = list(re.finditer(r'<link rel="stylesheet"(?: id="[^"]*")? href="(src/css/[^"]+)">\n?', src))
@@ -54,7 +57,7 @@ wr('dist/app.js', app_js)
 # 課文資料檔也帶內容雜湊，更新課文後平板不會吃到舊快取（V119）
 def _les(m):
     return '<script src="%s?v=%s"></script>' % (m.group(1), hashlib.sha256(rd(m.group(1)).encode()).hexdigest()[:8])
-out, nles = re.subn(r'<script src="(data/lessons/\d+\.js)"></script>', _les, out)
+out, nles = re.subn(r'<script src="(data/lessons/\d+\.js|aq/(?:data|aq)\.js)"></script>', _les, out)
 if nles == 0: raise SystemExit('找不到課文資料檔 <script>')
 print('JS：%d 檔 → dist/app.js（%d 位元組，v=%s）；獨立 %d 檔' % (len(bund), len(app_js.encode()), jver, len(KEEP)))
 wr('index.html', out)
@@ -62,4 +65,8 @@ wr('index.html', out)
 lx = rd('hj/lx.html'); lx2, nlx = re.subn(r'<script src="lx-data\.js(?:\?v=[0-9a-f]{8})?"></script>', '<script src="lx-data.js?v=%s"></script>' % hashlib.sha256(rd('hj/lx-data.js').encode()).hexdigest()[:8], lx)
 if nlx != 1: raise SystemExit('hj/lx.html 找不到 lx-data.js')
 if lx2 != lx: wr('hj/lx.html', lx2)
+# 手機講稿載的 A卷加密檔也帶指紋（V363）
+tn = rd('tn/index.html'); tn2, ntn = re.subn(r'<script src="\.\./(aq/(?:data|aq)\.js)(?:\?v=[0-9a-f]{8})?"></script>', lambda m: '<script src="../%s?v=%s"></script>' % (m.group(1), hashlib.sha256(rd(m.group(1)).encode()).hexdigest()[:8]), tn)
+if ntn != 2: raise SystemExit('tn/index.html 找不到 aq/data.js、aq/aq.js')
+if tn2 != tn: wr('tn/index.html', tn2)
 print('建置完成：CSS %d 檔 → dist/app.css（%d 位元組，v=%s）；index.html %d 位元組' % (len(links), len(app_css.encode()), ver, len(out.encode())))
