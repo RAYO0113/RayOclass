@@ -522,7 +522,7 @@ function askCard(a, where, j) {
   const id = `ask-${where}-${j}`;
   const body = a.kind === 'choice' ? `<div class="opts">${a.opts.map((o, i) => `<button data-i="${i}"><b>${'甲乙丙丁戊'[i]}</b>${o}</button>`).join('')}</div>` : '';
   CARDS.push({ id, kind: 'ask', p: where, a });
-  CH.push(`<div class="card askc" id="${id}"><small class="k">想一想${a.kind === 'choice' ? '・選一選' : ''}</small><div class="q">${a.q}</div>${body}
+  CH.push(`<div class="card askc" id="${id}"><small class="k${a.tag ? ' tg' : ''}">${a.tag || '想一想' /* 12/24 第二冊古文：設定檔 tag，例「放眼世界」 */}${a.kind === 'choice' ? '・選一選' : ''}</small><div class="q">${a.q}</div>${body}
     <div class="ans off">${a.kind === 'choice' ? '<b>答案</b>' : ''}${a.a}</div></div>`);
 }
 function seamCards(pi) {
@@ -874,7 +874,7 @@ const tocTile = (s, i) => {
   else if (s.t === 'pian') { inner = `<span class="c"><b>段旨</b>${cut(TP[s.p].pian || '', 18)}</span>`; }
   else if (s.t === 'xi') { inner = `<span class="c"><b>段析</b>${cut(strip(TP[s.p].xi || ''), 18)}</span>`; }
   else if (s.t === 'hb') { inner = `<span class="c"><b>講義空格</b>${(H.hbPage || {})[s.p] || ''}</span>`; }
-  else if (s.t === 'ask') { const c = CARDS.find(x => x.id === s.id); inner = `<span class="c"><b>想一想</b>${cut(strip(c.a.q), 20)}</span>`; }
+  else if (s.t === 'ask') { const c = CARDS.find(x => x.id === s.id); inner = `<span class="c"><b>${c.a.tag || '想一想'}</b>${cut(strip(c.a.q), 20)}</span>`; }
   else if (s.t === 'ext') { const x = CARDS.find(y => y.id === s.id).x; inner = `<span class="c"><b>補充</b>${cut(x.name || x.label || x.box || '', 14)}</span>`; }
   else return '';
   const im = imgOf(s), cur = i === st.i || (STEPS[st.i].t === 'ans' && STEPS[st.i].id === s.id);

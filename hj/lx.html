@@ -7,7 +7,9 @@
 <!-- 〈桃花源記〉課後統整「理想世界長卷」（2026-12-24 老師要：整合古今中外有名的理想世界，要有基本原文，老子小國寡民寫詳細）
      開法：hj/lx.html（畫卷〈桃花源記〉第三段最後 extras type 'frame'；課文頁「統整」籤頁的按鈕用 window.lxOpen 開）；網址後 #數字＝第幾頁（0 起算）
      內容全部在 hj/lx-data.js，這裡只有版面和操作。一頁一頁從右往左拉（手卷方向），按「下一步」一步一步出現。
-     不按不會動、點畫面不會換頁（老師 11/25：避免誤觸）。顏色只用 tokens.css。 -->
+     不按不會動、點畫面不會換頁（老師 11/25：避免誤觸）。顏色只用 tokens.css。
+     其他課的課後統整（2026-12-24 老師：「做出每一課的課後統整」）：hj/lx.html?l=<課代號> 讀 hj/lx/<課代號>.js，共用寫法在 hj/lx-kit.js；沒寫 l＝理想世界。
+     內容檔的指紋由 tools/build.py 填進下面的 LXV。 -->
 <link rel="stylesheet" href="../tokens.css">
 <style>
 *{box-sizing:border-box}
@@ -150,8 +152,8 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 <body>
 <div id="app">
   <header>
-    <span class="logo">理想世界</span>
-    <h1>古今中外的桃花源<small>課後統整長卷</small></h1>
+    <span class="logo" id="hLogo">理想世界</span>
+    <h1><span id="hH1">古今中外的桃花源</span><small>課後統整長卷</small></h1>
     <span class="sp"></span>
     <button class="tool" id="bAll" title="這一頁全部顯示／重新藏起來">全部顯示</button>
     <button class="tool" id="bSm" title="字小一點">A−</button><button class="tool" id="bLg" title="字大一點">A＋</button>
@@ -170,13 +172,19 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 </div>
 <div id="tip"></div>
 <div id="err"></div>
-<script src="lx-data.js?v=c27d9e13"></script>
+<script>
+const LXL = (new URLSearchParams(location.search).get('l') || '').replace(/[^\w-]/g, '');   /* 課代號；空＝理想世界 */
+const LXV = {"": "0"};   /* 內容檔指紋：build.py 填 */
+document.write(LXL ? `<script src="lx-kit.js?v=${LXV.kit || 0}"><\/script><script src="lx/${LXL}.js?v=${LXV[LXL] || 0}"><\/script>` : `<script src="lx-data.js?v=${LXV['']}"><\/script>`);
+</script>
 <script>
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fail = m => { const e = $('#err'); e.textContent = m; e.style.display = 'block'; console.error(m); };
-const { CH, S, QUIZ, TL } = window.LX;
+if (!window.LX) fail('找不到這一課的統整內容：' + (LXL || '理想世界'));
+const { CH, S, QUIZ, TL } = window.LX, META = Object.assign({ logo: '理想世界', h1: '古今中外的桃花源', hint: '再想想：這句話最在意的是什麼？' }, window.LX.meta);
+$('#hLogo').textContent = META.logo; $('#hH1').textContent = META.h1; document.title = META.logo + '：' + META.h1;
 const st = { i: -1, cz: 1, night: false, bg: '' };
 const MIR = /[?&]mirror=1/.test(location.search);   /* 手機講稿上半的鏡像 */
 
@@ -241,7 +249,7 @@ const h2Of = i => { const h = $('h2', PN[i]); if (!h) return S[i].t; const c = h
 function tell() {
   if (MIR || window.parent === window) return;
   clearTimeout(tT); tT = setTimeout(() => { const s = S[st.i], qz = s.type === 'quiz' && QZ;
-    up({ lxStep: { key: s.key, step: qz ? qz.n : Math.max(0, ST[st.i].filter(g => g[0].classList.contains('show')).length - 1), h: h2Of(st.i), i: st.i, n: S.length, q: qz ? qz.ids.join('-') : '' } }); }, 0);
+    up({ lxStep: { l: LXL, nm: META.logo, key: s.key, step: qz ? qz.n : Math.max(0, ST[st.i].filter(g => g[0].classList.contains('show')).length - 1), h: h2Of(st.i), i: st.i, n: S.length, q: qz ? qz.ids.join('-') : '' } }); }, 0);
 }
 const stepText = (i, g) => { if (S[i].type === 'tl') return g[0].classList.contains('wa') ? '外國的理想世界' : '中國的理想世界';
   const c = g[0].cloneNode(true); $$('.zh', c).forEach(x => x.remove());
@@ -313,7 +321,7 @@ function quiz(p) {
     miss = false; B.innerHTML = `<div class="kick">第 ${n + 1}／${Q.length} 題</div><div class="yw">${ruby(q.t)}</div><div class="opts">${mix([q.a, ...q.x]).map(o => `<button>${o}</button>`).join('')}</div><div class="why"></div>`;
     clause($('.yw', B)); $$('.opts button', B).forEach(b => b.onclick = () => { if (B.dataset.lock) return;
       if (b.textContent === q.a) { b.classList.add('ok'); if (!miss) right++; $('.why', B).innerHTML = `<div class="tr">${ruby(q.why)}</div>`; B.dataset.lock = 1; setTimeout(() => { delete B.dataset.lock; n++; dr(); }, 2200); }
-      else { miss = true; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); $('.why', B).textContent = '再想想：這句話最在意的是什麼？'; } });
+      else { miss = true; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); $('.why', B).textContent = META.hint; } });
     fit(st.i); };
   dr();
 }

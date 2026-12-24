@@ -603,7 +603,8 @@ body.selfb #app.deck main{padding-bottom:8px}
     return fetch(liveUrl(), { method: 'POST', body: body }).then(function (r) { if (!r.ok) throw new Error('relay'); return r.json(); })
       .then(function (r) { if (!r || !r.ok) throw new Error('relay'); return r.pos ? r : gs(); }, function () { liveBad = Date.now() + 30000; return gs(); });
   }
-  var LESSON_FILE = { '珍珠奶茶': '03', '臺灣最美麗的火車線': '04', '論語選—子路曾皙冉有公西華侍坐': '01', '桃花源記': '07', '樂府詩選—長干行': '30', '茫茫人海中的一名女孩': '31', '極短篇小說選': '32' };
+  var LESSON_FILE = { '珍珠奶茶': '03', '臺灣最美麗的火車線': '04', '論語選—子路曾皙冉有公西華侍坐': '01', '桃花源記': '07', '樂府詩選—長干行': '30', '茫茫人海中的一名女孩': '31', '極短篇小說選': '32',
+    '岳陽樓記': '14', '孟子選—性善之四端': '33', '郁離子選': '10', '唐詩選': '34', '種樹郭橐駝傳': '08' };   /* 第二冊古文（12/24）：沒登記的課，手機會退回第一課 */
   var $ = function (id) { return document.getElementById(id); };
   function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -800,7 +801,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     function addX(pre) { ext.forEach(function (a) { if (!!a.pre === pre && !seen[a.id]) { seen[a.id] = 1; var an = anchorOf(L, a.id); list.push({ id: a.id, h: a.h, n: an ? an.notes.length : 0 }); } }); }
     var yp = yfPages(L.k); if (yp) Object.keys(yp).forEach(function (key) { list.push({ id: 'yf:' + key, h: '長卷　' + key }); });   /* V258 */
     var hq = hjOf(L.k); if (hq) (hq.d.steps || []).forEach(function (x) { list.push({ id: 'hj:' + hq.code + ':' + x[0], h: '畫卷　' + x[1] }); });   /* V259（解鎖後才有） */
-    lxKeys(L.k).forEach(function (key) { list.push({ id: 'lx:' + key, h: '理想世界　' + D.lx[L.k].pages[key].t }); });   /* V361 */
+    lxKeys(L.k).forEach(function (key) { list.push({ id: 'lx:' + key, h: lxN(L.k) + '　' + D.lx[L.k].pages[key].t }); });   /* V361 */
     addX(true);
     if (d && d.textPages) d.textPages.forEach(function (p) { var id = 'seg:' + p.seg, a = anchorOf(L, id); seen[id] = 1; list.push({ id: id, h: a ? a.h : p.seg, n: a ? a.notes.length : 0 }); });
     var GL = guideOf(L.k); if (GL && GL.afterLabel && !seen['info:' + GL.afterLabel]) { seen['info:' + GL.afterLabel] = 1; list.push({ id: 'info:' + GL.afterLabel, h: '課後延伸｜談志（教師引導）' }); }   /* V231 */
@@ -1219,25 +1220,34 @@ body.selfb #app.deck main{padding-bottom:8px}
      上半：同一頁長卷（../hj/lx.html?mirror=1，內容全開，紅框＝平板現在那一步、淡的＝還沒出）。
      下半：講稿（加密檔的 lx[課名].pages[頁] = {t:頁名, l:[[從第幾步開始, 講稿], …]}），正在講的那一段框橘色；解鎖後才有。
      挑戰題的題目與答案讀 ../hj/lx-data.js（和平板同一份），用代號對，不會對錯題；沒連平板時列出全部題目和答案。 */
-  var LM = { f: null, ready: false, on: false, key: '', step: -1, q: '', st: {} }, LXD = 0;
+  /* 12/24：每一課自己的統整長卷（第二冊古文）；加密檔 lx[課名].code＝課代號，沒有＝理想世界 */
+  var LM = { f: null, ready: false, on: false, key: '', step: -1, q: '', st: {}, l: '' }, LXD = {}, LXS = {};
+  function lxC(k) { var o = D && D.lx && D.lx[k]; return (o && o.code) || ''; }
+  function lxN(k) { var o = D && D.lx && D.lx[k]; return (o && o.short) || '理想世界'; }
   function lxKeys(k) { var o = D && D.lx && D.lx[k]; return o ? Object.keys(o.pages) : []; }
   function lxSend() { if (LM.on && LM.ready && LM.f && LM.f.contentWindow) LM.f.contentWindow.postMessage({ lxCmd: 'mirror', key: LM.key, step: LM.step, q: LM.q, ans: unlocked ? 1 : 0 }, '*'); }
   function lxMirror(o) {
     var box = $('lxm'); LM.on = !!o; box.classList.toggle('hide', !o);
     if (!o) return;
     LM.key = o.key; LM.step = o.step; LM.q = o.q;
-    if (!LM.f) { var f = document.createElement('iframe'); f.title = '理想世界長卷'; f.tabIndex = -1; f.src = '../hj/lx.html?mirror=1&z=' + hjZ() + '&t=' + TN_VER; box.appendChild(f); LM.f = f; }
+    if (LM.f && LM.l !== o.l) { LM.f.remove(); LM.f = null; LM.ready = false; LM.st = {}; }   /* 換課 */
+    if (!LM.f) { var f = document.createElement('iframe'); LM.l = o.l; f.title = '課後統整長卷'; f.tabIndex = -1; f.src = '../hj/lx.html?mirror=1' + (o.l ? '&l=' + o.l : '') + '&z=' + hjZ() + '&t=' + TN_VER; box.appendChild(f); LM.f = f; }
     lxSend();
   }
   window.addEventListener('message', function (e) { if (LM.f && e.source === LM.f.contentWindow && e.data && e.data.lxReady) { LM.ready = true; LM.st = e.data.steps || {}; lxSend(); if (LM.on) deckPaint(); } });
-  function lxData() {
-    if (!LXD) { LXD = 1; var c = document.createElement('script'); c.src = '../hj/lx-data.js?t=' + TN_VER; c.onload = function () { if (LM.on) { DK.sig = ''; deckPaint(); } }; c.onerror = function () { LXD = 0; }; document.head.appendChild(c); }
-    return window.LX && window.LX.qid ? window.LX : null;
+  function lxData(l) {
+    if (!LXD[l]) {
+      LXD[l] = 1;
+      var put = function (src, ok) { var c = document.createElement('script'); c.src = '../hj/' + src + '?t=' + TN_VER; c.onload = ok; c.onerror = function () { LXD[l] = 0; }; document.head.appendChild(c); };
+      var done = function () { LXS[l] = window.LX; if (LM.on) { DK.sig = ''; deckPaint(); } };
+      if (l) put('lx-kit.js', function () { put('lx/' + l + '.js', done); }); else put('lx-data.js', done);
+    }
+    return LXS[l] && LXS[l].qid ? LXS[l] : null;
   }
   function lxPage(k, id) {
     var m = /^lx:(.+)$/.exec(id || ''); if (!m) return null;
     var o = D && D.lx && D.lx[k], p = o && o.pages[m[1]];
-    return { t: '理想世界　' + (p ? p.t : m[1]), h: unlocked ? '' : lockedHTML(), lx: m[1] };
+    return { t: lxN(k) + '　' + (p ? p.t : m[1]), h: unlocked ? '' : lockedHTML(), lx: m[1], lxl: lxC(k) };
   }
   function hjOf(k) { var o = D && D.hj; if (!o) return null; for (var c in o) if (o[c] && o[c].lesson === k) return { code: c, d: o[c] }; return null; }
   function hjNote(d, st) {
@@ -1475,8 +1485,8 @@ body.selfb #app.deck main{padding-bottom:8px}
   function dkLx(a) {   /* V361：理想世界長卷 */
     var key = a.B.X.lx, o = D && D.lx && D.lx[a.k], p = o && o.pages[key], quiz = key === '挑戰', M = $('main');
     if (!unlocked) { dkRaw(a); $('wpg').textContent = a.B.t; return; }
-    var l = p ? p.l : [[0, '這一頁沒有講稿，看上面的畫面。']], P = LM.st[key] || [], st = LM.step, X = quiz ? lxData() : null, ids = quiz ? LM.q.split('-').filter(Boolean) : [], cur = null;
-    var sig = ['lx', key, LM.q, X ? 1 : 0].join('|');
+    var l = p ? p.l : [[0, '這一頁沒有講稿，看上面的畫面。']], P = LM.st[key] || [], st = LM.step, X = quiz ? lxData(a.B.X.lxl) : null, ids = quiz ? LM.q.split('-').filter(Boolean) : [], cur = null;
+    var sig = ['lx', a.B.X.lxl, key, LM.q, X ? 1 : 0].join('|');
     if (DK.sig !== sig) {
       DK.sig = sig;
       var h = l.map(function (x) { return '<div class="pl" data-s="' + x[0] + '">' + esc(x[1]).replace(/【[^】]*】/g, '<em>$&</em>').replace(/（答：[^）]*）/g, '<span class="lxa">$&</span>').replace(/^問：[^？]*？/, '<span class="lxq">$&</span>') + '</div>'; }).join('');
@@ -1582,7 +1592,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     YM.a = (sp.tag || '').charAt(0) === '@' ? sp.tag.slice(1) : ''; HM.sub = '';   /* V276 */
     yfMirror(X && X.yf ? { key: X.yf, step: sp.li } : null);
     hjMirror(X && X.hj ? X.hj : null);   /* V259 */
-    lxMirror(X && X.lx ? { key: X.lx, step: sp.li, q: YM.a } : null);   /* V361：挑戰題的十題代號在 @ 後面 */
+    lxMirror(X && X.lx ? { key: X.lx, l: X.lxl, step: sp.li, q: YM.a } : null);   /* V361：挑戰題的十題代號在 @ 後面 */
     zwMirror(X && X.zw ? { d: X.zw.d, p: X.zw.p, s: sp.li < 0 ? 999 : sp.li } : null);   /* 12/9：自己翻（沒有 #條數）＝整頁全亮 */
     $('wls').textContent = L ? L.name : '';
     $('wpg').textContent = B.t || (S.follow && S.pos ? (S.pos.h || '（這頁）') + (lessonOf(S.pos.k) ? '' : '　（這課還沒有講稿）') : '本課總提醒');
@@ -1910,7 +1920,12 @@ body.selfb #app.deck main{padding-bottom:8px}
     { k: '樂府詩選—長干行', name: 'L7 樂府詩選〈長干行〉', overview: [], anchors: [] },
     { k: '茫茫人海中的一名女孩', name: 'L8 茫茫人海中的一名女孩', overview: [], anchors: [] },
     { k: '桃花源記', name: 'L9 桃花源記', overview: [], anchors: [] },
-    { k: '極短篇小說選', name: 'L10 極短篇小說選', overview: [], anchors: [] }
+    { k: '極短篇小說選', name: 'L10 極短篇小說選', overview: [], anchors: [] },
+    { k: '岳陽樓記', name: '下冊 L2 岳陽樓記', overview: [], anchors: [] },
+    { k: '孟子選—性善之四端', name: '下冊 L4 孟子選', overview: [], anchors: [] },
+    { k: '郁離子選', name: '下冊 L5 郁離子選', overview: [], anchors: [] },
+    { k: '唐詩選', name: '下冊 L7 唐詩選', overview: [], anchors: [] },
+    { k: '種樹郭橐駝傳', name: '下冊 L9 種樹郭橐駝傳', overview: [], anchors: [] }
   ] };
   var unlocked = false;
   function hashKey() { var m = String(location.hash || '').match(/[#&]k=([^&]+)/); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } }

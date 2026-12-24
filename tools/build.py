@@ -59,7 +59,12 @@ if nles == 0: raise SystemExit('找不到課文資料檔 <script>')
 print('JS：%d 檔 → dist/app.js（%d 位元組，v=%s）；獨立 %d 檔' % (len(bund), len(app_js.encode()), jver, len(KEEP)))
 wr('index.html', out)
 # 理想世界長卷的內容檔帶指紋（V361）：平板不會拿到新頁面配舊題庫
-lx = rd('hj/lx.html'); lx2, nlx = re.subn(r'<script src="lx-data\.js(?:\?v=[0-9a-f]{8})?"></script>', '<script src="lx-data.js?v=%s"></script>' % hashlib.sha256(rd('hj/lx-data.js').encode()).hexdigest()[:8], lx)
-if nlx != 1: raise SystemExit('hj/lx.html 找不到 lx-data.js')
+# 12/24 各課統整 hj/lx/<課>.js、共用 hj/lx-kit.js 也一起填（lx.html 的 LXV）
+import glob, json
+_h = lambda p: hashlib.sha256(rd(p).encode()).hexdigest()[:8]
+lxv = {'': _h('hj/lx-data.js'), 'kit': _h('hj/lx-kit.js')}
+for p in sorted(glob.glob(os.path.join(ROOT, 'hj', 'lx', '*.js'))): lxv[os.path.basename(p)[:-3]] = _h('hj/lx/' + os.path.basename(p))
+lx = rd('hj/lx.html'); lx2, nlx = re.subn(r'const LXV = \{.*?\};', lambda m: 'const LXV = %s;' % json.dumps(lxv), lx)
+if nlx != 1: raise SystemExit('hj/lx.html 找不到 LXV')
 if lx2 != lx: wr('hj/lx.html', lx2)
 print('建置完成：CSS %d 檔 → dist/app.css（%d 位元組，v=%s）；index.html %d 位元組' % (len(links), len(app_css.encode()), ver, len(out.encode())))
