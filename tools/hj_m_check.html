@@ -6,6 +6,7 @@ const KEY = new URLSearchParams(location.search).get('l'), F = document.getEleme
 const err = (w, m) => bad.push(w + '：' + m), txt = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; }, sq = s => String(s).replace(/[\s　]/g, '');
 /* 課文標記拆掉（和頁面的寫法不同，分開寫才驗得出錯）：從最裡層一層一層拆 */
 const plain = t => { let p; do { p = t; t = t.replace(/\{n:\d+\|([^{}]*)\}/g, '$1').replace(/\{[a-z]:([^{}|]*)(?:\|[^{}]*)?\}/g, '$1'); } while (p !== t); return t; };
+const nodes = h => { const t = document.createElement('template'); t.innerHTML = h; t.content.querySelectorAll('.tp-ruby,.jy-blank-ph').forEach(e => e.remove()); const w = document.createTreeWalker(t.content, NodeFilter.SHOW_TEXT), o = []; while (w.nextNode()) if (cut(w.currentNode.data)) o.push(w.currentNode.data); return o; };   /* 課檔一塊內容裡的每一小段字 */
 const noZh = el => { const c = el.cloneNode(true); c.querySelectorAll('.zh').forEach(z => z.remove()); return sq(c.textContent); };
 const cut = s => sq(txt(s).replace(/˙?[ㄅ-ㄩ]+[ˊˇˋ]?/g, '').replace(/（）/g, '').replace(/\(/g, '（').replace(/\)/g, '）'));
 F.onload = async () => {
@@ -13,7 +14,7 @@ F.onload = async () => {
   for (let i = 0; i < 100 && !w.HJM; i++) await wait(100);
   if (!w.HJM) { err('頁面', '沒有開起來'); return end(); }
   await w.document.fonts.ready;
-  const H = w.HJ, L = w.TB_LESSONS.find(x => x[0] === H.lesson)[1], TP = L.textPages.slice(0, H.segs || 99), all = noZh(D.getElementById('m')), n = { 句: 0, 語譯: 0, 句意: 0, 修辭: 0, 字義補充: 0, 提問: 0, 圖: 0, 講義空格: 0 };
+  const H = w.HJ, L = w.TB_LESSONS.find(x => x[0] === H.lesson)[1], TP = L.textPages.slice(0, H.segs || 99), all = noZh(D.getElementById('m')), n = { 句: 0, 語譯: 0, 句意: 0, 修辭: 0, 字義補充: 0, 提問: 0, 圖: 0, 講義空格: 0, 補充頁: 0 };
   const has = (box, s, at, what) => { if (!s) return; if (!noZh(box).includes(cut(s))) err(at + ' ' + what, '頁面上沒有「' + txt(s).slice(0, 40) + '」'); };
   TP.forEach((p, a) => {
     p.lines.forEach((l, b) => { const k = a + '-' + b, box = D.getElementById('s' + k); if (!box) return err(k, '整句不見了'); n.句++;
@@ -22,26 +23,39 @@ F.onload = async () => {
       const M = (H.mean || {})[k] || [[l.meanShort || l.mean, l.cite], [l.mean2Short || l.mean2, l.cite2], [l.mean3Short || l.mean3, l.cite3]].filter(x => x[0]);
       M.forEach(m => { has(box, m[0], k, '句意'); n.句意++; }); if (box.querySelectorAll('.yi p').length !== M.length) err(k + ' 句意', '條數不對');
       const nx = p.lines[b + 1] && D.getElementById('s' + a + '-' + (b + 1)); let miss = 0;
-      (l.rhet || []).forEach((r, j) => { n.修辭++; const nm = r[0].replace(/（.*$/, ''), here = [...box.querySelectorAll('.rh p,.wf p')].some(x => noZh(x).startsWith(sq(r[0])) || noZh(x).startsWith(nm)) || (/^省略/.test(nm) && box.querySelector('.om'));
+      (l.rhet || []).forEach((r, j) => { n.修辭++; const nm = r[0].replace(/[（(].*$/, ''), here = [...box.querySelectorAll('.rh p,.wf p')].some(x => noZh(x).startsWith(cut(r[0])) || noZh(x).startsWith(nm)) || (/^省略/.test(nm) && box.querySelector('.om'));
         if (!here) { if (nx && noZh(nx).includes(nm)) miss++; else err(k + ' 修辭', '沒有「' + r[0] + '」'); }
         const q = /tp-rq["']>([\s\S]*?)<\/span>/.exec(r[1]); if (q && !here && nx) has(nx, q[1], k, '修辭引句'); });
-      const got = box.querySelectorAll('.rh p,.wf p,.om p').length; if (got !== (l.rhet || []).length - miss) err(k + ' 修辭', `頁面 ${got} 條、課檔 ${(l.rhet || []).length} 條`);
-      (l.zy || (H.zy || {})[k] || []).forEach(z => { if (cut(z[1])) has(box, z[1], k, '字義補充'); n.字義補充++; });
+      const got = box.querySelectorAll('.rh p,.wf p,.om p').length; const ZY = l.zy || (H.zy || {})[k] || [], zx = ZY.filter(z => z[2] === '修辭').length; if (got !== (l.rhet || []).length - miss + zx) err(k + ' 修辭', `頁面 ${got} 條、課檔 ${(l.rhet || []).length + zx} 條`);
+      if ((H.my || {})[k]) has(box, H.my[k], k, '句意補充');
+      ZY.forEach(z => { if (z[2] === '修辭') z[1].split('：').forEach(t => has(box, t, k, '修辭')); else if (cut(z[1])) has(box, z[1], k, '字義補充'); n.字義補充++; });
       for (const g of l.text.matchAll(/\{g:([^{}|]*)\|([^{}]*)\}/g)) { n.字義補充++; const d = g[2].replace(/^音[^，]*(，|$)/, ''); if (d) has(box, d, k, '字義'); if (/^音/.test(g[2]) && !box.querySelector('.wen .zh')) err(k + ' 注音', g[1] + ' 沒有標'); }
       Object.entries(((H.phone || {}).rd || {})[k] || {}).forEach(([c, z]) => { if (!sq(box.querySelector('.wen').textContent).includes([...c].map((x, i) => x + z.split(' ')[i]).join(''))) err(k + ' 注音', c + ' 沒有標好'); }); });
     has(D.getElementById('d' + a), p.pian, a + 1 + '段', '段旨'); (p.xiShort || [p.xi]).forEach(t => has(D.getElementById('d' + a), t, a + 1 + '段', '段析'));
     ((H.hb || {})[a] || []).forEach(t => { n.講義空格 += (t.match(/\{\d+\|/g) || []).length; has(D.getElementById('d' + a), t.replace(/\{(\d+)\|([^{}]+)\}/g, (_, i, x) => '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'[i - 1] + x), a + 1 + '段', '講義'); });
     const sc = (H.pans[a].scenes || [{ from: 0 }]); n.圖 += sc.length; if (D.querySelectorAll('#d' + a + ' .pic').length !== sc.length) err(a + 1 + '段 圖', '張數不對'); });
-  Object.entries(H.asks || {}).forEach(([wh, A]) => A.forEach(x => { n.提問++; const box = x.at != null ? D.getElementById('s' + wh + '-' + x.at) : D.getElementById('m'); [x.q, ...x.a.split(/<br\s*\/?>/).map(t => t.replace(/^・/, ''))].forEach(t => has(box, t, '提問 ' + wh + (x.at != null ? '-' + x.at : ''), '')); }));
+  Object.entries(H.asks || {}).forEach(([wh, A]) => A.forEach(x => { n.提問++; const box = x.at != null ? D.getElementById('s' + wh + '-' + x.at) : D.getElementById('m'); [x.q, ...(x.opts || []), ...x.a.split(/<\/?(?:br|ul|li)[^>]*>/).map(t => t.replace(/^・/, ''))].forEach(t => has(box, t, '提問 ' + wh + (x.at != null ? '-' + x.at : ''), '')); }));
   Object.values(H.extras || {}).flat().filter(x => x.type === 'poem').forEach(x => x.rows.forEach(r => [...r.s, r.tr, r.ji].forEach(t => t && has(D.getElementById('end'), t.replace(/\{[12]\|([^{}]+)\}/g, '$1'), x.name, ''))));
+  Object.values(H.asks || {}).flat().filter(x => x.kind === 'choice').forEach(x => { if (![...D.querySelectorAll('.opt .ok')].some(e => noZh(e).endsWith(cut(x.opts[x.ans])))) err('選擇題', '答案沒標對：' + x.q); });
+  const flat = cut(all), inAll = (t, at) => { if (cut(t) && !flat.includes(cut(t))) err(at, '頁面上沒有「' + t.slice(0, 40) + '」'); }, boxOf = lb => TP.flatMap(p => p.boxes || []).find(b => b.label === lb).ask.join('').replace(/<tr[^>]*>(?:(?!<\/tr>)[\s\S])*<\/tr>/, '');   /* 表頭那一列手機版不放 */
+  Object.values(H.extras || {}).flat().forEach(x => { const at = '補充 ' + (x.name || x.box || x.page) + (x.sub ? '・' + x.sub : ''); n.補充頁++;
+    if (x.type === 'page') nodes(x.body).filter(t => !/^例句出自/.test(t)).forEach(t => inAll(t, at));
+    if (x.type === 'tableBlank' || (x.type === 'rhetQuiz' && x.from !== 'lesson')) nodes(boxOf(x.box)).forEach(t => t !== '定義' && inAll(t.replace(/^[：:]\s*/, ''), at));
+    if (x.type === 'rhetQuiz' && x.qs) x.qs.forEach(q => { const g = [...D.querySelectorAll('.lan')].find(e => cut(e.querySelector('i').textContent).startsWith(cut(q.a + x.name)) && noZh(e).includes(cut(q.t))) || [...D.querySelectorAll('.lan')].find(e => cut(e.querySelector('i').textContent).startsWith(cut(q.a + x.name)) && noZh(e).includes(cut(q.t.replace(/（[^）]*）$/, '')))); if (!g) err(at, '少一句或分錯類：' + q.t.slice(0, 30)); });
+    if (x.type === 'pick') x.qs.forEach(q => { const li = [...D.querySelectorAll('.ti li')].find(e => noZh(e).startsWith(cut(q.t))); if (!li) return err(at, '少一題：' + txt(q.t).slice(0, 30)); has(li.querySelector('.da'), q.a, at, '答案'); has(li, q.why, at, '說明'); });
+    if (x.type === 'rhetQuiz' && x.from === 'lesson') { inAll(txt(x.note || ''), at); TP.flatMap(p => p.lines).forEach(l => (l.rhet || []).filter(r => r[0].startsWith(x.name + '(')).forEach(r => { const g = [...D.querySelectorAll('.lan')].find(e => cut(e.textContent).startsWith(cut(r[0].replace(/^.*\((.*)\)$/, '$1') + x.name)) && noZh(e).includes(sq(plain(l.text)).slice(0, 6))); if (!g) err(at, '少一句或分錯類：' + plain(l.text)); })); }
+    if (x.type === 'hv2') { let bl = 0; x.titles.forEach(t => L.handoutV2.find(h => h.title === t).blocks.filter(b => b[0] === 'table').forEach(b => b[2].slice(1).flat().forEach(c => { bl += (c.match(/jy-blank-ans/g) || []).length; nodes(c).forEach(s => inAll(s, at + ' ' + t)); }))); const g = D.querySelectorAll('.lan .kong').length; n.講義空格 += bl; if (g !== bl) err(at, `空格答案 頁面 ${g} 個、講義 ${bl} 個`); }
+    if (x.type === 'frame' && (H.phone.go || {})[x.src] && !D.querySelector('.go[href^="' + x.src + '"]')) err(at, '沒有連結'); });
+  Object.entries((H.phone || {}).zi || {}).forEach(([w, z]) => { if (!sq(D.getElementById('m').textContent).includes([...w].map((c, i) => c + z.split(' ')[i]).join(''))) err('補充注音', w + ' 沒有標到'); });
+  ((H.phone || {}).foot || []).forEach(f => { if (!D.getElementById('s' + f[0])) err('小船', '沒有這一句：' + f[0]); });
   TP.forEach((p, a) => (p.notes || []).forEach(t => { const d = cut(t[1]); if (d.length >= 7 && all.includes(d)) info.push(`第${a + 1}段課本注釋「${txt(t[0])}」的說明，頁面別處也有同一句`); }));
   if ([...D.querySelectorAll('.wen')].some(e => /[①-⑳]/.test(e.textContent))) err('注釋', '課文上還有課本注釋的圈號');
-  (all.match(/翰林|龍騰|三民|考點|講稿|undefined|null|NaN|[{}]/g) || []).forEach(x => err('用字', '頁面上出現「' + x + '」'));
+  (all.match(/翰林|龍騰|三民|考點|講稿|課檔|PPT|undefined|null|NaN|[{}]/g) || []).forEach(x => err('用字', '頁面上出現「' + x + '」'));
   D.querySelectorAll('img').forEach(i => i.loading = 'eager'); await wait(2500);
   D.querySelectorAll('img').forEach(i => { if (!i.naturalWidth) err('圖', '載不到 ' + i.getAttribute('src')); });
   for (const [W, z] of [[320, 1], [375, 1], [375, 1.45], [430, 1], [820, 1]]) { F.style.width = W + 'px'; D.documentElement.style.setProperty('--zoom', z); await wait(150);
     const cw = D.documentElement.clientWidth, o = [...D.querySelectorAll('#m *,#bar nav *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > cw + 1 || r.left < -1); }); if (o.length) err(`版面 寬${W} 字${z}倍`, '超出畫面：' + o.slice(0, 3).map(e => e.tagName + '.' + (e.className.baseVal ?? e.className) + ' ' + e.textContent.slice(0, 12)).join('｜'));
-    D.querySelectorAll('.wen,.ju2').forEach(e => { const R = [...e.querySelectorAll('.zh')].map(x => x.getBoundingClientRect()); R.forEach((r, i) => R.slice(i + 1).forEach(q => { if (r.left < q.right && q.left < r.right && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) err(`版面 寬${W} 字${z}倍`, '注音疊到：' + noZh(e).slice(0, 14)); })); }); }
+    D.querySelectorAll('#m p').forEach(e => { const R = [...e.querySelectorAll('.zh')].map(x => x.getBoundingClientRect()); R.forEach((r, i) => R.slice(i + 1).forEach(q => { if (r.left < q.right && q.left < r.right && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) err(`版面 寬${W} 字${z}倍`, '注音疊到：' + noZh(e).slice(0, 14)); })); }); }
   info.unshift(Object.entries(n).map(([k, v]) => k + v).join('、')); end(); };
 const end = () => { O.textContent = '@@' + JSON.stringify({ bad: [...new Set(bad)], info }) + '@@'; document.title = 'done'; };
 F.src = '../hj/m.html?l=' + encodeURIComponent(KEY);

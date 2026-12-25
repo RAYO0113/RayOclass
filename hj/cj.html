@@ -17,7 +17,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:rgb(var(--rk-paper));color:var(--rk-ink);font-family:var(--rk-ming);-webkit-text-size-adjust:100%}
 body{font-size:calc(var(--rk-fs) * .6 * var(--cz,1))}
 button{font:inherit;color:inherit;cursor:pointer}
-#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:rgb(var(--rk-paper)) var(--rk-grain)}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;background:rgb(var(--rk-paper)) var(--rk-grain)}
 /* 頁首 */
 header{display:flex;align-items:center;gap:.5em;padding:.35em .7em;border-bottom:1px solid var(--rk-line);background:rgba(var(--rk-paper),.92)}
 .logo{color:var(--rk-seal-ink);background:var(--rk-seal);border-radius:var(--rk-r-seal);box-shadow:inset 0 0 0 1.5px rgba(251,239,220,.55);padding:.05em .45em;font-weight:700;letter-spacing:.12em;transform:rotate(-2deg);white-space:nowrap}
@@ -107,6 +107,12 @@ footer{display:flex;align-items:center;gap:.4em;padding:.35em .6em calc(.35em + 
 body.inframe #bClose{display:inline-block}
 #bClose{display:none}
 @media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)} #left{border-right:0;border-bottom:1px solid var(--rk-line)} h1 small{display:none}}
+@media (max-width:950px) and (orientation:landscape){main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:none}}
+/* 手機直拿：字放大、按鈕折成兩排，畫面在上、說明在下 */
+@media (max-width:520px){body{font-size:calc(var(--rk-fs) * .86 * var(--cz,1))} main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+ header{flex-wrap:wrap;gap:.35em;padding:.35em .5em} .logo{display:none} h1{font-size:1.05em;letter-spacing:.02em} header .seg2{order:1;flex:1 1 auto} header .seg2 button{flex:1;padding:.18em .4em} header .tool{padding:.18em .4em}
+ .hud{max-width:82%} .zoom,.hint{display:none} #mapB{overflow-x:auto} #mapB svg{width:46em} #prof{height:5.4em}
+ footer{flex-wrap:wrap;justify-content:space-between} #sts{order:-1;flex:1 0 100%} footer .nx{padding:.2em .5em} footer .tool{padding:.18em .4em;font-size:.88em}}
 @media (prefers-reduced-motion:reduce){.anim,.pop,.ov .pp{animation:none}}
 /* 12/24（老師：「寫字會變成選取，把網站框起來問我要不要複製」）：iPad 上手指、筆、手腕壓著都不選字、不跳「複製」 */
 html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -789,17 +795,19 @@ $('#prof').addEventListener('click', e => { const r = $('#prof').getBoundingClie
 
 /* ───────── 右欄 ───────── */
 const esc = s => s;
-function verseHtml(d) { return d.verse.replace(/\{([^}]+)\}/g, (_, w) => `<span class="k" data-k="${w}">${w}</span>`); }
+const NOTE = !/[?&]m=1/.test(location.search);   /* 學生手機版不放課本注釋（老師 12/26），也不寫內容出自哪份教材 */
+const own = s => NOTE ? s : s.replace(/（老師 PPT[^）]*）/g, '');
+function verseHtml(d) { if (!NOTE) return d.verse.replace(/[{}]/g, ''); return d.verse.replace(/\{([^}]+)\}/g, (_, w) => `<span class="k" data-k="${w}">${w}</span>`); }
 function renderPane() {
   const d = ST[st.i], P = $('#pane'); $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === st.tab));
   if (st.tab === 'lit') {
-    P.innerHTML = `<div class="lit anim"><span class="seg-tag">${d.seg}</span>${d.poem ? `<span class="seg-tag">${d.poem}</span>` : ''}
+    P.innerHTML = `<div class="lit anim"><span class="seg-tag">${d.seg}</span>${d.poem ? `<span class="seg-tag">${own(d.poem)}</span>` : ''}
       <div class="verse">${verseHtml(d)}</div>
       <div id="kwBox"></div>
       ${d.tr ? `<div class="box yi"><span class="t">語譯</span>${d.tr}</div>` : ''}
       <div class="box zy"><span class="t">對照水路</span>${d.link}</div>
-      ${d.more.map(m => `<div class="box ${m[0]}"><span class="t">${m[1]}</span>${m[2]}</div>`).join('')}
-      ${Object.keys(d.kw).length ? '<p class="src">點紅色虛線的字詞，看課本注釋。</p>' : ''}</div>`;
+      ${d.more.map(m => `<div class="box ${m[0]}"><span class="t">${m[1]}</span>${own(m[2])}</div>`).join('')}
+      ${NOTE && Object.keys(d.kw).length ? '<p class="src">點紅色虛線的字詞，看課本注釋。</p>' : ''}</div>`;
     $$('.verse .k', P).forEach(k => k.onclick = () => { const v = d.kw[k.dataset.k]; if (!v) return; const on = !k.classList.contains('on'); $$('.verse .k', P).forEach(y => y.classList.remove('on'));
       $('#kwBox').innerHTML = on ? `<div class="box ${v[0]} pop"><span class="t">${v[3]}</span><b>${v[1]}</b>：${v[2]}</div>` : ''; k.classList.toggle('on', on); });
   } else if (st.tab === 'geo') {
@@ -877,7 +885,7 @@ $('#bAll').onclick = () => { st.all = !st.all; $('#bAll').classList.toggle('on',
 function fpHint() { $('.hint').textContent = st.all ? '側面看整條長江：左高右低，看地勢落差；再按一次「全程」回到船頭' : fpOn() ? '從船頭往前看；手指左右拖曳可以看兩岸' : '手指拖曳可以左右看；點上面的地名牌可以跳站'; }
 SC.forEach(sc => sc.im.addEventListener('load', () => fpHint()));
 $('#bMap').onclick = () => { drawMap(); openOv('map'); };
-$('#bSrc').onclick = () => { $('#srcB').innerHTML = '<ul>' + SRC.map(s => `<li>${s}</li>`).join('') + '</ul>'; openOv('srcO'); };
+$('#bSrc').onclick = () => { $('#srcB').innerHTML = '<ul>' + (NOTE ? SRC : SRC.slice(1)).map(s => `<li>${s}</li>`).join('') + '</ul>'; openOv('srcO'); };
 $('#bClose').onclick = () => { window.parent.postMessage({ cjClose: 1 }, '*'); };
 $('#zIn').onclick = () => { st.zT = clamp(st.zT * 1.25, fpOn() ? 1 : .6, 2.4); st.all = false; $('#bAll').classList.remove('on'); };
 $('#zOut').onclick = () => { st.zT = clamp(st.zT / 1.25, fpOn() ? 1 : .6, 2.4); };

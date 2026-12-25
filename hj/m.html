@@ -8,7 +8,7 @@
      開法：hj/m.html?l=taohua（跳到某一句加 &go=1-3）。長卷橫著走、手機版由上往下滑；內容和畫卷共用同一份，不另抄：
      ・課文、語譯、句意、修辭、字義、補充、段旨段析：讀課檔 data/lessons/<file>.js 的 textPages
      ・配圖、提問、講義空格、〈桃花源詩〉對照：讀 hj/lessons/<課>.js（window.HJ）
-     ・手機版才有的設定放在 HJ.phone：rd＝生難字注音、pos＝圖要對準的左右位置、foot＝船和人換手的句子、go＝手機可以開的互動頁
+     ・手機版才有的設定放在 HJ.phone：rd＝課文生難字注音、zi＝補充裡的生難字注音、pos＝圖要對準的左右位置、foot＝下方小人船換手的句子、corner＝卷首角飾、go＝手機可以開的互動頁
      和畫卷不同的地方：全部攤開不用點；課本注釋（①②…）不放，課本上就有；句意有短版先用短版；圖用 img/hj/<課>/m/ 的小圖
      色票、字級、圓角一律用 ../tokens.css；做完跑 python tools/style_check.py hj/m.html 要 0 項 -->
 <link rel="stylesheet" href="../tokens.css">
@@ -49,6 +49,7 @@ main{max-width:36em;margin:0 auto}
 .tr{--c:var(--rk-mute)} .zy{--c:var(--rk-pi-zy)} .yi{--c:var(--rk-pi-yi)} .rh{--c:var(--rk-pi-rh)} .om{--c:var(--rk-pi-om)} .wf{--c:var(--rk-pi-wf)}
 .bu{--c:var(--rk-pi-bu);color:var(--rk-pi-bu);font-weight:700}
 .zy p>span{display:inline-block;margin-right:1em}
+.wen .fj{display:inline-block}   /* 詩：一句五言不從中間斷行 */
 
 /* 直式注音：貼在字的右邊 */
 .zh{display:inline-block;position:relative;writing-mode:vertical-rl;text-orientation:upright;line-height:1.05;letter-spacing:0;white-space:nowrap;vertical-align:middle;margin:0 .62em 0 .1em;font-weight:400;font-size:.62em}
@@ -61,6 +62,7 @@ main{max-width:36em;margin:0 auto}
 .ju .ask{margin:1.3em 0 0}
 .ask h3{margin:0 0 .4em;font-size:1em;line-height:1.65} .ask h3::before{content:'想一想';display:block;color:var(--rk-zhu)}
 .ask ul{margin:0;padding:0;list-style:none} .ask li{position:relative;padding-left:1em} .ask li::before{content:'・';position:absolute;left:-.1em}
+.ask p{margin:0} .ask .opt li::before{content:none} .ask .opt li{padding:.1em .5em} .ask .opt .ok{color:var(--rk-pi-yi);font-weight:700;border:1.5px solid var(--rk-pi-yi);border-radius:var(--rk-r)}
 .ask .end{margin:.6em 0 0;padding-top:.55em;border-top:1px solid var(--rk-line);font-weight:700;color:var(--rk-zhu-d)}
 
 /* ── 段末：段旨、段析、講義 ── */
@@ -69,7 +71,7 @@ main{max-width:36em;margin:0 auto}
 .jie h3:not(:first-child){margin-top:1.2em}
 .jie p{margin:0} .jie .zhi{font-weight:700;color:var(--rk-pi-yi)}
 .jie ul{margin:0;padding-left:1.15em} .jie li{margin:.2em 0}
-.jie .hp{font-size:1rem;font-weight:700;color:var(--rk-hb);border:1px solid var(--rk-hb);border-radius:var(--rk-r-s);padding:0 .45em;margin-left:.5em;white-space:nowrap}
+.hp{font-size:1rem;font-weight:700;color:var(--rk-hb);border:1px solid var(--rk-hb);border-radius:var(--rk-r-s);padding:0 .45em;margin-left:.5em;white-space:nowrap}
 .kong{color:var(--rk-hb);font-weight:700;border-bottom:2px solid var(--rk-hb);background:color-mix(in srgb,var(--rk-hb) 8%,transparent);padding:0 .2em}
 
 /* ── 延伸 ── */
@@ -83,6 +85,15 @@ main{max-width:36em;margin:0 auto}
 .go{display:block;margin:.6em 0 0;padding:.75em 1em;border:1.5px solid var(--rk-gold);border-radius:var(--rk-r);background:var(--rk-card);color:inherit;text-decoration:none;font-weight:700}
 .go::after{content:'打開';float:right;color:var(--rk-zhu)}
 
+/* 左邊一欄標籤、右邊說明：年齡代稱、形音義、示現類型 */
+.lan{display:grid;grid-template-columns:4.6em minmax(0,1fr);column-gap:.75em;padding:.5em 0;border-top:1px solid var(--rk-line)} .lan.zi1{grid-template-columns:2em minmax(0,1fr)}
+.lan>i{font-style:normal;font-weight:700;color:var(--rk-mute)} .lan.zi1>i{font-size:var(--rk-t-l);line-height:1.35;color:var(--rk-pi-zy)}
+.lan p{margin:0} .lan p+p{margin-top:.3em} .lan .li{margin:.3em 0 0;padding-left:1.1em} .li li+li{margin-top:.25em} .lan .hl{color:var(--rk-zhu)} .lan small{font-size:1em;color:var(--rk-mute)}
+.ti{margin:.9em 0 0;padding:0;list-style:none} .ti li{padding:.6em 0;border-top:1px solid var(--rk-line)} .ti p{margin:0} .ti .da{color:var(--rk-pi-yi)} .ti .da b{margin-right:.6em}
+.hx{font-style:normal;font-weight:700;color:var(--rk-zhu)}
+.ye table{width:100%;border-collapse:collapse} .ye th,.ye td{padding:.4em .35em;border-top:1px solid var(--rk-line);text-align:left;vertical-align:top} .ye small{font-size:1em;color:var(--rk-mute)} .ye>p,.yan>p{margin:0} .ye>p+p,.yan>p+p{margin-top:.7em}
+.zhou{border-left:.2em solid var(--rk-line);padding-left:.9em;margin-top:.9em} .zhou>div{margin-top:.5em}
+
 /* 只看課文：考自己時把說明收起來 */
 .bare .pi,.bare .ask,.bare .jie,.bare .yan{display:none}
 
@@ -93,7 +104,7 @@ main{max-width:36em;margin:0 auto}
 #xi svg.shui{position:absolute;left:0;top:0;width:100%;height:100%;color:var(--wash)}
 #ren{position:absolute;left:0;bottom:.3rem;width:2.3rem;height:1.7rem;margin-left:-1.15rem;color:var(--rk-ink);transition:opacity .6s}
 #ren svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s}
-#ren .bu1,#ren.zou .chuan{opacity:0} #ren.zou .bu1{opacity:1} #ren.mi{opacity:.28}
+#ren svg{opacity:0} #ren.chuan .chuan,#ren.ren .ren,#ren.liang .liang,#ren.dan .dan,#ren.ying .ying{opacity:1} #ren.mi{opacity:.28}
 #bar nav{display:flex;height:calc(var(--bar) - .5rem);max-width:36em;margin:0 auto}
 #bar nav button{flex:1 1 0;min-width:0;border:0;background:none;padding:0;color:var(--rk-mute);font-weight:700;position:relative;white-space:nowrap}
 #bar nav button.on{color:var(--rk-zhu)}
@@ -118,7 +129,10 @@ body.night img{filter:brightness(.78)} body.night .lead .br{filter:brightness(.8
     <svg class="shui" viewBox="0 0 400 10" preserveAspectRatio="none"><path d="M0 5q12.5-5 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
     <div id="ren">
       <svg class="chuan" viewBox="0 0 46 34"><path fill="currentColor" d="M2 24c6 3 34 3 42-1-2 6-6 9-10 9H12C7 32 4 29 2 24zM17 24c0-7 1-10 5-11 4 1 5 5 5 11zM13 12l9-7 9 7c-5 2-13 2-18 0z"/><path d="M32 4L25 30" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <svg class="bu1" viewBox="0 0 46 34"><path fill="currentColor" d="M13 9l10-7 10 7c-6 2-14 2-20 0zM19 11h8c2 4 3 9 3 13H16c0-4 1-9 3-13z"/><path d="M20 24l-3 9M26 24l4 8M29 15l7 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+      <svg class="ren" viewBox="0 0 46 34"><path fill="currentColor" d="M13 9l10-7 10 7c-6 2-14 2-20 0zM19 11h8c2 4 3 9 3 13H16c0-4 1-9 3-13z"/><path d="M20 24l-3 9M26 24l4 8M29 15l7 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+      <svg class="liang" viewBox="0 0 46 34"><path fill="currentColor" d="M15 4.5a2 2 0 1 1 2 1.9 3.7 3.7 0 1 1-2.6.2zM13 15h7l3.4 18H9.6zM30 7.4a2 2 0 1 1 2 1.9 3.5 3.5 0 1 1-2.6.2zM28 17.4h7L39 33H24.6z"/><path d="M20 19l8 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <svg class="dan" viewBox="0 0 46 34"><path fill="currentColor" d="M20.6 3.6a2.1 2.1 0 1 1 2.2 2.1 3.8 3.8 0 1 1-2.8.4zM18.6 14.6h7.6c1 7 3.4 13 6.4 18.4H13.2c3-5.600 4.900-11.400 5.400-18.400z"/></svg>
+      <svg class="ying" viewBox="0 0 46 34"><path fill="currentColor" d="M20.600 3.600a2.100 2.100 0 1 1 2.200 2.100 3.800 3.800 0 1 1-2.800.4zM19 14.600h7.200c.4 7 1.800 13 4.800 18.400H9c5-5 8.600-11 10-18.400z"/><path d="M25 17l9-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     </div>
   </div>
   <nav aria-label="段落"></nav>
@@ -136,6 +150,11 @@ document.title = TITLE;
 const strip = h => String(h).replace(/<[^>]+>/g, ''), full = s => s.replace(/\(/g, '（').replace(/\)/g, '）');
 const zh = z => { const m = /^(˙?)([ㄅ-ㄩ]+)([ˊˇˋ]?)$/.exec(z); if (!m) throw new Error('注音看不懂：' + z); const t = m[1] || m[3]; return `<span class="zh${m[2].length > 2 ? ' san' : ''}">${m[2]}${t ? `<span class="tn${t === '˙' ? ' q' : ''}">${t}</span>` : ''}</span>`; };
 const ZY = /(.?)((?:˙[ㄅ-ㄩ]+|[ㄅ-ㄩ]+[ˊˇˋ]?))/g, ruby = s => s.replace(ZY, (_, c, z) => `<span class="nb">${c}${zh(z)}</span>`);
+
+/* 補充、講義、提問裡的生難字：設定檔 phone.zi（{ 詞: 注音 }），每一塊只標第一次出現的地方；不動標籤裡的字 */
+const zhu = html => { const done = new Set(); return String(html).split(/(<[^>]+>)/).map(t => { if (t[0] === '<') return t;
+  const hit = []; Object.entries(PH.zi || {}).forEach(([w, z]) => { const i = done.has(w) ? -1 : t.indexOf(w); if (i < 0) return; done.add(w); hit.push([i, w, z.trim().split(/ +/)]); });
+  hit.sort((a, b) => b[0] - a[0]).forEach(([i, w, zs]) => { if (zs.length !== w.length) throw new Error('注音字數不對：' + w); t = t.slice(0, i) + [...w].map((c, j) => `<span class="nb">${c}${zh(zs[j])}</span>`).join('') + t.slice(i + w.length); }); return t; }).join(''); };
 
 /* 課文標記（同 hj/index.html 的 parse）：{n:編號|詞} 只留詞；{g:詞|字義}、{z:}、{p:} 記下來 */
 const shut = (t, i) => { let d = 0; for (let j = i; j < t.length; j++) { if (t[j] === '{') d++; else if (t[j] === '}' && --d === 0) return j; } throw new Error('課文標記沒有收尾：' + t); };
@@ -158,8 +177,8 @@ const FULLW = { 名: '名詞', 形: '形容詞', 動: '動詞' };
 function rhetOf(l) {   /* → [{ c:類別, nm, q, d }]，短版規則同 hj/index.html；短版沒填就用長版 */
   return (l.rhet || []).map((r, j) => { const sh = (l.rhetShort || [])[j], base = r[0].replace(/（[\s\S]*$/, ''), m = sh && /^([^：]{1,6})：([\s\S]+)$/.exec(sh), own = m && m[1].length >= 2 && (base.startsWith(m[1]) || m[1].startsWith(base));
     const lg = !sh ? strip(r[1].split('──').slice(1).join('──')).replace(/。$/, '').replace(/^[^：]{1,6}：/, x => x.slice(0, -1) === base ? '' : x) : '';
-    const d = own ? m[2] : lg || (sh === r[0] || sh === base ? '' : sh);
-    return { c: /^省略/.test(r[0]) ? 'om' : /^(意動|使動|為動|因果)/.test(r[0]) ? 'wf' : 'rh', nm: own ? m[1] : r[0], q: quote(r[1]),
+    const d = own ? m[2] : lg || (sh === r[0] || sh === base ? '' : sh) || '';
+    return { c: /^省略/.test(r[0]) ? 'om' : /^(意動|使動|為動|因果)/.test(r[0]) ? 'wf' : 'rh', nm: full(own ? m[1] : r[0]), q: quote(r[1]),
       d: full(d).replace(/(^|；)([名形動])：/g, (_, a, b) => a + FULLW[b] + '：').replace(/下一行/g, '下一句').replace(/上一行/g, '上一句') }; }); }
 
 const pi = (c, k, rows) => rows.length ? `<div class="pi ${c}"><i>${k}</i><div>${rows.map(r => `<p>${r}</p>`).join('')}</div></div>` : '';
@@ -167,26 +186,33 @@ function ju(p, a, b) { const l = { ...p.lines[b] }, k = a + '-' + b, gl = [], ch
   (H.mean || {})[k] && ['', '2', '3'].forEach((n, j) => { const x = H.mean[k][j]; l['mean' + n] = x ? x[0] : ''; l['cite' + n] = x ? x[1] : ''; l[j ? 'mean' + n + 'Short' : 'meanShort'] = ''; });
   const RD = {}, put = (w, z, at) => { const zs = z.trim().split(/[ 　]+/), i = at != null ? at : plain.indexOf(w); if (i < 0 || zs.length !== [...w].length) throw new Error(`${k}「${w}」注音對不上`); zs.forEach((y, j) => RD[i + j] = y); };
   const HEAD = /^音?((?:˙?[ㄅ-ㄩ]+[ˊˇˋ]?[ 　]*)+)(?:[，,、；]\s*|$)/, take = (w, d, at) => { const m = HEAD.exec(d); if (!m) return d; put(w, m[1], at); return d.slice(m[0].length); };
-  const zy = [], bu = [];
+  const zy = [], bu = [], xiu = [];
   gl.forEach((g, i) => { const d = take(g.w, (H.gfix || {})[k] && H.gfix[k][g.w] || g.d, ch.findIndex(x => x.g === i)); g.d = d; if (d) (g.k === '補充' ? bu : zy).push([g.w, d]); });
-  (l.zy || (H.zy || {})[k] || []).forEach(([w, d0, kd]) => { const d = kd === '字音' || /^音[ㄅ-ㄩ˙]/.test(d0) ? take(w, d0) : d0; if (d && !(!kd && gl.some(g => g.w === w))) (kd ? bu : zy).push([w, d]); });
+  (l.zy || (H.zy || {})[k] || []).forEach(([w, d0, kd]) => { if (kd === '修辭') { const [, nm, d] = /^([^：]+)：([\s\S]+)$/.exec(d0); return xiu.push({ c: 'rh', nm, q: w, d }); } const d = kd === '字音' || /^音[ㄅ-ㄩ˙]/.test(d0) ? take(w, d0) : d0; if (d && !(!kd && gl.some(g => g.w === w))) (kd ? bu : zy).push([w, d]); });
+  if ((H.my || {})[k]) bu.push(['', H.my[k]]);
   Object.entries((PH.rd || {})[k] || {}).forEach(([w, z]) => put(w, z));
-  let wen = '', on = null; ch.forEach((x, i) => { const g = x.g != null && gl[x.g].d ? x.g : null; if (g !== on) { wen += (on != null ? '</span>' : '') + (g != null ? '<span class="g">' : ''); on = g; } wen += RD[i] ? `<span class="nb">${x.c}${zh(RD[i])}</span>` : x.c; }); if (on != null) wen += '</span>';
+  let wen = '', on = null; ch.forEach((x, i) => { const g = x.g != null && gl[x.g].d ? x.g : null; if (g !== on) { wen += (on != null ? '</span>' : '') + (g != null ? '<span class="g">' : ''); on = g; } if (/\s/.test(x.c)) return; wen += RD[i] ? `<span class="nb">${x.c}${zh(RD[i])}</span>` : x.c; }); if (on != null) wen += '</span>';
+  if (PH.shi) { const cut = []; wen.split(/(?<=[，。？！])/).forEach(t => cut.push(`<span class="fj">${t}</span>`)); wen = cut.join(''); }
   const yi = [[l.mean, l.cite, l.meanShort], [l.mean2, l.cite2, l.mean2Short], [l.mean3, l.cite3, l.mean3Short]].filter(x => x[0]).map(([m, c, s]) => (c && !plain.startsWith(c + '。') && c !== plain ? `<b>${c}</b>　` : '') + (s || m));
   const same = (x, y) => x.c === 'rh' && x.d && x.nm === y.nm && x.d === y.d, near = j => p.lines[j] ? rhetOf(p.lines[j]) : [], pv = near(b - 1), nx = near(b + 1);
   const R = rhetOf(l).filter(r => !nx.some(n => same(r, n)));   /* 相鄰兩句同一條頂真，只在後一句出現，引句接起來 */
   R.forEach(r => { const o = pv.find(n => same(r, n)); if (!o) return; let k = Math.min(o.q.length, r.q.length); while (k && !o.q.endsWith(r.q.slice(0, k))) k--; r.q = o.q + r.q.slice(k); });
-  const row = r => `<b>${r.nm}</b>　${r.q && r.q !== plain ? '「' + r.q + '」' + (r.d ? '　' : '') : ''}${r.d}`;
+  R.push(...xiu);
+  const row = r => `<b>${r.nm}</b>　${r.q && r.q !== plain && !r.d.startsWith('「' + r.q + '」') ? '「' + r.q + '」' + (r.d ? '　' : '') : ''}${r.d}`;
   return `<section class="ju" id="s${k}" data-k="${k}"><p class="wen">${wen}</p>`
     + pi('tr', '語譯', [l.tr])
     + (zy.length ? `<div class="pi zy"><i>字義</i><div><p>${zy.map(([w, d]) => `<span><b>${w}</b>　${ruby(d)}</span>`).join('')}</p></div></div>` : '')
     + pi('yi', '句意', yi) + pi('rh', '修辭', R.filter(r => r.c === 'rh').map(row)) + pi('wf', '文法', R.filter(r => r.c === 'wf').map(row))
     + pi('om', '省略', R.filter(r => r.c === 'om').map(r => r.d.replace(/（[^）]+）/g, '<b>$&</b>')))
-    + pi('bu', '補充', bu.map(([w, d]) => d.includes('「' + w + '」') ? d : `${w}　${d}`))
+    + pi('bu', '補充', bu.map(([w, d]) => !w || d.includes('「' + w + '」') ? d : `${w}　${d}`))
     + asks(a, b) + '</section>'; }
 
 /* 提問：回答裡「・」開頭的是條列，最後的粗體是小結 */
-function ask(x) { const li = [], ps = []; x.a.split(/<br\s*\/?>/).forEach(t => { const e = /^<b>([\s\S]+)<\/b>$/.exec(t); if (e) ps.push(e[1]); else li.push(t.replace(/^・/, '')); });
+function ask(x) {
+  if (x.kind === 'choice' || /<ul>/.test(x.a) || !/<br|・/.test(x.a)) {   /* 選擇題、用 <ul> 寫的分點、一句話的回答 */
+    const m = /^([\s\S]*?)<ul>([\s\S]*)<\/ul>([\s\S]*)$/.exec(x.a), end = t => t ? `<p class="end">${t}</p>` : '';
+    return `<div class="ask"><h3>${x.q}</h3>${x.kind === 'choice' ? `<ul class="opt">${x.opts.map((o, i) => `<li${i === x.ans ? ' class="ok"' : ''}>${'甲乙丙丁戊'[i]}　${o}</li>`).join('')}</ul>${end(x.a)}` : m ? `${m[1] ? `<p>${m[1]}</p>` : ''}<ul>${m[2]}</ul>${end(m[3])}` : `<p>${x.a}</p>`}</div>`; }
+  const li = [], ps = []; x.a.split(/<br\s*\/?>/).forEach(t => { const e = /^<b>([\s\S]+)<\/b>$/.exec(t); if (e) ps.push(e[1]); else li.push(t.replace(/^・/, '')); });
   return `<div class="ask"><h3>${x.q}</h3><ul>${li.map(t => `<li>${t}</li>`).join('')}</ul>${ps.map(t => `<p class="end">${t}</p>`).join('')}</div>`; }
 const asks = (w, at) => ((H.asks || {})[w] || []).filter(x => (x.at == null ? null : x.at) === (at == null ? null : at)).map(ask).join('');
 
@@ -196,24 +222,52 @@ function duan(p, a) { const P = (H.pans || [])[a] || {}, SC = P.scenes || [{ fro
   return `<article class="duan" id="d${a}"><h2><b>第${NUM[a]}段</b>${p.book || ''}</h2>`
     + p.lines.map((_, b) => SC.filter(s => (s.from || 0) === b).map(pic).join('') + ju(p, a, b)).join('')
     + `<div class="jie"><h3>段旨</h3><p class="zhi">${p.pian}</p>`
-    + `<h3>段析</h3>${p.xiShort ? `<ul>${p.xiShort.map(t => `<li>${t}</li>`).join('')}</ul>` : `<p>${p.xi}</p>`}`
-    + (hb ? `<h3>補充講義<span class="hp">${(H.hbPage || {})[a] || ''}</span></h3><ul>${hb.map(t => `<li>${kong(t)}</li>`).join('')}</ul>` : '') + '</div>' + asks(a) + '</article>'; }
+    + (p.xiShort || p.xi ? `<h3>段析</h3>${p.xiShort ? `<ul>${p.xiShort.map(t => `<li>${t}</li>`).join('')}</ul>` : `<p>${p.xi}</p>`}` : '')
+    + (hb ? `<h3>補充講義<span class="hp">${(H.hbPage || {})[a] || ''}</span></h3><ul>${hb.map(t => `<li>${zhu(kong(t))}</li>`).join('')}</ul>` : '') + '</div>' + asks(a) + (a < TP.length - 1 ? ((H.extras || {})[a] || []).map(extra).join('') : '') + '</article>'; }
 
-/* 延伸：補充頁、詩文對照、互動頁（其他類型的補充等那一課要做手機版時再加） */
+/* 課檔補充框的表：合併的格子（rowspan）往下補滿；框裡的 .tp-ruby 換成這一頁的注音 */
+const dom = h => { const t = document.createElement('template'); t.innerHTML = h; t.content.querySelectorAll('.tp-ruby').forEach(e => { const tn = (e.querySelector('.tp-ruby-tone') || {}).textContent || '', s = e.querySelector('.tp-ruby-col').textContent; e.outerHTML = zh(tn === '˙' ? tn + s : s + tn); }); return t.content; };
+function box(label) { const b = TP.flatMap(p => p.boxes || []).find(x => x.label === label); if (!b) throw new Error('課檔沒有這個補充框：' + label); const t = dom(b.ask.join('')), out = [], up = [];
+  $$('tr', t).slice(1).forEach(tr => { const c = [...tr.cells], r = []; for (let j = 0; c.length || (up[j] && up[j].n); j++) { if (up[j] && up[j].n) { up[j].n--; r.push(up[j].h); } else { const e = c.shift(); up[j] = { n: (e.rowSpan || 1) - 1, h: e.innerHTML.replace(/<br\s*\/?>/g, '') }; r.push(up[j].h); } } out.push(r); });
+  const d = $('div', t); return { def: d ? d.textContent.replace(/^定義[：:]\s*/, '') : '', rows: out }; }
+/* 左欄相同的列併成一組 */
+const lan = (rows, cls, left, right) => { const G = []; rows.forEach(r => { const l = left(r), g = G[G.length - 1]; if (g && g.l === l) g.r.push(right(r)); else G.push({ l, r: [right(r)] }); }); return G.map(g => `<div class="lan ${cls}"><i>${g.l}</i><div>${g.r.map(t => `<p>${t}</p>`).join('')}</div></div>`).join(''); };
+/* 標題分成大標和小標（〈桃花源詩〉對照 一・…、課後統整（一）：…），同一組只出一次大標 */
+function sec(name, body, cls = '') { const m = /^(.+?)（[一二三四五六]）：(.+)$/.exec(name) || /^(\S+) (.+)$/.exec(name) || [0, name, ''], first = m[1] !== sec.g; sec.g = m[1];
+  return `<section class="yan ${cls}${first ? '' : ' xu'}">${first ? `<h3>${m[1]}</h3>` : ''}${m[2] ? `<h4>${m[2]}</h4>` : ''}${body}</section>`; }
+/* 投影用的補充頁改成手機看的樣子：縮小的字放回正常、六欄時間軸改成由上往下、出處行不放 */
+function page(h) { const t = dom(h);
+  $$('[style]', t).forEach(e => { if (parseFloat(e.style.fontSize) < 1) e.style.fontSize = ''; });
+  $$('p', t).forEach(e => { if (/^例句出自/.test(e.textContent)) e.remove(); });
+  $$('div', t).filter(e => /repeat\(6/.test(e.style.gridTemplateColumns)).forEach(e => { const K = [...e.children], hd = K.filter(x => /\//.test(x.style.gridColumn)), cd = K.filter(x => !hd.includes(x)), z = document.createElement('div'); let n = 0;
+    hd.forEach(x => { const [a, b] = x.style.gridColumn.split('/').map(Number); x.style.gridColumn = ''; x.style.textAlign = ''; const g = document.createElement('div'); g.className = 'zhou'; g.append(x, ...cd.slice(n, n += b - a)); z.append(g); }); e.replaceWith(z); });
+  const d = document.createElement('div'); d.append(t); return d.innerHTML; }
+const TI = (qs, da) => `<ol class="ti">${qs.map(q => `<li><p>${q.t}</p><p class="da">${da(q)}</p></li>`).join('')}</ol>`;
+
+/* 延伸：補充頁、詩文對照、互動頁、判斷題（答案直接出現）、講義的表 */
 function extra(x) {
   if (x.type === 'sup') { const b = L.extras.supplement.find(s => s.label === x.label); return `<section class="yan sp"><h3>${b.head}</h3>${ruby(b.body.replace(/<br>\s*<span class=['"]bk-note['"]>[\s\S]*?<\/span>/, '').replace(/(<img)([^>]*\ssrc=['"])(?!https?:|\/|\.\.\/)/g, '$1 loading="lazy"$2../').replace(/（([ㄅ-ㄩ]+[ˊˇˋ]?)）/g, '$1'))}</section>`; }
   if (x.type === 'poem') { const f = t => ruby(t.replace(/\{([12])\|([^{}]+)\}/g, '<span class="l$1">$2</span>'));
-    const [g, t] = x.name.split(' '), first = g !== extra.g; extra.g = g;
-    return `<section class="yan${first ? '' : ' xu'}">${first ? `<h3>${g}</h3>` : ''}${t ? `<h4>${t}</h4>` : ''}${x.rows.map(r => `<div class="shi"><p class="ju2">${r.s.map(t => `<span>${f(t)}</span>`).join('')}</p><p>${f(r.tr)}</p>${r.ji ? `<p class="ke"><i>課文</i>${f(r.ji)}</p>` : ''}</div>`).join('')}</section>`; }
+    return sec(x.name, x.rows.map(r => `<div class="shi"><p class="ju2">${r.s.map(t => `<span>${f(t)}</span>`).join('')}</p><p>${f(r.tr)}</p>${r.ji ? `<p class="ke"><i>課文</i>${f(r.ji)}</p>` : ''}</div>`).join('')); }
   if (x.type === 'frame') { const u = (PH.go || {})[x.src]; return u ? `<section class="yan"><a class="go" href="${u}">${x.name.replace(/^課後統整：/, '')}</a></section>` : ''; }   /* 手機好用的互動頁才放（HJ.phone.go 有寫的） */
+  if (x.type === 'page') return sec(x.name, zhu(page(x.body)), 'ye');
+  if (x.type === 'pick') return sec(x.name, TI(x.qs, q => `<b>${q.a}</b>${q.why}`));
+  if (x.type === 'rhetQuiz') { const les = x.from === 'lesson', qs = x.qs || TP.flatMap(p => p.lines).flatMap(l => (l.rhet || []).map(r => ({ r, m: new RegExp('^' + x.name + '\\((.+?)\\)').exec(r[0]) })).filter(o => o.m).map(o => ({ t: quote(o.r[1]).replace(/\s/g, ''), a: o.m[1] }))), B = box(x.box);
+    return sec(x.name + ' ' + x.sub, (les ? '' : `<p>${B.def}</p>` + zhu(B.rows.map(r => { const ex = [...dom(r[2]).querySelectorAll('li')].map(e => e.textContent), my = qs.filter(q => strip(r[0]).startsWith(q.a) && !ex.some(e => e.includes(q.t.replace(/（[^）]*）$/, '')))).map(q => q.t); return lan([r], '', () => r[0].replace(/（/, '<br>（').replace(/<\/?b>/g, ''), () => `<b>${r[1]}</b></p><ul class="li"><li>${[...ex, ...my].join('</li><li>')}</li></ul><p>`); }).join('').replace(/<p><\/p>/g, ''))) + (les ? lan(qs, '', q => q.a + x.name, q => q.t) : '') + (x.note ? `<p>${x.note}</p>` : '')); }
+  if (x.type === 'tableBlank') { const hl = t => (x.hl || []).some(h => strip(t).includes(h)); return sec(x.box, zhu(lan(box(x.box).rows, '', r => r[0], r => `<b${hl(r[1]) ? ' class="hl"' : ''}>${r[1].replace(/<\/?b>/g, '')}</b>${r[2] ? '　' + r[2] : ''}`))); }
+  if (x.type === 'hv2') { const bl = h => h.replace(/<span class="jy-cir">([^<]*)<\/span><span class="jy-blank"[^>]*><span class="jy-blank-ph">[^<]*<\/span><span class="jy-blank-ans">([^<]*)<\/span><\/span>/g, '<span class="kong">$1 $2</span>').replace(/[ 　]{2,}/g, '　').replace(/(?:<br\s*\/?>\s*)?(（語譯：[^）]*）)/g, '<br><small>$1</small>');
+    return x.titles.map(t => { const s = L.handoutV2.find(h => h.title === t); if (!s) throw new Error('講義沒有這一節：' + t);
+      return s.blocks.filter(b => b[0] === 'table').map(b => { const up = [], R = b[2].slice(1).map(r => { let c = true; return r.map((v, j) => (c = c && v === '', c ? up[j] : (up[j] = v))); });
+        return sec('補充講義形音義 ' + t.replace(/^.、/, ''), zhu(lan(R, 'zi1', r => r[0], r => `<b>${bl(r.slice(1, -1).join('　'))}</b>　${bl(r[r.length - 1])}`))); }).join(''); }).join('').replace('補充講義形音義</h3>', `形音義<span class="hp">補充講義 ${x.page}</span></h3>`); }
   console.warn('手機版還沒有這種補充：' + x.type); return ''; }
-const EX = Object.values(H.extras || {}).flat(), au = H.author || L.author;
+const EX = (H.extras || {})[TP.length - 1] || [], au = H.author || L.author;
 
-$('#m').innerHTML = `<header class="lead" id="lead">${H.leadArt ? `<img class="br" src="../img/hj/${H.leadArt.corner}.webp" alt="">` : ''}<div class="tt"><h1>${TITLE}</h1><p class="by">${au.dynasty}　${au.name}</p></div></header>`
+const COR = PH.corner || (H.leadArt || {}).corner;
+$('#m').innerHTML = `<header class="lead" id="lead">${COR ? `<img class="br" src="../img/hj/${COR}.webp" alt="">` : ''}<div class="tt"><h1>${TITLE}</h1><p class="by">${au.dynasty.replace(/（.*$/, '')}　${au.name}</p></div></header>`
   + asks('lead') + TP.map(duan).join('') + `<article class="duan" id="end"><h2><b>延伸</b></h2>${asks('end')}${EX.map(extra).join('')}</article>`;
 
-/* ── 下方段落列：溪水和小船＝讀到哪裡；捨船的那一句換成人，得其船再換回船，迷路以後變淡 ── */
-const SEC = [['lead', '卷首'], ...TP.map((_, a) => ['d' + a, NUM[a] + '段']), ['end', '延伸']], nav = $('#bar nav'), ren = $('#ren'), foot = PH.foot || {};
+/* ── 下方段落列：溪水和小船＝讀到哪裡；讀到設定檔 phone.foot 寫的句子就換樣子（〈桃花源記〉捨船換成人、〈長干行〉君遠行換成船） ── */
+const SEC = [['lead', '卷首'], ...TP.map((_, a) => ['d' + a, NUM[a] + (TP.length > 4 ? '' : '段')]), ['end', '延伸']], nav = $('#bar nav'), ren = $('#ren'), foot = PH.foot || [['0-0', 'chuan']];
 nav.innerHTML = SEC.map(s => `<button type="button" data-to="${s[0]}">${s[1]}</button>`).join('') + '<button type="button" id="zi" aria-expanded="false" aria-controls="she">字</button>';
 const bs = $$('[data-to]', nav), els = SEC.map(s => $('#' + s[0])), JU = $$('.ju'), ord = Object.fromEntries(JU.map((e, i) => [e.dataset.k, i]));
 let tick = 0;
@@ -221,7 +275,7 @@ function where() { tick = 0; const y = scrollY + innerHeight * .4, tops = els.ma
   const a = i ? tops[i] : 0, z = i < els.length - 1 ? tops[i + 1] : document.documentElement.scrollHeight - innerHeight * .6, f = scrollY < 8 ? .12 : Math.max(.06, Math.min(.94, (y - a) / (z - a)));
   const b = bs[i]; ren.style.transform = `translateX(${Math.max(ren.offsetWidth * .6, b.offsetLeft + b.offsetWidth * f)}px)`; bs.forEach((x, j) => { x.classList.toggle('on', j === i); if (j === i) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
   let c = -1; JU.forEach((e, j) => { if (e.getBoundingClientRect().top <= innerHeight * .4) c = j; });
-  ren.classList.toggle('zou', c >= ord[foot.off] && c < ord[foot.on]); ren.classList.toggle('mi', c >= ord[foot.lost]); }
+  ren.className = (foot.filter(x => c >= ord[x[0]]).pop() || foot[0])[1]; }
 const later = () => { if (!tick) tick = requestAnimationFrame(where); };
 addEventListener('scroll', later, { passive: true }); addEventListener('resize', later);
 nav.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) $('#' + b.dataset.to).scrollIntoView(); });
