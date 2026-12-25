@@ -603,7 +603,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     return fetch(liveUrl(), { method: 'POST', body: body }).then(function (r) { if (!r.ok) throw new Error('relay'); return r.json(); })
       .then(function (r) { if (!r || !r.ok) throw new Error('relay'); return r.pos ? r : gs(); }, function () { liveBad = Date.now() + 30000; return gs(); });
   }
-  var LESSON_FILE = { '珍珠奶茶': '03', '臺灣最美麗的火車線': '04', '論語選—子路曾皙冉有公西華侍坐': '01', '桃花源記': '07', '樂府詩選—長干行': '30', '茫茫人海中的一名女孩': '31', '極短篇小說選': '32' };
+  var LESSON_FILE = { '世說新語選': '05', '師說': '06', '種樹郭橐駝傳': '08', '郁離子選': '10', '岳陽樓記': '14', '珍珠奶茶': '03', '臺灣最美麗的火車線': '04', '論語選—子路曾皙冉有公西華侍坐': '01', '桃花源記': '07', '樂府詩選—長干行': '30', '茫茫人海中的一名女孩': '31', '極短篇小說選': '32' };
   var $ = function (id) { return document.getElementById(id); };
   function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -1374,7 +1374,7 @@ body.selfb #app.deck main{padding-bottom:8px}
       if (n.q) tt = n.q.replace(/<br\s*\/?>/g, ' ');
       else if (/^xi-/.test(b)) tt = '這一段的重點';
       else if (/^hb-/.test(b)) tt = '對答案';
-      else if (/^pan-/.test(b)) tt = '看圖，不用講稿';
+      else if (/^pan-/.test(b)) tt = n.say ? '看圖' : '看圖，不用講稿';
       else if (n.text) tt = n.text;
       out.push({ b: b, g: g, k: k, t: tt });
     });
@@ -1383,7 +1383,7 @@ body.selfb #app.deck main{padding-bottom:8px}
   }
   function dkBody(k, L, code, d, b) {
     var n = (d.notes || {})[b] || {}, an = AN[code] && AN[code][b], h = '', A = anchorOf(L, 'hj:' + code + ':' + b);
-    if (an) an.forEach(function (x) {   /* [代號, 標籤, 詞, 說明] */
+    if (an) an.filter(function (x, i) { return !an.slice(0, i).some(function (y) { return y[0] === x[0] && y[2] === x[2] && y[3] === x[3]; }); }).forEach(function (x) {   /* [代號, 標籤, 詞, 說明]；V363：同一條只列一次 */
       var t = x[0], lab = x[1], w = x[2], v = x[3], c = /^nt/.test(t) || lab === '字義' || lab === '字音' ? 'w' : /^m/.test(t) ? 'm' : /修辭|文法|省略/.test(lab) ? 'r' : 's', lg = '';
       if (/^nt/.test(t)) { lab = '注釋' + (CIR.charAt(+t.slice(2) - 1) || t.slice(2)); v = v.replace(/^[①-⑳㉑-㉟㊱-㊿]/, ''); }
       if (c === 'm') { var mn = (n.mn || [])[+t.slice(1)]; if (mn && mn[2] && mn[2] !== mn[1]) lg = mn[1]; }
@@ -1402,7 +1402,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     /* 挑戰題（12/11 老師要先看到答案）：一題一列，平板換到第幾題就亮那一題 */
     if (n.tip) h += /^答案：\d+\./.test(n.tip) ? n.tip.slice(3).split(' / ').map(function (x) { var q = /^(\d+)\.\s*([\s\S]*)$/.exec(x); return q ? rw('a', '第 ' + q[1] + ' 題', '<b>' + esc(q[2]) + '</b>', 'q' + q[1]) : rw('a', '答案', esc(x)); }).join('') : rw('s', '提醒', esc(n.tip));
     if (n.note && !/^xi-/.test(b)) h += rw('s', '說明', esc(n.note));
-    if (n.say) h += rw('s', /^追問/.test(n.say) ? '追問' : '講法', esc(n.say.replace(/^追問[：:]?/, '').replace(/（冷場[^）]*）\s*/, '')).replace(/\n/g, '<br>').replace(/([^>])(?=[①②③④⑤⑥])/g, '$1<br>'));
+    if (n.say) h += rw('s', /^追問/.test(n.say) ? '追問' : '講法', esc(n.say.replace(/^追問[：:]?/, '').replace(/（冷場[^）]*）\s*/, '')).replace(/(^|\n)(帶讀|思路|易錯|字音|考點|補充|伏筆|看圖|檢查|收束|重點|提醒|順序|確認|再問)：/g, '$1<b>$2</b>：').replace(/\n/g, '<br>').replace(/([。？！；：」）\s])(?=[①②③④⑤⑥])/g, '$1<br>'));   /* V363：「先填①②」這種指題號的不換行；開頭的小標加粗 */
     if (n.tr) h += rw('t', '語譯', esc(n.tr));
     if (A) h += '<div class="kdz dkx"><div class="sec-h kh">★ 考點（' + A.notes.length + '）</div>' + A.notes.map(noteHTML).join('') + '</div>';
     var more = hjMore(k, d, b); if (more) h += '<div class="dkx">' + more + '</div>';
@@ -1919,6 +1919,8 @@ body.selfb #app.deck main{padding-bottom:8px}
     /* V233：解鎖後的講稿檔沒有的課（例：L4 珍珠奶茶，只有提問講稿、沒有考點）也要留在選單，依課號排序 */
     if (D !== BASE) {
       BASE.lessons.forEach(function (b) { if (!D.lessons.some(function (x) { return x.k === b.k; })) D.lessons.push(b); });
+      /* V363：有畫卷講稿、選單卻沒有的課也列進來，備課才選得到 */
+      Object.keys(D.hj || {}).forEach(function (c) { var k = D.hj[c].lesson; if (!D.lessons.some(function (x) { return x.k === k; })) D.lessons.push({ k: k, name: ({ '世說新語選': 'L2 ', '師說': 'L3 ' }[k] || '第二冊 ') + k, overview: [], anchors: [] }); });
       D.lessons.sort(function (a, b) { return (parseInt(String(a.name).replace(/^L/, ''), 10) || 99) - (parseInt(String(b.name).replace(/^L/, ''), 10) || 99); });
     }
     $('lock').classList.add('hide'); if (VIEW === 'app') $('app').classList.remove('hide'); else if (VIEW === 'cover') paintCover();   /* V223：有封面 */
@@ -1950,7 +1952,7 @@ body.selfb #app.deck main{padding-bottom:8px}
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V361', TN_DATE = '2026-12-24';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
+  var TN_VER = 'V363', TN_DATE = '2026-12-25';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
   var WD = ['日', '一', '二', '三', '四', '五', '六'];

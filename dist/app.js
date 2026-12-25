@@ -2413,19 +2413,7 @@ try {
   };
 
   /* ── ② 課文浮框：依備課用書（夾注 P3-17～3-22、語譯）修正「之」「者」。逐一精確替換，次數不符就不替換並警告。 ── */
-  var FIX = [
-    [0, 2, '知{n:3|之}{g:者|表語氣停頓，無義}', '知{n:3|之}{g:者|代名詞，……的人}'],
-    [1, 1, '{n:11|庸知其年之先後生於吾乎}', '{n:11|庸知其年{g:之|（助）無義}先後生於吾乎}'],
-    [2, 0, '{n:13|師道}{g:之|的}', '{n:13|師道}{g:之|（助）無義}'],
-    [2, 0, '欲人{g:之|的}', '欲人{g:之|（助）無義}'],
-    [2, 1, '；今之眾人，', '；今{g:之|的}眾人，'],
-    [3, 1, '授之{g:書|', '授{g:之|代名詞，他們}{g:書|'],
-    [4, 0, '{n:26|百工}之人', '{n:26|百工}{g:之|的}人'],
-    [4, 1, '則群聚而笑之。', '則群聚而笑{g:之|代名詞，他們}。'],
-    [4, 2, '問之，則曰', '問{g:之|代名詞，他們}，則曰'],
-    [4, 3, '百工之人，君子', '百工{g:之|的}人，君子'],
-    [5, 1, '郯子{g:之|主謂之間，不譯}', '郯子之']
-  ];
+  var FIX = [];   /* V363：替換內容已寫回 data/lessons/06.js，這裡不再改課文 */
   var tp = TEXTBOOK['師說'].textPages;
   FIX.forEach(function (f) {
     try {
@@ -2473,13 +2461,7 @@ try {
   if (!T) return;
 
   /* ── ①② 浮框依備課用書再修；③ 補 RAY PPT 第 110、163 張的課文補充（逐一精確替換，次數不符就略過並警告） ── */
-  var FIX = [
-    [3, 1, '{g:書|寫字}', '{g:書|書本}'],                                   /* 備課用書疑難辨析：本課採「誦讀書本」 */
-    [3, 0, '教{g:之|他，指士大夫之子}', '教{g:之|代名詞，他們}'],           /* 備課用書語譯「教育他們」 */
-    [3, 0, '則{p:恥|', '{g:則|卻}{p:恥|'],                                  /* PPT 第 110 張：則＝卻 */
-    [6, 1, '{n:45|不拘{g:於|', '{n:45|不{g:拘|限制}{g:於|'],               /* PPT 第 163 張：拘＝限制 */
-    [6, 1, '{g:作|寫作}', '{g:作|創作}']                                    /* PPT 第 163 張：作＝創作 */
-  ];
+  var FIX = [];   /* V363：替換內容已寫回 data/lessons/06.js，這裡不再改課文 */
   FIX.forEach(function (f) {
     try {
       var L = T.textPages[f[0]].lines[f[1]];
@@ -2488,14 +2470,6 @@ try {
       L.text = L.text.replace(f[2], function () { return f[3]; });
     } catch (e) { console.warn('[v76] 浮框替換失敗：', f[2], e); }
   });
-  /* PPT 第 131 張：第五段「彼與彼年相若也……官盛則近諛」加第二條句意（原文照錄） */
-  try {
-    var L5 = T.textPages[4].lines[2];
-    if (L5.cite2 == null && L5.text.indexOf('彼與彼年相若也，道相似也') >= 0) {
-      L5.cite2 = '彼與彼年相若也，道相似也。」位卑則足羞，官盛則近諛';
-      L5.mean2 = '從年紀、地位兩方面來說明士大夫的求學心態。可對照第二段「無貴無賤，無長無少」';
-    } else console.warn('[v76] 第五段句意未加（已有 cite2 或找不到原句）');
-  } catch (e) { console.warn('[v76] 第五段句意失敗', e); }
 
   /* ── 辨析頁「庸」：依備課用書注⑪「豈、何必」 ── */
   (T.charBian || []).forEach(function (c) {
@@ -2577,11 +2551,7 @@ try {
   if (!T) return;
 
   /* ── ① 浮框（老師指示；PPT 第 110 張） ── */
-  var FIX = [
-    [3, 1, '{g:書|書本}', '{g:書|誦讀書本}'],
-    [3, 1, '授{g:之|代名詞，他們}', '授{g:之|代名詞，他們，指童子}'],
-    [3, 0, '}師焉，{n:20|', '}師{g:焉|（助）無義}，{n:20|']
-  ];
+  var FIX = [];   /* V363：替換內容已寫回 data/lessons/06.js，這裡不再改課文 */
   FIX.forEach(function (f) {
     try {
       var L = T.textPages[f[0]].lines[f[1]];
@@ -3935,24 +3905,6 @@ try {
   window.V84HW = { data: function () { return get(K.data, {}); }, render: render, stages: STG, label: stLabel };
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
-/* ════ src/js/081_v87-shishuo-tr-js.js ════ */
-try {
-
-/* v87：《師說》第四段「擇師而教之」語譯 教他 → 教他們（浮框 v76 已為「代名詞，他們」；老師 9/30 指示）。資料行不動，執行期精確替換，次數不符就略過並警告 */
-(function () {
-  var T = (typeof TEXTBOOK !== 'undefined') && TEXTBOOK['師說'];
-  if (!T) return;
-  var OLD = '就選擇老師來教他；', NEW = '就選擇老師來教他們；';
-  try {
-    var P = T.textPages[3], L = P.lines[0];
-    [[L, 'tr'], [P, 'fan']].forEach(function (x) {
-      var s = x[0][x[1]], n = s.split(OLD).length - 1;
-      if (n !== 1) { console.warn('[v87] 語譯替換次數不符，略過：', x[1], n); return; }
-      x[0][x[1]] = s.replace(OLD, NEW);
-    });
-  } catch (e) { console.warn('[v87] 語譯替換失敗', e); }
-})();
-} catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/083_v88-js.js ════ */
 try {
 
@@ -4370,25 +4322,6 @@ try {
   function enabled() {
     return typeof wkKey !== 'undefined' && window.V91_RHET_KEYS.indexOf(wkKey) >= 0;
   }
-
-  /* ── 資料修正（執行期精確搬移，比照 v87；資料行不動）──
-     《師說》第五段「轉品：不恥相師」原掛在 lines[1]，但引句在 lines[0]，因此從未框到 → 移到 lines[0] */
-  (function fixShishuo() {
-    try {
-      if (typeof TEXTBOOK === 'undefined' || !TEXTBOOK['師說']) return;
-      var P = (TEXTBOOK['師說'].textPages || [])[4];
-      if (!P || !P.lines || P.lines.length < 2) { console.warn('v91: 師說第五段結構不符，略過'); return; }
-      var from = P.lines[1].rhet || [], to = P.lines[0];
-      var hit = [];
-      from.forEach(function (r, i) { if (r[0] === '轉品' && /不恥相<b class='rq-hi'>師<\/b>/.test(r[1])) hit.push(i); });
-      var already = (to.rhet || []).some(function (r) { return r[0] === '轉品' && /不恥相/.test(r[1]); });
-      if (hit.length !== 1 || already || String(to.text || JSON.stringify(to)).indexOf('不恥相') < 0) {
-        console.warn('v91: 不恥相師 搬移條件不符（hit=' + hit.length + '），略過'); return;
-      }
-      to.rhet = (to.rhet || []).concat([from[hit[0]]]);
-      from.splice(hit[0], 1);
-    } catch (e) { console.warn('v91: fixShishuo', e); }
-  })();
 
   /* B：藏引句與其後的「──」 */
   function stripQuote(item) {

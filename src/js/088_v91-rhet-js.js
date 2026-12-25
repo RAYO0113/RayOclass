@@ -14,25 +14,6 @@
     return typeof wkKey !== 'undefined' && window.V91_RHET_KEYS.indexOf(wkKey) >= 0;
   }
 
-  /* ── 資料修正（執行期精確搬移，比照 v87；資料行不動）──
-     《師說》第五段「轉品：不恥相師」原掛在 lines[1]，但引句在 lines[0]，因此從未框到 → 移到 lines[0] */
-  (function fixShishuo() {
-    try {
-      if (typeof TEXTBOOK === 'undefined' || !TEXTBOOK['師說']) return;
-      var P = (TEXTBOOK['師說'].textPages || [])[4];
-      if (!P || !P.lines || P.lines.length < 2) { console.warn('v91: 師說第五段結構不符，略過'); return; }
-      var from = P.lines[1].rhet || [], to = P.lines[0];
-      var hit = [];
-      from.forEach(function (r, i) { if (r[0] === '轉品' && /不恥相<b class='rq-hi'>師<\/b>/.test(r[1])) hit.push(i); });
-      var already = (to.rhet || []).some(function (r) { return r[0] === '轉品' && /不恥相/.test(r[1]); });
-      if (hit.length !== 1 || already || String(to.text || JSON.stringify(to)).indexOf('不恥相') < 0) {
-        console.warn('v91: 不恥相師 搬移條件不符（hit=' + hit.length + '），略過'); return;
-      }
-      to.rhet = (to.rhet || []).concat([from[hit[0]]]);
-      from.splice(hit[0], 1);
-    } catch (e) { console.warn('v91: fixShishuo', e); }
-  })();
-
   /* B：藏引句與其後的「──」 */
   function stripQuote(item) {
     if (item.getAttribute('data-v91')) return;
