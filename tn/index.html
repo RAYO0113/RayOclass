@@ -1402,7 +1402,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     /* 挑戰題（12/11 老師要先看到答案）：一題一列，平板換到第幾題就亮那一題 */
     if (n.tip) h += /^答案：\d+\./.test(n.tip) ? n.tip.slice(3).split(' / ').map(function (x) { var q = /^(\d+)\.\s*([\s\S]*)$/.exec(x); return q ? rw('a', '第 ' + q[1] + ' 題', '<b>' + esc(q[2]) + '</b>', 'q' + q[1]) : rw('a', '答案', esc(x)); }).join('') : rw('s', '提醒', esc(n.tip));
     if (n.note && !/^xi-/.test(b)) h += rw('s', '說明', esc(n.note));
-    if (n.say) h += rw('s', /^追問/.test(n.say) ? '追問' : '講法', esc(n.say.replace(/^追問[：:]?/, '').replace(/（冷場[^）]*）\s*/, '')).replace(/(^|\n)(帶讀|思路|易錯|字音|考點|補充|伏筆|看圖|檢查|收束|重點|提醒|順序|確認|再問)：/g, '$1<b>$2</b>：').replace(/\n/g, '<br>').replace(/([。？！；：」）\s])(?=[①②③④⑤⑥])/g, '$1<br>'));   /* V363：「先填①②」這種指題號的不換行；開頭的小標加粗 */
+    if (n.say) h += rw('s', /^追問/.test(n.say) ? '追問' : '講法', esc(n.say.replace(/^追問[：:]?/, '').replace(/（冷場[^）]*）\s*/, '')).replace(/(^|\n)(帶讀|思路|易錯|字音|考點|補充|伏筆|看圖|檢查|收束|重點|提醒|順序|確認|再問)：/g, '$1<b>$2</b>：').replace(/\n/g, '<br>').replace(/([。？！；：」）\s])(?=[①-⑳㉑-㉟])/g, function (m, c, i, t) { return t.slice(i - 4, i) === '</b>' ? c : c + '<br>'; }).replace(/[ㄅ-ㄩ]+[ˊˇˋ˙]?/g, '<span style="white-space:nowrap">$&</span>'));   /* V363：「先填①②」這種指題號的不換行；開頭的小標加粗 */
     if (n.tr) h += rw('t', '語譯', esc(n.tr));
     if (A) h += '<div class="kdz dkx"><div class="sec-h kh">★ 考點（' + A.notes.length + '）</div>' + A.notes.map(noteHTML).join('') + '</div>';
     var more = hjMore(k, d, b); if (more) h += '<div class="dkx">' + more + '</div>';
