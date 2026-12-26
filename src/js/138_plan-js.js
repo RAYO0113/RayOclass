@@ -369,10 +369,11 @@
 
   /* ── V319：進度模式（老師 12/16）：點日期 → 右邊一節一張卡片，直接插入／換成／刪掉／這節不上；後面自動順延 ── */
   var LES = [[1, '魚販', '身為魚販'], [2, '世說', '世說新語選'], [3, '師說', '師說'], [4, '珍奶', '珍珠奶茶'], [5, '火車線', HC], [6, '論語', LY],
-    [7, '長干行', '樂府詩選—長干行'], [8, '茫茫人海', '茫茫人海中的一名女孩'], [9, '桃花源', '桃花源記'], [10, '極短篇', '極短篇小說選']];
+    [7, '長干行', '樂府詩選—長干行'], [8, '茫茫人海', '茫茫人海中的一名女孩'], [9, '桃花源', '桃花源記'], [10, '極短篇', '極短篇小說選']]
+    .concat(RSEM.nums(2).map(function (n) { return [n, RSEM.SHORT[n], RSEM.KEY[n]]; }));   /* V365：第二冊；短名會寫進進度文字，改名要連舊資料一起想 */
   var KIND = [['tj', '題解作者'], ['txt', '課文'], ['kb', '課本習題'], ['xz', '習作檢討'], ['a', '考A卷'], ['ar', 'A卷檢討']];
   var pal = null;   /* { c, key, act: ins 插入 | rep 換成 | add 排這節 } */
-  function curLes() { var n = +get('plan_pl_v1', 9); return LES.filter(function (x) { return x[0] === n; })[0] || LES[8]; }
+  function curLes() { var n = +get('plan_pl_v1', RSEM.term().book === 1 ? 9 : 11); return LES.filter(function (x) { return x[0] === n; })[0] || LES[8]; }
   function newItem(x, kind, txt) {
     var L = curLes(), it = { id: uid(), mine: 1 };   /* V324：mine＝老師在進度模式自己排的（清舊進度時留下） */
     if (kind === 'other') { it.t = txt; return it; }
@@ -428,10 +429,11 @@
     return '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + ' data-v114="po|' + op + '|' + esc(c) + '|' + key + (arg != null ? '|' + arg : '') + '">' + label + '</button>';
   }
   function palHTML2(c, key) {
-    var L = curLes(), act = pal.act;
+    var L = curLes(), act = pal.act, bk = RSEM.book(L[0]), bks = RSEM.books(key.split('|')[0]);
     return '<div class="v319-pal"><div class="v319-ph">' + (act === 'ins' ? '在這節插入（原本這節的往後延）' : act === 'rep' ? '把這節換成' : act === 'with' ? '這節再多做一件事（跟原本的一起上，後面不延）' : '這節上') + '</div>' +
-      '<div class="v319-les">' + LES.map(function (x) { return poBtn('les', c, key, x[0], 'L' + x[0] + '<small>' + x[1] + '</small>', x[0] === L[0] ? 'on' : ''); }).join('') + '</div>' +
-      '<div class="v319-kd">' + KIND.map(function (k) { return poBtn('add', c, key, k[0], '<small>L' + L[0] + ' ' + L[1] + '</small>' + k[1]); }).join('') +
+      (bks.length > 1 ? '<div class="v319-les v365-bk">' + bks.map(function (b) { return poBtn('les', c, key, RSEM.nums(b)[0], RSEM.bookName(b), b === bk ? 'on' : ''); }).join('') + '</div>' : '') +   /* V365 */
+      '<div class="v319-les">' + LES.filter(function (x) { return RSEM.book(x[0]) === bk; }).map(function (x) { return poBtn('les', c, key, x[0], 'L' + RSEM.no(x[0]) + '<small>' + x[1] + '</small>', x[0] === L[0] ? 'on' : ''); }).join('') + '</div>' +
+      '<div class="v319-kd">' + KIND.map(function (k) { return poBtn('add', c, key, k[0], '<small>L' + RSEM.no(L[0]) + ' ' + L[1] + '</small>' + k[1]); }).join('') +
       poBtn('add', c, key, 'other', '其他<small>自己打字</small>', 'v319-oth') + '</div></div>';
   }
   function card(c, s) {
@@ -580,6 +582,7 @@
       else if (a[0] === 'del') { if (!confirm('刪除「' + x.items[i].t + '」？後面的項目會往前補。')) return; var nx = x.items[i + 1]; if (!x.items[i].w && nx && nx.w) { delete nx.w; if (x.items[i].at) nx.at = x.items[i].at; } x.items.splice(i, 1); }
       else if (a[0] === 'w' && i > 0) { if (x.items[i].w) delete x.items[i].w; else { x.items[i].w = 1; delete x.items[i].at; } }   /* V321：跟上一項同一節 */
       else if (a[0] === 'pl') { ed.pl = a[1]; renderEd(); return; }
+      else if (a[0] === 'pb') { ed.pb = +a[1]; ed.pl = RSEM.KEY[RSEM.nums(ed.pb)[0]]; renderEd(); return; }   /* V365 */
       else if (a[0] === 'pal') { palAdd(x, a[1]); }
       else if (a[0] === 'cv') { convert(p, x, i, a[2]); return; }
       else if (a[0] === 'uncv') { unconvert(p, x, i, a[2]); return; }
@@ -679,13 +682,16 @@
   }
 
   /* ── V135：常用項目按鈕（先選課，再點項目，加到最後面；之後用「⠿」拖到想要的位置） ── */
-  var PL = [['極短篇', '極短篇小說選'], ['桃花源', '桃花源記'], ['茫茫人海', '茫茫人海中的一名女孩'], ['長干行', '樂府詩選—長干行'], ['火車線', HC], ['論語', LY], ['珍奶', '珍珠奶茶'], ['師說', '師說'], ['世說', '世說新語選'], ['魚販', '身為魚販'], ['不指定', '']];
+  var PL = [['極短篇', '極短篇小說選'], ['桃花源', '桃花源記'], ['茫茫人海', '茫茫人海中的一名女孩'], ['長干行', '樂府詩選—長干行'], ['火車線', HC], ['論語', LY], ['珍奶', '珍珠奶茶'], ['師說', '師說'], ['世說', '世說新語選'], ['魚販', '身為魚販']]
+    .concat(RSEM.nums(2).map(function (n) { return [RSEM.SHORT[n], RSEM.KEY[n]]; }), [['不指定', '']]);   /* V365：第二冊 */
   var PAL = [['txt', '課文'], ['sup', '補充講義＋題解'], ['hw', '習題＋習作檢討'], ['a', 'A卷'], ['ar', 'A卷檢討'],
     ['g|作文說明', '作文說明'], ['g|作文檢討', '作文檢討'], ['g|公佈成績＋劃卡', '公佈成績＋劃卡'], ['g|段考總複習', '段考總複習'], ['g|彈性節', '彈性節']];
   function plName(k) { var r = PL.filter(function (x) { return x[1] === k; })[0]; return r ? r[0] : ''; }
   function palHTML() {
-    if (ed.pl == null) ed.pl = HC;
-    return '<div class="v114-pal"><div class="v114-msg"></div><div><b>快速加一項</b>　課：' + PL.map(function (x) {
+    if (ed.pl == null) ed.pl = RSEM.term().book === 1 ? HC : RSEM.KEY[11];
+    if (ed.pb == null) ed.pb = RSEM.term().book;
+    return '<div class="v114-pal"><div class="v114-msg"></div><div><b>快速加一項</b>　' + (RSEM.books().length > 1 ? [1, 2].map(function (b) { return '<button type="button" data-pe="pb|' + b + '"' + (ed.pb === b ? ' class="on"' : '') + '>' + RSEM.bookName(b) + '</button>'; }).join('') : '') +
+      '課：' + PL.filter(function (x) { return !x[1] || RSEM.book(RSEM.num(x[1])) === ed.pb; }).map(function (x) {
       return '<button type="button" data-pe="pl|' + esc(x[1]) + '"' + (ed.pl === x[1] ? ' class="on"' : '') + '>' + esc(x[0]) + '</button>';
     }).join('') + '</div><div>' + PAL.map(function (x) {
       var les = x[0].indexOf('g|') === 0 ? '' : plName(ed.pl);

@@ -1,18 +1,7 @@
 
 (function () {
-  /* 課次依 source/115-1/高職/第一冊 教材檔名的 L01～L10（V176 補 L7～L10）；k＝TEXTBOOK 課名 */
-  var LESSONS = [
-    { no: 'L1', k: '身為魚販' },
-    { no: 'L2', k: '世說新語選' },
-    { no: 'L3', k: '師說' },
-    { no: 'L4', k: '珍珠奶茶' },
-    { no: 'L5', k: '臺灣最美麗的火車線', s: '火車線' },
-    { no: 'L6', k: '論語選—子路曾皙冉有公西華侍坐', s: '侍坐' },
-    { no: 'L7', k: '樂府詩選—長干行', s: '長干行' },
-    { no: 'L8', k: '茫茫人海中的一名女孩', s: '茫茫人海' },
-    { no: 'L9', k: '桃花源記' },
-    { no: 'L10', k: '極短篇小說選', s: '極短篇' }
-  ];
+  /* 課次表在 077（RSEM），第一冊、第二冊都有；k＝TEXTBOOK 課名。資料用課名當鍵，兩冊不會混 */
+  var LESSONS = RSEM.ALL.map(function (n) { return { n: n, bk: RSEM.book(n), no: 'L' + RSEM.no(n), k: RSEM.KEY[n], s: RSEM.SHORT[n] }; });
   var ITEMS = ['課後習題', '習作', 'A卷'];
   var STAGES = ['考試', '檢討'];
   /* V123 重要進度檢核：A卷多一格「訂正加分」（鍵 'A卷|訂正'）；課後習題／習作的「考試」格改叫「交作業」（鍵不變，舊紀錄照用） */
@@ -32,7 +21,7 @@
   function short(L) { return L.s || L.k; }
   function curLesson() {
     try { if (typeof wkKey !== 'undefined' && les(wkKey)) return wkKey; } catch (e) {}
-    var k = get(K.les, ''); return les(k) ? k : LESSONS[2].k;
+    var k = get(K.les, ''); return les(k) ? k : RSEM.KEY[RSEM.term().book === 1 ? 3 : 11];
   }
   var picked = null;   /* 本次開啟面板時所選的課（未選＝跟著目前所在課文） */
 
@@ -61,6 +50,7 @@
         if (b.classList.contains('v84-h')) { put(K.fold, !get(K.fold, false)); render(); return; }
         var a = b.getAttribute('data-v84').split('|');
         if (a[0] === 'L') { picked = a[1]; put(K.les, a[1]); render(); }
+        else if (a[0] === 'B') { picked = RSEM.KEY[RSEM.nums(a[1])[0]]; render(); }   /* V365：切換第一冊／第二冊 */
         else toggle(a[1], a[2], a[3], a[4]);
       });
     }
@@ -68,7 +58,8 @@
     var lk = picked || curLesson(), L = les(lk), d = (get(K.data, {})[lk]) || {};
     var h = '<div class="v84-h"><span>重要進度檢核</span><i>' + (fold ? '展開 ▸' : '收起 ▾') + '</i></div>';
     if (!fold) {
-      h += '<div class="v84-les">' + LESSONS.map(function (x) {
+      h += '<div class="v84-les v365-bk">' + [1, 2].map(function (b) { return '<button type="button" data-v84="B|' + b + '"' + (b === L.bk ? ' class="on"' : '') + '>' + RSEM.bookName(b) + '</button>'; }).join('') + '</div>';
+      h += '<div class="v84-les">' + LESSONS.filter(function (x) { return x.bk === L.bk; }).map(function (x) {
         return '<button type="button" data-v84="L|' + esc(x.k) + '"' + (x.k === lk ? ' class="on"' : '') + ' title="' + esc(x.k) + '"><b>' + x.no + '</b>' + esc(short(x)) + '</button>';
       }).join('') + '</div>';
       h += '<table><tr><th rowspan="2" style="width:58px">' + esc(L.no) + '</th>' +

@@ -3141,6 +3141,80 @@ try {
   wkOpenProj = function () { var r = _v81proj.apply(this, arguments); foldYidong('wkfs-sections'); return r; };
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
+/* ════ src/js/077_v365-sem-js.js ════ */
+try {
+/* V365（老師 12/26：要跨到高一下，也是 L1、L2，會和上學期打架）——學期與課次，全站共用這一份。
+   ・課次編號：第一冊 L1～L10＝1～10（舊資料不動）、第二冊 L1～L10＝11～20；存檔都存編號，畫面用 lab() 換成「L1」。
+   ・畫面上的 L 幾是跟「那一筆的日期」比：和那個學期同一冊寫 L1；上一冊寫「上L1」、下一冊寫「下L1」。
+     跟日期比、不跟今天比，同一筆的名稱才不會到了下學期就變掉（成績系統會拿名稱比對）。
+   ・一份考卷算哪個學期：課次有第二冊 → 下學期；否則看日期（考試日／期限／建立日）。
+   ・t/index.html、tn/index.html 裡也有一份，由 tools/build.py 從這支抄過去，不要手改那兩份。
+     成績後台 Code.gs 的 TERMS 要和這裡相同（scripts/成績系統/term_test.js 會比對）。 */
+(function (root) {
+  'use strict';
+  /* [TEXTBOOK 課名, 短名]，照課本順序。第二冊照翰林 114 下目錄，老師還沒用手上的 115 課本核對（OK[2]＝false 時，選課的地方會寫「待核對」） */
+  var BOOKS = {
+    1: [['身為魚販', '身為魚販'], ['世說新語選', '世說新語選'], ['師說', '師說'], ['珍珠奶茶', '珍珠奶茶'], ['臺灣最美麗的火車線', '火車線'],
+      ['論語選—子路曾皙冉有公西華侍坐', '侍坐'], ['樂府詩選—長干行', '長干行'], ['茫茫人海中的一名女孩', '茫茫人海'], ['桃花源記', '桃花源記'], ['極短篇小說選', '極短篇']],
+    2: [['人定勝天', '人定勝天'], ['岳陽樓記', '岳陽樓記'], ['現代詩選', '現代詩選'], ['孟子選—性善之四端', '孟子選'], ['郁離子選', '郁離子選'],
+      ['鬼頭刀', '鬼頭刀'], ['唐詩選', '唐詩選'], ['咖啡隨想錄', '咖啡隨想錄'], ['種樹郭橐駝傳', '郭橐駝傳'], ['髻', '髻']]
+  };
+  var OK = { 1: true, 2: false };
+  var BOOK_NAME = { 1: '第一冊', 2: '第二冊' };
+  /* from＝那個學期的第一天（學制：上學期 8/1～1/31、下學期 2/1～7/31），不是開學日；開學日、課表、行事曆另外設 */
+  var TERMS = [{ id: '115-1', from: '2026-08-01', book: 1, name: '上學期' }, { id: '115-2', from: '2027-02-01', book: 2, name: '下學期' }];
+
+  var B2_FROM = '2027-01-01';   /* 這天以前不會有第二冊：以前的按鈕有 L11、L12，萬一有人點過，照舊算上學期、照舊寫 L11 */
+
+  var KEY = {}, SHORT = {}, NUM = {}, ALL = [];
+  Object.keys(BOOKS).forEach(function (b) {
+    BOOKS[b].forEach(function (x, i) { var n = (b - 1) * 10 + i + 1; KEY[n] = x[0]; SHORT[n] = x[1]; NUM[x[0]] = n; ALL.push(n); });
+  });
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() {   /* 測試時間和 V82.fakeNow 共用 */
+    try { var f = sessionStorage.getItem('v82FakeNow'); if (f) { var o = JSON.parse(f); return ymd(new Date(o.t + (Date.now() - o.set))); } } catch (e) {}
+    return ymd(new Date());
+  }
+  function book(n) { return Math.floor((+n - 1) / 10) + 1; }
+  function no(n) { return (+n - 1) % 10 + 1; }
+  function nums(b) { return ALL.filter(function (n) { return book(n) === +b; }); }
+  function list(ls) { return (Array.isArray(ls) ? ls : String(ls == null ? '' : ls).split(',')).filter(function (x) { return x !== '' && x != null; }).map(Number).filter(function (n) { return n > 0; }); }
+  function term(d) { d = d || today(); var t = TERMS[0]; TERMS.forEach(function (x) { if (d >= x.from) t = x; }); return t; }
+  function termById(id) { return TERMS.filter(function (x) { return x.id === id; })[0] || TERMS[0]; }
+  function lesOf(it) {   /* 課次欄；空白就看名稱裡的考卷編號 L1101 */
+    var L = list(it.lessons); if (L.length) return L;
+    var m = /L(\d{2})\d{2}/.exec(it.title || ''); return m ? [+m[1]] : [];
+  }
+  function termOf(it) {
+    var day = String(it.issued || it.due || it.date || it.created || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) day = '';
+    var byDay = day ? term(day) : TERMS[0], b = 0;   /* 沒有任何日期的舊考卷留在上學期，不跟著今天跑 */
+    if (day && day < B2_FROM) return byDay;
+    lesOf(it).forEach(function (n) { if (KEY[n]) b = Math.max(b, book(n)); });
+    var byBook = TERMS.filter(function (x) { return x.book === b; })[0];
+    return byBook && byBook.from > byDay.from ? byBook : byDay;
+  }
+  function lab(n, d) {
+    d = d || today();
+    if (!(+n > 0) || (+n > 10 && d < B2_FROM)) return 'L' + n;
+    var b = book(n), c = term(d).book;
+    return (b < c ? '上L' : b > c ? '下L' : 'L') + no(n);
+  }
+  /* 選課用：那天可以選哪幾冊（2027/1/1 起才出現第二冊）；want＝老師點的冊，不能選就用那個學期的冊 */
+  function books(d) { return (d || today()) < B2_FROM ? [1] : [1, 2]; }
+  function pickBook(want, d) { return books(d).indexOf(+want) >= 0 ? +want : term(d).book; }
+  function bookName(b) { return BOOK_NAME[b] + (OK[b] ? '' : '（課次待核對）'); }
+  function sorted(ls) { return list(ls).sort(function (a, b) { return a - b; }); }
+  function labs(ls, d, sep) { return sorted(ls).map(function (n) { return lab(n, d); }).join(sep == null ? '、' : sep); }
+  function range(ls, d) {   /* 連續的課併成區間：L1–3；不跨冊併 */
+    var a = sorted(ls), out = [], i = 0;
+    while (i < a.length) { var j = i; while (j + 1 < a.length && a[j + 1] === a[j] + 1 && book(a[j + 1]) === book(a[i])) j++; out.push(lab(a[i], d) + (j > i ? '–' + no(a[j]) : '')); i = j + 1; }
+    return out.join('、');
+  }
+  root.RSEM = { KEY: KEY, SHORT: SHORT, NUM: NUM, ALL: ALL, BOOKS: BOOKS, BOOK_NAME: BOOK_NAME, OK: OK, TERMS: TERMS, today: today, book: book, no: no, nums: nums,
+    num: function (k) { return NUM[k] || 0; }, books: books, pickBook: pickBook, bookName: bookName, term: term, termById: termById, termOf: termOf, lab: lab, labs: labs, range: range };
+})(window);
+} catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/078_v82-progress-js.js ════ */
 try {
 
@@ -3780,19 +3854,8 @@ try {
 try {
 
 (function () {
-  /* 課次依 source/115-1/高職/第一冊 教材檔名的 L01～L10（V176 補 L7～L10）；k＝TEXTBOOK 課名 */
-  var LESSONS = [
-    { no: 'L1', k: '身為魚販' },
-    { no: 'L2', k: '世說新語選' },
-    { no: 'L3', k: '師說' },
-    { no: 'L4', k: '珍珠奶茶' },
-    { no: 'L5', k: '臺灣最美麗的火車線', s: '火車線' },
-    { no: 'L6', k: '論語選—子路曾皙冉有公西華侍坐', s: '侍坐' },
-    { no: 'L7', k: '樂府詩選—長干行', s: '長干行' },
-    { no: 'L8', k: '茫茫人海中的一名女孩', s: '茫茫人海' },
-    { no: 'L9', k: '桃花源記' },
-    { no: 'L10', k: '極短篇小說選', s: '極短篇' }
-  ];
+  /* 課次表在 077（RSEM），第一冊、第二冊都有；k＝TEXTBOOK 課名。資料用課名當鍵，兩冊不會混 */
+  var LESSONS = RSEM.ALL.map(function (n) { return { n: n, bk: RSEM.book(n), no: 'L' + RSEM.no(n), k: RSEM.KEY[n], s: RSEM.SHORT[n] }; });
   var ITEMS = ['課後習題', '習作', 'A卷'];
   var STAGES = ['考試', '檢討'];
   /* V123 重要進度檢核：A卷多一格「訂正加分」（鍵 'A卷|訂正'）；課後習題／習作的「考試」格改叫「交作業」（鍵不變，舊紀錄照用） */
@@ -3812,7 +3875,7 @@ try {
   function short(L) { return L.s || L.k; }
   function curLesson() {
     try { if (typeof wkKey !== 'undefined' && les(wkKey)) return wkKey; } catch (e) {}
-    var k = get(K.les, ''); return les(k) ? k : LESSONS[2].k;
+    var k = get(K.les, ''); return les(k) ? k : RSEM.KEY[RSEM.term().book === 1 ? 3 : 11];
   }
   var picked = null;   /* 本次開啟面板時所選的課（未選＝跟著目前所在課文） */
 
@@ -3841,6 +3904,7 @@ try {
         if (b.classList.contains('v84-h')) { put(K.fold, !get(K.fold, false)); render(); return; }
         var a = b.getAttribute('data-v84').split('|');
         if (a[0] === 'L') { picked = a[1]; put(K.les, a[1]); render(); }
+        else if (a[0] === 'B') { picked = RSEM.KEY[RSEM.nums(a[1])[0]]; render(); }   /* V365：切換第一冊／第二冊 */
         else toggle(a[1], a[2], a[3], a[4]);
       });
     }
@@ -3848,7 +3912,8 @@ try {
     var lk = picked || curLesson(), L = les(lk), d = (get(K.data, {})[lk]) || {};
     var h = '<div class="v84-h"><span>重要進度檢核</span><i>' + (fold ? '展開 ▸' : '收起 ▾') + '</i></div>';
     if (!fold) {
-      h += '<div class="v84-les">' + LESSONS.map(function (x) {
+      h += '<div class="v84-les v365-bk">' + [1, 2].map(function (b) { return '<button type="button" data-v84="B|' + b + '"' + (b === L.bk ? ' class="on"' : '') + '>' + RSEM.bookName(b) + '</button>'; }).join('') + '</div>';
+      h += '<div class="v84-les">' + LESSONS.filter(function (x) { return x.bk === L.bk; }).map(function (x) {
         return '<button type="button" data-v84="L|' + esc(x.k) + '"' + (x.k === lk ? ' class="on"' : '') + ' title="' + esc(x.k) + '"><b>' + x.no + '</b>' + esc(short(x)) + '</button>';
       }).join('') + '</div>';
       h += '<table><tr><th rowspan="2" style="width:58px">' + esc(L.no) + '</th>' +
@@ -4880,13 +4945,12 @@ try {
 try {
 
 (function () {
-  /* 課次同 v84（L1～L10 依 source/115-1/高職/第一冊 教材檔名；V176 補 L7～L10）；L11 以後尚未建課，只顯示課次 */
-  var LESSONS = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
-  var MAXL = 10;   /* V319：課本只有十課，L11、L12 拿掉 */
+  /* 課次表在 077（RSEM）：存編號（第二冊＝11～20），畫面依那一筆的日期寫 L 幾 */
+  var LESSONS = RSEM.SHORT;
   var KINDS = ['考試', '交作業'];
   function disp(k) { return String(k).replace('課後習題', '課本後習題'); }   /* V123：畫面上叫「課本後習題」（基礎練習＋進階練習）；存的值仍是「課後習題」 */
   var ITEMS = ['A卷', 'A卷檢討', '習作', '習作檢討', '註釋小考', '十三經小考', '課後習題', '課後習題檢討', '補考', '其他'];   /* V322：補考（老師 12/16：要推給學生看，時間寫進備註） */   /* V123：加習作檢討、課後習題檢討（重要進度檢核「檢討」格） */   /* v102：加 A卷檢討 */   /* v100：加註釋小考 */
-  var QK = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '臺灣最美麗的火車線', 6: '論語選—子路曾皙冉有公西華侍坐', 7: '樂府詩選—長干行', 8: '茫茫人海中的一名女孩', 9: '桃花源記', 10: '極短篇小說選' };
+  var QK = RSEM.KEY;
   var T13L = 6;   /* V213：十三經小考固定 L6〈論語選〉 */
   var CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];   /* 四班顏色，依 CLS_LIST 順序 */
   var K = { data: 'exam_cal_v1', cls: 'exam_cal_cls_v1' };
@@ -4917,29 +4981,22 @@ try {
     return out;
   }
 
-  function lesText(ls) {
-    ls = (ls || []).slice().sort(function (a, b) { return a - b; });
-    if (!ls.length) return '';
-    /* 連續的課併成區間：L1、L2、L3 → L1–3 */
-    var out = [], i = 0;
-    while (i < ls.length) { var j = i; while (j + 1 < ls.length && ls[j + 1] === ls[j] + 1) j++; out.push('L' + ls[i] + (j > i ? '–' + ls[j] : '')); i = j + 1; }
-    return out.join('、');
-  }
-  function lesLong(ls) {
+  function lesText(ls, d) { return RSEM.range(ls, d); }   /* 連續的課併成區間：L1、L2、L3 → L1–3；d＝那一筆的日期 */
+  function lesLong(ls, d) {
     return (ls || []).slice().sort(function (a, b) { return a - b; })
-      .map(function (n) { return 'L' + n + (LESSONS[n] ? ' ' + LESSONS[n] : ''); }).join('、');
+      .map(function (n) { return RSEM.lab(n, d) + (LESSONS[n] ? ' ' + LESSONS[n] : ''); }).join('、');
   }
   function label(e) {
     if (e.item === '十三經小考') return '十三經小考' + (e.quiz && e.quiz.n ? ' 抽' + e.quiz.n + '格' : '') + (e.note ? '（' + e.note + '）' : '');   /* V213 */
     if (e.item === '註釋小考') {
       var q = e.quiz || {}, np = (q.pick || []).length, nm = (q.must || []).length;
-      return '小考 ' + lesText(e.lessons) + (np ? ' 選' + (np + nm) + '題' : (e.quiz ? ' 註' + q.a + '–' + q.b + ' 抽' + q.n : '')) + (q.t13b ? '＋十三經' + q.t13b.n + '格（滿分' + (100 + (q.t13b.pts || 0)) + '）' : '') +
+      return '小考 ' + lesText(e.lessons, e.date) + (np ? ' 選' + (np + nm) + '題' : (e.quiz ? ' 註' + q.a + '–' + q.b + ' 抽' + q.n : '')) + (q.t13b ? '＋十三經' + q.t13b.n + '格（滿分' + (100 + (q.t13b.pts || 0)) + '）' : '') +
         (!np && nm ? '（必考' + nm + '）' : '') + (q.vm && Object.keys(q.vm).length ? '（指定小字詞' + Object.keys(q.vm).length + '）' : '') + (e.note ? '（' + e.note + '）' : '');
     }
     if (e.item === '補考') return '補考' + (e.note ? ' ' + e.note : '');   /* V322 */
-    if (/檢討$/.test(e.item)) return disp(e.item) + ' ' + lesText(e.lessons) + (e.note ? '（' + e.note + '）' : '');
+    if (/檢討$/.test(e.item)) return disp(e.item) + ' ' + lesText(e.lessons, e.date) + (e.note ? '（' + e.note + '）' : '');
     var it = e.item === '其他' ? (e.note || '其他') : disp(e.item);
-    var s = it + (e.lessons && e.lessons.length ? ' ' + lesText(e.lessons) : '') + ' ' + (e.kind === '考試' ? '考' : '交');
+    var s = it + (e.lessons && e.lessons.length ? ' ' + lesText(e.lessons, e.date) : '') + ' ' + (e.kind === '考試' ? '考' : '交');
     if (e.item !== '其他' && e.note) s += '（' + e.note + '）';
     return s;
   }
@@ -4968,10 +5025,11 @@ try {
       else if (t === 'fc') { tog(form.cls, a[1]); render(); }
       else if (t === 'fca') { form.cls = form.cls.length === classes().length ? [] : classes().slice(); render(); }
       else if (t === 'fk') { form.kind = a[1]; render(); }
-      else if (t === 'fi') { if (form.item === '十三經小考' && a[1] !== '十三經小考') form.qn = '5'; form.item = a[1]; if (a[1] === '十三經小考') { form.kind = '考試'; form.les = [T13L]; form.qn = String(get('nq-t13-n', 5) || 5); }   /* V213 */
+      else if (t === 'fi') { if (form.item === '十三經小考' && a[1] !== '十三經小考') { form.qn = '5'; if (curBk() !== RSEM.book(T13L)) form.les = []; } form.item = a[1]; if (a[1] === '十三經小考') { form.kind = '考試'; form.les = [T13L]; form.qn = String(get('nq-t13-n', 5) || 5); }   /* V213 */
         if (a[1] === '補考') form.kind = '考試';   /* V322 */
         if (a[1] === '註釋小考') { form.kind = '考試'; form.les = form.les.slice(0, 1); qDefault(); } render(); }
       else if (t === 'fl') { if (form.item === '十三經小考') return; if (form.item === '註釋小考') { form.les = form.les[0] === +a[1] ? [] : [+a[1]]; form.qa = form.qb = ''; form.qs = {}; form.qvm = {}; form.qcut = {}; form.qv = -1; form.qmode = 'pick'; qDefault(); } else tog(form.les, +a[1]); render(); }
+      else if (t === 'fb') { form.bk = +a[1]; clearLes(); render(); }   /* V365：第一冊／第二冊 */
       else if (t === 'add') add();
       else if (t === 'del') del(a[1]);
       else if (t === 'quiz') startQuiz(a[1]);
@@ -4989,9 +5047,12 @@ try {
     m.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); } e.stopPropagation(); });
     return m;
   }
+  function curBk() { return RSEM.pickBook(form.bk, sel); }
+  function clearLes() { form.les = []; form.qa = form.qb = ''; form.qs = {}; form.qvm = {}; form.qcut = {}; form.qv = -1; form.qmode = 'pick'; }
   function tog(arr, v) { var i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); }
 
   function pick(d) {
+    if (sel && RSEM.term(sel).id !== RSEM.term(d).id && form.item !== '十三經小考') { form.bk = 0; clearLes(); }   /* V365：換到另一個學期的日期，課次重選 */
     sel = d;
     var v = parse(d);
     if (!view || v.getMonth() !== view.getMonth() || v.getFullYear() !== view.getFullYear()) view = new Date(v.getFullYear(), v.getMonth(), 1);
@@ -5207,7 +5268,7 @@ try {
     form.cls.forEach(function (c) {
       var q = form.item === '註釋小考', t13 = form.item === '十三經小考';
       if (form.item === '補考') {   /* V322：學生端只看得到 item／kind／note，所以時間、範圍都寫進 note */
-        var tm = form.t1 + (form.t2 ? '～' + form.t2 : ''), L = form.les.length ? '範圍 ' + lesText(form.les) : '';
+        var tm = form.t1 + (form.t2 ? '～' + form.t2 : ''), L = form.les.length ? '範圍 ' + lesText(form.les, sel) : '';
         a.push({ id: uid(), date: sel, cls: c, kind: '考試', item: '補考', lessons: form.les.slice(), note: [tm, L, form.note.trim()].filter(Boolean).join('・'), time: { a: form.t1, b: form.t2 } }); return; }
       if (t13) { a.push({ id: uid(), date: sel, cls: c, kind: '考試', item: form.item, lessons: [T13L], note: form.note.trim(), quiz: { t13: 1, n: +form.qn } }); return; }   /* V213 */
       a.push({ id: uid(), date: sel, cls: c, kind: q ? '考試' : (/檢討$/.test(form.item) ? '檢討' : form.kind), item: form.item, lessons: form.les.slice(), note: form.note.trim(),
@@ -5277,12 +5338,13 @@ try {
     }).join('') + '<button type="button" data-v98="fca">' + (form.cls.length === cs.length ? '全不選' : '四班') + '</button></div>';
     if (form.item !== '註釋小考' && form.item !== '十三經小考' && form.item !== '補考' && !/檢討$/.test(form.item)) h += '<div class="v98-row"><span>類型</span>' + KINDS.map(function (k) { return '<button type="button" data-v98="fk|' + k + '"' + (form.kind === k ? ' class="on"' : '') + '>' + k + '</button>'; }).join('') + '</div>';
     h += '<div class="v98-row"><span>項目</span>' + ITEMS.map(function (k) { return '<button type="button" data-v98="fi|' + k + '"' + (form.item === k ? ' class="on"' : '') + '>' + disp(k) + '</button>'; }).join('') + '</div>';
-    if (form.item === '十三經小考') h += '<div class="v98-row v100-q"><span>L' + T13L + ' 論語選・十三經小考（13 部隨機抽，「不抽」設定沿用註釋小考裡的）</span>' +
+    if (form.item === '十三經小考') h += '<div class="v98-row v100-q"><span>' + RSEM.lab(T13L, sel) + ' 論語選・十三經小考（13 部隨機抽，「不抽」設定沿用註釋小考裡的）</span>' +
       '抽 <input type="number" id="v98-qn" min="1" max="13" value="' + esc(form.qn) + '"> 格</div>';   /* V213 */
     else {
     if (form.item === '補考') h += '<div class="v98-row v322-tm"><span>補考時間（學生看得到）</span><input type="time" id="v98-t1" value="' + esc(form.t1) + '"> ～ <input type="time" id="v98-t2" value="' + esc(form.t2) + '"></div>';   /* V322 */
     h += '<div class="v98-row"><span>第幾課' + (form.item === '註釋小考' ? '（單選）' : form.item === '補考' ? '（補考範圍，可不選）' : '（可複選）') + '</span>';
-    for (var n = 1; n <= MAXL; n++) h += '<button type="button" class="v98-l' + (form.les.indexOf(n) >= 0 ? ' on' : '') + '" data-v98="fl|' + n + '">L' + n + (LESSONS[n] ? '<small>' + esc(LESSONS[n]) + '</small>' : '') + '</button>';
+    if (RSEM.books(sel).length > 1) h += RSEM.books(sel).map(function (b) { return '<button type="button" data-v98="fb|' + b + '"' + (curBk() === b ? ' class="on"' : '') + '>' + RSEM.bookName(b) + '</button>'; }).join('') + '<i class="v365-br"></i>';   /* V365 */
+    RSEM.nums(curBk()).forEach(function (n) { h += '<button type="button" class="v98-l' + (form.les.indexOf(n) >= 0 ? ' on' : '') + '" data-v98="fl|' + n + '">L' + RSEM.no(n) + '<small>' + esc(LESSONS[n]) + '</small></button>'; });
     h += '</div>';
     }
     if (form.item === '註釋小考') h += quizRow();
@@ -5290,7 +5352,7 @@ try {
     h += '<button type="button" class="v98-add" data-v98="add">＋ 加入</button>';
     var items = list().filter(function (e) { return e.date === sel; }).sort(function (a, b) { return cs.indexOf(a.cls) - cs.indexOf(b.cls); });
     h += '<div class="v98-has">' + (items.length ? items.map(function (e) {
-      return '<div class="v98-it">' + tag(e.cls) + '<span class="v98-tx" title="' + esc(lesLong(e.lessons)) + '">' + esc(label(e)) + '</span>' + qBtn(e) + '<button type="button" data-v98="del|' + e.id + '" title="刪除">✕</button></div>';
+      return '<div class="v98-it">' + tag(e.cls) + '<span class="v98-tx" title="' + esc(lesLong(e.lessons, e.date)) + '">' + esc(label(e)) + '</span>' + qBtn(e) + '<button type="button" data-v98="del|' + e.id + '" title="刪除">✕</button></div>';
     }).join('') : '<div class="v98-hint">這天還沒有安排。</div>') + '</div></div>';
     return h;
   }
@@ -5362,8 +5424,8 @@ try {
 (function () {
   /* 課次 → V84 課名（同 v84 LESSONS）；L11 以後 V84 沒有格子，完成狀態記在日曆項目本身（e.done）
      V176：補 L7～L10。之前 L7～L10 的完成記在 e.done，連動後仍算完成（isDone 也看 e.done），取消時一併清掉 */
-  var LK = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '臺灣最美麗的火車線', 6: '論語選—子路曾皙冉有公西華侍坐', 7: '樂府詩選—長干行', 8: '茫茫人海中的一名女孩', 9: '桃花源記', 10: '極短篇小說選' };
-  var NO = {}; Object.keys(LK).forEach(function (n) { NO[LK[n]] = +n; });
+  var LK = RSEM.KEY;   /* 課次表在 077 */
+  var NO = RSEM.NUM;
   var V84ITEMS = ['A卷', '習作', '課後習題'];
   var K = { cal: 'exam_cal_v1', hw: 'hw_done_v1' };
 
@@ -5553,7 +5615,7 @@ try {
   if (window.V98CAL) { var _o = V98CAL.open; V98CAL.open = function () { var r = _o.apply(this, arguments); watch(); return r; }; }
 
   /* ── 補登過去上課進度（寫入 V82 正式紀錄 tp_hist_v1，格式同自動紀錄） ── */
-  var LESSONS = ['身為魚販', '世說新語選', '師說', '珍珠奶茶', '臺灣最美麗的火車線', '論語選—子路曾皙冉有公西華侍坐', '樂府詩選—長干行', '茫茫人海中的一名女孩', '桃花源記', '極短篇小說選'];
+  var LESSONS = RSEM.ALL.map(function (n) { return RSEM.KEY[n]; });   /* 課次表在 077；只列有課文頁的課 */
   var DEF_PERIODS = [
     { p:1, start:'08:10', end:'09:00' }, { p:2, start:'09:10', end:'10:00' }, { p:3, start:'10:10', end:'11:00' }, { p:4, start:'11:10', end:'12:00' },
     { p:5, start:'13:20', end:'14:10' }, { p:6, start:'14:15', end:'15:05' }, { p:7, start:'15:25', end:'16:15' }, { p:8, start:'16:20', end:'17:10' }];
@@ -5698,7 +5760,18 @@ try {
   var REASONS = ['睡覺', '吵鬧', '遲到', '其他'];
   var PEN = 0;                        /* 遲交每一上課日扣幾分；10/16 老師：暫時全部不扣（原 10）。恢復扣分改回 10，並同步 Code.gs ME_PEN */
   function penTxt(L) { return PEN ? ' −' + L * PEN : '（暫不扣）'; }
-  var LES = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '火車線', 6: '侍坐', 7: '長干行', 8: '茫茫人海', 9: '桃花源記', 10: '極短篇' };
+  var LES = RSEM.SHORT;   /* 課次表在 077 */
+  /* V365（老師 12/26：跨到高一下）：考卷、段考、配分、加減分都分學期，總分只算那個學期的。
+     考卷屬於哪個學期看 RSEM.termOf（課次有第二冊、或日期 2/1 起＝下學期）；S.sem 空白＝今天的學期，上面可以切回上學期看。
+     舊考卷不用改資料。後台 Code.gs 的 mTermOf_ 要一樣。 */
+  var SEM1 = '115-1', SEM_UI_FROM = '2027-01-01';
+  function curSem() { return S.sem || RSEM.term(today()).id; }
+  function semOf(it) { return RSEM.termOf(it).id; }
+  function setSem(id) { S.sem = id === RSEM.term(today()).id ? '' : id; }
+  function semShown() { return today() >= SEM_UI_FROM || D.items.some(function (i) { return semOf(i) !== SEM1; }); }   /* 還沒跨學期就不出現切換鈕 */
+  function semName() { return RSEM.termById(curSem()).name; }
+  function dayOf(it) { return it.issued || it.due || String(it.created || '').slice(0, 10); }
+  function wKey(cls, sem) { return sem === SEM1 ? cls : cls + '|' + sem; }   /* 配分表的「班級」欄：上學期＝冷一忠（舊資料）、下學期＝冷一忠|115-2 */
   var TABLE_KEY = { students: ['cls', 'seat'], items: ['id'], scores: ['item', 'seat'], weights: ['cls'], points: ['id'], holidays: ['date'], makeups: ['id'], mkopen: ['date'] };   /* gr-24：makeups＝補考約定 */
   var DEF_SLOTS = [[1,1,'冷一孝'],[1,2,'冷一忠'],[1,3,'建一忠'],[1,5,'建一孝'],[2,5,'建一孝'],[3,2,'冷一孝'],[3,3,'冷一孝'],[3,4,'冷一忠'],
     [4,1,'建一孝'],[4,3,'冷一孝'],[4,5,'建一忠'],[5,1,'建一忠'],[5,2,'建一忠'],[5,5,'冷一忠'],[5,6,'冷一忠'],[5,7,'建一孝']];   /* 同 V82 預設課表 */
@@ -5780,11 +5853,13 @@ try {
     if (/^[一二三]段$/.test(it.type)) return sc.ess == null ? null : sc.raw + sc.ess + (sc.bonus || 0);
     return Math.max(0, sc.raw - PEN * lateOf(it, sc, td)) + (sc.bonus || 0);
   }
-  function weights(cls) {
-    var w = D.weights.filter(function (x) { return x.cls === cls; })[0], o = {};
+  function weights(cls, sem) {
+    sem = sem || curSem();
+    var own = D.weights.filter(function (x) { return x.cls === wKey(cls, sem); })[0], w = own || D.weights.filter(function (x) { return x.cls === cls; })[0], o = {};   /* V365：這學期還沒設配分＝先沿用上學期 */
     var j = {}; try { j = w ? JSON.parse(w.json) : {}; } catch (e) {}
     Object.keys(DEF_W).forEach(function (k) { o[k] = (k in j) ? j[k] : DEF_W[k]; });
     if (w) o.tentative = !!j.tentative;
+    if (!own && w) o.carried = true;
     return o;
   }
   function avg(a) { return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
@@ -5799,12 +5874,13 @@ try {
     var L = String(it.lessons || '').split(',').filter(Boolean).map(Number), m = /L(\d+)/.exec(it.title || '');
     return L.length ? L : (m ? [m[1].length >= 3 ? +m[1].slice(0, 2) : +m[1]] : []);   /* 「L0501」＝第 5 課 */
   }
-  function isTrans(it) { var L = lesNums(it); return L.length > 0 && L.every(function (n) { return n >= 1 && n <= TRANS_LES_MAX; }); }
+  function isTrans(it) { var L = lesNums(it); return semOf(it) === SEM1 && L.length > 0 && L.every(function (n) { return n >= 1 && n <= TRANS_LES_MAX; }); }
   function zeroReady(it, n) { return isTrans(it) ? n >= TRANS_MIN : n > 0; }   /* n＝這份考卷有分數的人數 */
-  function summary(cls, seat, td) {
-    var w = weights(cls), by = {}, has = {};
+  function summary(cls, seat, td, sem) {
+    sem = sem || curSem();
+    var w = weights(cls, sem), by = {}, has = {};
     D.scores.forEach(function (s) { if (s.raw != null) has[s.item] = (has[s.item] || 0) + 1; });   /* V285：鎖住的也要用，一律算 */   /* 10/22 老師：全班都沒有分數的考卷（還沒登、重複建的）不算 0；同學生頁不顯示（Code.gs mSummary_ 同規則） */
-    itemsOf(cls).forEach(function (it) {
+    itemsOf(cls, sem).forEach(function (it) {
       var sc = scoreOf(it.id, seat), f = finalOf(it, sc, td);
       if (f == null && w.zeroMissing && zeroReady(it, has[it.id] || 0) && it.late && it.due && !(sc && sc.sub) && lateOf(it, sc, td) > 0) f = 0;
       else if (f == null && lockedItem(it) && zeroReady(it, has[it.id] || 0) && !(sc && sc.sub)) f = 0;   /* V285：一段／二段鎖住，沒交的（含請假沒補）一律 0 */
@@ -5845,8 +5921,9 @@ try {
   function tsText(ts) { var d = new Date(ts); return isNaN(d) ? esc(ts) : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function scoreOf(item, seat) { return SCI[item + '|' + seat] || null; }
   function roster(cls) { return D.students.filter(function (s) { return s.cls === cls && s.active !== 0; }); }
-  function itemsOf(cls) {
-    return D.items.filter(function (i) { return i.cls === cls; }).sort(function (a, b) {
+  function itemsOf(cls, sem) {   /* V365：只列那個學期的 */
+    sem = sem || curSem();
+    return D.items.filter(function (i) { return i.cls === cls && semOf(i) === sem; }).sort(function (a, b) {
       var x = a.issued || a.due || '', y = b.issued || b.due || ''; return x === y ? (a.created < b.created ? 1 : -1) : (x < y ? 1 : -1); });
   }
   function itemById(id) { return D.items.filter(function (i) { return i.id === id; })[0] || null; }
@@ -5924,7 +6001,7 @@ try {
 
   /* ── 狀態 ── */
   var S = { tab: get(K.tab, 'proj'), cls: get(K.cls, '') || classes()[0] || '', item: '', admin: false, loaded: false, loadedAt: 0, loading: false,
-    st: '', stErr: false, subDate: '', edit: null, imp: null, projItem: '', projView: 'wall', reveal: {}, revealAll: false, dRev: {}, dRevAll: false, dAs: {},
+    sem: '', st: '', stErr: false, subDate: '', edit: null, imp: null, projItem: '', projView: 'wall', reveal: {}, revealAll: false, dRev: {}, dRevAll: false, dAs: {},
     ptMode: '+', ptReason: '睡覺', ptView: get('gr_ptview_v1', 'grid'), seatEdit: false, ptRange: 'today', undo: [], setCls: '', paste: '', preview: null, loadErr: '' };
 
   function load(force) {
@@ -5988,6 +6065,7 @@ try {
       (isDemo() ? '' : (S.admin ? '<button data-g="logout">🔓 登出</button>' : '<button data-g="tab|reg">🔒 登入</button>')) +
       '<button data-g="x">✕</button></div>';
     h += '<div class="gr-cls">' + classes().map(function (c) { return '<button class="gr-chip' + (S.cls === c ? ' on' : '') + '" data-g="cls|' + esc(c) + '">' + esc(c) + '</button>'; }).join('') +
+      (semShown() ? '<span class="gr-sem">' + RSEM.TERMS.map(function (t) { return '<button class="gr-chip' + (curSem() === t.id ? ' on' : '') + '" data-g="sem|' + t.id + '">' + t.name + '</button>'; }).join('') + '</span>' : '') +   /* V365 */
       '<span class="gr-muted" style="margin-left:auto">' + (isDemo() ? '示範模式' : (S.admin ? '已登入（可登記）' : '唯讀（投影）')) + '</span></div>';
     if (isDemo()) h += '<div class="gr-banner">⚠ 示範模式：尚未綁定 Google，資料只存在這台裝置，名單是假的「示範學生」。綁定方式見「⚙ 設定」。</div>';
     if (S.loadErr) h += '<div class="gr-banner" style="background:#fde8e6;color:#8a2a20">' + esc(S.loadErr) + '</div>';
@@ -6013,8 +6091,8 @@ try {
   }
 
   /* ── 登記 ── */
-  function itemLabel0(it) { return it.title || (it.type + (it.lessons ? ' L' + it.lessons.split(',').join('、L') : '')); }
-  var NQK = { '身為魚販': 1, '世說新語選': 2, '師說': 3, '珍珠奶茶': 4, '臺灣最美麗的火車線': 5, '論語選—子路曾皙冉有公西華侍坐': 6, '樂府詩選—長干行': 7, '茫茫人海中的一名女孩': 8, '桃花源記': 9, '極短篇小說選': 10 };   /* 同 v98 QK */
+  function itemLabel0(it) { return it.title || (it.type + (it.lessons ? ' ' + lessonsOf(it.lessons).map(function (n) { return RSEM.lab(n, dayOf(it)); }).join('、') : '')); }
+  var NQK = RSEM.NUM;   /* 課名 → 課次，同 v98 QK */
   function nqCode(it) {   /* v110 */
     if (it.type !== '註釋小考' || !it.issued) return '';
     var rs; try { rs = JSON.parse(localStorage.getItem('nq-records-v1') || '[]'); } catch (e) { return ''; }
@@ -6040,7 +6118,7 @@ try {
       '<div class="gr-row"><button class="gr-btn pri" data-g="new">＋ 新增</button><button class="gr-btn" data-g="imp">📅 從日曆匯入</button></div>';
     var dz = calDeleted(); if (dz.length) h += '<div class="gr-row"><button class="gr-btn warn" data-g="calclean">🧹 清掉日曆已刪除的考卷（' + dz.length + ' 份）</button></div>';
     var mp = mgPairs(); if (mp.length || S.mg) h += '<div class="gr-row"><button class="gr-btn' + (S.mg ? ' pri' : '') + '" data-g="mg">🔗 合併重複考卷（' + mp.length + ' 組）</button></div>';   /* V154 */
-    if (!its.length) h += '<p class="gr-muted">這班還沒有考卷。按「＋ 新增」或「從日曆匯入」。</p>';
+    if (!its.length) h += '<p class="gr-muted">這班還沒有' + (semShown() ? semName() + '的' : '') + '考卷。按「＋ 新增」或「從日曆匯入」。</p>';
     its.forEach(function (it) {
       var got = roster(S.cls).filter(function (s) { var c = scoreOf(it.id, s.seat); return c && (c.raw != null || c.sub); }).length;
       var miss = it.late && it.due && it.due < td && got < n;
@@ -6168,7 +6246,7 @@ try {
     var open = '<div class="opn"><b>🍱 開放中午申請</b>' + (opn.length ? opn.map(function (d) { return '<span class="gr-mkd">' + esc(mkDayLbl(d)) + '</span>'; }).join('') : '<span class="gr-muted">沒有開放</span>') +
       '<button class="gr-btn" data-g="mkopen">' + (S.mkset ? '收起' : '設定') + '</button></div>';
     if (S.mkset) open += '<div class="opn set"><span class="gr-muted">點日期開或關（學生在學霸網只看得到開著的中午，當天 12 點後不能再選當天）：</span>' +
-      mkNextDays(10).filter(function (d) { return d <= MK_LAST; }).map(function (d) { var on = D.mkopen.indexOf(d) >= 0; return '<button class="gr-chip' + (on ? ' on' : '') + '" data-g="mkday|' + d + '">' + (on ? '✓ ' : '') + esc(mkDayLbl(d)) + '</button>'; }).join('') +
+      mkNextDays(10).filter(function (d) { return d <= mkLast(d); }).map(function (d) { var on = D.mkopen.indexOf(d) >= 0; return '<button class="gr-chip' + (on ? ' on' : '') + '" data-g="mkday|' + d + '">' + (on ? '✓ ' : '') + esc(mkDayLbl(d)) + '</button>'; }).join('') +
       (opn.length ? '<button class="gr-btn warn" data-g="mkclose">全部關閉</button>' : '') + '</div>';
     var req = rqs.length ? '<div class="rq"><b>📝 學生申請（待確認）</b>' + rqs.map(function (p) {
       return '<span class="gr-mkr"><button class="gr-mkp" data-g="mkgo|' + esc(p.it.cls) + '|' + p.it.id + '">' + esc(p.it.cls) + ' ' + p.m.seat + '號' + (p.name ? ' ' + esc(p.name) : '') + '・' + esc(itemLabel(p.it)) + '・' + esc(mkWhen(p.m)) + '</button>' +
@@ -6187,13 +6265,14 @@ try {
   }
   var MK_PER = ['1', '2', '3', '4', '5', '6', '7', '8', '午休', '放學後'];
   var MK_LAST = '2026-12-16';   /* V285（12/8 老師）：約補考最晚只到 12/16（三）；學生線上申請後台同樣擋（Code.gs MK_LAST） */
+  function mkLast(d) { return RSEM.term(d).id === SEM1 ? MK_LAST : '9999-12-31'; }   /* V365：這個截止日只管上學期；下學期還沒訂＝不限 */
   function mkFormHTML() {
     var q = S.mk, it = itemById(q.item); if (!it) return '';
     var st = roster(it.cls).filter(function (s) { return s.seat === q.seat; })[0];
     return '<div class="gr-hist"><div class="gr-hbox gr-mkbox"><div class="gr-h"><h4>📅 約補考　' + esc(it.cls) + ' ' + q.seat + '號 ' + esc(st ? st.name : '') + '</h4>' +
       '<span class="gr-sp" style="flex:1"></span><button class="gr-btn" data-g="mkx">關閉</button></div>' +
       '<p class="gr-muted" style="margin:0 0 8px">' + esc(itemLabel(it)) + '</p>' +
-      '<div class="gr-row"><label class="k">日期</label><input type="date" id="gr-mkd" max="' + MK_LAST + '" value="' + esc(q.date) + '"><span class="gr-muted">最晚 ' + esc(mkDayLbl(MK_LAST)) + '</span></div>' +
+      '<div class="gr-row"><label class="k">日期</label><input type="date" id="gr-mkd"' + (mkLast(today()) === MK_LAST ? ' max="' + MK_LAST + '"' : '') + ' value="' + esc(q.date) + '">' + (mkLast(today()) === MK_LAST ? '<span class="gr-muted">最晚 ' + esc(mkDayLbl(MK_LAST)) + '</span>' : '') + '</div>' +
       '<div class="gr-row"><label class="k">時間</label><select id="gr-mkp">' + MK_PER.map(function (p) { return '<option value="' + p + '"' + (q.period === p ? ' selected' : '') + '>' + mkPer(p) + '</option>'; }).join('') + '</select></div>' +
       '<div class="gr-row"><label class="k">備註</label><input type="text" id="gr-mkn" value="' + esc(q.note) + '" placeholder="（可空白）" style="flex:1"></div>' +
       '<div class="gr-row"><button class="gr-btn pri" data-g="mksave">儲存</button>' + (q.id ? '<button class="gr-btn warn" data-g="mkdel|' + q.id + '">取消約定</button>' : '') + '</div>' +
@@ -6203,14 +6282,14 @@ try {
     var it = itemById(item); if (!it) return;
     var m = mkOf(item, seat), td = today();
     S.mk = m ? { id: m.id, item: item, seat: seat, date: m.date, period: m.period, note: m.note }
-      : { id: '', item: item, seat: seat, date: (function (d) { return d > MK_LAST ? MK_LAST : d; })(nextLesson(it.cls, td) || nextSchoolDay(td)), period: curPeriod(it.cls) ? String(curPeriod(it.cls)) : '1', note: '' };
+      : { id: '', item: item, seat: seat, date: (function (d) { return d > mkLast(d) ? MK_LAST : d; })(nextLesson(it.cls, td) || nextSchoolDay(td)), period: curPeriod(it.cls) ? String(curPeriod(it.cls)) : '1', note: '' };
     render();
   }
   function mkSave() {
     var q = S.mk, it = itemById(q.item); if (!it) return;
     var d = (document.getElementById('gr-mkd') || {}).value, p = (document.getElementById('gr-mkp') || {}).value || '', n = ((document.getElementById('gr-mkn') || {}).value || '').trim();
     if (!d) { alert('請選日期'); return; }
-    if (d > MK_LAST) { alert('約補考最晚只能約到 ' + mkDayLbl(MK_LAST)); return; }   /* V285（12/8 老師） */
+    if (d > mkLast(d)) { alert('約補考最晚只能約到 ' + mkDayLbl(MK_LAST)); return; }   /* V285（12/8 老師） */
     var row = { id: q.id || uid('mk'), cls: it.cls, seat: q.seat, item: q.item, date: d, period: p, note: n, created: new Date().toISOString() };
     save('makeups', [row], '已約補考 ' + mkWhen(row)).then(function () {
       var i = -1; D.makeups.forEach(function (m, j) { if (m.id === row.id) i = j; });
@@ -6279,14 +6358,20 @@ try {
   }
 
   /* 新增／編輯考卷 */
+  function semDay() {   /* 切到別的學期新增考卷：日期先帶那個學期的最後一天（或第一天），老師再改 */
+    var t = RSEM.termById(curSem()), nx = RSEM.TERMS.filter(function (x) { return x.from > t.from; })[0];
+    return t.from > today() ? t.from : nx ? addD(nx.from, -1) : today();
+  }
   function lessonsOf(str) { return String(str || '').split(',').filter(Boolean).map(Number); }
+  function editBk() { var e = S.edit, L = lessonsOf(e.lessons); return L.length && RSEM.KEY[L[0]] ? RSEM.book(L[0]) : RSEM.pickBook(e.bk, dayOf(e)); }
   function editHTML() {
     var e = S.edit, isNew = !e.id, ty = typeOf(e.type);
     var h = '<div class="gr-h"><h4>' + (isNew ? '新增考卷／成績項目' : '編輯：' + esc(itemLabel(e))) + '</h4></div><div class="gr-sec">';
     if (isNew) h += '<div class="gr-row"><label class="k">班級</label>' + classes().map(function (c) { return '<button class="gr-chip' + (e.clsList.indexOf(c) >= 0 ? ' on' : '') + '" data-g="ecls|' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
     h += '<div class="gr-row"><label class="k">類型</label>' + TYPES.map(function (t) { return '<button class="gr-chip' + (e.type === t.k ? ' on' : '') + '" data-g="etype|' + t.k + '">' + t.k + '</button>'; }).join('') + '</div>';
-    h += '<div class="gr-row"><label class="k">課次</label>' + [1,2,3,4,5,6,7,8,9,10,11,12].map(function (n) { return '<button class="gr-chip' + (lessonsOf(e.lessons).indexOf(n) >= 0 ? ' on' : '') + '" data-g="eles|' + n + '" title="' + esc(LES[n] || '') + '">L' + n + '</button>'; }).join('') + '</div>';
-    h += '<div class="gr-row"><label class="k">名稱</label><input type="text" id="gr-etitle" value="' + esc(e.title) + '" placeholder="空白＝自動（' + esc(itemLabel({ type: e.type, lessons: e.lessons })) + '）" style="flex:1;min-width:220px"></div>';
+    h += '<div class="gr-row"><label class="k">課次</label>' + (RSEM.books(dayOf(e)).length > 1 ? '<span class="gr-ebk">' + RSEM.books(dayOf(e)).map(function (b) { return '<button class="gr-chip' + (editBk() === b ? ' on' : '') + '" data-g="ebk|' + b + '">' + RSEM.bookName(b) + '</button>'; }).join('') + '</span>' : '') +   /* V365 */
+      RSEM.nums(editBk()).map(function (n) { return '<button class="gr-chip' + (lessonsOf(e.lessons).indexOf(n) >= 0 ? ' on' : '') + '" data-g="eles|' + n + '" title="' + esc(LES[n] || '') + '">L' + RSEM.no(n) + '</button>'; }).join('') + '</div>';
+    h += '<div class="gr-row"><label class="k">名稱</label><input type="text" id="gr-etitle" value="' + esc(e.title) + '" placeholder="空白＝自動（' + esc(itemLabel({ type: e.type, lessons: e.lessons, issued: e.issued, due: e.due })) + '）" style="flex:1;min-width:220px"></div>';
     h += '<div class="gr-row"><label class="k">發下／考試日</label><input type="date" id="gr-eissued" value="' + esc(e.issued) + '"></div>';
     var autoDue = e.type === '註釋小考';
     h += '<div class="gr-row"><label class="k">繳交期限</label>';
@@ -6319,12 +6404,12 @@ try {
       save('items', rows.map(wireItem), '已建立').then(function () {
         rows.forEach(function (r) { D.items.push(r); });
         var mine = rows.filter(function (r) { return r.cls === S.cls; })[0];
-        S.edit = null; S.item = mine ? mine.id : ''; render();
+        S.edit = null; S.item = mine ? mine.id : ''; if (mine) setSem(semOf(mine)); render();
       });
     } else {
       var it = itemById(e.id); if (!it) return;
       var n = { id: it.id, cls: it.cls, type: e.type, title: e.title, lessons: e.lessons, issued: e.issued, due: e.due, late: e.late, calId: it.calId, note: e.note, created: it.created };
-      save('items', [wireItem(n)]).then(function () { Object.keys(n).forEach(function (k) { it[k] = n[k]; }); S.edit = null; render(); });
+      save('items', [wireItem(n)]).then(function () { Object.keys(n).forEach(function (k) { it[k] = n[k]; }); S.edit = null; setSem(semOf(it)); render(); });
     }
   }
   /* 10/20：日曆刪掉、名稱被標「（日曆已刪除）」而且沒有任何分數的考卷（四班一起），老師按一下清掉 */
@@ -6499,7 +6584,7 @@ try {
     return i < 0 ? '' : pre + pad(base + i + 1);
   }
   function calTitle(e) {
-    var L = (e.lessons || []).slice().sort(function (a, b) { return a - b; }).map(function (n) { return 'L' + n; }).join('、');
+    var L = (e.lessons || []).slice().sort(function (a, b) { return a - b; }).map(function (n) { return RSEM.lab(n, e.date); }).join('、');   /* V365：看日曆那天，不看今天，名稱才不會自己變 */
     if (e.item === '註釋小考') { var q = e.quiz || {}, cd = quizCode(e); return (cd ? cd + ' 註釋小考' : '註釋小考 ' + L) + (q.a ? '（註' + q.a + '–' + q.b + '）' : ''); }
     var it = e.item === '其他' ? (e.note || '其他') : e.item;
     return it + (L ? ' ' + L : '') + (e.item !== '其他' && e.note ? '（' + e.note + '）' : '');
@@ -6525,7 +6610,7 @@ try {
         due: ty === '註釋小考' ? nextLesson(e.cls, e.date) : e.date, late: typeOf(ty).late, calId: e.id, note: '', created: new Date().toISOString() };
     });
     if (!rows.length) return;
-    save('items', rows.map(wireItem), '已匯入 ' + rows.length + ' 份').then(function () { rows.forEach(function (r) { D.items.push(r); }); S.imp = null; S.item = rows[0].id; render(); });
+    save('items', rows.map(wireItem), '已匯入 ' + rows.length + ' 份').then(function () { rows.forEach(function (r) { D.items.push(r); }); S.imp = null; S.item = rows[0].id; setSem(semOf(rows[0])); render(); });
   }
   /* V135：教學進度表按「轉考試／作業」時，日曆加一筆後直接建成績項目（同「從日曆匯入」的規則，已建過的 calId 不重建）。
      回傳 Promise：{ok:true,n} 建好 n 份；{ok:false,why:'login'} 沒登入成績系統（日曆那筆仍在，之後可用「從日曆匯入」）。 */
@@ -6689,7 +6774,7 @@ try {
      同 Code.gs mStage_／mLocked_（gr-28）、t/index.html，三處要一起改。 */
   var LOCK1_TO = '2026-10-16', LOCK1_AT = Date.UTC(2026, 11, 7, 16, 0, 0), LOCK2_TO = '2026-11-26', LOCK2_AT = Date.UTC(2026, 11, 13, 15, 0, 0);   /* 一段 12/8 起鎖、二段 12/13（日）23:00 鎖（台灣時間；12/12 老師：小老師還沒登完，從 12/11 延到 12/13） */
   function stageOf(it) {
-    if (!it || isExam(it) || it.type === '態度') return 0;
+    if (!it || isExam(it) || it.type === '態度' || semOf(it) !== SEM1) return 0;   /* V365：一段、二段的鎖只管上學期；下學期日期等老師定 */
     var L = lesNums(it);
     if (L.length) { var mx = Math.max.apply(null, L); return mx <= 3 ? 1 : mx <= 6 ? 2 : 0; }
     var d = it.issued || it.due || '';
@@ -6816,7 +6901,7 @@ try {
   function projHTML() {
     var its = itemsOf(S.cls), st = roster(S.cls), td = today();
     if (!st.length) return '<div class="gr-main"><div class="gr-pane"><p class="gr-muted">這班還沒有學生名單。</p></div></div>';
-    if (!S.projItem || !itemById(S.projItem) || itemById(S.projItem).cls !== S.cls) S.projItem = its[0] ? its[0].id : '';
+    if (!its.some(function (i) { return i.id === S.projItem; })) S.projItem = its[0] ? its[0].id : '';
     var h = '<div class="gr-main"><div class="gr-pane"><div class="gr-h">' +
       '<button class="gr-chip' + (S.projView === 'wall' ? ' on' : '') + '" data-g="pv|wall">全部考卷</button>' +   /* V259 */
       '<button class="gr-chip' + (S.projView === 'all' ? ' on' : '') + '" data-g="pv|all">全班總覽</button>' +   /* V259 */
@@ -6870,8 +6955,8 @@ try {
       '<button class="gr-chip' + (S.ptView === 'grid' ? ' on' : '') + '" data-g="ptv|grid">座號方格</button>' +
       '<button class="gr-chip' + (S.ptView === 'stat' ? ' on' : '') + '" data-g="ptv|stat">統計</button><span style="width:14px"></span>';
     if (S.ptView === 'stat') {
-      h += '<button class="gr-chip' + (S.ptRange === 'today' ? ' on' : '') + '" data-g="ptr|today">今天</button><button class="gr-chip' + (S.ptRange === 'all' ? ' on' : '') + '" data-g="ptr|all">本學期</button></div>';
-      var P = D.points.filter(function (p) { return p.cls === S.cls && (S.ptRange === 'all' || p.date === td); });
+      h += '<button class="gr-chip' + (S.ptRange === 'today' ? ' on' : '') + '" data-g="ptr|today">今天</button><button class="gr-chip' + (S.ptRange === 'all' ? ' on' : '') + '" data-g="ptr|all">' + (S.sem ? semName() : '本學期') + '</button></div>';
+      var P = D.points.filter(function (p) { return p.cls === S.cls && (S.ptRange === 'all' ? RSEM.term(p.date).id === curSem() : p.date === td); });
       h += '<table class="gr-t" style="max-width:640px"><thead><tr><th>座號</th><th>加分</th><th>扣分</th><th>合計</th><th>扣分原因</th></tr></thead><tbody>';
       st.forEach(function (s) {
         var mine = P.filter(function (p) { return p.seat === s.seat; }), plus = 0, minus = 0, why = {};
@@ -7045,7 +7130,7 @@ try {
     }
     h += '</div>';
     var w = weights(S.setCls);
-    h += '<div class="gr-sec"><h5>③ 配分（' + esc(S.setCls) + '）' + (w.tentative ? '<span class="late" style="font-size:13px">　目前是暫定值，請設定</span>' : '') + '</h5><div class="gr-row">' +
+    h += '<div class="gr-sec"><h5>③ 配分（' + esc(S.setCls) + (semShown() ? '・' + semName() : '') + '）' + (w.carried ? '<span class="late" style="font-size:13px">　' + semName() + '還沒設定，先沿用上學期的</span>' : '') + (w.tentative ? '<span class="late" style="font-size:13px">　目前是暫定值，請設定</span>' : '') + '</h5><div class="gr-row">' +
       CATS.map(function (k) { return '<label>' + k + ' <input type="number" min="0" id="gr-w-' + k + '" value="' + esc(w[k]) + '" style="width:62px"></label>'; }).join('') + '</div>' +
       '<div class="gr-row"><span>作業內比例　習作 <input type="number" min="0" id="gr-w-習作" value="' + esc(w['習作']) + '" style="width:56px"> ： 回家考卷 <input type="number" min="0" id="gr-w-回家考卷" value="' + esc(w['回家考卷']) + '" style="width:56px"></span>' +
       '<span class="gr-muted">考試＝註釋小考平均×1/3＋A卷平均×2/3（固定）</span></div>' +
@@ -7129,8 +7214,8 @@ try {
   function saveWeights(all) {
     var w = {}; CATS.concat(['習作', '回家考卷']).forEach(function (k) { var e = document.getElementById('gr-w-' + k); w[k] = e ? Math.max(0, +e.value || 0) : DEF_W[k]; });
     w.zeroMissing = !!(document.getElementById('gr-w-zero') || {}).checked; w.tentative = false;
-    var cs = all ? classes() : [S.setCls], rows = cs.map(function (c) { return { cls: c, json: JSON.stringify(w) }; });
-    if (all && !confirm('把這組配分套用到全部 ' + cs.length + ' 班？')) return;
+    var cs = all ? classes() : [S.setCls], rows = cs.map(function (c) { return { cls: wKey(c, curSem()), json: JSON.stringify(w) }; });
+    if (all && !confirm('把這組配分套用到全部 ' + cs.length + ' 班' + (semShown() ? '（' + semName() + '）' : '') + '？')) return;
     save('weights', rows, '配分已儲存').then(function () {
       rows.forEach(function (r) { var o = D.weights.filter(function (x) { return x.cls === r.cls; })[0]; if (o) o.json = r.json; else D.weights.push(r); }); render(); });
   }
@@ -7149,12 +7234,12 @@ try {
         return f != null ? r1(f) : (isExam(i) && sc && sc.raw != null ? '選擇' + sc.raw + '(作文待登)' : sc && sc.sub ? '已交' : (L ? '未交(逾' + L + '天)' : '')); }), CATS.map(function (k) { return r1(sm[k]); }), [r1(sm.total)]));
     });
     rows.push([]); rows.push(['配分', '', ''].concat(its.map(function () { return ''; }), CATS.map(function (k) { return w[k]; }), [w.tentative ? '暫定' : '']));
-    download(c + '_成績總表_' + td + '.csv', rows);
+    download(c + '_成績總表_' + (semShown() ? semName() + '_' : '') + td + '.csv', rows);
   }
   function exportPoints() {
     var rows = [['日期', '節次', '班級', '座號', '加減', '原因', '時間']];
-    D.points.slice().sort(function (a, b) { return a.ts < b.ts ? -1 : 1; }).forEach(function (p) { rows.push([p.date, p.period, p.cls, p.seat, p.delta, p.reason, p.ts]); });
-    download('課堂加減分_' + today() + '.csv', rows);
+    D.points.filter(function (p) { return RSEM.term(p.date).id === curSem(); }).sort(function (a, b) { return a.ts < b.ts ? -1 : 1; }).forEach(function (p) { rows.push([p.date, p.period, p.cls, p.seat, p.delta, p.reason, p.ts]); });
+    download('課堂加減分_' + (semShown() ? semName() + '_' : '') + today() + '.csv', rows);
   }
 
   /* ── 10/20 成績身份別（學校 xls「成績身份別」欄）：只存在試算表學生名單 idt 欄、只在老師登入後顯示 ──
@@ -7508,7 +7593,9 @@ try {
     else if (t === 'mkopen') { S.mkset = !S.mkset; render(); }
     else if (t === 'mkday') mkDay(v);
     else if (t === 'mkclose') mkCloseAll();
-    else if (t === 'mkgo') { var gq = v.split('|'); S.cls = gq[0]; put(K.cls, gq[0]); S.setCls = gq[0]; S.tab = 'reg'; put(K.tab, 'reg'); S.item = gq[1]; S.edit = null; S.imp = null; S.mg = null; render(); }
+    else if (t === 'mkgo') { var gq = v.split('|'); S.cls = gq[0]; put(K.cls, gq[0]); S.setCls = gq[0]; S.tab = 'reg'; put(K.tab, 'reg'); S.item = gq[1]; S.edit = null; S.imp = null; S.mg = null; var gi = itemById(gq[1]); if (gi) setSem(semOf(gi)); render(); }
+    else if (t === 'sem') { setSem(v); S.item = ''; S.edit = null; S.imp = null; S.mg = null; S.dashSeat = 0; render(); }   /* V365：上學期／下學期 */
+    else if (t === 'ebk') { readEdit(); S.edit.bk = +v; S.edit.lessons = ''; render(); }
     else if (t === 'tab') { S.tab = v; put(K.tab, v); render(); }
     else if (t === 'cls') { S.cls = v; put(K.cls, v); S.setCls = v; S.preview = null; S.item = ''; S.edit = null; S.imp = null; S.undo = []; render(); }   /* V158：上方班級也帶動「設定班級」（老師 10/22：配分只設得到冷一忠） */
     else if (t === 'reload') { S.loaded = false; load(true); }
@@ -7516,7 +7603,7 @@ try {
     else if (t === 'login') { var p = document.getElementById('gr-pw'); login(p && p.value, (document.getElementById('gr-rem') || {}).checked); }
     else if (t === 'logout') { if (confirm('登出？（這台裝置不再記住密碼）')) logout(); }
     else if (t === 'item') { S.item = v; S.edit = null; S.imp = null; render(); }
-    else if (t === 'new') { S.imp = null; S.edit = { id: '', clsList: [S.cls], type: '註釋小考', lessons: '', title: '', issued: today(), due: '', late: true, note: '' }; render(); }
+    else if (t === 'new') { S.imp = null; S.edit = { id: '', clsList: [S.cls], type: '註釋小考', lessons: '', title: '', issued: S.sem ? semDay() : today(), due: '', late: true, note: '' }; render(); }
     else if (t === 'edit') { var it = itemById(v); S.edit = JSON.parse(JSON.stringify(it)); render(); }
     else if (t === 'ecls') { readEdit(); var L = S.edit.clsList, i = L.indexOf(v); if (i < 0) L.push(v); else L.splice(i, 1); render(); }
     else if (t === 'etype') { readEdit(); S.edit.type = v; S.edit.late = typeOf(v).late; render(); }
@@ -8529,7 +8616,7 @@ try {
 (function () {
   'use strict';
   var REC = 'nq-records-v1', CORR_LAST = 'nq-corr-last', CLS_LAST = 'nq-v109-cls';
-  var QK = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '臺灣最美麗的火車線', 6: '論語選—子路曾皙冉有公西華侍坐', 7: '樂府詩選—長干行', 8: '茫茫人海中的一名女孩', 9: '桃花源記', 10: '極短篇小說選' };   /* 同 v98 */
+  var QK = RSEM.KEY;   /* 課次表在 077；第二冊＝11～20，編號是 L1101 這種，和上學期的 L0101 分得開 */
   var CP = [['x', '考卷句'], ['s', '完整原句'], ['w', '只抄詞']];
   function jget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function jput(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -8852,7 +8939,7 @@ try {
 (function () {
   'use strict';
   var REC = 'nq-records-v1';
-  var QK = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '臺灣最美麗的火車線', 6: '論語選—子路曾皙冉有公西華侍坐', 7: '樂府詩選—長干行', 8: '茫茫人海中的一名女孩', 9: '桃花源記', 10: '極短篇小說選' };
+  var QK = RSEM.KEY;
   function jget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function jput(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { alert('儲存失敗，可能是瀏覽器限制。'); return false; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
@@ -9420,10 +9507,11 @@ try {
 
   /* ── V319：進度模式（老師 12/16）：點日期 → 右邊一節一張卡片，直接插入／換成／刪掉／這節不上；後面自動順延 ── */
   var LES = [[1, '魚販', '身為魚販'], [2, '世說', '世說新語選'], [3, '師說', '師說'], [4, '珍奶', '珍珠奶茶'], [5, '火車線', HC], [6, '論語', LY],
-    [7, '長干行', '樂府詩選—長干行'], [8, '茫茫人海', '茫茫人海中的一名女孩'], [9, '桃花源', '桃花源記'], [10, '極短篇', '極短篇小說選']];
+    [7, '長干行', '樂府詩選—長干行'], [8, '茫茫人海', '茫茫人海中的一名女孩'], [9, '桃花源', '桃花源記'], [10, '極短篇', '極短篇小說選']]
+    .concat(RSEM.nums(2).map(function (n) { return [n, RSEM.SHORT[n], RSEM.KEY[n]]; }));   /* V365：第二冊；短名會寫進進度文字，改名要連舊資料一起想 */
   var KIND = [['tj', '題解作者'], ['txt', '課文'], ['kb', '課本習題'], ['xz', '習作檢討'], ['a', '考A卷'], ['ar', 'A卷檢討']];
   var pal = null;   /* { c, key, act: ins 插入 | rep 換成 | add 排這節 } */
-  function curLes() { var n = +get('plan_pl_v1', 9); return LES.filter(function (x) { return x[0] === n; })[0] || LES[8]; }
+  function curLes() { var n = +get('plan_pl_v1', RSEM.term().book === 1 ? 9 : 11); return LES.filter(function (x) { return x[0] === n; })[0] || LES[8]; }
   function newItem(x, kind, txt) {
     var L = curLes(), it = { id: uid(), mine: 1 };   /* V324：mine＝老師在進度模式自己排的（清舊進度時留下） */
     if (kind === 'other') { it.t = txt; return it; }
@@ -9479,10 +9567,11 @@ try {
     return '<button type="button"' + (cls ? ' class="' + cls + '"' : '') + ' data-v114="po|' + op + '|' + esc(c) + '|' + key + (arg != null ? '|' + arg : '') + '">' + label + '</button>';
   }
   function palHTML2(c, key) {
-    var L = curLes(), act = pal.act;
+    var L = curLes(), act = pal.act, bk = RSEM.book(L[0]), bks = RSEM.books(key.split('|')[0]);
     return '<div class="v319-pal"><div class="v319-ph">' + (act === 'ins' ? '在這節插入（原本這節的往後延）' : act === 'rep' ? '把這節換成' : act === 'with' ? '這節再多做一件事（跟原本的一起上，後面不延）' : '這節上') + '</div>' +
-      '<div class="v319-les">' + LES.map(function (x) { return poBtn('les', c, key, x[0], 'L' + x[0] + '<small>' + x[1] + '</small>', x[0] === L[0] ? 'on' : ''); }).join('') + '</div>' +
-      '<div class="v319-kd">' + KIND.map(function (k) { return poBtn('add', c, key, k[0], '<small>L' + L[0] + ' ' + L[1] + '</small>' + k[1]); }).join('') +
+      (bks.length > 1 ? '<div class="v319-les v365-bk">' + bks.map(function (b) { return poBtn('les', c, key, RSEM.nums(b)[0], RSEM.bookName(b), b === bk ? 'on' : ''); }).join('') + '</div>' : '') +   /* V365 */
+      '<div class="v319-les">' + LES.filter(function (x) { return RSEM.book(x[0]) === bk; }).map(function (x) { return poBtn('les', c, key, x[0], 'L' + RSEM.no(x[0]) + '<small>' + x[1] + '</small>', x[0] === L[0] ? 'on' : ''); }).join('') + '</div>' +
+      '<div class="v319-kd">' + KIND.map(function (k) { return poBtn('add', c, key, k[0], '<small>L' + RSEM.no(L[0]) + ' ' + L[1] + '</small>' + k[1]); }).join('') +
       poBtn('add', c, key, 'other', '其他<small>自己打字</small>', 'v319-oth') + '</div></div>';
   }
   function card(c, s) {
@@ -9631,6 +9720,7 @@ try {
       else if (a[0] === 'del') { if (!confirm('刪除「' + x.items[i].t + '」？後面的項目會往前補。')) return; var nx = x.items[i + 1]; if (!x.items[i].w && nx && nx.w) { delete nx.w; if (x.items[i].at) nx.at = x.items[i].at; } x.items.splice(i, 1); }
       else if (a[0] === 'w' && i > 0) { if (x.items[i].w) delete x.items[i].w; else { x.items[i].w = 1; delete x.items[i].at; } }   /* V321：跟上一項同一節 */
       else if (a[0] === 'pl') { ed.pl = a[1]; renderEd(); return; }
+      else if (a[0] === 'pb') { ed.pb = +a[1]; ed.pl = RSEM.KEY[RSEM.nums(ed.pb)[0]]; renderEd(); return; }   /* V365 */
       else if (a[0] === 'pal') { palAdd(x, a[1]); }
       else if (a[0] === 'cv') { convert(p, x, i, a[2]); return; }
       else if (a[0] === 'uncv') { unconvert(p, x, i, a[2]); return; }
@@ -9730,13 +9820,16 @@ try {
   }
 
   /* ── V135：常用項目按鈕（先選課，再點項目，加到最後面；之後用「⠿」拖到想要的位置） ── */
-  var PL = [['極短篇', '極短篇小說選'], ['桃花源', '桃花源記'], ['茫茫人海', '茫茫人海中的一名女孩'], ['長干行', '樂府詩選—長干行'], ['火車線', HC], ['論語', LY], ['珍奶', '珍珠奶茶'], ['師說', '師說'], ['世說', '世說新語選'], ['魚販', '身為魚販'], ['不指定', '']];
+  var PL = [['極短篇', '極短篇小說選'], ['桃花源', '桃花源記'], ['茫茫人海', '茫茫人海中的一名女孩'], ['長干行', '樂府詩選—長干行'], ['火車線', HC], ['論語', LY], ['珍奶', '珍珠奶茶'], ['師說', '師說'], ['世說', '世說新語選'], ['魚販', '身為魚販']]
+    .concat(RSEM.nums(2).map(function (n) { return [RSEM.SHORT[n], RSEM.KEY[n]]; }), [['不指定', '']]);   /* V365：第二冊 */
   var PAL = [['txt', '課文'], ['sup', '補充講義＋題解'], ['hw', '習題＋習作檢討'], ['a', 'A卷'], ['ar', 'A卷檢討'],
     ['g|作文說明', '作文說明'], ['g|作文檢討', '作文檢討'], ['g|公佈成績＋劃卡', '公佈成績＋劃卡'], ['g|段考總複習', '段考總複習'], ['g|彈性節', '彈性節']];
   function plName(k) { var r = PL.filter(function (x) { return x[1] === k; })[0]; return r ? r[0] : ''; }
   function palHTML() {
-    if (ed.pl == null) ed.pl = HC;
-    return '<div class="v114-pal"><div class="v114-msg"></div><div><b>快速加一項</b>　課：' + PL.map(function (x) {
+    if (ed.pl == null) ed.pl = RSEM.term().book === 1 ? HC : RSEM.KEY[11];
+    if (ed.pb == null) ed.pb = RSEM.term().book;
+    return '<div class="v114-pal"><div class="v114-msg"></div><div><b>快速加一項</b>　' + (RSEM.books().length > 1 ? [1, 2].map(function (b) { return '<button type="button" data-pe="pb|' + b + '"' + (ed.pb === b ? ' class="on"' : '') + '>' + RSEM.bookName(b) + '</button>'; }).join('') : '') +
+      '課：' + PL.filter(function (x) { return !x[1] || RSEM.book(RSEM.num(x[1])) === ed.pb; }).map(function (x) {
       return '<button type="button" data-pe="pl|' + esc(x[1]) + '"' + (ed.pl === x[1] ? ' class="on"' : '') + '>' + esc(x[0]) + '</button>';
     }).join('') + '</div><div>' + PAL.map(function (x) {
       var les = x[0].indexOf('g|') === 0 ? '' : plName(ed.pl);
@@ -10767,7 +10860,7 @@ try {
   'use strict';
   var HW = 'hw_done_v1', CAL = 'exam_cal_v1';
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
-  var LK = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '臺灣最美麗的火車線', 6: '論語選—子路曾皙冉有公西華侍坐', 7: '樂府詩選—長干行', 8: '茫茫人海中的一名女孩', 9: '桃花源記', 10: '極短篇小說選' };   /* 同 v99 */
+  var LK = RSEM.KEY;   /* 同 v99，課次表在 077 */
   var GS_URL = 'https://script.google.com/macros/s/AKfycbxfJoT1iS5tIzXtShetthjspMQ-yUwgUkiPfWc2nBEDNwYgs49u87eKvAJo5x73k7K1/exec';   /* 同 grade.js GS_URL */
   var DEF_PERIODS = [
     { p:1, start:'08:10', end:'09:00' }, { p:2, start:'09:10', end:'10:00' }, { p:3, start:'10:10', end:'11:00' }, { p:4, start:'11:10', end:'12:00' },
@@ -10902,7 +10995,7 @@ try {
     return calList().filter(function (e) { return e && e.id && e.cls === c && e.date === t && !e.miss && !A[e.id] && !isDoneE(e, hw); });
   }
   function eLabel(e) {
-    var ls = (e.lessons || []).map(function (n) { return 'L' + n; }).join('、');
+    var ls = (e.lessons || []).map(function (n) { return RSEM.lab(n, e.date); }).join('、');
     return String(e.item).replace('課後習題', '課本後習題') + (e.kind === '考試' && !/檢討$/.test(e.item) && e.item !== '註釋小考' && e.item !== '十三經小考' ? '（考試）' : e.kind === '交作業' ? '（交作業）' : '') + (ls ? ' ' + ls : '') + (e.note ? '・' + e.note : '');
   }
   function markAsked(id) { var A = asked(); A[id] = ymd(now()); var keep = {}, lim = ymd(new Date(now().getTime() - 30 * 864e5)); Object.keys(A).forEach(function (k) { if (A[k] >= lim) keep[k] = A[k]; }); put(ASK, keep); }
@@ -11017,10 +11110,10 @@ try {
   /* V126 📤 推送檢核：重要進度檢核「檢討」格有勾的才推（老師 10/8：沒勾檢討 → 整份不放） */
   var PUSH = [['習作', '習作'], ['課後習題', '課本後習題'], ['A卷', 'A卷']];
   function pushData() {
-    var hw = get(HW, {}), out = {}, les = {};
+    var hw = get(HW, {}), out = {}, les = {}, bk = RSEM.term().book;   /* V365：只列這學期那一冊 */
     classes().forEach(function (c) {
       out[c] = [];
-      Object.keys(LK).forEach(function (n) {
+      RSEM.nums(bk).forEach(function (n) {
         var r = ((hw || {})[LK[n]] || {})[c] || {}, its = [];
         PUSH.forEach(function (p) { var k = p[0] + '|檢討'; if (r[k]) its.push({ t: p[1] + (r['_a:' + k] === 'cls' ? '（依上課紀錄）' : ''), warn: String(r['_a:' + k] || '').indexOf('cal:') === 0 }); });
         if (its.length) { out[c].push({ n: +n, its: its }); les[n] = 1; }
@@ -11031,7 +11124,7 @@ try {
   function pushText() {
     var D = pushData(), warn = false;
     var s = classes().map(function (c) {
-      return c + '：' + (D.by[c].length ? D.by[c].map(function (x) { return 'L' + x.n + ' ' + x.its.map(function (i) { if (i.warn) warn = true; return i.t + (i.warn ? '⚠' : ''); }).join('、'); }).join('；') : '（沒有）');
+      return c + '：' + (D.by[c].length ? D.by[c].map(function (x) { return RSEM.lab(x.n) + ' ' + x.its.map(function (i) { if (i.warn) warn = true; return i.t + (i.warn ? '⚠' : ''); }).join('、'); }).join('；') : '（沒有）');
     }).join('\n');
     return s + (warn ? '\n⚠＝舊版在日曆那天 0:00 自動打勾的，請確認真的檢討過' : '');
   }
@@ -11039,7 +11132,7 @@ try {
     var D = pushData(), warn = false;
     var h = '<div class="v123-card v126-push"><b>📤 推送檢核</b><div class="v123-mut">學生班級網站只放「重要進度檢核」裡<b>檢討格有勾</b>的習作、課本後習題、A卷（沒勾檢討＝整份不放）。推送前先看這張表。</div>';
     if (!D.les.length) return h + '<div class="v123-mut">目前沒有任何一班勾了檢討。</div></div>';
-    h += '<table><tr><th></th>' + D.les.map(function (n) { return '<th>L' + n + '</th>'; }).join('') + '</tr>';
+    h += '<table><tr><th></th>' + D.les.map(function (n) { return '<th>' + RSEM.lab(n) + '</th>'; }).join('') + '</tr>';
     classes().forEach(function (c) {
       h += '<tr><th>' + esc(c) + '</th>' + D.les.map(function (n) {
         var x = D.by[c].filter(function (y) { return y.n === n; })[0];

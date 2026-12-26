@@ -24,7 +24,7 @@
   'use strict';
   var HW = 'hw_done_v1', CAL = 'exam_cal_v1';
   var WD = ['日', '一', '二', '三', '四', '五', '六'];
-  var LK = { 1: '身為魚販', 2: '世說新語選', 3: '師說', 4: '珍珠奶茶', 5: '臺灣最美麗的火車線', 6: '論語選—子路曾皙冉有公西華侍坐', 7: '樂府詩選—長干行', 8: '茫茫人海中的一名女孩', 9: '桃花源記', 10: '極短篇小說選' };   /* 同 v99 */
+  var LK = RSEM.KEY;   /* 同 v99，課次表在 077 */
   var GS_URL = 'https://script.google.com/macros/s/AKfycbxfJoT1iS5tIzXtShetthjspMQ-yUwgUkiPfWc2nBEDNwYgs49u87eKvAJo5x73k7K1/exec';   /* 同 grade.js GS_URL */
   var DEF_PERIODS = [
     { p:1, start:'08:10', end:'09:00' }, { p:2, start:'09:10', end:'10:00' }, { p:3, start:'10:10', end:'11:00' }, { p:4, start:'11:10', end:'12:00' },
@@ -159,7 +159,7 @@
     return calList().filter(function (e) { return e && e.id && e.cls === c && e.date === t && !e.miss && !A[e.id] && !isDoneE(e, hw); });
   }
   function eLabel(e) {
-    var ls = (e.lessons || []).map(function (n) { return 'L' + n; }).join('、');
+    var ls = (e.lessons || []).map(function (n) { return RSEM.lab(n, e.date); }).join('、');
     return String(e.item).replace('課後習題', '課本後習題') + (e.kind === '考試' && !/檢討$/.test(e.item) && e.item !== '註釋小考' && e.item !== '十三經小考' ? '（考試）' : e.kind === '交作業' ? '（交作業）' : '') + (ls ? ' ' + ls : '') + (e.note ? '・' + e.note : '');
   }
   function markAsked(id) { var A = asked(); A[id] = ymd(now()); var keep = {}, lim = ymd(new Date(now().getTime() - 30 * 864e5)); Object.keys(A).forEach(function (k) { if (A[k] >= lim) keep[k] = A[k]; }); put(ASK, keep); }
@@ -274,10 +274,10 @@
   /* V126 📤 推送檢核：重要進度檢核「檢討」格有勾的才推（老師 10/8：沒勾檢討 → 整份不放） */
   var PUSH = [['習作', '習作'], ['課後習題', '課本後習題'], ['A卷', 'A卷']];
   function pushData() {
-    var hw = get(HW, {}), out = {}, les = {};
+    var hw = get(HW, {}), out = {}, les = {}, bk = RSEM.term().book;   /* V365：只列這學期那一冊 */
     classes().forEach(function (c) {
       out[c] = [];
-      Object.keys(LK).forEach(function (n) {
+      RSEM.nums(bk).forEach(function (n) {
         var r = ((hw || {})[LK[n]] || {})[c] || {}, its = [];
         PUSH.forEach(function (p) { var k = p[0] + '|檢討'; if (r[k]) its.push({ t: p[1] + (r['_a:' + k] === 'cls' ? '（依上課紀錄）' : ''), warn: String(r['_a:' + k] || '').indexOf('cal:') === 0 }); });
         if (its.length) { out[c].push({ n: +n, its: its }); les[n] = 1; }
@@ -288,7 +288,7 @@
   function pushText() {
     var D = pushData(), warn = false;
     var s = classes().map(function (c) {
-      return c + '：' + (D.by[c].length ? D.by[c].map(function (x) { return 'L' + x.n + ' ' + x.its.map(function (i) { if (i.warn) warn = true; return i.t + (i.warn ? '⚠' : ''); }).join('、'); }).join('；') : '（沒有）');
+      return c + '：' + (D.by[c].length ? D.by[c].map(function (x) { return RSEM.lab(x.n) + ' ' + x.its.map(function (i) { if (i.warn) warn = true; return i.t + (i.warn ? '⚠' : ''); }).join('、'); }).join('；') : '（沒有）');
     }).join('\n');
     return s + (warn ? '\n⚠＝舊版在日曆那天 0:00 自動打勾的，請確認真的檢討過' : '');
   }
@@ -296,7 +296,7 @@
     var D = pushData(), warn = false;
     var h = '<div class="v123-card v126-push"><b>📤 推送檢核</b><div class="v123-mut">學生班級網站只放「重要進度檢核」裡<b>檢討格有勾</b>的習作、課本後習題、A卷（沒勾檢討＝整份不放）。推送前先看這張表。</div>';
     if (!D.les.length) return h + '<div class="v123-mut">目前沒有任何一班勾了檢討。</div></div>';
-    h += '<table><tr><th></th>' + D.les.map(function (n) { return '<th>L' + n + '</th>'; }).join('') + '</tr>';
+    h += '<table><tr><th></th>' + D.les.map(function (n) { return '<th>' + RSEM.lab(n) + '</th>'; }).join('') + '</tr>';
     classes().forEach(function (c) {
       h += '<tr><th>' + esc(c) + '</th>' + D.les.map(function (n) {
         var x = D.by[c].filter(function (y) { return y.n === n; })[0];

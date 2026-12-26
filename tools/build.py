@@ -58,6 +58,12 @@ out, nles = re.subn(r'<script src="(data/lessons/\d+\.js)"></script>', _les, out
 if nles == 0: raise SystemExit('找不到課文資料檔 <script>')
 print('JS：%d 檔 → dist/app.js（%d 位元組，v=%s）；獨立 %d 檔' % (len(bund), len(app_js.encode()), jver, len(KEEP)))
 wr('index.html', out)
+# 學期與課次表（V365）：小老師頁、無腦上課各自是單一網頁，直接把 077 抄進去，三處不會不一樣
+_sem = rd('src/js/077_v365-sem-js.js')
+for _p in ('t/index.html', 'tn/index.html'):
+    _h = rd(_p); _h2, _n = re.subn(r'(/\* RSEM:BEGIN[^\n]*\n).*?(/\* RSEM:END \*/)', lambda m: m.group(1) + _sem + m.group(2), _h, flags=re.S)
+    if _n != 1: raise SystemExit(_p + ' 找不到 RSEM 標記')
+    if _h2 != _h: wr(_p, _h2)
 # 理想世界長卷的內容檔帶指紋（V361）：平板不會拿到新頁面配舊題庫
 lx = rd('hj/lx.html'); lx2, nlx = re.subn(r'<script src="lx-data\.js(?:\?v=[0-9a-f]{8})?"></script>', '<script src="lx-data.js?v=%s"></script>' % hashlib.sha256(rd('hj/lx-data.js').encode()).hexdigest()[:8], lx)
 if nlx != 1: raise SystemExit('hj/lx.html 找不到 lx-data.js')

@@ -151,3 +151,4 @@ body.dark-mode .v324-clr { background:#3a2020; color:#ffc9c2; }
 .v338-at { display:flex; flex-basis:100%; align-items:center; gap:4px; font-size:13px; color:var(--ink,#1a1209); white-space:nowrap; }
 .v338-at select { flex:1 1 auto; min-width:0; max-width:320px; font-size:13px; padding:3px 4px; border:1px solid #1e4d8c; border-radius:4px; background:var(--paper,#fff); color:inherit; }
 body.dark-mode .v338-at select { background:#222; border-color:#3a6cb0; }
+.v319-les.v365-bk { grid-template-columns:1fr 1fr; }   /* V365：第一冊／第二冊 */
