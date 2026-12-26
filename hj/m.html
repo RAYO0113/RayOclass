@@ -8,7 +8,7 @@
      開法：hj/m.html?l=taohua（跳到某一句加 &go=1-3）。長卷橫著走、手機版由上往下滑；內容和畫卷共用同一份，不另抄：
      ・課文、語譯、句意、修辭、字義、補充、段旨段析：讀課檔 data/lessons/<file>.js 的 textPages
      ・配圖、提問、講義空格、〈桃花源詩〉對照：讀 hj/lessons/<課>.js（window.HJ）
-     ・手機版才有的設定放在 HJ.phone：rd＝課文生難字注音、zi＝補充裡的生難字注音、pos＝圖要對準的左右位置、foot＝下方小人船換手的句子、corner＝卷首角飾、go＝手機可以開的互動頁
+     ・手機版才有的設定放在 HJ.phone：rd＝課文生難字注音、zi＝補充裡的生難字注音、pos＝圖要對準的左右位置、foot＝下方小人船換手的句子、corner＝卷首角飾、go＝手機可以開的互動頁、cut＝寫給老師看的話（怎麼評學生回答、備課說明），寫開頭幾個字，手機版就不放
      和畫卷不同的地方：全部攤開不用點；課本注釋（①②…）不放，課本上就有；句意有短版先用短版；圖用 img/hj/<課>/m/ 的小圖
      色票、字級、圓角一律用 ../tokens.css；做完跑 python tools/style_check.py hj/m.html 要 0 項 -->
 <link rel="stylesheet" href="../tokens.css">
@@ -147,7 +147,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const H = window.HJ, LES = (window.TB_LESSONS || []).find(x => x[0] === H.lesson), L = LES[1], TP = L.textPages.slice(0, H.segs || L.textPages.length), PH = H.phone || {};
 const TITLE = LES[0].split('—')[1] || LES[0], NUM = '一二三四五六七八九十', CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚';
 document.title = TITLE;
-const strip = h => String(h).replace(/<[^>]+>/g, ''), full = s => s.replace(/\(/g, '（').replace(/\)/g, '）');
+const strip = h => String(h).replace(/<[^>]+>/g, ''), liu = h => (PH.cut || []).some(c => strip(h).replace(/^[・\s]+/, '').startsWith(c)), full = s => s.replace(/\(/g, '（').replace(/\)/g, '）');
 const zh = z => { const m = /^(˙?)([ㄅ-ㄩ]+)([ˊˇˋ]?)$/.exec(z); if (!m) throw new Error('注音看不懂：' + z); const t = m[1] || m[3]; return `<span class="zh${m[2].length > 2 ? ' san' : ''}">${m[2]}${t ? `<span class="tn${t === '˙' ? ' q' : ''}">${t}</span>` : ''}</span>`; };
 const ZY = /(.?)((?:˙[ㄅ-ㄩ]+|[ㄅ-ㄩ]+[ˊˇˋ]?))/g, ruby = s => s.replace(ZY, (_, c, z) => `<span class="nb">${c}${zh(z)}</span>`);
 
@@ -209,6 +209,7 @@ function ju(p, a, b) { const l = { ...p.lines[b] }, k = a + '-' + b, gl = [], ch
 
 /* 提問：回答裡「・」開頭的是條列，最後的粗體是小結 */
 function ask(x) {
+  x = { ...x, a: x.a.replace(/<li>([\s\S]*?)<\/li>/g, (m, t) => liu(t) ? '' : m).split(/<br\s*\/?>/).filter(t => !liu(t)).join('<br>') };
   if (x.kind === 'choice' || /<ul>/.test(x.a) || !/<br|・/.test(x.a)) {   /* 選擇題、用 <ul> 寫的分點、一句話的回答 */
     const m = /^([\s\S]*?)<ul>([\s\S]*)<\/ul>([\s\S]*)$/.exec(x.a), end = t => t ? `<p class="end">${t}</p>` : '';
     return `<div class="ask"><h3>${x.q}</h3>${x.kind === 'choice' ? `<ul class="opt">${x.opts.map((o, i) => `<li${i === x.ans ? ' class="ok"' : ''}>${'甲乙丙丁戊'[i]}　${o}</li>`).join('')}</ul>${end(x.a)}` : m ? `${m[1] ? `<p>${m[1]}</p>` : ''}<ul>${m[2]}</ul>${end(m[3])}` : `<p>${x.a}</p>`}</div>`; }
@@ -238,7 +239,7 @@ function sec(name, body, cls = '') { const m = /^(.+?)（[一二三四五六]）
 /* 投影用的補充頁改成手機看的樣子：縮小的字放回正常、六欄時間軸改成由上往下、出處行不放 */
 function page(h) { const t = dom(h);
   $$('[style]', t).forEach(e => { if (parseFloat(e.style.fontSize) < 1) e.style.fontSize = ''; });
-  $$('p', t).forEach(e => { if (/^例句出自/.test(e.textContent)) e.remove(); });
+  $$('p', t).forEach(e => { if (/^例句出自/.test(e.textContent) || liu(e.textContent)) e.remove(); });
   $$('div', t).filter(e => /repeat\(6/.test(e.style.gridTemplateColumns)).forEach(e => { const K = [...e.children], hd = K.filter(x => /\//.test(x.style.gridColumn)), cd = K.filter(x => !hd.includes(x)), z = document.createElement('div'); let n = 0;
     hd.forEach(x => { const [a, b] = x.style.gridColumn.split('/').map(Number); x.style.gridColumn = ''; x.style.textAlign = ''; const g = document.createElement('div'); g.className = 'zhou'; g.append(x, ...cd.slice(n, n += b - a)); z.append(g); }); e.replaceWith(z); });
   const d = document.createElement('div'); d.append(t); return d.innerHTML; }
@@ -253,7 +254,7 @@ function extra(x) {
   if (x.type === 'page') return sec(x.name, zhu(page(x.body)), 'ye');
   if (x.type === 'pick') return sec(x.name, TI(x.qs, q => `<b>${q.a}</b>${q.why}`));
   if (x.type === 'rhetQuiz') { const les = x.from === 'lesson', qs = x.qs || TP.flatMap(p => p.lines).flatMap(l => (l.rhet || []).map(r => ({ r, m: new RegExp('^' + x.name + '\\((.+?)\\)').exec(r[0]) })).filter(o => o.m).map(o => ({ t: quote(o.r[1]).replace(/\s/g, ''), a: o.m[1] }))), B = box(x.box);
-    return sec(x.name + ' ' + x.sub, (les ? '' : `<p>${B.def}</p>` + zhu(B.rows.map(r => { const ex = [...dom(r[2]).querySelectorAll('li')].map(e => e.textContent), my = qs.filter(q => strip(r[0]).startsWith(q.a) && !ex.some(e => e.includes(q.t.replace(/（[^）]*）$/, '')))).map(q => q.t); return lan([r], '', () => r[0].replace(/（/, '<br>（').replace(/<\/?b>/g, ''), () => `<b>${r[1]}</b></p><ul class="li"><li>${[...ex, ...my].join('</li><li>')}</li></ul><p>`); }).join('').replace(/<p><\/p>/g, ''))) + (les ? lan(qs, '', q => q.a + x.name, q => q.t) : '') + (x.note ? `<p>${x.note}</p>` : '')); }
+    return sec(x.name + ' ' + x.sub, (les ? '' : `<p>${B.def}</p>` + zhu(B.rows.map(r => { const ex = [...dom(r[2]).querySelectorAll('li')].map(e => e.textContent), my = qs.filter(q => strip(r[0]).startsWith(q.a) && !ex.some(e => e.includes(q.t.replace(/（[^）]*）$/, '')))).map(q => q.t); return lan([r], '', () => r[0].replace(/（/, '<br>（').replace(/<\/?b>/g, ''), () => `<b>${r[1]}</b></p><ul class="li"><li>${[...ex, ...my].join('</li><li>')}</li></ul><p>`); }).join('').replace(/<p><\/p>/g, ''))) + (les ? lan(qs, '', q => q.a + x.name, q => q.t) : '') + (x.note && !liu(x.note) ? `<p>${x.note}</p>` : '')); }
   if (x.type === 'tableBlank') { const hl = t => (x.hl || []).some(h => strip(t).includes(h)); return sec(x.box, zhu(lan(box(x.box).rows, '', r => r[0], r => `<b${hl(r[1]) ? ' class="hl"' : ''}>${r[1].replace(/<\/?b>/g, '')}</b>${r[2] ? '　' + r[2] : ''}`))); }
   if (x.type === 'hv2') { const bl = h => h.replace(/<span class="jy-cir">([^<]*)<\/span><span class="jy-blank"[^>]*><span class="jy-blank-ph">[^<]*<\/span><span class="jy-blank-ans">([^<]*)<\/span><\/span>/g, '<span class="kong">$1 $2</span>').replace(/[ 　]{2,}/g, '　').replace(/(?:<br\s*\/?>\s*)?(（語譯：[^）]*）)/g, '<br><small>$1</small>');
     return x.titles.map(t => { const s = L.handoutV2.find(h => h.title === t); if (!s) throw new Error('講義沒有這一節：' + t);

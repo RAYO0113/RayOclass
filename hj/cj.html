@@ -795,7 +795,7 @@ $('#prof').addEventListener('click', e => { const r = $('#prof').getBoundingClie
 
 /* ───────── 右欄 ───────── */
 const esc = s => s;
-const NOTE = !/[?&]m=1/.test(location.search);   /* 學生手機版不放課本注釋（老師 12/26），也不寫內容出自哪份教材 */
+const NOTE = !/[?&]m=1/.test(location.search);   /* 學生手機版不放課本注釋（老師 12/26），也不寫內容出自哪份教材、不列數字的查證出處；圖片和錄音的作者、授權要留 */
 const own = s => NOTE ? s : s.replace(/（老師 PPT[^）]*）/g, '');
 function verseHtml(d) { if (!NOTE) return d.verse.replace(/[{}]/g, ''); return d.verse.replace(/\{([^}]+)\}/g, (_, w) => `<span class="k" data-k="${w}">${w}</span>`); }
 function renderPane() {
@@ -815,7 +815,7 @@ function renderPane() {
     P.innerHTML = `<div class="geo anim"><h3>${d.n}<small class="src">　${d.now}</small></h3>
       <div class="meter"><span>流速</span><span class="bar"><i style="width:${v}%"></i></span><b>${d.flow}${st.fT ? '（汛期更急）' : ''}</b></div>
       <ul>${d.geo.map(g => `<li>${g}</li>`).join('')}</ul>
-      <p class="src">長卷的高低、距離是示意，不照比例；數字的出處按右下「資料來源」。</p></div>`;
+      <p class="src">${NOTE ? '長卷的高低、距離是示意，不照比例；數字的出處按右下「資料來源」。' : '高低、距離是示意，不照比例。'}</p></div>`;
   } else {
     P.innerHTML = `<div class="anim">${d.photos.map(k => { const p = PH[k]; return `<div class="ph"><figure data-p="${k}"><img src="../img/hj/changgan/cj/${p.f}.webp" alt="${p.t}" loading="lazy"><span class="cr">${p.by}・${p.lic}</span></figure>
       <p class="ttl">${p.t}<small>${p.yr}</small></p><p>${p.cap}</p></div>`; }).join('')}<p class="src">點照片可以放大。照片來自維基共享資源，作者與授權標在照片右下。</p></div>`;
@@ -885,7 +885,8 @@ $('#bAll').onclick = () => { st.all = !st.all; $('#bAll').classList.toggle('on',
 function fpHint() { $('.hint').textContent = st.all ? '側面看整條長江：左高右低，看地勢落差；再按一次「全程」回到船頭' : fpOn() ? '從船頭往前看；手指左右拖曳可以看兩岸' : '手指拖曳可以左右看；點上面的地名牌可以跳站'; }
 SC.forEach(sc => sc.im.addEventListener('load', () => fpHint()));
 $('#bMap').onclick = () => { drawMap(); openOv('map'); };
-$('#bSrc').onclick = () => { $('#srcB').innerHTML = '<ul>' + (NOTE ? SRC : SRC.slice(1)).map(s => `<li>${s}</li>`).join('') + '</ul>'; openOv('srcO'); };
+if (!NOTE) { $('#bSrc').textContent = '圖片出處'; $('#srcO h3 span').textContent = '圖片與錄音出處'; }
+$('#bSrc').onclick = () => { $('#srcB').innerHTML = '<ul>' + (NOTE ? SRC : SRC.filter(s => /^(船頭視角|猿聲錄音|照片（)/.test(s))).map(s => `<li>${s}</li>`).join('') + '</ul>'; openOv('srcO'); };
 $('#bClose').onclick = () => { window.parent.postMessage({ cjClose: 1 }, '*'); };
 $('#zIn').onclick = () => { st.zT = clamp(st.zT * 1.25, fpOn() ? 1 : .6, 2.4); st.all = false; $('#bAll').classList.remove('on'); };
 $('#zOut').onclick = () => { st.zT = clamp(st.zT / 1.25, fpOn() ? 1 : .6, 2.4); };
