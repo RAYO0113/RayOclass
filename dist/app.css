@@ -6903,8 +6903,8 @@ body.dark-mode .tm-box { box-shadow:0 2px 12px rgba(0,0,0,.5); }
 body.dark-mode .tm-sup { color:#C9A8F0; }
 /* V119：句意／修辭說明框改用「源流明體」（SIL OFL；只取資料用到的字，tools/make_font_subset.py 產生）。
    課文本身字型不變。JS 會在框上設 inline font-family（＝課文字型），所以這裡用 !important 蓋過；字型檔只在框出現時才下載。 */
-@font-face { font-family:"RayGenRyuMin"; src:url("../fonts/genryumin-r.woff2?v=875a1b6a") format("woff2"); font-weight:400; font-display:swap; }
-@font-face { font-family:"RayGenRyuMin"; src:url("../fonts/genryumin-b.woff2?v=3a427227") format("woff2"); font-weight:700; font-display:swap; }
+@font-face { font-family:"RayGenRyuMin"; src:url("../fonts/genryumin-r.woff2?v=7e02a459") format("woff2"); font-weight:400; font-display:swap; }
+@font-face { font-family:"RayGenRyuMin"; src:url("../fonts/genryumin-b.woff2?v=e62a0f44") format("woff2"); font-weight:700; font-display:swap; }
 .tm-box { font-family:"RayGenRyuMin", "Noto Serif TC", serif !important; }
 /* ════ src/css/143_thirteen-css.css ════ */
 /* V120：十三經的演變 動畫頁（142_thirteen-js） */
@@ -7402,8 +7402,8 @@ body.dark-mode #rd-fs { background:#16130f; color:#eadfcb; }
 body.dark-mode #rd-fs .rd-bar button { background:transparent; color:#9cc0f0; border-color:#9cc0f0; }
 #rd-fs .rd-txt * { font-family:inherit; }   /* 注釋、出處也用同一字型 */
 /* 原文頁字型：源流明體 GenRyuMin2 TW（SIL OFL 1.1），字集＝全部課文資料用到的字（tools/make_font_subset_read.py）；只有原文頁用到，打開時才下載 */
-@font-face { font-family:"RayGenRyuRead"; src:url("../fonts/genryumin-read-r.woff2?v=4518c1b5") format("woff2"); font-weight:400; font-display:swap; }
-@font-face { font-family:"RayGenRyuRead"; src:url("../fonts/genryumin-read-b.woff2?v=e99f1ba9") format("woff2"); font-weight:700; font-display:swap; }
+@font-face { font-family:"RayGenRyuRead"; src:url("../fonts/genryumin-read-r.woff2?v=dbaa380b") format("woff2"); font-weight:400; font-display:swap; }
+@font-face { font-family:"RayGenRyuRead"; src:url("../fonts/genryumin-read-b.woff2?v=7aa36744") format("woff2"); font-weight:700; font-display:swap; }
 /* V136 二改：一句原文＋一句語譯（語譯點開才顯示、不同顏色） */
 #rd-fs .rd-pair { margin:0 0 .35em; }
 #rd-fs .rd-pair.has-t .rd-o { cursor:pointer; }
@@ -7758,16 +7758,16 @@ body :is(#wkfs-body, #wk-slide-area) .wk-slide.wks-hd2.hdx-slide .jy-blank.show 
 
 /* V198：整課字級統一（同 166 的 V187 規則）套到還沒上的 L07～L10（老師 11/2：「要，也要一起統一」）。
    166 原規則不改；這裡用同樣的選擇器，只換課名。 */
-:is(body[data-wk="樂府詩選—長干行"], body[data-wk="茫茫人海中的一名女孩"], body[data-wk="桃花源記"], body[data-wk="極短篇小說選"]) #wkfs-body .wk-slide:not(.wks-textpage, .wks-cover, .t13-slide) { font-size: var(--student-read-size) !important; }
-:is(body[data-wk="樂府詩選—長干行"], body[data-wk="茫茫人海中的一名女孩"], body[data-wk="桃花源記"], body[data-wk="極短篇小說選"]) #wk-slide-area .wk-slide:not(.wks-textpage, .wks-cover, .t13-slide) { font-size: calc(var(--base-size) * 1.2) !important; }
-:is(body[data-wk="樂府詩選—長干行"], body[data-wk="茫茫人海中的一名女孩"], body[data-wk="桃花源記"], body[data-wk="極短篇小說選"]) :is(#wkfs-body, #wk-slide-area) .wk-slide:not(.wks-textpage, .wks-cover, .t13-slide)
+:is(body[data-wk="樂府詩選—長干行"], body[data-wk="茫茫人海中的一名女孩"], body[data-wk="桃花源記"], body[data-wk="極短篇小說選"], body[data-wk="鬼頭刀"]) #wkfs-body .wk-slide:not(.wks-textpage, .wks-cover, .t13-slide) { font-size: var(--student-read-size) !important; }
+:is(body[data-wk="樂府詩選—長干行"], body[data-wk="茫茫人海中的一名女孩"], body[data-wk="桃花源記"], body[data-wk="極短篇小說選"], body[data-wk="鬼頭刀"]) #wk-slide-area .wk-slide:not(.wks-textpage, .wks-cover, .t13-slide) { font-size: calc(var(--base-size) * 1.2) !important; }
+:is(body[data-wk="樂府詩選—長干行"], body[data-wk="茫茫人海中的一名女孩"], body[data-wk="桃花源記"], body[data-wk="極短篇小說選"], body[data-wk="鬼頭刀"]) :is(#wkfs-body, #wk-slide-area) .wk-slide:not(.wks-textpage, .wks-cover, .t13-slide)
   *:not(h1, h2, h3, h4, h5, h6, button, summary, input, select, option, svg, svg *, rt, img,
         [class*="head"], [class*="title"], [class*="badge"], [class*="-tag"], [class*="topbar"], [class*="book-page"], [class*="hint"], [class*="cov"],
         [class*="v68-"], [class*="v61-"], .hd-mj, .hd-sub, .hd-page, .sec-mark, .sp-h, .dz-h, .au-cap, .sp-anno-mark, .sp-anno,
         .tp-nn, .tp-gd, .jy-cir, .zy-ind, .ah-k, .gd-ek, .tp-pk, .hg-mk, .wk-appk, .aq-psgh, .tp-side-h, .tp-page, .mm-k, .mm-c) {
   font-size: inherit !important;
 }
-:is(body[data-wk="樂府詩選—長干行"], body[data-wk="茫茫人海中的一名女孩"], body[data-wk="桃花源記"], body[data-wk="極短篇小說選"]) #wkfs-body .wks-textpage :is(.gd-q, .gd-sq) { font-size: var(--student-read-size) !important; }
+:is(body[data-wk="樂府詩選—長干行"], body[data-wk="茫茫人海中的一名女孩"], body[data-wk="桃花源記"], body[data-wk="極短篇小說選"], body[data-wk="鬼頭刀"]) #wkfs-body .wks-textpage :is(.gd-q, .gd-sq) { font-size: var(--student-read-size) !important; }
 /* ════ src/css/169_v201-shi-css.css ════ */
 /* V201：〈論語選〉作者·補充｜春秋的士（封建金字塔）、弟子小檔案分組標題、孔子的一生「原典故事」點開框 */
 .shi-pyr { display: flex; flex-direction: column; align-items: center; gap: .25em; margin: .4em auto .7em; max-width: 46em; }
@@ -8718,15 +8718,16 @@ body.dark-mode .v323-h { color:#f0d9a8; }
 .tp-body .sd-card { display: flex; flex-direction: column; align-items: center; gap: .3em; padding: .5em 0; border-top: 1px dashed #d9cce8; text-align: center; }
 .tp-body .sd-card:first-of-type { border-top: 0; }
 .tp-body .sd-img { width: 9em; height: 9em; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.tp-body .sd-img.sd-wide { width: 100%; height: auto; border-radius: .35em; box-shadow: none; }   /* 課本插圖整張顯示（〈鬼頭刀〉） */
 .tp-body .sd-tx { text-align: left; }
 .tp-body .sd-n { display: block; text-align: center; }
 .tp-body .sd-n { color: #3b2a1a; font-size: 1.08em; }
 .tp-body .sd-t { color: #4a3b2c; }
 .tp-body .sd-note { text-align: right; color: #8a7a96; font-size: .8em; }
-@media (max-width: 640px) { .tp-body .sd-aside { float: none; width: auto; margin: .3em 0 .8em; font-size: .78em; } .tp-body .sd-card { flex-direction: row; text-align: left; } .tp-body .sd-img { width: 6em; height: 6em; } .tp-body .sd-n { text-align: left; } }
+@media (max-width: 640px) { .tp-body .sd-aside { float: none; width: auto; margin: .3em 0 .8em; font-size: .78em; } .tp-body .sd-card { flex-direction: row; text-align: left; } .tp-body .sd-img { width: 6em; height: 6em; } .tp-body .sd-img.sd-wide { width: 45%; height: auto; } .tp-body .sd-n { text-align: left; } }
 /* ════ src/css/204_v346-moyun-css.css ════ */
 /* V348 墨暈：首頁與封面（220_v346-moyun-js.js）、頁首、頁籤收斂。只加不改；顏色同 tokens.css 色票。 */
-@font-face { font-family: "RayMaobi"; src: url("../fonts/raymaobi.woff2?v=3ce7dee9") format("woff2"); font-display: swap; }
+@font-face { font-family: "RayMaobi"; src: url("../fonts/raymaobi.woff2?v=55a5744b") format("woff2"); font-display: swap; }
 
 /* 畫 */
 .my-host { position: relative; overflow: hidden; background: #1a1209; touch-action: manipulation; }

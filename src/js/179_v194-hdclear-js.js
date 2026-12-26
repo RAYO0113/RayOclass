@@ -5,7 +5,7 @@
    3. 閱讀文章的填空空白（連續空格）→ 畫成空格框；文章段落首行縮排。 */
 (function () {
   /* V197：老師要還沒上過的課也套用（技1 L07～L10：樂府詩選、茫茫人海、桃花源記、極短篇） */
-  var LESSONS = ['論語選—子路曾皙冉有公西華侍坐', '樂府詩選—長干行', '茫茫人海中的一名女孩', '桃花源記', '極短篇小說選'];
+  var LESSONS = ['論語選—子路曾皙冉有公西華侍坐', '樂府詩選—長干行', '茫茫人海中的一名女孩', '桃花源記', '極短篇小說選', '鬼頭刀'];
   var CIR = '①②③④⑤⑥⑦⑧⑨⑩';
   function txt(html) { var d = document.createElement('div'); d.innerHTML = html; return (d.textContent || '').replace(/ /g, ' ').trim(); }
   function quoteColor(html) { return html.replace(/「([^「」<>]{8,})」/g, '<span class="hdx-q">「$1」</span>'); }
