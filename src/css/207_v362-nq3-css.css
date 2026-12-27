@@ -1,0 +1,69 @@
+/* V362 註釋小考重製（程式見 224_v362-nq3-js） */
+/* 選題：課次 → 範圍 → 題數 → 開始 */
+#nq2-s3{background:var(--q-surface);border:1px solid var(--q-line);border-radius:var(--rk-r,6px);padding:26px 28px;display:flex;flex-direction:column;gap:22px}
+#nq2-s3 .r{display:flex;gap:18px;align-items:flex-start}
+#nq2-s3 .lb{flex:0 0 auto;font-size:1.5em;font-weight:800;line-height:56px}
+#nq2-s3 .ch{display:flex;flex-wrap:wrap;gap:10px}
+#nq2-s3 .ch button{min-height:56px;padding:0 22px;font-size:1.375em;font-weight:700;border:2px solid var(--q-line);border-radius:var(--rk-r,6px);background:var(--q-paper);cursor:pointer}
+#nq2-s3 .ch button.on{background:var(--q-ink);border-color:var(--q-ink);color:var(--q-paper)}
+#nq2-s3 .go3{align-self:center;margin-top:6px;min-height:76px;padding:0 72px;font-size:1.875em;font-weight:800;border:0;border-radius:var(--rk-r,6px);background:var(--q-gold);color:#fff;cursor:pointer}
+#nq2-s3 .go3:active{transform:scale(.98)}
+#nq2-s3more{display:block;margin:18px auto;padding:10px 20px;font-size:1.125em;border:0;background:transparent;color:var(--q-muted);cursor:pointer}
+#nq2-setup:not(.more) .bar,#nq2-setup:not(.more) .hint,#nq2-setup:not(.more) .grid{display:none}
+#nq2:not(.nq3-more) .dock{display:none}
+#nq2.t13q #nq2-s3,#nq2.t13q #nq2-s3more{display:none}
+#nq2.t13q #nq2-t13 .hint{display:block}
+
+#nq2-setup .top{flex-wrap:nowrap}
+#nq2-setup .top h1{flex:0 0 auto;min-width:0;white-space:nowrap}
+#nq2-setup .top select.big{flex:1 1 0;min-width:0}
+#nq2-setup .top .btn,#nq2-v108rec{white-space:nowrap}
+#nq2 #nq2-v108rec{margin:0;padding:10px 16px;font-size:1.25em;font-weight:700;border:2px solid var(--q-line);border-radius:var(--rk-r,6px);background:var(--q-surface);color:inherit}
+
+/* 考卷 */
+#nq2-quiz .qhead .v109-cls button{min-height:40px;padding:0 10px;font-size:1em}
+/* 高度不平分：長句多拿一點，字才能大 */
+#nq2-quiz .qc{min-height:0;padding:8px 28px}
+#nq2-quiz .qs{font-size:calc(36px*var(--q-fs)*var(--nq-auto,1));font-weight:600}
+#nq2-quiz .qa{font-size:calc(30px*var(--q-fs)*var(--nq-auto,1));min-height:calc(1.35em + 8px)}
+#nq2-quiz .qa-body{font-weight:600}
+#nq2-quiz .qa-hint{visibility:hidden}
+#nq2-quiz .qhead button{white-space:nowrap}
+#nq2-quiz .qhead button:disabled{opacity:.6}
+/* 一題一題 */
+#nq2-quiz.one #nq2-qlist > *{display:none}
+#nq2-quiz.one #nq2-qlist > .cur{display:block;flex:1 0 auto}
+#nq2-quiz.one #nq2-qlist > .qc.cur{display:flex;align-items:flex-start;gap:28px;padding:40px 44px;background:var(--q-surface);border:0}
+#nq2-quiz.one .qn{width:calc(76px*var(--q-fs));height:calc(76px*var(--q-fs));font-size:calc(40px*var(--q-fs))}
+#nq2-quiz.one .qs{font-size:calc(64px*var(--q-fs));line-height:1.5}
+#nq2-quiz.one .qa{font-size:calc(50px*var(--q-fs));margin-top:20px}
+#nq2-quiz.one .qa-body{padding:12px 24px}
+
+/* 下方工具列 */
+#nq2-p3{flex:0 0 60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;background:var(--q-surface);border-top:1.5px solid var(--q-line);z-index:2}
+#nq2-p3 .g{display:flex;align-items:center;gap:8px}
+#nq2-p3 button{min-height:44px;min-width:44px;padding:0 14px;font-size:1.125em;font-weight:700;border:1.5px solid var(--q-line);border-radius:var(--rk-r,6px);background:var(--q-paper);cursor:pointer;white-space:nowrap}
+#nq2-p3 button.on{background:var(--q-ink);color:var(--q-paper);border-color:var(--q-ink)}
+#nq2-p3 button:disabled{opacity:.3}
+#nq2-p3 .co{padding:0;border:0;background:transparent;display:grid;place-items:center}
+#nq2-p3 .co::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--c)}
+#nq2-p3 .co.on{background:transparent}
+#nq2-p3 .co.on::before{box-shadow:0 0 0 3px var(--q-surface),0 0 0 6px var(--q-ink)}
+#nq2-p3pg{min-width:58px;text-align:center;font-size:1.25em}
+#nq2-p3cv{position:absolute;left:0;z-index:1;pointer-events:none;touch-action:none}
+#nq2-p3cv.on{pointer-events:auto;cursor:crosshair}
+@media (max-width:820px){
+  #nq2-setup .top{flex-wrap:wrap}
+  #nq2-setup .top select.big{flex:1 0 100%;order:9}
+  #nq2-s3{padding:18px 14px}
+  #nq2-s3 .r{flex-direction:column;gap:6px}
+  #nq2-s3 .lb{line-height:1.3}
+  #nq2-s3 .go3{padding:0 40px}
+  #nq2-p3{flex:0 0 auto;flex-wrap:wrap;padding:6px 8px;gap:6px}
+  #nq2-p3 .g{gap:4px}
+  #nq2-quiz .qhead{gap:6px;padding:0 8px}
+  #nq2-quiz .qhead button{padding:8px 9px;font-size:0.9375em}
+  #nq2-p3 button{padding:0 8px;font-size:0.9375em;min-width:38px}
+  #nq2-quiz .qc{padding:6px 12px;gap:10px}
+  #nq2-quiz.one #nq2-qlist > .qc.cur{padding:20px 14px;gap:12px}
+}

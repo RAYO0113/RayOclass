@@ -101,7 +101,7 @@
     if (bankCache[L]) return bankCache[L];
     var bank = (typeof wkBuildNoteBank === 'function') ? wkBuildNoteBank(L) : [];
     var rows = [];
-    ((TEXTBOOK[L] || {}).textPages || []).forEach(function(seg){
+    ((TEXTBOOK[L] || {}).textPages || []).forEach(function(seg, si){
       var notes = seg.notes || [];
       (seg.lines || []).forEach(function(line){
         var t = line.text || '', re = /\{n:(\d+)\|/g, m;
@@ -109,17 +109,18 @@
           var i = m.index + m[0].length, d = 1, raw = '';
           while (i < t.length && d > 0){ var c = t[i]; if (c === '{') d++; else if (c === '}'){ d--; if (!d) break; } raw += c; i++; }
           var w = clean(raw);
-          rows.push({ no: +m[1], word: w, sentence: strip(t), pos: strip(t.slice(0, m.index)).length, note: findNote(w, notes) });
+          rows.push({ no: +m[1], word: w, sentence: strip(t), pos: strip(t.slice(0, m.index)).length, note: findNote(w, notes), si: si });
         }
       });
     });
     rows.sort(function(a, b){ return a.no - b.no; });
-    var items = [], pos = [], vars = {}, r = 0;
+    var items = [], pos = [], vars = {}, sis = [], r = 0;
     bank.forEach(function(b, bi){
       while (r < rows.length && !(rows[r].no === b.no && rows[r].sentence === b.sentence && rows[r].word === b.word)) r++;
       var row = rows[r++];
       items.push([b.no, b.word, b.sentence, b.answer]);
       pos.push(row && row.sentence.substr(row.pos, b.word.length) === b.word ? row.pos : b.sentence.indexOf(b.word));
+      sis.push(row ? row.si : -1);   // V362：這條註釋在第幾段（選範圍用）
       var vs = buildVariants(row, L);
       if (vs) vars[bi] = vs;
     });
@@ -128,7 +129,7 @@
     ((TEXTBOOK[L] || {}).textPages || []).forEach(function(seg){ (seg.notes || []).forEach(function(n){
       (String(n[1]).match(/<span class='bk-note'>[\s\S]*?<\/span>/g) || []).forEach(function(h){ bk.push(h.replace(/<[^>]+>/g, '')); });
     }); });
-    return (bankCache[L] = { lesson: L, items: items, pos: pos, vars: vars, bk: bk });
+    return (bankCache[L] = { lesson: L, items: items, pos: pos, vars: vars, bk: bk, si: sis });
   }
   function eligibleLessons(){
     var seen = {}, out = [];
@@ -150,6 +151,12 @@
   function esc(s){ return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
   function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function byIdx(a, b){ return a - b; }
+  // V362：抽 n 題。list＝題目序號；參數由 window.nqSeq 提供，沒有或長度不合就平均抽
+  function draw(L, list, n){
+    var q = (window.nqSeq || {})[L], its = buildLesson(L).items, ok = q && q.length === its.length;
+    return list.map(function(i){ return [Math.pow(Math.random(), 1 / (ok ? [1, 2.5, 5][+q[i]] || 1 : 1)), i]; })
+      .sort(function(a, b){ return b[0] - a[0]; }).slice(0, Math.max(0, n)).map(function(x){ return x[1]; });
+  }
 
   var LESSONS = [], D = null;   // D = 目前課次 buildLesson() 結果
   var sel = [], excl = new Set(), must = new Set(), mode = 'pick';
@@ -159,6 +166,8 @@
   var vOver = {};
   // V298：日曆預排小考帶入的「只考畫線那段」cutOver[i] = 文字（只用在這一次，不存）
   var cutOver = {};
+  // V362：用段落選範圍（null＝照註號起迄）
+  var segSel = null;
   function vmOf(i){ return vOver[i] || vmark[i] || {}; }
   function items(){ return D ? D.items : []; }
   function itemKey(it){ return it[0] + '|' + it[1]; }
@@ -204,7 +213,7 @@
   /* ───────── 選題畫面 ───────── */
   function setLesson(L){
     D = buildLesson(L);
-    loadMarks(); vOver = {}; cutOver = {};
+    loadMarks(); vOver = {}; cutOver = {}; segSel = null;
     sel = Array.from(must).sort(byIdx);
     var nos = items().map(function(it){ return it[0]; });
     $('ra').value = nos.length ? Math.min.apply(null, nos) : 1;
@@ -249,6 +258,7 @@
   function rangePool(){
     var a = +$('ra').value || 1, b = +$('rb').value || a;
     var lo = Math.min(a, b), hi = Math.max(a, b);
+    if (segSel) return items().map(function(it, i){ return i; }).filter(function(i){ return segSel.indexOf(D.si[i]) >= 0 && !excl.has(i); });
     return items().map(function(it, i){ return i; }).filter(function(i){ return items()[i][0] >= lo && items()[i][0] <= hi && !excl.has(i); });
   }
 
@@ -361,7 +371,7 @@
   }
   function startQuiz(){
     var q = $('shuffle').checked ? shuffle(sel) : sel.slice().sort(byIdx);
-    $('qTitle').innerHTML = '〈' + esc(D.lesson.split('—')[0]) + '〉註釋小考<small>共 ' + q.length + ' 題・點題目看答案</small>';
+    $('qTitle').innerHTML = '〈' + esc(D.lesson.split('—')[0]) + '〉註釋小考<small>共 ' + q.length + ' 題</small>';
     $('qlist').innerHTML = q.map(function(i, k){
       var it = items()[i], s = it[2], v = pickVariant(i);
       var x = v.a < 0 ? { pre: s, w: '', post: '', cutL: false, cutR: false } : excerpt(s, v.a, v.b);
@@ -433,7 +443,7 @@
     $('bRand').onclick = function(){
       var n = Math.max(1, +$('rn').value || 5);
       var rest = Math.max(0, n - must.size);
-      sel = withMust(shuffle(rangePool().filter(function(i){ return !must.has(i); })).slice(0, rest));
+      sel = withMust(draw(D.lesson, rangePool().filter(function(i){ return !must.has(i); }), rest));
       render();
       if (must.size > n) alert('必考題有 ' + must.size + ' 題，超過設定的 ' + n + ' 題，已全部放入。');
       if (sel.length) startQuiz();   /* V213（老師 11/5）：抽完直接出考卷，不先在選題格顯示抽到哪幾題 */
@@ -609,6 +619,8 @@
   window.nq2Close = nq2Close;
   window.nqToggle = nq2Open;          // 覆蓋 v55 的 nqToggle（實際生效版本＝本段）
   window.nq2BuildLesson = buildLesson;
+  window.nq2Draw = draw;              // V362：日曆抽題共用
+  window.nq2SetSegs = function(a){ segSel = a && a.length ? a.slice() : null; };
   // V143：日曆「開始小考」用。map = { "註號|詞": { 選項字詞: "must"|"ex" } }，套在目前課次，直到換課或重開
   window.nq2SetVOverlay = function(map){
     vOver = {};
