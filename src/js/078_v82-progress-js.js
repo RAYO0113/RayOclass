@@ -537,28 +537,40 @@
       var tabs = document.getElementById('cls-tabs');
       if (tabs) tabs.parentNode.insertBefore(el, tabs.nextSibling); else panel.appendChild(el);
     }
+    var mo = el.querySelector('.v82-more'), moreOpen = !!(mo && mo.open), opened = {};   /* 同一班重畫時保留展開 */
+    if (el.__cls === clsCur) el.querySelectorAll('details[data-k]').forEach(function (d) { if (d.open) opened[d.getAttribute('data-k')] = 1; });
+    else moreOpen = false;
+    el.__cls = clsCur;
     var ents = entries(clsCur), by = {}, order = [];
     ents.forEach(function (e) { if (!by[e.k]) { by[e.k] = []; order.push(e.k); } by[e.k].push(e); });
-    var h = '<div class="v82-h">' + esc(clsCur) + '・自動上課進度</div>';
+    /* V362（老師 12/24：很多重複）：每課一張卡只寫一次最近進度；其餘紀錄收進「之前的紀錄」，不再和「繼續上課」的選單重複 */
+    var h = '', cq = esc(JSON.stringify(clsCur));
     if (!order.length) h += '<div class="v82-empty">尚無自動紀錄（上課時間開啟課文後會自動記錄）</div>';
-    order.forEach(function (k) {
-      var list = by[k], last = list.filter(function (e) { return !e.part.carried; })[0] || list[0], ri = 0;
-      h += '<div class="v82-les"><div class="v82-les-h"><span>《' + esc(k) + '》</span>' +
-        '<button type="button" onclick="V82.pickResume(' + esc(JSON.stringify(clsCur)) + ',' + esc(JSON.stringify(k)) + ',this)">繼續上課</button></div>' +
-        '<div>最近一次：' + fmtDate(last.rec) + ' 第' + last.rec.period + '節　上到：' + esc(posText(resumePos(last.part))) +
-        (last.live ? '<span class="v82-live">本節進行中</span>' : '') + '</div><ul>' +
-        list.slice(0, 12).map(function (e, i) {
-          var j = e.part.carried ? 99 : ri++;   /* V236：「從這繼續」編號跳過接續紀錄，和 top3 對齊 */
-          return (i === 3 ? '</ul><details class="v100-older"><summary>更早的紀錄（' + (Math.min(list.length, 12) - 3) + '）</summary><ul>' : '') +
-            '<li>' + fmtDate(e.rec) + ' 第' + e.rec.period + '節 → ' + esc(rangeText(e.part)) +
-            (e.rec.manualAt ? '<span class="v82-tag">手動更新</span>' : '') +
-            (e.part.carried ? '<span class="v82-tag" title="這節沒換頁也沒點句子，記的是上一節結束時的畫面">接續上節畫面</span>' : '') +
-            (j < 3 ? '<button type="button" class="v100-from" onclick="V82.resumeEntry(' + esc(JSON.stringify(clsCur)) + ',' + esc(JSON.stringify(k)) + ',' + j + ')">從這繼續</button>' :
-              e.part.carried && i < 3 && !e.live ? '<button type="button" class="v100-from" onclick="V82.resumeCarried(' + esc(JSON.stringify(e.rec.id)) + ',' + esc(JSON.stringify(k)) + ')">從這繼續</button>' : '') +
-            (e.rec.classSource === 'manual' ? '<span class="v82-tag">調課</span>' : '') +
-            (e.live ? '<span class="v82-live">進行中</span>' : '<button type="button" class="v82-del" onclick="V82.delRec(' + esc(JSON.stringify(e.rec.id)) + ')">✕</button>') + '</li>';
-        }).join('') + '</ul>' + (list.length > 3 ? '</details>' : '') + '</div>';
+    order.forEach(function (k, n) {
+      var list = by[k].slice(0, 12), last = list.filter(function (e) { return !e.part.carried; })[0] || list[0], ri = 0, kq = esc(JSON.stringify(k));
+      function when(e) { return fmtDate(e.rec) + ' 第' + e.rec.period + '節'; }
+      function tail(e) {
+        return (e.rec.manualAt ? '<span class="v82-tag">手動更新</span>' : '') +
+          (e.part.carried ? '<span class="v82-tag" title="這節沒換頁也沒點句子，記的是上一節結束時的畫面">接續上節畫面</span>' : '') +
+          (e.rec.classSource === 'manual' ? '<span class="v82-tag">調課</span>' : '') +
+          (e.live ? '<span class="v82-live">進行中</span>' : '');
+      }
+      function del(e) { return e.live ? '' : '<button type="button" class="v82-del" title="刪除這筆" onclick="V82.delRec(' + esc(JSON.stringify(e.rec.id)) + ')">✕</button>'; }
+      var go = 'V82.' + (last.part.carried ? 'resumeCarried(' + esc(JSON.stringify(last.rec.id)) : 'resume(' + cq) + ',' + kq + ')';
+      var older = list.map(function (e, i) {
+        var j = e.part.carried ? 99 : ri++;   /* V236：「從這繼續」編號跳過接續紀錄，和 top3 對齊 */
+        if (e === last) return '';
+        var from = j < 3 ? 'V82.resumeEntry(' + cq + ',' + kq + ',' + j + ')' :
+          e.part.carried && i < 3 && !e.live ? 'V82.resumeCarried(' + esc(JSON.stringify(e.rec.id)) + ',' + kq + ')' : '';
+        return '<li><span class="v82-tx"><small>' + when(e) + tail(e) + '</small>' + esc(rangeText(e.part)) + '</span>' +
+          (from ? '<button type="button" class="v100-from" onclick="' + from + '">從這繼續</button>' : '') + del(e) + '</li>';
+      }).join('');
+      if (n === 3) h += '<details class="v82-more"' + (moreOpen ? ' open' : '') + '><summary>其他課文（' + (order.length - 3) + '）</summary>';
+      h += '<div class="v82-les"><div class="v82-les-h"><span>' + esc(k) + '</span><button type="button" onclick="' + go + '">繼續上課</button></div>' +
+        '<div class="v82-last"><span class="v82-tx"><small>' + when(last) + tail(last) + '</small>' + esc(rangeText(last.part)) + '</span>' + del(last) + '</div>' +
+        (older ? '<details class="v100-older" data-k="' + esc(k) + '"' + (opened[k] ? ' open' : '') + '><summary>之前的紀錄（' + (list.length - 1) + '）</summary><ul>' + older + '</ul></details>' : '') + '</div>';
     });
+    if (order.length > 3) h += '</details>';
     el.innerHTML = h;
   }
 

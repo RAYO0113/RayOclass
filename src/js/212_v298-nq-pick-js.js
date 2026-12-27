@@ -56,12 +56,13 @@
   }
   function firstPage(book) { var m = /P\.?\s*(\d+)/.exec(book || ''); return m ? +m[1] : 0; }
   function buildPages(L, its) {
-    var P = PAGES[L], byNo = {};
+    var P = PAGES[L], byNo = {}, dup = false;
     if (P) Object.keys(P).forEach(function (pg) { for (var n = P[pg][0]; n <= P[pg][1]; n++) byNo[n] = +pg; });
     else ((window.TEXTBOOK && TEXTBOOK[L] || {}).textPages || []).forEach(function (seg) {
       var pg = firstPage(seg.book), n0 = +seg.noteStart || 0;
-      if (pg && n0) (seg.notes || []).forEach(function (x, k) { byNo[n0 + k] = pg; });
+      if (pg && n0) (seg.notes || []).forEach(function (x, k) { if (byNo[n0 + k]) dup = true; byNo[n0 + k] = pg; });
     });
+    if (dup) byNo = {};   /* V352：一課好幾則、每則注釋都從 1 起（世說、郁離子）→ 編號對不到頁碼，不分頁 */
     var out = [], cur = null, last = 0;
     its.forEach(function (it, i) {
       var pg = byNo[it[0]] || last; last = pg;

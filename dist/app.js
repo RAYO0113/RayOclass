@@ -2413,19 +2413,7 @@ try {
   };
 
   /* ── ② 課文浮框：依備課用書（夾注 P3-17～3-22、語譯）修正「之」「者」。逐一精確替換，次數不符就不替換並警告。 ── */
-  var FIX = [
-    [0, 2, '知{n:3|之}{g:者|表語氣停頓，無義}', '知{n:3|之}{g:者|代名詞，……的人}'],
-    [1, 1, '{n:11|庸知其年之先後生於吾乎}', '{n:11|庸知其年{g:之|（助）無義}先後生於吾乎}'],
-    [2, 0, '{n:13|師道}{g:之|的}', '{n:13|師道}{g:之|（助）無義}'],
-    [2, 0, '欲人{g:之|的}', '欲人{g:之|（助）無義}'],
-    [2, 1, '；今之眾人，', '；今{g:之|的}眾人，'],
-    [3, 1, '授之{g:書|', '授{g:之|代名詞，他們}{g:書|'],
-    [4, 0, '{n:26|百工}之人', '{n:26|百工}{g:之|的}人'],
-    [4, 1, '則群聚而笑之。', '則群聚而笑{g:之|代名詞，他們}。'],
-    [4, 2, '問之，則曰', '問{g:之|代名詞，他們}，則曰'],
-    [4, 3, '百工之人，君子', '百工{g:之|的}人，君子'],
-    [5, 1, '郯子{g:之|主謂之間，不譯}', '郯子之']
-  ];
+  var FIX = [];   /* V363：替換內容已寫回 data/lessons/06.js，這裡不再改課文 */
   var tp = TEXTBOOK['師說'].textPages;
   FIX.forEach(function (f) {
     try {
@@ -2473,13 +2461,7 @@ try {
   if (!T) return;
 
   /* ── ①② 浮框依備課用書再修；③ 補 RAY PPT 第 110、163 張的課文補充（逐一精確替換，次數不符就略過並警告） ── */
-  var FIX = [
-    [3, 1, '{g:書|寫字}', '{g:書|書本}'],                                   /* 備課用書疑難辨析：本課採「誦讀書本」 */
-    [3, 0, '教{g:之|他，指士大夫之子}', '教{g:之|代名詞，他們}'],           /* 備課用書語譯「教育他們」 */
-    [3, 0, '則{p:恥|', '{g:則|卻}{p:恥|'],                                  /* PPT 第 110 張：則＝卻 */
-    [6, 1, '{n:45|不拘{g:於|', '{n:45|不{g:拘|限制}{g:於|'],               /* PPT 第 163 張：拘＝限制 */
-    [6, 1, '{g:作|寫作}', '{g:作|創作}']                                    /* PPT 第 163 張：作＝創作 */
-  ];
+  var FIX = [];   /* V363：替換內容已寫回 data/lessons/06.js，這裡不再改課文 */
   FIX.forEach(function (f) {
     try {
       var L = T.textPages[f[0]].lines[f[1]];
@@ -2488,14 +2470,6 @@ try {
       L.text = L.text.replace(f[2], function () { return f[3]; });
     } catch (e) { console.warn('[v76] 浮框替換失敗：', f[2], e); }
   });
-  /* PPT 第 131 張：第五段「彼與彼年相若也……官盛則近諛」加第二條句意（原文照錄） */
-  try {
-    var L5 = T.textPages[4].lines[2];
-    if (L5.cite2 == null && L5.text.indexOf('彼與彼年相若也，道相似也') >= 0) {
-      L5.cite2 = '彼與彼年相若也，道相似也。」位卑則足羞，官盛則近諛';
-      L5.mean2 = '從年紀、地位兩方面來說明士大夫的求學心態。可對照第二段「無貴無賤，無長無少」';
-    } else console.warn('[v76] 第五段句意未加（已有 cite2 或找不到原句）');
-  } catch (e) { console.warn('[v76] 第五段句意失敗', e); }
 
   /* ── 辨析頁「庸」：依備課用書注⑪「豈、何必」 ── */
   (T.charBian || []).forEach(function (c) {
@@ -2577,11 +2551,7 @@ try {
   if (!T) return;
 
   /* ── ① 浮框（老師指示；PPT 第 110 張） ── */
-  var FIX = [
-    [3, 1, '{g:書|書本}', '{g:書|誦讀書本}'],
-    [3, 1, '授{g:之|代名詞，他們}', '授{g:之|代名詞，他們，指童子}'],
-    [3, 0, '}師焉，{n:20|', '}師{g:焉|（助）無義}，{n:20|']
-  ];
+  var FIX = [];   /* V363：替換內容已寫回 data/lessons/06.js，這裡不再改課文 */
   FIX.forEach(function (f) {
     try {
       var L = T.textPages[f[0]].lines[f[1]];
@@ -3712,28 +3682,40 @@ try {
       var tabs = document.getElementById('cls-tabs');
       if (tabs) tabs.parentNode.insertBefore(el, tabs.nextSibling); else panel.appendChild(el);
     }
+    var mo = el.querySelector('.v82-more'), moreOpen = !!(mo && mo.open), opened = {};   /* 同一班重畫時保留展開 */
+    if (el.__cls === clsCur) el.querySelectorAll('details[data-k]').forEach(function (d) { if (d.open) opened[d.getAttribute('data-k')] = 1; });
+    else moreOpen = false;
+    el.__cls = clsCur;
     var ents = entries(clsCur), by = {}, order = [];
     ents.forEach(function (e) { if (!by[e.k]) { by[e.k] = []; order.push(e.k); } by[e.k].push(e); });
-    var h = '<div class="v82-h">' + esc(clsCur) + '・自動上課進度</div>';
+    /* V362（老師 12/24：很多重複）：每課一張卡只寫一次最近進度；其餘紀錄收進「之前的紀錄」，不再和「繼續上課」的選單重複 */
+    var h = '', cq = esc(JSON.stringify(clsCur));
     if (!order.length) h += '<div class="v82-empty">尚無自動紀錄（上課時間開啟課文後會自動記錄）</div>';
-    order.forEach(function (k) {
-      var list = by[k], last = list.filter(function (e) { return !e.part.carried; })[0] || list[0], ri = 0;
-      h += '<div class="v82-les"><div class="v82-les-h"><span>《' + esc(k) + '》</span>' +
-        '<button type="button" onclick="V82.pickResume(' + esc(JSON.stringify(clsCur)) + ',' + esc(JSON.stringify(k)) + ',this)">繼續上課</button></div>' +
-        '<div>最近一次：' + fmtDate(last.rec) + ' 第' + last.rec.period + '節　上到：' + esc(posText(resumePos(last.part))) +
-        (last.live ? '<span class="v82-live">本節進行中</span>' : '') + '</div><ul>' +
-        list.slice(0, 12).map(function (e, i) {
-          var j = e.part.carried ? 99 : ri++;   /* V236：「從這繼續」編號跳過接續紀錄，和 top3 對齊 */
-          return (i === 3 ? '</ul><details class="v100-older"><summary>更早的紀錄（' + (Math.min(list.length, 12) - 3) + '）</summary><ul>' : '') +
-            '<li>' + fmtDate(e.rec) + ' 第' + e.rec.period + '節 → ' + esc(rangeText(e.part)) +
-            (e.rec.manualAt ? '<span class="v82-tag">手動更新</span>' : '') +
-            (e.part.carried ? '<span class="v82-tag" title="這節沒換頁也沒點句子，記的是上一節結束時的畫面">接續上節畫面</span>' : '') +
-            (j < 3 ? '<button type="button" class="v100-from" onclick="V82.resumeEntry(' + esc(JSON.stringify(clsCur)) + ',' + esc(JSON.stringify(k)) + ',' + j + ')">從這繼續</button>' :
-              e.part.carried && i < 3 && !e.live ? '<button type="button" class="v100-from" onclick="V82.resumeCarried(' + esc(JSON.stringify(e.rec.id)) + ',' + esc(JSON.stringify(k)) + ')">從這繼續</button>' : '') +
-            (e.rec.classSource === 'manual' ? '<span class="v82-tag">調課</span>' : '') +
-            (e.live ? '<span class="v82-live">進行中</span>' : '<button type="button" class="v82-del" onclick="V82.delRec(' + esc(JSON.stringify(e.rec.id)) + ')">✕</button>') + '</li>';
-        }).join('') + '</ul>' + (list.length > 3 ? '</details>' : '') + '</div>';
+    order.forEach(function (k, n) {
+      var list = by[k].slice(0, 12), last = list.filter(function (e) { return !e.part.carried; })[0] || list[0], ri = 0, kq = esc(JSON.stringify(k));
+      function when(e) { return fmtDate(e.rec) + ' 第' + e.rec.period + '節'; }
+      function tail(e) {
+        return (e.rec.manualAt ? '<span class="v82-tag">手動更新</span>' : '') +
+          (e.part.carried ? '<span class="v82-tag" title="這節沒換頁也沒點句子，記的是上一節結束時的畫面">接續上節畫面</span>' : '') +
+          (e.rec.classSource === 'manual' ? '<span class="v82-tag">調課</span>' : '') +
+          (e.live ? '<span class="v82-live">進行中</span>' : '');
+      }
+      function del(e) { return e.live ? '' : '<button type="button" class="v82-del" title="刪除這筆" onclick="V82.delRec(' + esc(JSON.stringify(e.rec.id)) + ')">✕</button>'; }
+      var go = 'V82.' + (last.part.carried ? 'resumeCarried(' + esc(JSON.stringify(last.rec.id)) : 'resume(' + cq) + ',' + kq + ')';
+      var older = list.map(function (e, i) {
+        var j = e.part.carried ? 99 : ri++;   /* V236：「從這繼續」編號跳過接續紀錄，和 top3 對齊 */
+        if (e === last) return '';
+        var from = j < 3 ? 'V82.resumeEntry(' + cq + ',' + kq + ',' + j + ')' :
+          e.part.carried && i < 3 && !e.live ? 'V82.resumeCarried(' + esc(JSON.stringify(e.rec.id)) + ',' + kq + ')' : '';
+        return '<li><span class="v82-tx"><small>' + when(e) + tail(e) + '</small>' + esc(rangeText(e.part)) + '</span>' +
+          (from ? '<button type="button" class="v100-from" onclick="' + from + '">從這繼續</button>' : '') + del(e) + '</li>';
+      }).join('');
+      if (n === 3) h += '<details class="v82-more"' + (moreOpen ? ' open' : '') + '><summary>其他課文（' + (order.length - 3) + '）</summary>';
+      h += '<div class="v82-les"><div class="v82-les-h"><span>' + esc(k) + '</span><button type="button" onclick="' + go + '">繼續上課</button></div>' +
+        '<div class="v82-last"><span class="v82-tx"><small>' + when(last) + tail(last) + '</small>' + esc(rangeText(last.part)) + '</span>' + del(last) + '</div>' +
+        (older ? '<details class="v100-older" data-k="' + esc(k) + '"' + (opened[k] ? ' open' : '') + '><summary>之前的紀錄（' + (list.length - 1) + '）</summary><ul>' + older + '</ul></details>' : '') + '</div>';
     });
+    if (order.length > 3) h += '</details>';
     el.innerHTML = h;
   }
 
@@ -3921,24 +3903,6 @@ try {
   };
 
   window.V84HW = { data: function () { return get(K.data, {}); }, render: render, stages: STG, label: stLabel };
-})();
-} catch (e) { setTimeout(function () { throw e; }); }
-/* ════ src/js/081_v87-shishuo-tr-js.js ════ */
-try {
-
-/* v87：《師說》第四段「擇師而教之」語譯 教他 → 教他們（浮框 v76 已為「代名詞，他們」；老師 9/30 指示）。資料行不動，執行期精確替換，次數不符就略過並警告 */
-(function () {
-  var T = (typeof TEXTBOOK !== 'undefined') && TEXTBOOK['師說'];
-  if (!T) return;
-  var OLD = '就選擇老師來教他；', NEW = '就選擇老師來教他們；';
-  try {
-    var P = T.textPages[3], L = P.lines[0];
-    [[L, 'tr'], [P, 'fan']].forEach(function (x) {
-      var s = x[0][x[1]], n = s.split(OLD).length - 1;
-      if (n !== 1) { console.warn('[v87] 語譯替換次數不符，略過：', x[1], n); return; }
-      x[0][x[1]] = s.replace(OLD, NEW);
-    });
-  } catch (e) { console.warn('[v87] 語譯替換失敗', e); }
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
 /* ════ src/js/083_v88-js.js ════ */
@@ -4358,25 +4322,6 @@ try {
   function enabled() {
     return typeof wkKey !== 'undefined' && window.V91_RHET_KEYS.indexOf(wkKey) >= 0;
   }
-
-  /* ── 資料修正（執行期精確搬移，比照 v87；資料行不動）──
-     《師說》第五段「轉品：不恥相師」原掛在 lines[1]，但引句在 lines[0]，因此從未框到 → 移到 lines[0] */
-  (function fixShishuo() {
-    try {
-      if (typeof TEXTBOOK === 'undefined' || !TEXTBOOK['師說']) return;
-      var P = (TEXTBOOK['師說'].textPages || [])[4];
-      if (!P || !P.lines || P.lines.length < 2) { console.warn('v91: 師說第五段結構不符，略過'); return; }
-      var from = P.lines[1].rhet || [], to = P.lines[0];
-      var hit = [];
-      from.forEach(function (r, i) { if (r[0] === '轉品' && /不恥相<b class='rq-hi'>師<\/b>/.test(r[1])) hit.push(i); });
-      var already = (to.rhet || []).some(function (r) { return r[0] === '轉品' && /不恥相/.test(r[1]); });
-      if (hit.length !== 1 || already || String(to.text || JSON.stringify(to)).indexOf('不恥相') < 0) {
-        console.warn('v91: 不恥相師 搬移條件不符（hit=' + hit.length + '），略過'); return;
-      }
-      to.rhet = (to.rhet || []).concat([from[hit[0]]]);
-      from.splice(hit[0], 1);
-    } catch (e) { console.warn('v91: fixShishuo', e); }
-  })();
 
   /* B：藏引句與其後的「──」 */
   function stripQuote(item) {
@@ -5657,7 +5602,7 @@ try {
       el.addEventListener('keydown', function (e) { e.stopPropagation(); });
     }
     if (el.previousElementSibling !== auto) auto.parentNode.insertBefore(el, auto.nextSibling);
-    var cls = clsCur, h = '<div class="v101-h"><span>＋ 補登過去進度（' + esc(cls) + '）</span><i>' + (F.open ? '收起 ▾' : '展開 ▸') + '</i></div>';
+    var cls = clsCur, h = '<div class="v101-h"><span>＋ 補登過去進度</span><i>' + (F.open ? '收起 ▾' : '展開 ▸') + '</i></div>';
     if (F.open) {
       if (!F.date) F.date = ymd(new Date());
       var pf = periodsFor(cls, F.date);
@@ -9939,7 +9884,7 @@ try {
    - 一般畫面（#wk-slide-area）與全螢幕（#wkfs-body）各自處理；字級／視窗改變時重新排版。 */
 (function () {
   'use strict';
-  var ENABLED = ['論語選—子路曾皙冉有公西華侍坐', '珍珠奶茶', '臺灣最美麗的火車線', '樂府詩選—長干行', '茫茫人海中的一名女孩', '極短篇小說選', '桃花源記', '岳陽樓記'];  /* V350 加〈岳陽樓記〉；V128 加〈珍珠奶茶〉；V136 加〈火車線〉；V178 加第一冊 L7、L8、L10；V237 加〈桃花源記〉 */
+  var ENABLED = ['論語選—子路曾皙冉有公西華侍坐', '珍珠奶茶', '臺灣最美麗的火車線', '樂府詩選—長干行', '茫茫人海中的一名女孩', '極短篇小說選', '桃花源記', '岳陽樓記', '種樹郭橐駝傳', '郁離子選'];  /* V352 加〈種樹郭橐駝傳〉〈郁離子選〉；V350 加〈岳陽樓記〉；V128 加〈珍珠奶茶〉；V136 加〈火車線〉；V178 加第一冊 L7、L8、L10；V237 加〈桃花源記〉 */
   var B_TYPES = ['頂真', '映襯'];                 /* 跨句單詞型 */
   var C_TYPES = ['轉品', '借代'];                 /* 單字單詞型 */
   var GENERIC = ['回文', '頂真'];                 /* 說明只是基本概念 → 只顯示名稱 */
@@ -10802,7 +10747,7 @@ try {
      標題列：班級進度 ……［☁ 同步／備份］［✕］
      今天卡（山水底）：#v82-box（本節改為／繼續上課／備課模式；「課表」「本裝置停用」按鈕移到別處）
      常用工具：日曆（#v98-open）、成績（#v106-open）、小考紀錄（#v108-open）、重要進度檢核（#v84-hw）、課表／調課（課表＋#v122-swap）、📘 教學進度（#v114-cls）
-     四班分頁（#cls-tabs）→ 課堂自動記錄：#v82-cls-auto＋#v101-entry＋時間線（日曆該班作業考試＋舊的手動紀錄 cls_records_v1）
+     四班分頁（#cls-tabs）→ 課堂自動記錄：#v82-cls-auto＋#v101-entry＋舊的手動紀錄 cls_records_v1（V362 起不列日曆的作業考試）
      本裝置設定（收合）：啟用／停用自動記錄上課進度
    工具頁（.v123-sheet）蓋在面板上，「← 返回」回到面板；原本的入口按鈕藏在 #v123-hide 裡（點工具格＝點原按鈕）。
    自動打勾（重要進度檢核 hw_done_v1，鍵同 v84：{課名:{班:{'項目|階段':'日期'}}}）：
@@ -11038,7 +10983,7 @@ try {
   var TOOLS = [
     ['cal', '📅', '日曆', '考試・作業'], ['gr', '📒', '成績', '登記・加減分'], ['nq', '📝', '小考紀錄', '訂正・給學生看'],
     ['hw', '✅', '重要進度檢核', '交作業・檢討'], ['sched', '🔁', '課表／調課', '預先調課'], ['plan', '📘', '教學進度', '老師專用'],
-    ['stu', '🎓', '班級網站', '新版・學生版・小老師頁']];
+    ['stu', '🎓', '班級網站', '學生・小老師']];
   var SHEETS = { hw: '✅ 重要進度檢核', sched: '🔁 課表／調課', plan: '📘 教學進度', stu: '🎓 班級網站／小老師頁', sync: '☁ 同步／備份' };
 
   /* 10/7：學生班級網站（stu115）的密碼——老師輸入一次，存在 stu_pw_v1（雲端同步，學生端 stuGet 讀不到），
@@ -11129,8 +11074,7 @@ try {
     tools.innerHTML = '<div class="v123-cap">常用工具</div><div class="v123-grid">' + TOOLS.map(function (x) {
       return '<button type="button" data-v123t="' + x[0] + '"><span class="v123-ic">' + x[1] + '</span><b>' + x[2] + '</b><small>' + x[3] + '</small></button>';
     }).join('') + '</div>';
-    var rec = el('v123-rec'), recHead = el('v123-rec-h'), tl = el('v123-tl');
-    recHead.innerHTML = esc(cur()) + '・課堂自動記錄';
+    var rec = el('v123-rec'), tl = el('v123-tl');   /* V362：班名頁籤已寫，不再重複標題 */
     renderTl(tl);
     var dev = el('v123-dev');
     if (!dev.__v123) { dev.__v123 = 1; dev.addEventListener('click', onDev); }
@@ -11139,7 +11083,7 @@ try {
 
     place(P, [head, nowCard, tools, tabs, rec, dev, hide]);
     place(nowCard, [$('v82-box')]);
-    place(rec, [recHead, $('v82-cls-auto'), $('v101-entry'), tl]);
+    place(rec, [$('v82-cls-auto'), $('v101-entry'), tl]);
     place(hide, [$('v98-open'), $('v106-open'), $('v108-open'), $('v107-open'), P.querySelector('.cls-form'), $('cls-list')]);
 
     /* 工具頁 */
@@ -11168,33 +11112,25 @@ try {
     if (sheet === 'sched' && window.V122SWAP) { var sw = $('v122-swap'); if (sw && sw.querySelector('[data-v122="tog"]') && !sw.querySelector('.v122-form')) sw.querySelector('[data-v122="tog"]').click(); }
   }
 
+  /* V362（老師 12/24：日曆有的外面就不用放）：只留日曆裡沒有的舊手動紀錄（cls_records_v1）；沒有就整塊不顯示 */
   function renderTl(box) {
-    var c = cur(), t = ymd(now()), rows = [];
-    var cal = get(CAL, []); cal = Array.isArray(cal) ? cal : [];
-    cal.forEach(function (e) {
-      if (!e || e.cls !== c || !e.date) return;
-      var ls = (e.lessons || []).map(function (n) { return 'L' + n; }).join('、');
-      rows.push({ d: e.date, tag: e.kind === '考試' ? '考試' : /檢討$/.test(e.item) ? '檢討' : '作業', t: String(e.item).replace('課後習題', '課本後習題') + (ls ? ' ' + ls : '') + (e.note ? '（' + e.note + '）' : ''), cal: 1 });
-    });
-    var mine = []; try { mine = (clsLoad() || {})[c] || []; } catch (e) {}
+    var c = cur(), mine = [], rows = [];
+    try { mine = (clsLoad() || {})[c] || []; } catch (e) {}
     mine.forEach(function (r, i) { if (r && r.d) rows.push({ d: r.d, tag: r.k || '紀錄', h: r.t, i: i }); });
-    rows.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
-    var next = rows.filter(function (r) { return r.d >= t; }), past = rows.filter(function (r) { return r.d < t; }).reverse();
-    function row(r) {
+    rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    var old = box.querySelector('details'), open = box.__cls === c && old && old.open;
+    box.__cls = c;
+    box.style.display = rows.length ? '' : 'none';
+    box.innerHTML = rows.length ? '<details class="v123-past"' + (open ? ' open' : '') + '><summary>以前手動記的（' + rows.length + '）</summary><ul>' + rows.map(function (r) {
       return '<li class="v123-tl-' + esc(r.tag) + '"><span class="v123-d">' + md(r.d) + '</span><span class="v123-tag">' + esc(r.tag) + '</span>' +
-        '<span class="v123-tx">' + (r.cal ? esc(r.t) : r.h) + '</span>' +
-        (r.cal ? '<button type="button" data-v123="cal" title="在日曆裡看">📅</button>' : '<button type="button" data-v123="del|' + r.i + '" title="刪除這筆">✕</button>') + '</li>';
-    }
-    var h = '<div class="v123-sub">接下來（日曆）</div>' + (next.length ? '<ul>' + next.slice(0, 6).map(row).join('') + '</ul>' : '<div class="v123-mut">日曆上還沒排。按「常用工具 → 日曆」新增作業或考試。</div>');
-    if (past.length) h += '<details class="v123-past"><summary>已經過去的（' + past.length + '）</summary><ul>' + past.slice(0, 40).map(row).join('') + '</ul></details>';
-    box.innerHTML = h;
+        '<span class="v123-tx">' + r.h + '</span><button type="button" data-v123="del|' + r.i + '" title="刪除這筆">✕</button></li>';
+    }).join('') + '</ul></details>' : '';
     if (!box.__v123) {
       box.__v123 = 1;
       box.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-v123]'); if (!b) return;
         var a = b.getAttribute('data-v123');
-        if (a === 'cal') { var o = $('v98-open'); if (o) o.click(); }
-        else if (a.indexOf('del|') === 0 && typeof clsDel === 'function') clsDel(+a.slice(4));
+        if (a.indexOf('del|') === 0 && typeof clsDel === 'function') clsDel(+a.slice(4));
       });
     }
   }
@@ -14667,14 +14603,15 @@ try {
      點了蓋滿整個畫面開 hj/index.html?l=<課代號>，直接跳到這一段的「看畫」那一步。畫卷裡「✕ 回課文」（送 lbClose）關掉，回到原本那一頁。
      iframe 的 class 是 wk-hj-frame：197 認這個 class 把畫卷位置送給手機講稿；關掉就移除，197 自動退回長卷／課文的同步。
      一般畫面、投影都能開：投影時蓋在投影層上面（z-index 最高），網站的畫筆、換頁列在畫卷底下，畫卷自己有上一步／下一步。 */
-  var HJ_LESSONS = { '樂府詩選—長干行': 'changgan', '桃花源記': 'taohua', '岳陽樓記': 'yueyang' };   /* 桃花源記：老師 11/19 說上線 */
+  var HJ_LESSONS = { '樂府詩選—長干行': 'changgan', '桃花源記': 'taohua', '岳陽樓記': 'yueyang',
+    '師說': 'shishuo', '世說新語選': 'xinyu', '種樹郭橐駝傳': 'guotuotuo', '郁離子選': 'yulizi' };   /* V352：老師 12/24 要；桃花源記：老師 11/19 說上線 */
   var BOX = 'hj-anim';
-  var TOP_FIRST = { changgan: 1, taohua: 1, yueyang: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
+  var TOP_FIRST = { changgan: 1, taohua: 1, yueyang: 1, shishuo: 1, xinyu: 1, guotuotuo: 1, yulizi: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
 
   /* V350（老師 12/23：「文言文都改成長卷模式，不用另外做兩份，直接把原本的 PPT 改成畫卷」）：
      DIRECT 裡的課，走到課文那幾頁就直接開畫卷，不停在點浮框的課文頁。關掉畫卷＝離開課文：走完全卷的回到課文後面那一頁（沒有就回課文前一頁），其他回課文前一頁。
      課文頁資料（textPages）照舊是正本，手機講稿、進度都靠它，不刪。其他課有了畫卷、老師說好再加進來。 */
-  var DIRECT = { '岳陽樓記': 1 }, lastId = '';
+  var DIRECT = { '岳陽樓記': 1, '種樹郭橐駝傳': 1, '郁離子選': 1 }, lastId = '';
   function direct() { return !!(DIRECT[wkKey] && HJ_LESSONS[wkKey] && segOf() >= 0); }
   function leaveText() {
     var a = -1, z = -1; wkSlides.forEach(function (s, i) { if (s.type === 'textpage') { if (a < 0) a = i; z = i; } });
@@ -15506,12 +15443,13 @@ try {
   }
   function firstPage(book) { var m = /P\.?\s*(\d+)/.exec(book || ''); return m ? +m[1] : 0; }
   function buildPages(L, its) {
-    var P = PAGES[L], byNo = {};
+    var P = PAGES[L], byNo = {}, dup = false;
     if (P) Object.keys(P).forEach(function (pg) { for (var n = P[pg][0]; n <= P[pg][1]; n++) byNo[n] = +pg; });
     else ((window.TEXTBOOK && TEXTBOOK[L] || {}).textPages || []).forEach(function (seg) {
       var pg = firstPage(seg.book), n0 = +seg.noteStart || 0;
-      if (pg && n0) (seg.notes || []).forEach(function (x, k) { byNo[n0 + k] = pg; });
+      if (pg && n0) (seg.notes || []).forEach(function (x, k) { if (byNo[n0 + k]) dup = true; byNo[n0 + k] = pg; });
     });
+    if (dup) byNo = {};   /* V352：一課好幾則、每則注釋都從 1 起（世說、郁離子）→ 編號對不到頁碼，不分頁 */
     var out = [], cur = null, last = 0;
     its.forEach(function (it, i) {
       var pg = byNo[it[0]] || last; last = pg;
@@ -16699,7 +16637,7 @@ try {
 try {
 
 (function () {
-  window.APP_VERSION = 'V361';
+  window.APP_VERSION = 'V365';
   function setVer() { var d = document.getElementById('v88-ver'); if (d) d.textContent = window.APP_VERSION; }
   setVer(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setVer);
 })();
