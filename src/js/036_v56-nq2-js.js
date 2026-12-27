@@ -406,7 +406,8 @@
     $('lesson').innerHTML = LESSONS.map(function(k, i){
       return '<option value="' + i + '">' + esc(k) + '（' + buildLesson(k).items.length + ' 題）</option>';
     }).join('');
-    var last = LS.get('nq-lesson', LESSONS[0]);
+    var now = typeof wkKey === 'string' ? wkKey : '';   // 畫面開著的課優先，沒有才用上次的
+    var last = LESSONS.indexOf(now) >= 0 ? now : LS.get('nq-lesson', LESSONS[0]);
     var li = Math.max(0, LESSONS.indexOf(last));
     $('lesson').value = li;
     applyFs(); syncDarkBtn();

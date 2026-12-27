@@ -1,12 +1,13 @@
 /* V362 註釋小考重製（程式見 224_v362-nq3-js） */
+#nq2{--rk-r:6px}
 /* 選題：課次 → 範圍 → 題數 → 開始 */
-#nq2-s3{background:var(--q-surface);border:1px solid var(--q-line);border-radius:var(--rk-r,6px);padding:26px 28px;display:flex;flex-direction:column;gap:22px}
+#nq2-s3{background:var(--q-surface);border:1px solid var(--q-line);border-radius:var(--rk-r);padding:26px 28px;display:flex;flex-direction:column;gap:22px}
 #nq2-s3 .r{display:flex;gap:18px;align-items:flex-start}
 #nq2-s3 .lb{flex:0 0 auto;font-size:1.5em;font-weight:800;line-height:56px}
 #nq2-s3 .ch{display:flex;flex-wrap:wrap;gap:10px}
-#nq2-s3 .ch button{min-height:56px;padding:0 22px;font-size:1.375em;font-weight:700;border:2px solid var(--q-line);border-radius:var(--rk-r,6px);background:var(--q-paper);cursor:pointer}
+#nq2-s3 .ch button{min-height:56px;padding:0 22px;font-size:1.375em;font-weight:700;border:2px solid var(--q-line);border-radius:var(--rk-r);background:var(--q-paper);cursor:pointer}
 #nq2-s3 .ch button.on{background:var(--q-ink);border-color:var(--q-ink);color:var(--q-paper)}
-#nq2-s3 .go3{align-self:center;margin-top:6px;min-height:76px;padding:0 72px;font-size:1.875em;font-weight:800;border:0;border-radius:var(--rk-r,6px);background:var(--q-gold);color:#fff;cursor:pointer}
+#nq2-s3 .go3{align-self:center;margin-top:6px;min-height:76px;padding:0 72px;font-size:1.875em;font-weight:800;border:0;border-radius:var(--rk-r);background:var(--q-gold);color:#fff;cursor:pointer}
 #nq2-s3 .go3:active{transform:scale(.98)}
 #nq2-s3more{display:block;margin:18px auto;padding:10px 20px;font-size:1.125em;border:0;background:transparent;color:var(--q-muted);cursor:pointer}
 #nq2-setup:not(.more) .bar,#nq2-setup:not(.more) .hint,#nq2-setup:not(.more) .grid{display:none}
@@ -18,7 +19,7 @@
 #nq2-setup .top h1{flex:0 0 auto;min-width:0;white-space:nowrap}
 #nq2-setup .top select.big{flex:1 1 0;min-width:0}
 #nq2-setup .top .btn,#nq2-v108rec{white-space:nowrap}
-#nq2 #nq2-v108rec{margin:0;padding:10px 16px;font-size:1.25em;font-weight:700;border:2px solid var(--q-line);border-radius:var(--rk-r,6px);background:var(--q-surface);color:inherit}
+#nq2 #nq2-v108rec{margin:0;padding:10px 16px;font-size:1.25em;font-weight:700;border:2px solid var(--q-line);border-radius:var(--rk-r);background:var(--q-surface);color:inherit}
 
 /* 考卷 */
 #nq2-quiz .qhead .v109-cls button{min-height:40px;padding:0 10px;font-size:1em}
@@ -42,7 +43,7 @@
 /* 下方工具列 */
 #nq2-p3{flex:0 0 60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;background:var(--q-surface);border-top:1.5px solid var(--q-line);z-index:2}
 #nq2-p3 .g{display:flex;align-items:center;gap:8px}
-#nq2-p3 button{min-height:44px;min-width:44px;padding:0 14px;font-size:1.125em;font-weight:700;border:1.5px solid var(--q-line);border-radius:var(--rk-r,6px);background:var(--q-paper);cursor:pointer;white-space:nowrap}
+#nq2-p3 button{min-height:44px;min-width:44px;padding:0 14px;font-size:1.125em;font-weight:700;border:1.5px solid var(--q-line);border-radius:var(--rk-r);background:var(--q-paper);cursor:pointer;white-space:nowrap}
 #nq2-p3 button.on{background:var(--q-ink);color:var(--q-paper);border-color:var(--q-ink)}
 #nq2-p3 button:disabled{opacity:.3}
 #nq2-p3 .co{padding:0;border:0;background:transparent;display:grid;place-items:center}
