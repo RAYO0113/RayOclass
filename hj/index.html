@@ -206,7 +206,8 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 #cap:empty{opacity:0}
 /* V363：四段以上的課（12/28 由五段改），「全卷」左邊放圖、右邊放各段段旨（排在圖下面會太擠） */
 #cap.sd{left:auto;right:2%;bottom:auto;top:50%;transform:translateY(-50%);width:47%;max-width:none;box-sizing:border-box;text-align:left;font-size:.9em;padding:.5em 1em}
-#cap.sd i{display:grid;grid-template-columns:.8em max-content 1fr;gap:.5em;align-items:baseline;margin:.45em 0} #cap.sd b{color:var(--c)}
+#cap.bt{width:max-content;text-align:left;font-size:.9em;padding:.35em 1em}   /* 12/29 三段以內的全卷：段旨一段一行、用滿寬度（以前擠在半寬的框裡，字小又折行） */
+#cap.sd i,#cap.bt i{display:grid;grid-template-columns:.8em max-content 1fr;gap:.5em;align-items:baseline;margin:.45em 0} #cap.bt i{margin:.25em 0} #cap.sd b,#cap.bt b{color:var(--c)}
 /* 12/13 老師：「進度太趕想跳頁的時候很難跳」→ 目錄：每一段的看畫、每一句、段旨、講義、提問、補充都列出來，點一下直接跳 */
 #toc{position:fixed;inset:0;z-index:35;display:none;background:rgba(0,0,0,.5);padding:2vh 2vw}
 #toc.on{display:flex}
@@ -732,11 +733,12 @@ function draw() {
   if (!ROWS) { roll.style.width = ''; roll.style.removeProperty('--ov'); $$('.rl', roll).forEach(e => e.style.width = e.style.height = ''); }
   $$('.pan', roll).forEach(p => { p.style.width = OVW ? roll.clientHeight * (RATIO[p.dataset.p + '.' + p.dataset.s] || 1.5) + 'px' : ''; p.style.height = ''; });
   cap.classList.toggle('sd', s.t === 'all' && !MIR && TP.length > 3 && view.clientWidth >= 900);
+  cap.classList.toggle('bt', s.t === 'all' && !MIR && TP.length <= 3 && view.clientWidth >= 900); const CG = cap.classList.contains('sd') || cap.classList.contains('bt');
   if (ROWS) overviewRows();
   else if (OVW) { const vw = view.clientWidth, W = roll.scrollWidth, sc = Math.min(1, vw * .96 / W); roll.style.transform = `translateX(${(vw - W * sc) / 2}px) scale(${sc})`; } else rollTo(s.p != null ? panEl(s) : $('.lead'));
   cap.innerHTML = st.peek ? '看畫中。再按一次「看畫」回到字卡。'
     : s.k && /-0$/.test(s.k) ? (H.segNote ? `<small>${H.segNote.text}</small>` : '')   /* 12/15 老師：看畫時下面的小說明框拿掉；12/24 標段號的提醒跟著移到每段第一句 */
-    : s.t === 'all' ? TP.map((q, i) => `<i style="--c:${(PANS[i] || {}).c || 'var(--rk-mute)'}">${cap.classList.contains('sd') ? `<b>${q.seg}</b><span>${q.pian}</span>` : `${q.seg}　${q.pian}`}</i>`).join(cap.classList.contains('sd') ? '' : '→') : '';
+    : s.t === 'all' ? TP.map((q, i) => `<i style="--c:${(PANS[i] || {}).c || 'var(--rk-mute)'}">${CG ? `<b>${q.seg}</b><span>${q.pian}</span>` : `${q.seg}　${q.pian}`}</i>`).join(CG ? '' : '→') : '';
   if (roll.classList.contains('rows')) overviewRows();   /* 圖例填好才量得到它的高度 */
   if (s.t === 'ext') openExt(s.id, st.i !== st.last); else { closeFrame(); if ($('#sheet').classList.contains('on') && st.i !== st.last) closeSheet(); }   /* 12/11：往回翻也收起（補充頁上有上一步了） */   /* 互動頁只在剛進這一步時自動開（重排版、調字級不會再跳出來） */
   $$('#nav button').forEach(b => b.classList.toggle('on', +b.dataset.p === (s.p === 'end' ? -2 : s.p == null ? (s.t === 'all' ? -2 : -1) : s.p)));
