@@ -32,6 +32,7 @@ header{border-bottom:1px solid var(--rk-line)} footer{border-top:1px solid var(-
 nav{display:flex;gap:.1em;flex-wrap:wrap}
 nav button{border:0;background:none;padding:.2em .5em;color:var(--rk-mute);font-weight:700;letter-spacing:.06em;position:relative}
 nav button.on{color:var(--rk-ink)}
+nav.tight{gap:0} nav.tight button{font-size:.84em;padding:.25em .24em;letter-spacing:0;white-space:nowrap} nav.tight button.on::after{left:.24em;right:.24em}   /* 12/29 段數多（〈天工開物選〉9 段）排成兩行時縮小間距 */
 #otPop{position:fixed;z-index:40;max-width:min(44em,80vw);display:flex;flex-wrap:wrap;gap:.4em;padding:.7em;background:rgb(var(--rk-paper));border:1.5px solid var(--rk-line);border-radius:var(--rk-r);box-shadow:0 6px 20px rgba(0,0,0,.22);font-size:calc(var(--rk-fs) * .62)} #otPop[hidden]{display:none}
 #otPop button{border:1px solid var(--rk-line);border-radius:var(--rk-r);background:none;color:var(--rk-ink);padding:.35em .7em;font-weight:700}
 nav button.on::after{content:'';position:absolute;left:.5em;right:.5em;bottom:0;height:3px;background:var(--rk-zhu)}
@@ -294,6 +295,7 @@ body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留
 /* 12/24（老師：「寫字會變成選取，把網站框起來問我要不要複製」）：iPad 上手指、筆、手腕壓著都不選字、不跳「複製」 */
 html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body input,body textarea,body [contenteditable="true"]{-webkit-user-select:text;user-select:text}
+.cn{display:inline-block;box-sizing:border-box;writing-mode:horizontal-tb;width:1em;height:1em;line-height:1em;border:.065em solid currentColor;border-radius:50%;text-align:center;vertical-align:-.12em;text-indent:0;letter-spacing:0}.cn em{display:block;font-style:normal;font-size:.56em;line-height:1.55em;font-weight:700}
 </style>
 </head>
 <body>
@@ -358,6 +360,8 @@ const SC = TP.map((p, pi) => { const P = PANS[pi] || {}, L0 = P.scenes && P.scen
   return L0.map((c, si) => ({ bg: P.bg, tint: P.tint, c: P.c, img: c.img, pos: c.pos, from: c.from || 0, si })); });
 document.title = (LES[0].split('—')[1] || LES[0]) + '・畫卷'; $('#logo').textContent = LES[0].split('—')[1] || LES[0];
 const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵㊶㊷㊸㊹㊺㊻㊼㊽㊾㊿';   /* 12/22 老師：「數字不一樣」→ 原本只到㉚，31 號起變成躺著的數字 */
+/* 12/29：圈號字元只到㊿，〈出師表〉有 75 條、〈種樹郭橐駝傳〉也超過 → 51 號起自己畫圓圈，數字直立 */
+const cirH = n => CIRC[n - 1] || `<span class="cn"><em>${n}</em></span>`;
 const NUMZH = '一二三四五六七八九十';
 const strip = h => String(h).replace(/<[^>]+>/g, '');
 const rqOf = (h, plain) => { const m = /<span class=["']tp-rq["']>([\s\S]*?)<\/span>/.exec(String(h)); let q = m ? strip(m[1]) : strip(h);
@@ -493,7 +497,7 @@ function lianHtml(p, pi, li) {
     const k1 = k;
     col.forEach(x => {
       if (x.n !== on && !(on && !x.n && (PU + CQ).includes(x.c))) {   /* 12/22：注釋詞後面的標點留在同一個 span，折行時才不會單獨掉到下一行 */
-        if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup style="--k:${k}">${CIRC[x.n - 1] || x.n}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
+        if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup style="--k:${k}">${cirH(x.n)}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
       const cc = PU.includes(x.c) ? '' : colorAt(k);
       if (BU[k]) h += BU[k].map(id => `<sup class="bum" data-t="${id}" style="--k:${k}">補</sup>`).join('');
       h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : CQ.includes(x.c) ? 'cq' : ''}${cc ? ' c-' + cc : ''}${BR.has(k) ? ' br' : ''}" data-k="${k}" style="--k:${k}">${x.c}${RD[k] ? `<span class="py">${zyRuby(RD[k])}</span>` : ''}</i>`; k++;
@@ -503,7 +507,7 @@ function lianHtml(p, pi, li) {
     h = h.replace(/(<i (?:(?!<i |<\/?span class="nw).)*?<\/i>)((?:<i class="(?:pu|cq)[^"]*"[^>]*>[^<]*<\/i>)+)/g, '<span class="nb">$1$2</span>');
     /* 起點落在這一行的注釋、字義、補充，緊跟在它左邊 */
     const here = t => t.a >= k1 && t.a < k;
-    const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${CIRC[n.n - 1] || n.n}</b>${n.d}`, '注釋')   /* 12/15 老師：點開後不重複課文原文 */).join('');
+    const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${cirH(n.n)}</b>${n.d}`, '注釋')   /* 12/15 老師：點開後不重複課文原文 */).join('');
     const gH = IT.filter(t => (t.kd === 'zy' || t.kd === 'bu') && here(t)).map(t => { const g = t.id[0] === 'g' ? gl[+t.id.slice(1)] : zy[+t.id.slice(1)];
       return anH(t, g.cls, zyRuby(g.d), g.kind); })   /* 12/15 老師：點開後不重複課文原文（範圍已有字色、虛線） */.join('');   /* 解釋裡另一說的注音（例「一說音ㄙˋ」）也用直式注音 */
     const yH = mH.filter(x => x.end >= k1 && x.end < k).map(x => x.h).join('') + rH.filter(x => x.end >= k1 && x.end < k).map(x => x.h).join('');
@@ -880,6 +884,8 @@ function openExt(id, arrive) {
 /* ───────── 操作 ───────── */
 $('#nav').innerHTML = `<button data-p="-1">卷首</button>` + TP.map((p, i) => `<button data-p="${i}">${p.seg}</button>`).join('') + `<button data-p="-2">全卷</button>`;
 $$('#nav button').forEach(b => b.onclick = () => { const p = +b.dataset.p; go(p === -1 ? 0 : p === -2 ? idx(s => s.t === 'all') : idx(s => s.p === p)); });   /* 第幾段＝那一段第一步（課文第一句） */
+function fitNav() { const n = $('#nav'), b = $('#nav button'); n.classList.remove('tight'); if (b && n.offsetHeight > b.offsetHeight * 1.5) n.classList.add('tight'); }
+fitNav(); addEventListener('resize', fitNav); if (document.fonts) document.fonts.ready.then(fitNav);
 $('#bNext').onclick = next; $('#bPrev').onclick = prev;
 /* ── 目錄（12/13）：照 STEPS 分段列出；提問只列題目那一步（回答在同一張卡上點開） ── */
 /* 12/13 老師：「快速跳頁換成畫面小圖」→ 每一格用那一步的畫當底；句子疊直排小紙條、提問／講義／補充疊一張小卡，像畫面縮小 */
