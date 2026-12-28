@@ -396,7 +396,8 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
     if (S.mode === 'chk') return h + chkHTML(it);
     h += '<div class="opts"><button data-a="opt|b" class="' + (o.b ? 'on' : '') + '">' + (o.b ? '☑' : '☐') + ' 一起登訂正加分</button>' +
       (o.b ? '<button data-a="opt|inc" class="' + (o.inc ? 'on' : '') + '">' + (o.inc ? '☑' : '☐') + ' 考卷上的分數已含加分</button>' : '') + '</div>';
-    if (o.b) h += '<button class="btn b10" data-a="b10">⚡ 有交的全部訂正 +10</button>';   /* 12/8 老師：一鍵加分，有交的都 +10 */
+    if (o.b) h += '<button class="btn b10" data-a="b10">⚡ 有交的全部訂正 +10</button>' +   /* 12/8 老師：一鍵加分，有交的都 +10 */
+      '<button class="btn b10" data-a="b10|x">⚡ 100 分的不加，其他 +10</button>';   /* 12/28 老師 */
     h += '<p class="mut">' + (o.b ? (o.inc ? '打考卷上的<b>總分</b>，有訂正加分的再點 +幾，系統自動算回原始分數。' : '打分數會自動跳下一位；有訂正加分的再點那一位的 +幾。')
       : '打分數會自動跳下一位（打 10 要按 Enter）。') + '準時交的不用管；遲交、補交、補考、請假的點一下。</p>';
     h += voHTML(it);   /* 10/25：語音登分 */
@@ -733,22 +734,34 @@ label.f{display:block;margin:8px 0 2px;font-size:14px;color:var(--mut)}
       if (nx) focusSeat(nx); else { S.cur = s2; markCur(); toast('最後一位了 ✓'); }
     }
     else if (a === 'b10') {   /* 12/8 老師：有交的（已交／有分數）訂正加分一次設成 +10；已經 +10 的跳過 */
+      /* 12/28 老師：b10|x＝100 分的不加，其他 +10。100 分的如果先前被加過 +10，改回 0；還沒分數、看不到分數的不猜，列出座號 */
       var ae2 = document.activeElement; if (ae2 && ae2.classList && ae2.classList.contains('sc') && !commitRaw(ae2)) return;
-      var it3 = itemOf(S.item), op3 = opt(it3), skip = [];
-      var who = S.d.roster.filter(function (x) { var o = scOf(S.item, x.seat); return o && o.got && o.bonus !== '10'; });
-      if (op3.inc) who = who.filter(function (x) { var o = scOf(S.item, x.seat); if (o.raw === '' || o.raw === '✓') { skip.push(x.seat); return false; } return true; });
-      if (!who.length) { toast(skip.length ? '已含加分模式：' + skip.join('、') + '號看不到總分，請一位一位點 +10' : '沒有要加的：有交的都已經 +10 了', !!skip.length); return; }
-      if (!confirm('有交的 ' + who.length + ' 人，訂正加分都設成 +10？\n（座號 ' + who.map(function (x) { return x.seat; }).join('、') + '）' +
-        (skip.length ? '\n\n看不到總分、要自己點的：' + skip.join('、') + '號' : '') + '\n之後可以個別再改。')) return;
+      var it3 = itemOf(S.item), op3 = opt(it3), not100 = p[1] === 'x', skip = [], full = [], undo = [], nos = function (l) { return l.join('、'); };
+      var who = S.d.roster.filter(function (x) {
+        var o = scOf(S.item, x.seat); if (!o || !o.got) return false;
+        var see = o.raw !== '' && o.raw !== '✓';
+        if (not100 && see && (op3.inc ? total(o) === 100 && o.bonus !== '10' : +o.raw >= 100)) {
+          full.push(x.seat); if (!op3.inc && +o.bonus) undo.push(x.seat); return false;
+        }
+        if (o.bonus === '10') return false;
+        if ((op3.inc || not100) && !see) { if (!(not100 && o.bonus === '✓')) skip.push(x.seat); return false; }
+        if (op3.inc && total(o) < 10) { skip.push(x.seat); return false; }
+        return true;
+      });
+      var skipT = skip.length ? '看不到分數或不能加、要自己點的：' + nos(skip) + '號' : '';
+      if (!who.length && !undo.length) { toast(skipT || (not100 ? '沒有要加的：100 分以外都已經 +10 了' : '沒有要加的：有交的都已經 +10 了'), !!skipT); return; }
+      if (!confirm((who.length ? (not100 ? '100 分以外的 ' : '有交的 ') + who.length + ' 人，訂正加分都設成 +10？\n（座號 ' + nos(who.map(function (x) { return x.seat; })) + '）' : '其他人都已經 +10 了。') +
+        (full.length ? '\n\n100 分，不加：' + nos(full) + '號' : '') + (undo.length ? '\n其中 ' + nos(undo) + '號原本有加分，會改回 0' : '') +
+        (skipT ? '\n\n' + skipT : '') + '\n\n之後可以個別再改。')) return;
+      undo.forEach(function (s0) { queue(s0, { bonus: 0 }); setSc(S.item, s0, { bonus: '', bset: 1 }); });
       who.forEach(function (x) {
         var o = scOf(S.item, x.seat);
         if (op3.inc) {   /* 已含加分：總分不變，原始分數＝總分－10 */
-          var tot = +o.raw + (o.bonus !== '✓' ? +o.bonus || 0 : 0), nr = +(tot - 10).toFixed(1);
-          if (nr < 0) { skip.push(x.seat); return; }
+          var nr = +(total(o) - 10).toFixed(1);
           queue(x.seat, { raw: String(nr), bonus: 10 }); setSc(S.item, x.seat, { raw: String(nr), bonus: '10', bset: 1, show: 1 });
         } else { queue(x.seat, { bonus: 10 }); setSc(S.item, x.seat, { bonus: '10', bset: 1 }); }
       });
-      refreshItem(); toast('已設 +10：' + who.length + ' 人');
+      refreshItem(); toast('已設 +10：' + who.length + ' 人' + (full.length ? '；100 分不加：' + full.length + ' 人' : ''));
     }
     else if (a === 'opt') { var it2 = itemOf(S.item), oo = opt(it2); oo[p[1]] = oo[p[1]] ? 0 : 1; setOpt(it2, oo); refreshItem(); }
     else if (a === 'tf') { S.tf = p[1]; lsPut('tutor_tf', p[1]); render(); }
