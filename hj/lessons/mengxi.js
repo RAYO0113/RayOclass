@@ -79,6 +79,19 @@ window.HJ = {
         '早晨：花房斂而色澤；貓眼睛圓',
         '記錄、評論的人：{7|沈括}']
   },
+  extras: {
+    4: [
+      { type: 'page', name: '看貓眼，猜時間（一）：找一找',
+        body: '<div style="display:flex;flex-wrap:wrap;gap:1em;align-items:center"><img src="img/hj/mengxi/cat1.webp" alt="古畫：八隻貓在庭園裡玩，旁邊有牡丹" style="flex:0 1 auto;max-width:100%;max-height:60vh;border-radius:var(--rk-r-s);border:1px solid var(--rk-line)"><div style="flex:1 1 9em"><p style="margin:.4em 0">一幅有貓、有牡丹的古畫。</p><p style="margin:.4em 0">① 牡丹在哪裡？</p><p style="margin:.4em 0">② 一共有幾隻貓？</p></div></div>',
+        noteSrc: '畫：國立故宮博物院〈宋人戲貓圖　軸〉（故畫000196，100 萬像素圖檔 CC0，裁切、調亮）；八隻貓、牡丹：故宮說明，並放大逐隻數過' },
+      { type: 'page', name: '看貓眼，猜時間（二）：看瞳孔',
+        body: '<div style="display:flex;flex-wrap:wrap;gap:1em;align-items:center"><img src="img/hj/mengxi/cat2.webp" alt="放大：牡丹旁白貓的臉，瞳孔是細細一條" style="flex:0 1 auto;max-width:100%;max-height:60vh;border-radius:var(--rk-r-s);border:1px solid var(--rk-line)"><div style="flex:1 1 9em"><p style="margin:.4em 0">放大牡丹旁邊的白貓。</p><p style="margin:.4em 0"><b>瞳孔是圓的，還是細細一條？</b></p><p style="margin:.4em 0"><b>畫的是早晨、白天，還是傍晚？</b></p></div></div>',
+        noteSrc: '畫：國立故宮博物院〈宋人戲貓圖　軸〉（故畫000196，100 萬像素圖檔 CC0，裁切、調亮）；問法照課文「貓眼早暮則睛圓」' },
+      { type: 'page', name: '看貓眼，猜時間（三）：看答案',
+        body: '<div style="display:flex;flex-wrap:wrap;gap:1em;align-items:center"><img src="img/hj/mengxi/cat2.webp" alt="放大：牡丹旁白貓的臉，瞳孔是細細一條" style="flex:0 1 auto;max-width:100%;max-height:60vh;border-radius:var(--rk-r-s);border:1px solid var(--rk-line)"><div style="flex:1 1 9em"><p style="margin:.4em 0"><b>白天。</b></p><p style="margin:.4em 0">瞳孔細細一條，表示陽光很強。</p><p style="margin:.4em 0">早晨、傍晚：瞳孔是圓的。</p></div></div>',
+        noteSrc: '瞳孔如線、點出時序：故宮〈宋人戲貓圖　軸〉說明；早暮圓、正午如線：課文' }
+    ]
+  },
   asks: {
     0: [
       { at: 1, kind: 'open', q: '這場災難發生在什麼時候、什麼地方？由誰主導賑災？',
