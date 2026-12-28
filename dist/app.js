@@ -16801,7 +16801,7 @@ try {
   }
   function down(e) {
     var bs = blocks(), b = -1; if (!bs.length) return;
-    keep();
+    keep(); panel(false);
     if (erase) { now = 'e'; last = null; rub(e); return; }
     if (one) b = cur; else bs.forEach(function (x, i) { if (b < 0 || x.getBoundingClientRect().top <= e.clientY) b = i; });
     now = { b: b, c: pen, p: [] }; ink[view()].push(now); add(e);
@@ -16817,21 +16817,30 @@ try {
     b.style.display = auto ? 'none' : ''; b.classList.toggle('on', drawing); b.textContent = drawing ? '✎ 寫字中' : '✎ 寫字';
     document.querySelectorAll('#nq2-p3 [data-c]').forEach(function (x) { x.classList.toggle('on', !erase && (drawing || auto) && COL[+x.getAttribute('data-c')][0] === pen); });
     $('p3er').classList.toggle('on', erase && (drawing || auto));
+    $('p3tab').classList.toggle('pen', drawing || auto); $('p3tab').classList.toggle('er', erase); $('p3tab').style.setProperty('--c', pen);   /* 頁籤上的圓點＝現在的筆色 */
   }
+  function panel(on) { $('p3').classList.toggle('open', on); $('p3tab').classList.toggle('open', on); }
   function buildQuiz() {
     var q = quiz(), bar = el('div', { id: 'nq2-p3' },
       '<div class="g"><button type="button" id="nq2-p3pen">✎ 寫字</button>' +
       COL.map(function (c, i) { return '<button type="button" class="co" data-c="' + i + '" style="--c:' + c[0] + '" aria-label="' + c[1] + '"></button>'; }).join('') +
       '<button type="button" id="nq2-p3er">橡皮擦</button><button type="button" id="nq2-p3un">↶ 復原</button><button type="button" id="nq2-p3cl">清除</button></div>' +
-      '<div class="g" id="nq2-p3r"><span class="g" id="nq2-p3nav"><button type="button" id="nq2-p3prev" aria-label="上一題">◀</button><b id="nq2-p3pg"></b><button type="button" id="nq2-p3next" aria-label="下一題">▶</button></span><button type="button" id="nq2-p3view">一題一題</button></div>');
+      '<div class="g" id="nq2-p3r"><button type="button" id="nq2-p3view">一題一題</button></div>');
     q.appendChild(bar);
+    /* 工具收在右邊頁籤（老師 12/28：底下那排擋螢幕）；開始寫字、點題目就自動收起 */
+    var tab = el('button', { type: 'button', id: 'nq2-p3tab', 'aria-label': '畫筆與字級' }, '<i></i>工具');
+    q.appendChild(tab); tab.onclick = function () { panel(!bar.classList.contains('open')); };
+    $('qlist').addEventListener('pointerdown', function () { panel(false); }, true);
+    /* 一題一題的上一題、下一題放在上方，不用開頁籤 */
+    var nav = el('span', { id: 'nq2-p3nav' }, '<button type="button" id="nq2-p3prev" aria-label="上一題">◀</button><b id="nq2-p3pg"></b><button type="button" id="nq2-p3next" aria-label="下一題">▶</button>');
+    var t = q.querySelector('.qhead .t'); t.parentNode.insertBefore(nav, t.nextSibling);
     var r = $('p3r'); r.insertBefore($('bLg'), r.firstChild); r.insertBefore($('bSm'), r.firstChild);
     cv = el('canvas', { id: 'nq2-p3cv' }); q.appendChild(cv); cx = cv.getContext('2d');
 
     [['bSm', -.1], ['bLg', .1]].forEach(function (x) { var b = $(x[0]), old = b.onclick; b.onclick = function () { zoom(x[1], old); }; });
     $('p3prev').onclick = function () { go(-1); };
     $('p3next').onclick = function () { go(1); };
-    $('p3view').onclick = function () { one = !one; if (one) cur = 0; $('qlist').scrollTop = 0; paintView(); fit(); };
+    $('p3view').onclick = function () { one = !one; if (one) cur = 0; $('qlist').scrollTop = 0; paintView(); fit(); panel(false); };
     $('p3pen').onclick = function () { setDraw(!drawing); };
     $('p3er').onclick = function () { erase = !erase; if (!drawing && !penSeen()) setDraw(true); paintPen(); };
     $('p3un').onclick = function () { var h = hist.pop(); if (h) { ink[h.v] = h.a; redraw(); } };
@@ -16865,7 +16874,7 @@ try {
     $('qlist').addEventListener('click', function (e) { var x = e.target.closest('.qc'); if (x) setTimeout(function () { reveal(x); }, 0); });
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (showing()) { fit(); redraw(); } });
     new MutationObserver(onPaper).observe($('qlist'), { childList: true });
-    new MutationObserver(function () { if (showing()) { paintPen(); fit(); redraw(); } else setDraw(false); }).observe(q, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(function () { if (showing()) { paintPen(); fit(); redraw(); } else { setDraw(false); panel(false); } }).observe(q, { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('keydown', function (e) {
       if (!showing() || !one || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || (e.target.closest && e.target.closest('input,select,textarea'))) return;
       e.preventDefault(); e.stopPropagation(); go(e.key === 'ArrowLeft' ? -1 : 1);
