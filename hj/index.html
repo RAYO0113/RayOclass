@@ -67,7 +67,7 @@ body.night #view::before,body.night #view::after{filter:brightness(.75)}
 .lead .tt,.lead .au{position:relative;z-index:1}
 /* 12/15 老師：「都超出框了」（作者朝代那行頂出上框、名號印章折成兩行）→ 字級跟著卷首高度縮（cqh），印章不折行，整欄置中收在框內 */
 .lead{container-type:size} .lead .au{align-self:center;padding-bottom:0;font-size:min(1em,3.5cqh);letter-spacing:.15em;max-height:84cqh} .lead .au b{white-space:nowrap}
-.lead .tt{font-size:min(3.6em,13vh,15cqh)}
+.lead .tt{font-size:min(3.6em,13vh,15cqh,var(--tmax,15cqh))}
 /* 12/15 老師：「卷首加點底圖，中國風、宋代開卷感」→ 設定檔 leadArt：{ corner: 'taohua/lead-branch' }（img/hj/ 底下、不含 .webp）；
    回紋框、淡墨遠山兩張共用（img/hj/ui/，取自模擬考檢討宋代封面）。沒設 leadArt 的課照舊 */
 .lead .la{position:absolute;pointer-events:none;user-select:none;mix-blend-mode:multiply}
@@ -544,7 +544,7 @@ const ttl = LES[0].split('—')[1] || LES[0];
 (ASKS.end || []).forEach((a, j) => askCard(a, 'end', j));   /* 卷末收束題（11/18）：asks.end，走完「全卷」後出現 */
 roll.style.setProperty('--n', TP.length);
 const LA = H.leadArt;
-roll.innerHTML = `<section class="lead${LA ? ' art' : ''}">${LA ? `<img class="la la-mist" src="../img/hj/ui/cv-mist.webp" alt=""><img class="la la-frame" src="../img/hj/ui/cv-frame.webp" alt="">${LA.corner ? `<img class="la la-corner" src="../img/hj/${LA.corner}.webp" alt="">` : ''}` : ''}<div class="tt">${[...ttl].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div>
+roll.innerHTML = `<section class="lead${LA ? ' art' : ''}">${LA ? `<img class="la la-mist" src="../img/hj/ui/cv-mist.webp" alt=""><img class="la la-frame" src="../img/hj/ui/cv-frame.webp" alt="">${LA.corner ? `<img class="la la-corner" src="../img/hj/${LA.corner}.webp" alt="">` : ''}` : ''}<div class="tt"${[...ttl].length > 5 ? ` style="--tmax:${(80 / ([...ttl].length * 1.25 - .25)).toFixed(2)}cqh"` : ''}>${[...ttl].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div>
     <div class="au">${(H.author || L.author).dynasty}<b>${(H.author || L.author).name}</b></div></section>` +
   TP.map((p, pi) => (pi ? '<i class="brk"></i>' : '') + `<b class="rl" style="--c:${(PANS[pi] || {}).c || 'var(--rk-mute)'}">${p.seg}</b>` + SC[pi].map(P => `<section class="pan" data-p="${pi}" data-s="${P.si}" style="--tint:${P.tint || 'transparent'}"><div class="img" data-p="${pi}" data-s="${P.si}"></div><div class="tint"></div>
     <div class="tq"><span class="sg">${p.seg}</span><b class="pn">${p.pian}</b><span class="bkp">${p.book}</span>${H.segNote ? `<span class="mk">課本標「${NUMZH[pi]}」</span>` : ''}</div></section>`).join('<i class="brk sb"></i>')).join('') +
