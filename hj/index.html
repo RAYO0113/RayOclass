@@ -376,14 +376,14 @@ function close(t, i) { let d = 0; for (let j = i; j < t.length; j++) { if (t[j] 
 function parse(t, ctx = {}, gl = []) {
   const out = []; let i = 0;
   while (i < t.length) {
-    if (t[i] !== '{') { out.push({ c: t[i], n: ctx.n || 0, g: ctx.g }); i++; continue; }
+    if (t[i] !== '{') { out.push({ c: t[i], n: ctx.n || 0, g: ctx.g, gs: ctx.gs || [] }); i++; continue; }
     const j = close(t, i), body = t.slice(i + 1, j), m = /^([a-z]+):([\s\S]*)$/.exec(body);
     if (!m) throw new Error('課文標記看不懂：' + body.slice(0, 20));
     const tag = m[1], rest = m[2]; let bar = -1, d = 0;
     for (let k = 0; k < rest.length; k++) { if (rest[k] === '{') d++; else if (rest[k] === '}') d--; else if (rest[k] === '|' && !d) { bar = k; break; } }
     const w = bar < 0 ? rest : rest.slice(0, bar), info = bar < 0 ? '' : rest.slice(bar + 1);
     if (tag === 'n') out.push(...parse(info, { ...ctx, n: +w }, gl));
-    else if (tag === 'g' || tag === 'z' || tag === 'p') { const id = gl.length; gl.push({ kind: { g: '字義', z: '通同', p: '補充' }[tag], cls: tag === 'p' ? 'bu' : 'zy', w: strip(w), d: info }); out.push(...parse(w, { ...ctx, g: id }, gl)); }
+    else if (tag === 'g' || tag === 'z' || tag === 'p') { const id = gl.length; gl.push({ kind: { g: '字義', z: '通同', p: '補充' }[tag], cls: tag === 'p' ? 'bu' : 'zy', w: strip(parse(w).map(x => x.c).join('')), d: info }); out.push(...parse(w, { ...ctx, g: id, gs: [...(ctx.gs || []), id] }, gl)); }   /* 12/29：gs＝這個字身上的每一層。{g:{z:為|ㄨㄟˋ}|替} 以前只認最裡面的注音，外層的字義不見了（14 課 69 處） */
     else if (tag === 'y') out.push(...parse(w, ctx, gl));
     else throw new Error('不認得的課文標記 {' + tag + ':…}');
     i = j + 1;
@@ -450,7 +450,7 @@ function lianHtml(p, pi, li) {
     ps.forEach((z, j) => { RD[a + j] = z; }); return d.slice(m[0].length); };
   /* 12/15：設定檔 gfix＝改寫課檔 {g:} 的字義（鍵＝'段-句'，值＝{ 詞: 新解釋 }；要保留注音就照課檔寫「音ㄨㄟˊ，…」） */
   const gf = (H.gfix || {})[k0] || {}; Object.keys(gf).forEach(w => { const g = gl.find(x => x.w === w); if (g) g.d = gf[w]; else console.error(`${k0} gfix 找不到課檔字義「${w}」`); });
-  gl.forEach((g, i) => { const a = chars.findIndex(x => x.g === i); if (a >= 0 && chars.filter(x => x.g === i).length === g.w.length) g.d = takeRd(g.w, g.d, a, '課檔'); });
+  gl.forEach((g, i) => { const a = chars.findIndex(x => x.gs.includes(i)); if (a >= 0 && chars.filter(x => x.gs.includes(i)).length === g.w.length) g.d = takeRd(g.w, g.d, a, '課檔'); });
   zy.forEach(z => { if (z.kind === '字音' || /^音[ㄅ-ㄩ˙]/.test(z.d)) z.d = takeRd(z.w, z.d, plain.indexOf(z.w), '設定檔'); });
   /* 11/25 第二版（老師：「句意、字義不能做成不一樣顏色的字，然後我點一下可以開關嗎？修辭也是」）：
      注釋、字義、補充、句意、修辭全部預設收起；課文上用顏色標出它們管的字（字義藍、補充紫、修辭紅、句意綠；注釋照舊赭線＋圈號），
@@ -459,7 +459,7 @@ function lianHtml(p, pi, li) {
   const IT = [];   /* { id, kd: nt|zy|bu|yi|rh, a: 起點, n: 字數, whole } */
   const rng = f => { const ks = chars.map((x, i) => f(x) ? i : -1).filter(i => i >= 0); return ks.length ? { a: ks[0], n: ks[ks.length - 1] - ks[0] + 1 } : null; };
   [...new Set(chars.filter(x => x.n).map(x => x.n))].forEach(n => IT.push({ id: 'nt' + n, kd: 'nt', ...rng(x => x.n === n) }));
-  gl.forEach((g, i) => { const r = rng(x => x.g === i); if (r && g.d) IT.push({ id: 'g' + i, kd: g.cls, ...r }); });
+  gl.forEach((g, i) => { const r = rng(x => x.gs.includes(i)); if (r && g.d) IT.push({ id: 'g' + i, kd: g.cls, ...r }); });
   zy.forEach((z, i) => { const a = plain.indexOf(z.w); if (a >= 0 && z.d) IT.push({ id: 'z' + i, kd: z.cls, a, n: z.w.length, rh: z.rh }); });   /* 代號照舊用 zy 原本的序號，只剩注音的不出 */
   MEANS(line).forEach(([, c], j) => { const a = c ? plain.indexOf(c) : -1; IT.push({ id: 'm' + j, kd: 'yi', a, n: c ? c.length : 0, whole: !c || c === plain || a < 0 }); });
   (line.rhet || []).forEach((r, j) => { const h = r[1], q = rqOf(h, plain), a0 = plain.indexOf(q), hs = a0 >= 0 ? hiOf(h, q) : [];
@@ -551,7 +551,7 @@ const ttl = H.ttl || LES[0].split('—')[1] || LES[0];   /* 12/29：課檔的課
 (ASKS.end || []).forEach((a, j) => askCard(a, 'end', j));   /* 卷末收束題（11/18）：asks.end，走完「全卷」後出現 */
 roll.style.setProperty('--n', TP.length);
 const LA = H.leadArt;
-roll.innerHTML = `<section class="lead${LA ? ' art' : ''}">${LA ? `<img class="la la-mist" src="../img/hj/ui/cv-mist.webp" alt=""><img class="la la-frame" src="../img/hj/ui/cv-frame.webp" alt="">${LA.corner ? `<img class="la la-corner" src="../img/hj/${LA.corner}.webp" alt="">` : ''}` : ''}<div class="tt"${[...ttl].length > 5 ? ` style="--tmax:${(80 / ([...ttl].length * 1.25 - .25)).toFixed(2)}cqh"` : ''}>${[...ttl].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div>
+roll.innerHTML = `<section class="lead${LA ? ' art' : ''}">${LA ? `<img class="la la-mist" src="../img/hj/ui/cv-mist.webp" alt=""><img class="la la-frame" src="../img/hj/ui/cv-frame.webp" alt="">${LA.corner ? `<img class="la la-corner" src="../img/hj/${LA.corner}.webp" alt="">` : ''}` : ''}<div class="tt"${[...ttl].length > 4 ? ` style="--tmax:${(80 / ([...ttl].length * 1.25 - .25)).toFixed(2)}cqh"` : ''}>${[...ttl].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div>
     <div class="au">${(H.author || L.author).dynasty}<b>${(H.author || L.author).name}</b></div></section>` +
   TP.map((p, pi) => (pi ? '<i class="brk"></i>' : '') + `<b class="rl" style="--c:${(PANS[pi] || {}).c || 'var(--rk-mute)'}">${p.seg}</b>` + SC[pi].map(P => `<section class="pan" data-p="${pi}" data-s="${P.si}" style="--tint:${P.tint || 'transparent'}"><div class="img" data-p="${pi}" data-s="${P.si}"></div><div class="tint"></div>
     <div class="tq"><span class="sg">${p.seg}</span><b class="pn">${p.pian}</b><span class="bkp">${p.book}</span>${H.segNote ? `<span class="mk">課本標「${NUMZH[pi]}」</span>` : ''}</div></section>`).join('<i class="brk sb"></i>')).join('') +
