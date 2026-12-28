@@ -359,7 +359,8 @@ Object.entries(H.rs || {}).forEach(([k, v]) => { const [pi, li] = k.split('-').m
 const SC = TP.map((p, pi) => { const P = PANS[pi] || {}, L0 = P.scenes && P.scenes.length ? P.scenes : [{ from: 0, img: P.img, pos: P.pos }];
   L0.forEach((c, si) => { const f = c.from || 0; if (si ? !(f >= (L0[si - 1].from || 0) && f < p.lines.length) : f !== 0) console.error(`第 ${pi + 1} 段第 ${si + 1} 景的 from 不對：${f}`); });
   return L0.map((c, si) => ({ bg: P.bg, tint: P.tint, c: P.c, img: c.img, pos: c.pos, from: c.from || 0, si })); });
-document.title = (LES[0].split('—')[1] || LES[0]) + '・畫卷'; $('#logo').textContent = LES[0].split('—')[1] || LES[0];
+const NAME = (LES[0].split('—')[1] || LES[0]).replace('晚由六橋', '晚遊六橋');   /* 12/29：課名 key 早年打錯字（晚由），存檔用的 key 不動，只改顯示 */
+document.title = NAME + '・畫卷'; $('#logo').textContent = NAME;
 const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵㊶㊷㊸㊹㊺㊻㊼㊽㊾㊿';   /* 12/22 老師：「數字不一樣」→ 原本只到㉚，31 號起變成躺著的數字 */
 /* 12/29：圈號字元只到㊿，〈出師表〉有 75 條、〈種樹郭橐駝傳〉也超過 → 51 號起自己畫圓圈，數字直立 */
 const cirH = n => CIRC[n - 1] || `<span class="cn"><em>${n}</em></span>`;
