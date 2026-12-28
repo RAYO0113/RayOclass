@@ -16637,7 +16637,7 @@ try {
 /* V362 註釋小考重製（老師 12/24）：畫面更簡單、字更大、可以直接寫字。
    只加外層，題庫、紀錄、編號、日曆照用 036／043／125／128／100，所以它們認的 id 與 class（#nq2-grid .chip.on、#nq2-qlist .qc、.qs mark、.src）都不能改。
    - 選題：課次 → 段落 → 題數 → 開始。原本的逐題點選、必考、排除、拆題收在「自己挑題」裡。
-   - 考卷：字級自動放到剛好一頁；「一題一題」一次放大一題，下方空白可以寫字。
+   - 考卷：題目自動放到一頁裝得下的最大字，答案和題目一樣大、點開才佔位子；「一題一題」一次放大一題，下方空白可以寫字。
    - 畫筆：Apple Pencil 直接寫、手指照常點（和投影同一套 rkPenHook）；滑鼠或手指要寫，先按「寫字」。
      筆跡掛在題目上（座標＝離題目左上角幾倍題目寬），捲動、點開答案都跟著題目走；換一份考卷就清空，不存檔。 */
 (function () {
@@ -16694,14 +16694,42 @@ try {
   function quiz() { return $('quiz'); }
   function blocks() { return Array.prototype.slice.call(document.querySelectorAll('#nq2-qlist > .qc, #nq2-qlist > .t13b, #nq2-qlist > .t13q-board')); }
   function showing() { return document.getElementById('nq2').classList.contains('open') && quiz().classList.contains('show'); }
-  function fit() {   /* 整份考卷剛好放進一頁的最大字級（答案那一行也先留位子） */
-    var ql = $('qlist'), root = document.getElementById('nq2'), keep = root.style.getPropertyValue('--q-fs');
-    if (!ql.querySelector('.qc') || one) return;
-    root.style.setProperty('--q-fs', 1);
-    var a = 1.35, ok = false;
-    for (; a > .87 && !ok; a -= .05) { ql.style.setProperty('--nq-auto', a.toFixed(2)); ok = ql.scrollHeight <= ql.clientHeight + 1; }
-    if (!ok) ql.style.setProperty('--nq-auto', 1);   /* 題目太多，本來就要捲：字不縮 */
-    root.style.setProperty('--q-fs', keep || 1);
+  /* 字級（老師 12/28：題目和答案一樣大；不替答案留空位，字放大也不要換頁）
+     整份：自動用一頁放得下的最大字，只算題目；A− 可以再縮小，A＋ 最多回到這個最大值。
+     點開一題：字不變，答案長出來，超出就捲到看得見。
+     按「全部顯示答案」：連答案一起重算成一頁（已經寫字就不重算，免得筆跡對不準）。
+     題目太多、縮到 .85 還放不下：用原字級往下捲，A＋ 不設限。 */
+  var MAX = 2, MIN = .85, lfs = 1, fits = true, packed = false, opened = 0;
+  function qcs() { return Array.prototype.slice.call(document.querySelectorAll('#nq2-qlist .qc')); }
+  function fit() {
+    var ql = $('qlist'); if (!ql.firstElementChild) return;
+    if (one) { ql.style.removeProperty('--q-fs'); paintAA(); return; }
+    var a = MIN, lo = MIN, hi = MAX, top = ql.scrollTop;
+    function ok(v) { ql.style.setProperty('--q-fs', v.toFixed(3)); return ql.scrollHeight <= ql.clientHeight + 1; }
+    ql.classList.toggle('asking', !packed); ql.style.overflowY = 'hidden';   /* 量的時候不讓捲軸佔寬度 */
+    fits = ok(MIN);
+    if (fits && ok(MAX)) a = MAX;
+    else if (fits) while (hi - lo > .02) { a = (lo + hi) / 2; if (ok(a)) lo = a; else hi = a; a = lo; }
+    ql.style.setProperty('--q-fs', (fits ? a * Math.min(1, lfs) : lfs).toFixed(3));
+    ql.clientHeight; ql.classList.remove('asking'); ql.style.overflowY = '';
+    ql.scrollTop = top; paintAA();
+  }
+  function paintAA() { $('bLg').disabled = !one && fits && lfs >= 1; }
+  function zoom(d, old) {
+    if (one) { old(); return; }
+    lfs = Math.max(.6, Math.min(fits ? 1 : 1.6, +((fits ? Math.min(1, lfs) : lfs) + d).toFixed(2))); fit(); redraw();
+  }
+  function onOpen() {
+    var n = qcs().filter(function (x) { return x.classList.contains('open'); }), d = n.length - opened; opened = n.length;
+    if (!d || !showing()) return;
+    var want = !n.length ? false : n.length === qcs().length && d > 1 ? true : packed;
+    if (want !== packed && !ink.list.length) { packed = want; fit(); }
+    redraw();
+  }
+  function reveal(x) {   /* 點開的答案超出畫面：捲到看得見 */
+    if (!x.classList.contains('open')) return;
+    var ql = $('qlist'), o = ql.getBoundingClientRect(), r = x.getBoundingClientRect();
+    if (r.bottom > o.bottom) ql.scrollTop += Math.min(r.bottom - o.bottom, r.top - o.top);
   }
   function paintView() {
     var b = blocks(), can = b.length > 1;
@@ -16718,7 +16746,7 @@ try {
   function go(d) { cur += d; $('qlist').scrollTop = 0; paintView(); }
   function onPaper() {   /* 題目重新產生＝新考卷；只多接一段十三經加分不算 */
     var f = $('qlist').firstElementChild;
-    if (f !== first) { first = f; ink = { list: [], one: [] }; hist = []; one = false; cur = 0; erase = false; setDraw(false); }
+    if (f !== first) { first = f; ink = { list: [], one: [] }; hist = []; one = false; cur = 0; erase = false; packed = false; opened = 0; setDraw(false); }
     fit(); paintView();
     ro.disconnect(); blocks().forEach(function (x) { ro.observe(x); });
   }
@@ -16800,9 +16828,10 @@ try {
     var r = $('p3r'); r.insertBefore($('bLg'), r.firstChild); r.insertBefore($('bSm'), r.firstChild);
     cv = el('canvas', { id: 'nq2-p3cv' }); q.appendChild(cv); cx = cv.getContext('2d');
 
+    [['bSm', -.1], ['bLg', .1]].forEach(function (x) { var b = $(x[0]), old = b.onclick; b.onclick = function () { zoom(x[1], old); }; });
     $('p3prev').onclick = function () { go(-1); };
     $('p3next').onclick = function () { go(1); };
-    $('p3view').onclick = function () { one = !one; if (one) cur = 0; $('qlist').scrollTop = 0; paintView(); };
+    $('p3view').onclick = function () { one = !one; if (one) cur = 0; $('qlist').scrollTop = 0; paintView(); fit(); };
     $('p3pen').onclick = function () { setDraw(!drawing); };
     $('p3er').onclick = function () { erase = !erase; if (!drawing && !penSeen()) setDraw(true); paintPen(); };
     $('p3un').onclick = function () { var h = hist.pop(); if (h) { ink[h.v] = h.a; redraw(); } };
@@ -16832,6 +16861,9 @@ try {
 
     $('qlist').addEventListener('scroll', redraw, { passive: true });
     window.addEventListener('resize', function () { if (showing()) { fit(); redraw(); } });
+    new MutationObserver(onOpen).observe($('qlist'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    $('qlist').addEventListener('click', function (e) { var x = e.target.closest('.qc'); if (x) setTimeout(function () { reveal(x); }, 0); });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { if (showing()) { fit(); redraw(); } });
     new MutationObserver(onPaper).observe($('qlist'), { childList: true });
     new MutationObserver(function () { if (showing()) { paintPen(); fit(); redraw(); } else setDraw(false); }).observe(q, { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('keydown', function (e) {

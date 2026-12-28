@@ -8912,12 +8912,19 @@ body:not(.dark-mode) table.v75-yb td { border-color: rgba(107,74,43,.32); }
 
 /* 考卷 */
 #nq2-quiz .qhead .v109-cls button{min-height:40px;padding:0 10px;font-size:1em}
-/* 高度不平分：長句多拿一點，字才能大 */
-#nq2-quiz .qc{min-height:0;padding:8px 28px}
-#nq2-quiz .qs{font-size:calc(36px*var(--q-fs)*var(--nq-auto,1));font-weight:600}
-#nq2-quiz .qa{font-size:calc(30px*var(--q-fs)*var(--nq-auto,1));min-height:calc(1.35em + 8px)}
+/* 題目、答案一樣大；答案點開才佔位子（字級由 224 的 fit 算，寫在 #nq2-qlist 的 --q-fs） */
+#nq2-quiz .qc{min-height:0;padding:calc(6px*var(--q-fs)) 28px;align-items:flex-start}
+/* 答案：題目右邊放得下就接在後面，放不下才換行 */
+#nq2-quiz .qb{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:18px;row-gap:4px}
+#nq2-quiz .qs,#nq2-quiz .qa{font-size:calc(36px*var(--q-fs));font-weight:600;line-height:1.35}
+#nq2-quiz .qa{display:none;min-height:0;margin-top:0}
+#nq2-quiz .qc.open .qa{display:block}
+#nq2-quiz .asking .qc.open .qa{display:none}
 #nq2-quiz .qa-body{font-weight:600}
-#nq2-quiz .qa-hint{visibility:hidden}
+#nq2-quiz .qs .src{white-space:nowrap}
+#nq2-qlist{scrollbar-gutter:stable}   /* 捲軸出現時不擠窄題目，免得多斷一行 */
+#nq2-quiz .qa-hint{display:none}
+#nq2-quiz .qn{width:calc(48px*var(--q-fs));height:calc(48px*var(--q-fs))}
 #nq2-quiz .qhead button{white-space:nowrap}
 #nq2-quiz .qhead button:disabled{opacity:.6}
 /* 一題一題 */
@@ -8926,7 +8933,8 @@ body:not(.dark-mode) table.v75-yb td { border-color: rgba(107,74,43,.32); }
 #nq2-quiz.one #nq2-qlist > .qc.cur{display:flex;align-items:flex-start;gap:28px;padding:40px 44px;background:var(--q-surface);border:0}
 #nq2-quiz.one .qn{width:calc(76px*var(--q-fs));height:calc(76px*var(--q-fs));font-size:calc(40px*var(--q-fs))}
 #nq2-quiz.one .qs{font-size:calc(64px*var(--q-fs));line-height:1.5}
-#nq2-quiz.one .qa{font-size:calc(50px*var(--q-fs));margin-top:20px}
+#nq2-quiz.one .qb{display:block}
+#nq2-quiz.one .qa{font-size:calc(64px*var(--q-fs));line-height:1.5;margin-top:20px}
 #nq2-quiz.one .qa-body{padding:12px 24px}
 
 /* 下方工具列 */
