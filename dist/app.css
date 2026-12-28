@@ -8888,7 +8888,7 @@ body:not(.dark-mode) table.v75-yb td { border-color: rgba(107,74,43,.32); }
 .lx-go[hidden] { display: inline-block; margin: .6em 0 .2em; border: 0; background: var(--rk-seal); color: var(--rk-seal-ink); border-radius: var(--rk-r-seal); padding: .35em 1.2em; font: inherit; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(251,239,220,.5), 0 2px 5px rgba(0,0,0,.25); }
 /* ════ src/css/207_v362-nq3-css.css ════ */
 /* V362 註釋小考重製（程式見 224_v362-nq3-js） */
-#nq2{--rk-r:6px}
+#nq2{--rk-r-s:3px;--rk-r:6px;--rk-r-seal:6px 9px 5px 10px}
 /* 選題：課次 → 範圍 → 題數 → 開始 */
 #nq2-s3{background:var(--q-surface);border:1px solid var(--q-line);border-radius:var(--rk-r);padding:26px 28px;display:flex;flex-direction:column;gap:22px}
 #nq2-s3 .r{display:flex;gap:18px;align-items:flex-start}
@@ -8957,3 +8957,50 @@ body:not(.dark-mode) table.v75-yb td { border-color: rgba(107,74,43,.32); }
   #nq2-quiz .qc{padding:6px 12px;gap:10px}
   #nq2-quiz.one #nq2-qlist > .qc.cur{padding:20px 14px;gap:12px}
 }
+
+/* ════ 配色跟主畫面同一套：黑底金字的框、米色紙、印章紅主按鈕（老師 12/28） ════ */
+#nq2{
+  --q-ink:#2a2521; --q-paper:#efe3c6; --q-surface:rgb(247,238,214); --q-line:rgba(107,74,43,.32);
+  --q-gold:#b08d57; --q-gold-soft:#efe3c6; --q-muted:#6a5a45;
+  --q-hl:#a8352a; --q-hl-bg:rgba(184,63,49,.13); --q-ok:#2c6a4a; --q-ok-bg:rgba(93,122,95,.13);
+  --q-ex:#6a5a45; --q-ex-bg:#efe3c6; --q-must:#a8352a;
+  --nq-nt:#1a1209; --nq-au:#f0cd62; --nq-bd:rgba(240,205,98,.45);
+  --nq-seal:linear-gradient(135deg,#b83f31,#98291f);
+  font-family:var(--rk-ming);
+}
+body.dark-mode #nq2{
+  --q-ink:#f1e6cb; --q-paper:#1a1209; --q-surface:#2d1f14; --q-line:rgba(240,225,190,.28);
+  --q-gold:#d8b878; --q-gold-soft:#4b3422; --q-muted:#b9a988;
+  --q-hl:#f29484; --q-hl-bg:rgba(242,148,132,.16); --q-ok:#9fd6ae; --q-ok-bg:rgba(127,174,134,.16);
+  --q-ex:#b9a988; --q-ex-bg:#1a1209; --q-must:#b83f31;
+}
+#nq2 .serif{font-family:var(--rk-ming)}
+/* 選題畫面 */
+#nq2-setup{background:var(--nq-nt)}
+#nq2-setup .top h1{background:linear-gradient(100deg,#c99a2e 0%,#f6d978 18%,#fff6c9 32%,#e8bf4f 50%,#c8962b 66%,#f8e08a 84%,#d9aa3c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#nq2-setup .top select.big,#nq2-setup .top .btn,#nq2 .top #nq2-v108rec{background:rgba(26,18,9,.55);color:var(--nq-au);border:1px solid var(--nq-bd);border-radius:var(--rk-r)}
+#nq2-setup .top select.big option{background:var(--nq-nt);color:var(--nq-au)}
+#nq2-s3{border:0;border-top:6px solid #4b3422;border-bottom:6px solid #4b3422}
+#nq2-s3 .ch button{border-width:1px}
+#nq2-s3 .ch button.on{background:var(--nq-nt);border-color:var(--nq-nt);color:var(--nq-au);box-shadow:inset 0 0 0 1px var(--nq-bd)}
+#nq2-s3 .go3{background:var(--nq-seal);color:#fbefdc;border-radius:var(--rk-r-seal);box-shadow:0 4px 0 #7f241c}
+#nq2 #nq2-s3more,#nq2-setup .hint{color:#efe3c6}
+#nq2-grid,#nq2-t13{background:var(--q-paper);border-radius:var(--rk-r);padding:16px 14px}
+#nq2-t13 .hint{color:var(--q-muted)}
+#nq2 .chip,#nq2 .bar,#nq2 .seg,#nq2 .btn{border-radius:var(--rk-r)}
+#nq2 .dock .go,#nq2-t13 .btn.dk{background:var(--nq-seal);color:#fbefdc;border-color:transparent}
+/* 考卷：上下兩條黑底金字，中間米色紙 */
+#nq2 .qhead,#nq2-p3{background:linear-gradient(135deg,#1a1209 0%,#2a1d0c 50%,#1a1209 100%);color:var(--nq-au)}
+#nq2-p3{border-top:1px solid var(--nq-bd)}
+#nq2 .qhead button,body.dark-mode #nq2 .qhead button,#nq2-p3 button{background:rgba(26,18,9,.55);color:var(--nq-au);border:1px solid var(--nq-bd);border-radius:var(--rk-r)}
+#nq2 .qhead button.gold,body.dark-mode #nq2 .qhead button.gold{background:var(--nq-seal);color:#fbefdc;border-color:transparent}
+#nq2 .qhead .v109-cls button.on,body.dark-mode #nq2 .qhead .v109-cls button.on,#nq2-p3 button.on{background:var(--nq-au);color:var(--nq-nt);border-color:var(--nq-au)}
+#nq2 .v109-code b{background:#98291f;color:#fbefdc;border-radius:var(--rk-r-s)}
+#nq2 .qn{background:var(--nq-nt);color:var(--nq-au)}
+#nq2 .qa-body{border-radius:var(--rk-r)}
+#nq2-p3 .co,#nq2-p3 .co.on{background:transparent;border:0}
+#nq2-p3 .co::before{background:linear-gradient(var(--c),var(--c)),rgb(247,238,214);box-shadow:0 0 0 2px #efe3c6}
+#nq2-p3 .co.on::before{box-shadow:0 0 0 3px var(--nq-nt),0 0 0 6px var(--nq-au)}
+/* 深色：題號圈、選中的鈕要跳得出來 */
+body.dark-mode #nq2 .qn{box-shadow:0 0 0 1.5px var(--nq-bd)}
+body.dark-mode #nq2-s3 .ch button.on{background:var(--nq-au);color:var(--nq-nt)}
