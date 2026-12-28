@@ -55,6 +55,7 @@ body.night .bg.nodark{filter:brightness(.32) saturate(.7)}
 /* 原文 */
 .yw{font-size:1.28em;font-weight:700;letter-spacing:.05em;line-height:1.55;-webkit-text-stroke:.015em currentColor}
 .cl{display:inline-block}   /* 一個分句一塊：換行只從標點換（老師 12/22） */
+.tb .cl,.cd .cl,.jl .cl{text-wrap:balance}   /* 比欄位長的分句：斷成差不多長的兩行，不留一個字 */
 .yw.big{font-size:1.5em;line-height:1.62} .yw.big .st{display:block}
 .yw small{font-size:.5em;font-weight:400;color:var(--rk-mute);letter-spacing:.03em;-webkit-text-stroke:0;white-space:nowrap}
 .k{border-bottom:2.5px dashed var(--rk-pi-zy);cursor:pointer}
@@ -174,7 +175,7 @@ html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout
 <div id="err"></div>
 <script>
 const LXL = (new URLSearchParams(location.search).get('l') || '').replace(/[^\w-]/g, '');   /* 課代號；空＝理想世界 */
-const LXV = {"": "0"};   /* 內容檔指紋：build.py 填 */
+const LXV = {"": "c27d9e13", "kit": "d9f09439", "guotuotuo": "70dc5ba5", "mengzi": "7bba3a43", "tangshi": "65504aa5", "yueyang": "f5770cdb", "yulizi": "76138d5c"};   /* 內容檔指紋：build.py 填 */
 document.write(LXL ? `<script src="lx-kit.js?v=${LXV.kit || 0}"><\/script><script src="lx/${LXL}.js?v=${LXV[LXL] || 0}"><\/script>` : `<script src="lx-data.js?v=${LXV['']}"><\/script>`);
 </script>
 <script>
@@ -222,6 +223,7 @@ function clause(el) {
   cut(); el.replaceChildren(out);
 }
 $$('.yw:not(.big),.yw.big .st,.q').forEach(clause);
+if (LXL) $$('.tb>.r:not(.h)>*,.cd .say,.an .cd,.jl,.tr').forEach(clause);   /* 各課統整的表格、小結論也只從標點換行 */
 const PN = $$('.pn');
 /* data-g＝同一步一起出現的一組；沒寫的一個元素一步。進頁先出第一步 */
 const stepsOf = p => { const m = new Map(); $$('.st', p).forEach((e, n) => { const g = e.dataset.g ? 'g' + e.dataset.g : 'n' + n; if (!m.has(g)) m.set(g, []); m.get(g).push(e); }); return [...m.values()]; };

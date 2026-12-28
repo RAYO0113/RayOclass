@@ -1693,7 +1693,7 @@ try {
   }
   reorder(WK_14, ['師說', '桃花源記', '岳陽樓記', '郁離子選', '種樹郭橐駝傳', '夢溪筆談選', '燭之武退秦師',
     '紅樓夢', '赤壁賦', '天工開物', '蘭亭集序', '臺煤減稅片', '清代臺灣鐵路', '庖丁解牛']);
-  reorder(WK_EXTRA, ['世說新語選', '論語選—子路曾皙冉有公西華侍坐', '詩經', '漁父', '晚由六橋待月記',
+  reorder(WK_EXTRA, ['世說新語選', '論語選—子路曾皙冉有公西華侍坐', '孟子選—性善之四端', '唐詩選', '詩經', '漁父', '晚由六橋待月記',
     '大同與小康', '鴻門宴', '勞山道士']);   /* 醉翁亭記、始得西山宴遊記、出師表：115 版選文表未收，排最後 */
   reorder(WK_PROSE, ['身為魚販', '散戲']); /* 散戲：115 版選文表未收 */
 
@@ -9939,7 +9939,7 @@ try {
    - 一般畫面（#wk-slide-area）與全螢幕（#wkfs-body）各自處理；字級／視窗改變時重新排版。 */
 (function () {
   'use strict';
-  var ENABLED = ['論語選—子路曾皙冉有公西華侍坐', '珍珠奶茶', '臺灣最美麗的火車線', '樂府詩選—長干行', '茫茫人海中的一名女孩', '極短篇小說選', '桃花源記', '岳陽樓記'];  /* V350 加〈岳陽樓記〉；V128 加〈珍珠奶茶〉；V136 加〈火車線〉；V178 加第一冊 L7、L8、L10；V237 加〈桃花源記〉 */
+  var ENABLED = ['論語選—子路曾皙冉有公西華侍坐', '珍珠奶茶', '臺灣最美麗的火車線', '樂府詩選—長干行', '茫茫人海中的一名女孩', '極短篇小說選', '桃花源記', '岳陽樓記', '種樹郭橐駝傳', '郁離子選', '孟子選—性善之四端', '唐詩選'];  /* V352 加〈種樹郭橐駝傳〉〈郁離子選〉；V350 加〈岳陽樓記〉；V128 加〈珍珠奶茶〉；V136 加〈火車線〉；V178 加第一冊 L7、L8、L10；V237 加〈桃花源記〉 */
   var B_TYPES = ['頂真', '映襯'];                 /* 跨句單詞型 */
   var C_TYPES = ['轉品', '借代'];                 /* 單字單詞型 */
   var GENERIC = ['回文', '頂真'];                 /* 說明只是基本概念 → 只顯示名稱 */
@@ -14667,14 +14667,15 @@ try {
      點了蓋滿整個畫面開 hj/index.html?l=<課代號>，直接跳到這一段的「看畫」那一步。畫卷裡「✕ 回課文」（送 lbClose）關掉，回到原本那一頁。
      iframe 的 class 是 wk-hj-frame：197 認這個 class 把畫卷位置送給手機講稿；關掉就移除，197 自動退回長卷／課文的同步。
      一般畫面、投影都能開：投影時蓋在投影層上面（z-index 最高），網站的畫筆、換頁列在畫卷底下，畫卷自己有上一步／下一步。 */
-  var HJ_LESSONS = { '樂府詩選—長干行': 'changgan', '桃花源記': 'taohua', '岳陽樓記': 'yueyang' };   /* 桃花源記：老師 11/19 說上線 */
+  var HJ_LESSONS = { '樂府詩選—長干行': 'changgan', '桃花源記': 'taohua', '岳陽樓記': 'yueyang',
+    '師說': 'shishuo', '世說新語選': 'xinyu', '種樹郭橐駝傳': 'guotuotuo', '郁離子選': 'yulizi', '孟子選—性善之四端': 'mengzi', '唐詩選': 'tangshi' };   /* V352：老師 12/24 要；桃花源記：老師 11/19 說上線 */
   var BOX = 'hj-anim';
-  var TOP_FIRST = { changgan: 1, taohua: 1, yueyang: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
+  var TOP_FIRST = { changgan: 1, taohua: 1, yueyang: 1, shishuo: 1, xinyu: 1, guotuotuo: 1, yulizi: 1, mengzi: 1, tangshi: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
 
   /* V350（老師 12/23：「文言文都改成長卷模式，不用另外做兩份，直接把原本的 PPT 改成畫卷」）：
      DIRECT 裡的課，走到課文那幾頁就直接開畫卷，不停在點浮框的課文頁。關掉畫卷＝離開課文：走完全卷的回到課文後面那一頁（沒有就回課文前一頁），其他回課文前一頁。
      課文頁資料（textPages）照舊是正本，手機講稿、進度都靠它，不刪。其他課有了畫卷、老師說好再加進來。 */
-  var DIRECT = { '岳陽樓記': 1 }, lastId = '';
+  var DIRECT = { '岳陽樓記': 1, '種樹郭橐駝傳': 1, '郁離子選': 1, '孟子選—性善之四端': 1, '唐詩選': 1 }, lastId = '';
   function direct() { return !!(DIRECT[wkKey] && HJ_LESSONS[wkKey] && segOf() >= 0); }
   function leaveText() {
     var a = -1, z = -1; wkSlides.forEach(function (s, i) { if (s.type === 'textpage') { if (a < 0) a = i; z = i; } });
@@ -15506,12 +15507,13 @@ try {
   }
   function firstPage(book) { var m = /P\.?\s*(\d+)/.exec(book || ''); return m ? +m[1] : 0; }
   function buildPages(L, its) {
-    var P = PAGES[L], byNo = {};
+    var P = PAGES[L], byNo = {}, dup = false;
     if (P) Object.keys(P).forEach(function (pg) { for (var n = P[pg][0]; n <= P[pg][1]; n++) byNo[n] = +pg; });
     else ((window.TEXTBOOK && TEXTBOOK[L] || {}).textPages || []).forEach(function (seg) {
       var pg = firstPage(seg.book), n0 = +seg.noteStart || 0;
-      if (pg && n0) (seg.notes || []).forEach(function (x, k) { byNo[n0 + k] = pg; });
+      if (pg && n0) (seg.notes || []).forEach(function (x, k) { if (byNo[n0 + k]) dup = true; byNo[n0 + k] = pg; });
     });
+    if (dup) byNo = {};   /* V352：一課好幾則、每則注釋都從 1 起（世說、郁離子）→ 編號對不到頁碼，不分頁 */
     var out = [], cur = null, last = 0;
     its.forEach(function (it, i) {
       var pg = byNo[it[0]] || last; last = pg;
@@ -16324,7 +16326,7 @@ try {
     '論語選—子路曾皙冉有公西華侍坐': { img: BG + '2-garden-light.webp', t: '侍坐', s: '論語選', x: .58 },
     '樂府詩選—長干行': { img: HJ + 'changgan/6.webp', t: '長干行', s: '樂府詩選', x: .24 },
     '晚由六橋待月記': { img: BG + '3-westlake-dark.webp', t: '晚由六橋/待月記', x: .62, dark: 1 },
-    '種樹郭橐駝傳': { t: '種樹/郭橐駝傳' }, '郁離子選': { t: '郁離子' }, '夢溪筆談選': { t: '夢溪/筆談' },
+    '種樹郭橐駝傳': { t: '種樹/郭橐駝傳' }, '郁離子選': { t: '郁離子' }, '孟子選—性善之四端': { t: '性善/四端', s: '孟子選' }, '唐詩選': { t: '旅夜/山行', s: '唐詩選' }, '夢溪筆談選': { t: '夢溪/筆談' },
     '天工開物': { t: '天工/開物' }, '蘭亭集序': { t: '蘭亭/集序' }, '臺煤減稅片': { t: '臺煤/減稅片' },
     '清代臺灣鐵路': { t: '清代臺灣/鐵路' }, '庖丁解牛': { t: '庖丁/解牛' }, '大同與小康': { t: '大同/與小康' },
     '勞山道士': { t: '勞山/道士' }, '醉翁亭記': { t: '醉翁/亭記' }, '始得西山宴遊記': { t: '始得西山/宴遊記' }
@@ -16640,12 +16642,15 @@ try {
      〈桃花源記〉課文頁「統整」籤頁 →「開啟理想世界長卷」：把 hj/lx.html 蓋在畫面最上層。
      蓋版用 188_v240-l7-tabs-js 的 #l7-anim（樣式在 182），長卷裡「✕ 回課文」送 lbClose，由 188 關掉。
      按鈕寫在課檔 07.js extras.supplement「課後統整·理想世界」，平常 hidden；有這支程式的地方（教學網站）才顯示（樣式 206_v360-lx-css）。 */
+  /* 12/24（老師：「做出每一課的課後統整」）：第二冊古文五課各有一份，課名 → hj/lx/<代號>.js；不在表裡的（桃花源記）＝理想世界 */
+  var LXC = { '岳陽樓記': 'yueyang', '種樹郭橐駝傳': 'guotuotuo', '郁離子選': 'yulizi', '孟子選—性善之四端': 'mengzi', '唐詩選': 'tangshi' };
   window.lxOpen = function (key) {   /* key＝直接開到哪一頁（手機遙控用），沒給就從卷首 */
     if (document.getElementById('l7-anim')) return;
     cur = null;
     var box = document.createElement('div');
     box.id = 'l7-anim';
-    box.innerHTML = '<iframe src="hj/lx.html' + (typeof key === 'string' ? '#' + encodeURIComponent(key) : '') + '" title="理想世界長卷" allow="fullscreen"></iframe>';
+    var l = typeof wkKey !== 'undefined' && LXC[wkKey];
+    box.innerHTML = '<iframe src="hj/lx.html' + (l ? '?l=' + l : '') + (typeof key === 'string' ? '#' + encodeURIComponent(key) : '') + '" title="課後統整長卷" allow="fullscreen"></iframe>';
     (document.fullscreenElement || document.body).appendChild(box);
     setTimeout(function () { var f = box.querySelector('iframe'); if (f) f.focus(); }, 300);
   };
@@ -16665,12 +16670,12 @@ try {
   window.LXP = { frame: lxFrame, open: window.lxOpen, close: function () {
     if (document.querySelector('#l7-anim')) window.postMessage({ lbClose: 1 }, location.origin); else { var h = hjFrame(); if (h) h.contentWindow.postMessage({ cjClose: 1 }, location.origin); } } };
   window.V217TN_EXT = function (s) {
-    if (cur && lxFrame()) return { id: ('lx:' + cur.key + '#' + cur.step + (cur.q ? '@' + cur.q : '')).slice(0, 80), h: ('理想世界　' + cur.h).slice(0, 40) + '（' + (cur.i + 1) + '/' + cur.n + '）' };
+    if (cur && lxFrame()) return { id: ('lx:' + cur.key + '#' + cur.step + (cur.q ? '@' + cur.q : '')).slice(0, 80), h: (cur.nm + '　' + cur.h).slice(0, 40) + '（' + (cur.i + 1) + '/' + cur.n + '）' };
     return prev ? prev(s) : null;
   };
   window.addEventListener('message', function (e) {
     var d = e.data; if (!d || typeof d !== 'object' || !d.lxStep || e.origin !== location.origin || !lxFrame()) return;   /* 不比對 e.source：iPad 巢狀 iframe 對不上（規範 §9） */
-    var x = d.lxStep; cur = { key: String(x.key || '').replace(/[#@~]/g, '').slice(0, 20), step: +x.step || 0, h: String(x.h || '').replace(/[⟫⟪]/g, ''), i: +x.i || 0, n: +x.n || 0, q: String(x.q || '').replace(/[^0-9a-z-]/g, '').slice(0, 48) };
+    var x = d.lxStep; cur = { key: String(x.key || '').replace(/[#@~]/g, '').slice(0, 20), step: +x.step || 0, nm: String(x.nm || '理想世界').replace(/[⟫⟪#@~]/g, '').slice(0, 8), h: String(x.h || '').replace(/[⟫⟪]/g, ''), i: +x.i || 0, n: +x.n || 0, q: String(x.q || '').replace(/[^0-9a-z-]/g, '').slice(0, 48) };
     was = true; now();
   });
   setInterval(function () { var o = !!lxFrame(); if (o === was) return; was = o; if (cur) now(); }, 500);   /* 關掉、或畫卷裡再打開（不會重新載入）→ 補送一次 */

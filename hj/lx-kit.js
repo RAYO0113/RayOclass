@@ -15,7 +15,7 @@
   const bu = t => `<div class="bu1 st">${t}</div>`;
   const ask = (q, a, j) => `<div class="q st">${q}</div><div class="an">${a.map(x => `<div class="cd st">${x}</div>`).join('')}</div>${jl(j)}`;
   /* 外文原句＋翻譯 */
-  const en = (o, t, s) => `<div class="ju"><div class="en st">${o}${s ? `<small class="src">　${s}</small>` : ''}</div><div class="tr st">${t}</div></div>`;
+  const en = (o, t, s) => `<div class="ju"><div class="en st">${o}${s ? `<small class="src" style="display:block;font-weight:400">${s}</small>` : ''}</div><div class="tr st">${t}</div></div>`;
   /* 題目代號：和 lx-data.js 同一個算法（手機講稿用它找答案） */
   const qid = q => { let h = 7; for (const c of q.t + q.a) h = (h * 31 + c.charCodeAt(0)) % 46656; return ('00' + h.toString(36)).slice(-3); };
   window.LXK = { zi, ju, cd, cards, tb, table, jl, bu, ask, en, qid, make: o => { window.LX = Object.assign({ TL: [], qid }, o); } };
