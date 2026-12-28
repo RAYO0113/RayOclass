@@ -8,7 +8,7 @@ window.HJ = {
   author: { dynasty: '北宋', name: '蘇軾' },
   leadArt: {},
   pans: [
-    { bg: '3-westlake', tint: 'rgba(150,190,180,.18)', c: 'var(--rk-pi-yi)',
+    { bg: '7-dongpo', tint: 'rgba(150,190,180,.18)', c: 'var(--rk-pi-yi)',
       scenes: [
         { from: 0, img: 'chibi/s01' },   /* 壬戌之秋，泛舟赤壁 */
         { from: 3, img: 'chibi/s02' },   /* 月出於東山，白露橫江 */
@@ -29,7 +29,7 @@ window.HJ = {
         { from: 2, img: 'chibi/s08' },   /* 舳艫千里，橫槊賦詩 */
         { from: 3, img: 'chibi/s09' }   /* 漁樵江渚，一葉扁舟 */
       ] },
-    { bg: '3-westlake', tint: 'rgba(150,190,180,.18)', c: 'var(--rk-pi-yi)',
+    { bg: '7-dongpo', tint: 'rgba(150,190,180,.18)', c: 'var(--rk-pi-yi)',
       scenes: [
         { from: 0, img: 'chibi/s10' },   /* 水與月 */
         { from: 5, img: 'chibi/s11' }   /* 江上清風，山間明月 */
