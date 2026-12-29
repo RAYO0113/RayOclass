@@ -31,6 +31,7 @@
     ['click', 'mousedown', 'mouseup'].forEach(function (t) { win.addEventListener(t, function (e) { if ((id !== null || Date.now() - last < 400) && e.isTrusted && o.ok(e.target)) stop(e); }, cap); });
     ['contextmenu', 'selectstart', 'dragstart'].forEach(function (t) { win.addEventListener(t, function (e) { if (id !== null || Date.now() - last < 500) stop(e); }, cap); });
   }
+  window.rkPenHook = penHook;   /* V362：註釋小考（224）共用 */
   function fsOpen() { return document.body.classList.contains('v137-fs'); }
   function free() { return fsOpen() && !document.body.classList.contains('hm-on') && !document.getElementById('hj-anim'); }   /* 標記筆開著、畫卷蓋著時不接手 */
   function auto() {
