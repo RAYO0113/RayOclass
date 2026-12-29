@@ -6,16 +6,16 @@
      一般畫面、投影都能開：投影時蓋在投影層上面（z-index 最高），網站的畫筆、換頁列在畫卷底下，畫卷自己有上一步／下一步。 */
   var HJ_LESSONS = { '樂府詩選—長干行': 'changgan', '桃花源記': 'taohua', '岳陽樓記': 'yueyang',
     '師說': 'shishuo', '世說新語選': 'xinyu', '種樹郭橐駝傳': 'guotuotuo', '郁離子選': 'yulizi', '燭之武退秦師': 'zhuzhiwu', '夢溪筆談選': 'mengxi', '赤壁賦': 'chibi', '蘭亭集序': 'lanting', '庖丁解牛': 'paoding',
-    '紅樓夢': 'honglou', '臺煤減稅片': 'taimei', '清代臺灣鐵路': 'tielu', '天工開物': 'tiangong', '出師表': 'chushi', '鴻門宴': 'hongmen', '醉翁亭記': 'zuiweng', '始得西山宴遊記': 'xishan', '勞山道士': 'laoshan', '漁父': 'yufu', '大同與小康': 'datong', '晚由六橋待月記': 'liuqiao', '詩經': 'shijing', '論語選—子路曾皙冉有公西華侍坐': 'shizuo' };   /* V352：老師 12/24 要；桃花源記：老師 11/19 說上線 */
+    '紅樓夢': 'honglou', '臺煤減稅片': 'taimei', '清代臺灣鐵路': 'tielu', '天工開物': 'tiangong', '出師表': 'chushi', '鴻門宴': 'hongmen', '醉翁亭記': 'zuiweng', '始得西山宴遊記': 'xishan', '勞山道士': 'laoshan', '漁父': 'yufu', '大同與小康': 'datong', '晚由六橋待月記': 'liuqiao', '詩經': 'shijing', '論語選—子路曾皙冉有公西華侍坐': 'shizuo', '論孟選': 'lunmeng', '樂府詩選—飲馬長城窟行': 'yinma', '論語選讀': 'lunyu' };   /* V352：老師 12/24 要；桃花源記：老師 11/19 說上線 */
   var BOX = 'hj-anim';
   var TOP_FIRST = { changgan: 1, taohua: 1, yueyang: 1, shishuo: 1, xinyu: 1, guotuotuo: 1, yulizi: 1, zhuzhiwu: 1, mengxi: 1, chibi: 1, lanting: 1, paoding: 1,
-    honglou: 1, taimei: 1, tielu: 1, tiangong: 1, chushi: 1, hongmen: 1, zuiweng: 1, xishan: 1, laoshan: 1, yufu: 1, datong: 1, liuqiao: 1, shijing: 1, shizuo: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
+    honglou: 1, taimei: 1, tielu: 1, tiangong: 1, chushi: 1, hongmen: 1, zuiweng: 1, xishan: 1, laoshan: 1, yufu: 1, datong: 1, liuqiao: 1, shijing: 1, shizuo: 1, lunmeng: 1, yinma: 1, lunyu: 1 };   /* 第一段課文開畫卷時從卷首開始的課（V281） */
 
   /* V350（老師 12/23：「文言文都改成長卷模式，不用另外做兩份，直接把原本的 PPT 改成畫卷」）：
      DIRECT 裡的課，走到課文那幾頁就直接開畫卷，不停在點浮框的課文頁。關掉畫卷＝離開課文：走完全卷的回到課文後面那一頁（沒有就回課文前一頁），其他回課文前一頁。
      課文頁資料（textPages）照舊是正本，手機講稿、進度都靠它，不刪。其他課有了畫卷、老師說好再加進來。 */
   var DIRECT = { '岳陽樓記': 1, '種樹郭橐駝傳': 1, '郁離子選': 1, '燭之武退秦師': 1, '夢溪筆談選': 1, '赤壁賦': 1, '蘭亭集序': 1, '庖丁解牛': 1,
-    '紅樓夢': 1, '臺煤減稅片': 1, '清代臺灣鐵路': 1, '天工開物': 1, '出師表': 1, '鴻門宴': 1, '醉翁亭記': 1, '始得西山宴遊記': 1, '勞山道士': 1, '漁父': 1, '大同與小康': 1, '晚由六橋待月記': 1, '詩經': 1 }, lastId = '';
+    '紅樓夢': 1, '臺煤減稅片': 1, '清代臺灣鐵路': 1, '天工開物': 1, '出師表': 1, '鴻門宴': 1, '醉翁亭記': 1, '始得西山宴遊記': 1, '勞山道士': 1, '漁父': 1, '大同與小康': 1, '晚由六橋待月記': 1, '詩經': 1, '論孟選': 1, '樂府詩選—飲馬長城窟行': 1, '論語選讀': 1 }, lastId = '';
   function direct() { return !!(DIRECT[wkKey] && HJ_LESSONS[wkKey] && segOf() >= 0); }
   function leaveText() {
     var a = -1, z = -1; wkSlides.forEach(function (s, i) { if (s.type === 'textpage') { if (a < 0) a = i; z = i; } });
