@@ -64,7 +64,7 @@ body.selfb main{padding-bottom:200px}
 main{padding:12px 16px 120px;max-width:720px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
 .tag{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px}
-.tag.tc{color:var(--tc);background:var(--tcbg)}.tag.aq{color:var(--aq);background:var(--aqbg)}
+.tag.tc{color:var(--tc);background:var(--tcbg)}.tag.aq,.tag.xj{color:var(--aq);background:var(--aqbg)}
 .tag.jia{color:var(--jia);background:var(--jiabg)}.tag.wb{color:var(--wb);background:var(--wbbg)}
 .tag.ex{color:var(--ex);background:var(--exbg)}.tag.tip{color:var(--pri);background:var(--pri2)}.tag.basic{color:var(--mut);background:var(--line)}
 .note .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
@@ -730,7 +730,7 @@ body.selfb #app.deck main{padding-bottom:8px}
   }
   function nodesAt(G, seg, at) { return G ? G.nodes.filter(function (n) { return n.seg === seg && n.at === at; }) : []; }
 
-  var TAG = { tc: '統測', aq: 'A卷有考', jia: '甲卷', wb: '習作', basic: '課本練習', ex: '延伸', tip: '提醒' };
+  var TAG = { tc: '統測', aq: 'A卷有考', xj: '學習卷', jia: '甲卷', wb: '習作', basic: '課本練習', ex: '延伸', tip: '提醒' };
   function noteHTML(n) {
     var tags = (n.tag || ['tip']).map(function (t) { return '<span class="tag ' + esc(t) + '">' + esc(TAG[t] || t) + '</span>'; }).join('');
     return '<div class="card note"><div class="tags">' + tags + '</div><div class="t">' + fmt(n.t) + '</div>' +
