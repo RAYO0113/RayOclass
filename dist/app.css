@@ -9024,3 +9024,15 @@ body.dark-mode #nq2{
 /* 深色：題號圈、選中的鈕要跳得出來 */
 body.dark-mode #nq2 .qn{box-shadow:0 0 0 1.5px var(--nq-bd)}
 body.dark-mode #nq2-s3 .ch button.on{background:var(--nq-au);color:var(--nq-nt)}
+/* ════ src/css/208_v372-senmenu-css.css ════ */
+/* V372 高中課單（226_v372-senmenu-js.js） */
+#sen-lists { display: none; }
+body.mode-senior #sen-lists { display: block; }
+body.mode-senior .voc-only { display: none; }
+#sen-lists .wenxue-sidebar-title:not(:first-child) { margin-top: 12px; }
+#sen-lists .sen-item { display: flex; align-items: baseline; gap: .5em; width: 100%; text-align: left; }
+#sen-lists .sen-no { flex: 0 0 1.4em; text-align: right; opacity: .7; }
+#sen-lists .sen-name { flex: 1 1 auto; min-width: 0; }
+#sen-lists .sen-tag { flex: 0 0 auto; font-size: .78em; letter-spacing: 0; }
+#sen-lists .sen-wait { opacity: .5; cursor: default; }
+#sen-lists .sen-wait:hover { background: none; color: #efe3c6; }
