@@ -9024,15 +9024,39 @@ body.dark-mode #nq2{
 /* 深色：題號圈、選中的鈕要跳得出來 */
 body.dark-mode #nq2 .qn{box-shadow:0 0 0 1.5px var(--nq-bd)}
 body.dark-mode #nq2-s3 .ch button.on{background:var(--nq-au);color:var(--nq-nt)}
-/* ════ src/css/208_v372-senmenu-css.css ════ */
-/* V372 高中課單（226_v372-senmenu-js.js） */
-#sen-lists { display: none; }
-body.mode-senior #sen-lists { display: block; }
-body.mode-senior .voc-only { display: none; }
-#sen-lists .wenxue-sidebar-title:not(:first-child) { margin-top: 12px; }
-#sen-lists .sen-item { display: flex; align-items: baseline; gap: .5em; width: 100%; text-align: left; }
-#sen-lists .sen-no { flex: 0 0 1.4em; text-align: right; opacity: .7; }
-#sen-lists .sen-name { flex: 1 1 auto; min-width: 0; }
-#sen-lists .sen-tag { flex: 0 0 auto; font-size: .78em; letter-spacing: 0; }
-#sen-lists .sen-wait { opacity: .5; cursor: default; }
-#sen-lists .sen-wait:hover { background: none; color: #efe3c6; }
+/* ════ src/css/208_v372-booklist-css.css ════ */
+/* V372 左側課單照冊分（226_v372-booklist-js.js） */
+.bk-old { display: none; }
+.wenxue-sidebar #wenxue-list.bk-old, .wenxue-sidebar #wenxue-extra-list.bk-old, .wenxue-sidebar #wenxue-prose-list.bk-old { display: none; }
+#bk-lists button { font-family: var(--rk-ming); cursor: pointer; }
+#bk-lists .bk-ver { display: flex; margin: 2px 0 8px; border: 1px solid var(--rk-jin-gold); border-radius: var(--rk-r); overflow: hidden; }
+#bk-lists .bk-ver button { flex: 1 1 0; min-height: 36px; border: 0; background: none; color: #efe3c6; font-size: 1em; letter-spacing: .12em; }
+#bk-lists .bk-ver button.on { background: var(--rk-jin-gold); color: #2d1f14; font-weight: 700; }
+#bk-lists .bk-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+#bk-lists .bk-chips button { min-height: 32px; padding: 2px; border: 1px solid rgba(201,167,100,.4); border-radius: var(--rk-r-s); background: none; color: #efe3c6; font-size: .86em; }
+#bk-lists .bk-chips button.on { border-color: var(--rk-leaf-flat); color: var(--rk-leaf-flat); font-weight: 700; }
+#bk-lists .bk-head { display: block; width: 100%; padding: 8px 10px; border: 0; border-bottom: 1px solid rgba(201,167,100,.35); background: none; color: var(--rk-leaf-flat); font-size: 1em; font-weight: 700; letter-spacing: .1em; text-align: left; }
+#bk-lists button.bk-head::after { content: "▾"; float: right; color: var(--rk-jin-gold); }
+#bk-lists .bk-shut button.bk-head::after { content: "▸"; }
+#bk-lists .bk-shut .bk-list { display: none; }
+#bk-lists .bk-list { padding: 2px 0 8px; }
+#bk-lists .bk-sup { padding: 8px 10px 2px; color: var(--rk-jin-gold); font-size: .86em; letter-spacing: .08em; }
+#bk-lists .bk-item { display: flex; align-items: baseline; gap: .4em; width: 100%; padding-left: 4px; padding-right: 6px; text-align: left; }
+#bk-lists .bk-no { flex: 0 0 1.4em; text-align: right; opacity: .75; }
+#bk-lists .bk-name { flex: 1 1 auto; min-width: 0; }
+#bk-lists .bk-tag { flex: 0 0 auto; align-self: center; padding: 0 3px; border: 1px solid currentColor; border-radius: var(--rk-r-s); font-size: .84em; line-height: 1.5; letter-spacing: 0; }
+#bk-lists .bk-b { border-color: var(--rk-jin-gold); background: var(--rk-jin-gold); color: #2d1f14; font-weight: 700; }
+#bk-lists .bk-c { color: var(--rk-leaf-flat); }
+#bk-lists .bk-m { color: #9cc4ff; }
+#bk-lists .active .bk-c { color: #7f241c; }
+#bk-lists .active .bk-m { color: #1d4f91; }
+#bk-lists .bk-wait { opacity: .48; cursor: default; }
+#bk-lists .bk-wait:hover { background: none; }
+@media (max-width: 820px) {
+  .wenxue-sidebar { max-height: 264px; }
+  #bk-lists .bk-chips { grid-template-columns: repeat(4, 1fr); }
+  #bk-lists .bk-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  #bk-lists .bk-item { width: auto; padding: 6px 10px; }
+  #bk-lists .bk-no { flex-basis: auto; }
+  #bk-lists .bk-sup { width: 100%; }
+}
