@@ -16695,7 +16695,7 @@ try {
   function mark() { if (box) box.querySelectorAll('.sen-item').forEach(function (t) { t.classList.toggle('active', !!t.dataset.k && t.dataset.k === wkKey); }); }
   function apply() { if (!box) box = build(); if (!box) return; options(SITE_MODE === 'sen'); mark(); }
   var _set = setMode; setMode = function () { var r = _set.apply(this, arguments); apply(); return r; };
-  var _show = showWenxue; showWenxue = function () { var r = _show.apply(this, arguments); mark(); return r; };
+  var _show = showWenxue; showWenxue = function () { var r = _show.apply(this, arguments), sel = document.getElementById('wk-text-select'); mark(); if (sel && sel.selectedIndex < 0) sel.value = ''; return r; };
   window.addEventListener('load', function () { setTimeout(apply, 0); });
 })();
 } catch (e) { setTimeout(function () { throw e; }); }
