@@ -64,7 +64,7 @@ body.selfb main{padding-bottom:200px}
 main{padding:12px 16px 120px;max-width:720px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
 .tag{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px}
-.tag.tc{color:var(--tc);background:var(--tcbg)}.tag.aq{color:var(--aq);background:var(--aqbg)}
+.tag.tc{color:var(--tc);background:var(--tcbg)}.tag.aq,.tag.xj{color:var(--aq);background:var(--aqbg)}
 .tag.jia{color:var(--jia);background:var(--jiabg)}.tag.wb{color:var(--wb);background:var(--wbbg)}
 .tag.ex{color:var(--ex);background:var(--exbg)}.tag.tip{color:var(--pri);background:var(--pri2)}.tag.basic{color:var(--mut);background:var(--line)}
 .note .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
@@ -414,7 +414,7 @@ body.nxpon .backf{bottom:calc(33vh + 8px);left:auto;right:8px;max-width:72vw;pad
 #tabs{position:fixed;right:0;top:calc(var(--toph,34px) + 6px);z-index:12;display:flex;flex-direction:column;align-items:flex-end}
 #tabs.hide{display:none}
 #tabs button{border:0;color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
-#tabs .tb-h{width:26px;height:46px;border-radius:12px 0 0 12px;background:#7a6a5c;font-size:15px;padding:0;box-shadow:-2px 2px 6px rgba(0,0,0,.2);opacity:.9}
+#tabs .tb-h{width:26px;min-height:46px;border-radius:12px 0 0 12px;background:#7a6a5c;font-size:15px;padding:0;box-shadow:-2px 2px 6px rgba(0,0,0,.2);opacity:.9}
 #tabs.open .tb-h{background:#5b4f45;font-size:20px;opacity:1}
 .tb-l{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-top:6px;max-height:calc(100vh - var(--toph,34px) - 70px);overflow-y:auto;scrollbar-width:none;padding:2px 0 6px 8px}
 .tb-l::-webkit-scrollbar{display:none}
@@ -604,7 +604,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     return fetch(liveUrl(), { method: 'POST', body: body }).then(function (r) { if (!r.ok) throw new Error('relay'); return r.json(); })
       .then(function (r) { if (!r || !r.ok) throw new Error('relay'); return r.pos ? r : gs(); }, function () { liveBad = Date.now() + 30000; return gs(); });
   }
-  var LESSON_FILE = { '世說新語選': '05', '師說': '06', '種樹郭橐駝傳': '08', '郁離子選': '10', '岳陽樓記': '14', '珍珠奶茶': '03', '臺灣最美麗的火車線': '04', '論語選—子路曾皙冉有公西華侍坐': '01', '桃花源記': '07', '樂府詩選—長干行': '30', '茫茫人海中的一名女孩': '31', '極短篇小說選': '32', '鬼頭刀': '35', '燭之武退秦師': '12', '夢溪筆談選': '09', '赤壁賦': '15', '蘭亭集序': '13', '庖丁解牛': '11', '紅樓夢': '17', '臺煤減稅片': '19', '清代臺灣鐵路': '20', '天工開物': '16', '出師表': '25', '鴻門宴': '18', '醉翁亭記': '22', '始得西山宴遊記': '23', '勞山道士': '24', '漁父': '27', '大同與小康': '28', '晚由六橋待月記': '29', '詩經': '26' };
+  var LESSON_FILE = { '世說新語選': '05', '師說': '06', '種樹郭橐駝傳': '08', '郁離子選': '10', '岳陽樓記': '14', '珍珠奶茶': '03', '臺灣最美麗的火車線': '04', '論語選—子路曾皙冉有公西華侍坐': '01', '桃花源記': '07', '樂府詩選—長干行': '30', '茫茫人海中的一名女孩': '31', '極短篇小說選': '32', '鬼頭刀': '35', '燭之武退秦師': '12', '夢溪筆談選': '09', '赤壁賦': '15', '蘭亭集序': '13', '庖丁解牛': '11', '紅樓夢': '17', '臺煤減稅片': '19', '清代臺灣鐵路': '20', '天工開物': '16', '出師表': '25', '鴻門宴': '18', '醉翁亭記': '22', '始得西山宴遊記': '23', '勞山道士': '24', '漁父': '27', '大同與小康': '28', '晚由六橋待月記': '29', '詩經': '26', '論孟選': '36', '樂府詩選—飲馬長城窟行': '37', '論語選讀': '38', '髻': '39', '死去活來': '40', '范進中舉': '41' };
   var $ = function (id) { return document.getElementById(id); };
   function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -731,7 +731,7 @@ body.selfb #app.deck main{padding-bottom:8px}
   }
   function nodesAt(G, seg, at) { return G ? G.nodes.filter(function (n) { return n.seg === seg && n.at === at; }) : []; }
 
-  var TAG = { tc: '統測', aq: 'A卷有考', jia: '甲卷', wb: '習作', basic: '課本練習', ex: '延伸', tip: '提醒' };
+  var TAG = { tc: '統測', aq: 'A卷有考', xj: '學習卷', jia: '甲卷', wb: '習作', basic: '課本練習', ex: '延伸', tip: '提醒' };
   function noteHTML(n) {
     var tags = (n.tag || ['tip']).map(function (t) { return '<span class="tag ' + esc(t) + '">' + esc(TAG[t] || t) + '</span>'; }).join('');
     return '<div class="card note"><div class="tags">' + tags + '</div><div class="t">' + fmt(n.t) + '</div>' +
@@ -1664,6 +1664,9 @@ body.selfb #app.deck main{padding-bottom:8px}
     TABS.sort(function (a, b) { return order[a.cls] - order[b.cls]; });   /* sort 在新瀏覽器是穩定的：同組（各段）維持課文順序 */
     var cur = TABS.filter(function (t) { return t.key === TCUR; })[0];
     box.classList.remove('hide'); box.classList.toggle('open', TABO);
+    /* 籤頁名重複（〈論孟選〉「王道之始・一」～「六」都截成「王道」）：改用「・」後面的字分辨 */
+    var cnt = {}; TABS.forEach(function (t) { cnt[t.lab] = (cnt[t.lab] || 0) + 1; });
+    TABS.forEach(function (t) { var m = cnt[t.lab] > 1 && /^seg:.*・([一二三四五六七八九十]+)$/.exec(t.key); if (m) t.lab += m[1]; });
     box.innerHTML = '<button type="button" class="tb-h' + (cur ? ' ' + cur.cls : '') + '" data-t="__h" title="' + (TABO ? '收起籤頁' : '展開籤頁') + '">' + (TABO ? '›' : esc(cur ? cur.lab : '頁')) + '</button>' +
       (TABO ? '<div class="tb-l">' + TABS.map(function (t) { return '<button type="button" class="tb ' + t.cls + (t.key === TCUR ? ' cur' : '') + '" data-t="' + esc(t.key) + '">' + esc(t.lab) + (t.dot ? '<i></i>' : '') + '</button>'; }).join('') + '</div>' : '');
   }
@@ -1917,7 +1920,9 @@ body.selfb #app.deck main{padding-bottom:8px}
     { k: '茫茫人海中的一名女孩', name: 'L8 茫茫人海中的一名女孩', overview: [], anchors: [] },
     { k: '桃花源記', name: 'L9 桃花源記', overview: [], anchors: [] },
     { k: '極短篇小說選', name: 'L10 極短篇小說選', overview: [], anchors: [] },
-    { k: '鬼頭刀', name: '第二冊 L6 鬼頭刀', overview: [], anchors: [] }
+    { k: '鬼頭刀', name: '第二冊 L6 鬼頭刀', overview: [], anchors: [] },
+    { k: '髻', name: '髻', overview: [], anchors: [] },
+    { k: '死去活來', name: '死去活來', overview: [], anchors: [] }
   ] };
   var unlocked = false;
   function hashKey() { var m = String(location.hash || '').match(/[#&]k=([^&]+)/); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } }
@@ -1927,7 +1932,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     if (D !== BASE) {
       BASE.lessons.forEach(function (b) { if (!D.lessons.some(function (x) { return x.k === b.k; })) D.lessons.push(b); });
       /* V363：有畫卷講稿、選單卻沒有的課也列進來，備課才選得到 */
-      Object.keys(D.hj || {}).forEach(function (c) { var k = D.hj[c].lesson; if (!D.lessons.some(function (x) { return x.k === k; })) D.lessons.push({ k: k, name: ({ '世說新語選': 'L2 ', '師說': 'L3 ' }[k] || '第二冊 ') + k, overview: [], anchors: [] }); });
+      Object.keys(D.hj || {}).forEach(function (c) { var k = D.hj[c].lesson; if (!D.lessons.some(function (x) { return x.k === k; })) D.lessons.push({ k: k, name: ({ '世說新語選': 'L2 ', '師說': 'L3 ', '岳陽樓記': '第二冊 ', '種樹郭橐駝傳': '第二冊 ', '郁離子選': '第二冊 ' }[k] || '') + k, overview: [], anchors: [] }); });
       D.lessons.sort(function (a, b) { return (parseInt(String(a.name).replace(/^L/, ''), 10) || 99) - (parseInt(String(b.name).replace(/^L/, ''), 10) || 99); });
     }
     $('lock').classList.add('hide'); if (VIEW === 'app') $('app').classList.remove('hide'); else if (VIEW === 'cover') paintCover();   /* V223：有封面 */
