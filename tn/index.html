@@ -476,6 +476,7 @@ body.rlon .pnl{padding-bottom:0}body.rlon .pnl-h{padding-bottom:6px;padding-top:
 .rw.seen{opacity:.74}.rw.seen .k1::after{content:" ✓"}
 .rw ol{margin:0;padding-left:1.5em}.rw .ok{color:var(--cm);font-weight:700}.hbx{display:inline-block;border-radius:6px;padding:0 5px;background:var(--cab);color:var(--ca);font-weight:700}.hbx.seen::after{content:" ✓"}.hbx.lit{background:var(--ca);color:var(--card)}
 .rw .lgb{border:0;background:none;color:var(--pri);font-size:14px;font-weight:700;padding:4px 8px}.rw .lg{display:none;color:var(--mut);font-size:.92em}.rw.full .lg{display:block}.rw.full .lgb{display:none}
+.rw>div:has(>.po){flex:1}.po+.po{margin-top:.55em;padding-top:.5em;border-top:1px dashed var(--line)}.po b{font-size:1.15em;letter-spacing:.04em}.po .pj{color:var(--mut);font-size:.92em}.zyc{white-space:nowrap}.zyc i{font-style:normal;font-weight:400;font-size:.8em;letter-spacing:0;margin:0 .15em 0 .08em;color:var(--ink)}   /* 詩文對照頁的原詩注音 */
 .dksrc{font-size:12px;color:var(--mut);padding:4px 8px}.dkx{zoom:var(--fz,1)}
 .pl{font-size:1.05em;line-height:1.72;padding:.4em .55em;border-radius:10px;margin:0 0 4px}.pl.dim{color:var(--mut)}.pl.cur{background:var(--card);box-shadow:0 0 0 2px #e8892b;color:var(--ink)}
 .pl em{font-style:normal;color:var(--mut);font-size:.86em}
@@ -1240,6 +1241,9 @@ body.selfb #app.deck main{padding-bottom:8px}
     return { t: '理想世界　' + (p ? p.t : m[1]), h: unlocked ? '' : lockedHTML(), lx: m[1] };
   }
   function hjOf(k) { var o = D && D.hj; if (!o) return null; for (var c in o) if (o[c] && o[c].lesson === k) return { code: c, d: o[c] }; return null; }
+  /* 12/31 老師「桃花源詩把注音加到講稿裡」：詩文對照頁的原詩，一句一行，注音照平板標在字後面（小一號、不和字拆開），課文對應句放在下面 */
+  function zyH(t) { return esc(t).replace(/([^\sㄅ-ㄩˊˇˋ˙])(˙?[ㄅ-ㄩ]+[ˊˇˋ˙]?)/g, '<span class="zyc">$1<i>$2</i></span>'); }
+  function poH(r) { return '<div class="po"><b>' + zyH(r[0]) + '<br>' + zyH(r[1]) + '</b>' + (r[2] ? '<div class="pj">課文：' + zyH(r[2]) + '</div>' : '') + '</div>'; }
   function hjNote(d, st) {
     var base = st.replace(/\/(?:a|note|mean)$/, ''), n = (d.notes || {})[base], h = '';
     if (!n) return '<div class="empty">這一步沒有講稿</div>';
@@ -1253,6 +1257,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     if (n.mn) n.mn.forEach(function (x, i) { var lab = n.mn.length > 1 ? '句意' + '①②③'[i] : '句意', pre = x[0] ? '<b>' + esc(x[0]) + '</b>　' : '';
       h += x[2] && x[2] !== x[1] ? shortLong('m', lab, pre + esc(x[2]), esc(x[1])) : it('c-m', ['m', lab], pre + esc(x[1])); });
     if (n.rh) n.rh.forEach(function (x) { h += it('c-r', [/^文法/.test(x[0]) ? 't' : 'r', x[0]], '<b>' + esc(x[1]) + '</b>　' + esc(x[2])); });
+    if (n.po) h += it('c-m', ['m', '原詩'], n.po.map(poH).join(''));
     if (n.tr) h += it('c-t', ['t', '語譯'], '<span class="trx">' + esc(n.tr) + '</span>');
     if (n.hb) h += it('c-a', ['w', '講義空格'], n.hb.map(function (x) { return esc(x).replace(/\{([^}]*)\}/g, '<b class="hjans">$1</b>'); }).join('<br>'));
     /* 12/11 老師（挑戰題要先看到答案）：提醒是「答案：1.… / 2.…」就一題一行，平板換到第幾題就標出那一題（見 hjChip） */
@@ -1403,6 +1408,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     if (n.tip) h += /^答案：\d+\./.test(n.tip) ? n.tip.slice(3).split(' / ').map(function (x) { var q = /^(\d+)\.\s*([\s\S]*)$/.exec(x); return q ? rw('a', '第 ' + q[1] + ' 題', '<b>' + esc(q[2]) + '</b>', 'q' + q[1]) : rw('a', '答案', esc(x)); }).join('') : rw('s', '提醒', esc(n.tip));
     if (n.note && !/^xi-/.test(b)) h += rw('s', '說明', esc(n.note));
     if (n.say) h += rw('s', /^追問/.test(n.say) ? '追問' : '講法', esc(n.say.replace(/^追問[：:]?/, '').replace(/（冷場[^）]*）\s*/, '')).replace(/(^|\n)(帶讀|思路|易錯|字音|字形|修辭|考點|補充|連結|記一下|伏筆|看圖|檢查|收束|重點|提醒|避免|玩法|順序|答案|確認|再問)：/g, '$1<b>$2</b>：').replace(/\n/g, '<br>').replace(/([。？！；：」）\s])(?=[①-⑳㉑-㉟])/g, function (m, c, i, t) { return t.slice(i - 4, i) === '</b>' ? c : c + '<br>'; }).replace(/[ㄅ-ㄩ]+[ˊˇˋ˙]?/g, '<span style="white-space:nowrap">$&</span>'));   /* V363：「先填①②」這種指題號的不換行；開頭的小標加粗 */
+    if (n.po) h += rw('m', '原詩', n.po.map(poH).join(''));
     if (n.tr) h += rw('t', '語譯', esc(n.tr));
     if (A) h += '<div class="kdz dkx"><div class="sec-h kh">★ 考點（' + A.notes.length + '）</div>' + A.notes.map(noteHTML).join('') + '</div>';
     var more = hjMore(k, d, b); if (more) h += '<div class="dkx">' + more + '</div>';
