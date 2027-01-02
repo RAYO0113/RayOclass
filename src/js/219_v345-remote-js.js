@@ -5,7 +5,7 @@
      ・中繼站只把指令給「最後送位置的那一台」（cid 由 186 產生），別台開著的網站不會動。
      ・沒有在上課畫面（例如切到成績頁）就不動，也不回報 → 手機會提示「平板沒有動」。
      ・做完一定回報一次位置（V217TN.ack；本來就會送的不重複），手機才知道有收到。
-     指令：next／prev；tap {id, sub, off}（畫卷旁批、空格、回答）；go {k, id, a, step}（跳到那一頁）。 */
+     指令：next／prev；tap {id, sub, off}（畫卷旁批、空格、回答；題目頁 sub＝u<第幾個> 、ans 或 all，V375）；go {k, id, a, step}（跳到那一頁）。 */
   var T = window.V217TN; if (!T || !T.cid || !window.WebSocket) return;
   var ws = null, wait = 1000, retryT = 0, beat = 0, lastQ = [];
   function frame(sel) { var f = document.querySelectorAll(sel); for (var i = 0; i < f.length; i++) if (f[i].style.display !== 'none' && f[i].getClientRects().length > 0) return f[i]; return null; }
@@ -38,6 +38,7 @@
     if (lx) { if (dir) return post(lx, { lxCmd: c.c }); if (c.c !== 'go') return false; window.LXP.close(); }
     if (c.c === 'go') return goPage(c);
     if (hj) return post(hj, { hjCmd: c.c, id: c.id, sub: c.sub, off: c.off });
+    if (window.QZRC && onStage()) { if (c.c === 'tap') return window.QZRC.tap(c); if (c.c === 'next' && window.QZRC.next()) return true; }   /* V375：題目頁（227） */
     if (!dir || !onStage()) return false;
     if (c.c === 'next') wkNext(); else wkPrev();
     return true;

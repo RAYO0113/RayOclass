@@ -34,5 +34,6 @@ C1150915、stu115、RayOclass 都在 `rayo0113.github.io` 底下，**共用同�
 ## 6. A卷加密（2026-12-25 V363）
 本倉庫是公開的，A卷（`aQuiz`、`aHand`）一律不放明文：正文在 `aq/data.js`（加密），解鎖程式是 `aq/aq.js`，工具是 `tools/aq.js`（用法寫在檔頭）。
 1. 重跑產生課檔的腳本後，先 `node tools/aq.js encrypt`，再 `python tools/build.py`；還有明文時 build 會停下來。
+   加密後可用 `node tools/aq.js verify <加密前的版本>` 比對內容有沒有少（只印課名，不印題目）。
 2. 密碼與解開的內容只放 `dev/aq/`（不進倉庫）。
 3. 沒解鎖時 A卷頁數不變（筆跡照頁碼存），不要改成「不顯示」。
