@@ -3,10 +3,11 @@
 //   node tools/aq.js encrypt  把 data/lessons/*.js 裡的 aQuiz、aHand 抽出來加密成 aq/data.js，課檔拿掉這兩欄；沒有明文的課沿用加密檔原內容
 //   node tools/aq.js decrypt  解開到 dev/aq/plain.json（要改題目：改這個檔再跑 pack）
 //   node tools/aq.js pack     用 dev/aq/plain.json 重新加密
+//   node tools/aq.js verify <舊版本>  解開 aq/data.js，和那個舊版本（例 45cdedb＝加密前的 V374）的明文逐課比對；只印課名和「相同／不同」，不印內容
 //   node tools/aq.js check    檢查倉庫裡沒有 A卷明文（build.py 會先跑這個）
 // 重跑「產生課檔」的腳本之後，一定要先跑 encrypt 再建置、推送。
 'use strict';
-const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib'), C = require('crypto');
+const fs = require('fs'), path = require('path'), vm = require('vm'), zlib = require('zlib'), C = require('crypto'), cp = require('child_process');
 const R = path.join(__dirname, '..'), LD = path.join(R, 'data/lessons'), OUT = path.join(R, 'aq/data.js'), DEV = path.join(R, 'dev/aq'), PLAIN = path.join(DEV, 'plain.json');
 const KEYS = ['aQuiz', 'aHand'], MAGIC = 'RAYOAQ1\n', ITER = 300000;
 const files = () => fs.readdirSync(LD).filter(f => /^\d+\.js$/.test(f)).sort();
@@ -63,9 +64,22 @@ if (cmd === 'encrypt') {
   write(data); todo.forEach(t => fs.writeFileSync(t[0], t[1]));   // 加密檔先寫好才動課檔
 } else if (cmd === 'decrypt') { fs.mkdirSync(DEV, { recursive: true }); fs.writeFileSync(PLAIN, JSON.stringify(decrypt(enc()), null, 1)); console.log('已解開到 dev/aq/plain.json（不要放進倉庫）'); }
 else if (cmd === 'pack') { if (enc()) decrypt(enc()); write(JSON.parse(fs.readFileSync(PLAIN, 'utf8'))); }
+else if (cmd === 'verify') {
+  const ref = process.argv[3]; if (!ref) { console.error('用法：node tools/aq.js verify <舊版本>'); process.exit(1); }
+  const git = a => cp.execFileSync('git', a, { cwd: R, maxBuffer: 1 << 28 }).toString('utf8'), J = JSON.stringify, d = decrypt(enc()); let n = 0, bad = 0;
+  // 〈師說〉畫面上用的是 056 執行期覆寫的校正版，不是課檔那一份
+  const ss = (git(['show', ref + ':src/js/056_v69-answer-color-js.js']).match(/var V69_SHISHUO_AQ = (\[.*\]);/) || [])[1];
+  for (const f of git(['ls-tree', '--name-only', ref, 'data/lessons/']).split('\n').filter(f => /\/\d+\.js$/.test(f))) {
+    const [k, v] = lesson(git(['show', ref + ':' + f])); if (!KEYS.some(x => x in v)) continue;
+    if (k === '師說' && ss) v.aQuiz = JSON.parse(J(vm.runInNewContext(ss)));
+    const diff = KEYS.filter(x => J(v[x]) !== J((d[k] || {})[x])); n++; if (diff.length) bad++;
+    console.log((diff.length ? '不同（' + diff.join('、') + '）' : '相同') + '　' + k);
+  }
+  console.log(n + ' 課比對，' + bad + ' 課不同'); if (bad || !n) process.exit(1);
+}
 else if (cmd === 'check') {
   const bad = files().filter(f => { const v = lesson(fs.readFileSync(path.join(LD, f), 'utf8'))[1]; return KEYS.some(x => x in v); }).map(f => 'data/lessons/' + f);
   for (const f of fs.readdirSync(path.join(R, 'src/js'))) if (/(_AQ|aQuiz)\s*=\s*\[\s*\{/.test(fs.readFileSync(path.join(R, 'src/js', f), 'utf8'))) bad.push('src/js/' + f);
   if (bad.length) { console.error('有 A卷明文，先跑 node tools/aq.js encrypt：' + bad.join('、')); process.exit(1); }
   console.log('檢查通過：沒有 A卷明文');
-} else { console.error('用法：node tools/aq.js encrypt | decrypt | pack | check'); process.exit(1); }
+} else { console.error('用法：node tools/aq.js encrypt | decrypt | pack | verify <舊版本> | check'); process.exit(1); }

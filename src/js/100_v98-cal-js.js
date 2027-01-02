@@ -255,9 +255,8 @@
     if (pick.length) pick.concat(must).forEach(function (x) { want[x] = 1; });
     else {
       must.forEach(function (x) { want[x] = 1; });
-      var pool = its.filter(function (it) { var kk = qKey(it); return it[0] >= q.a && it[0] <= q.b && ex.indexOf(kk) < 0 && !want[kk]; });
-      for (var j = pool.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), tt = pool[j]; pool[j] = pool[r]; pool[r] = tt; }
-      pool.slice(0, Math.max(0, q.n - must.length)).forEach(function (it) { want[qKey(it)] = 1; });
+      var pool = its.map(function (it, i) { return i; }).filter(function (i) { var it = its[i], kk = qKey(it); return it[0] >= q.a && it[0] <= q.b && ex.indexOf(kk) < 0 && !want[kk]; });
+      window.nq2Draw(k, pool, q.n - must.length).forEach(function (i) { want[qKey(its[i])] = 1; });   /* V362：和註釋小考共用同一支抽題 */
     }
     document.getElementById('nq2-ra').value = q.a;
     document.getElementById('nq2-rb').value = q.b;

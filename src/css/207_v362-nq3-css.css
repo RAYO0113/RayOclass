@@ -1,0 +1,136 @@
+/* V362 註釋小考重製（程式見 224_v362-nq3-js） */
+#nq2{--rk-r-s:3px;--rk-r:6px;--rk-r-seal:6px 9px 5px 10px}
+/* 選題：課次 → 範圍 → 題數 → 開始 */
+#nq2-s3{background:var(--q-surface);border:1px solid var(--q-line);border-radius:var(--rk-r);padding:26px 28px;display:flex;flex-direction:column;gap:22px}
+#nq2-s3 .r{display:flex;gap:18px;align-items:flex-start}
+#nq2-s3 .lb{flex:0 0 auto;font-size:1.5em;font-weight:800;line-height:56px}
+#nq2-s3 .ch{display:flex;flex-wrap:wrap;gap:10px}
+#nq2-s3 .ch button{min-height:56px;padding:0 22px;font-size:1.375em;font-weight:700;border:2px solid var(--q-line);border-radius:var(--rk-r);background:var(--q-paper);cursor:pointer}
+#nq2-s3 .ch button.on{background:var(--q-ink);border-color:var(--q-ink);color:var(--q-paper)}
+#nq2-s3 .go3{align-self:center;margin-top:6px;min-height:76px;padding:0 72px;font-size:1.875em;font-weight:800;border:0;border-radius:var(--rk-r);background:var(--q-gold);color:#fff;cursor:pointer}
+#nq2-s3 .go3:active{transform:scale(.98)}
+#nq2-s3more{display:block;margin:18px auto;padding:10px 20px;font-size:1.125em;border:0;background:transparent;color:var(--q-muted);cursor:pointer}
+#nq2-setup:not(.more) .bar,#nq2-setup:not(.more) .hint,#nq2-setup:not(.more) .grid{display:none}
+#nq2:not(.nq3-more) .dock{display:none}
+#nq2.t13q #nq2-s3,#nq2.t13q #nq2-s3more{display:none}
+#nq2.t13q #nq2-t13 .hint{display:block}
+
+#nq2-setup .top{flex-wrap:nowrap}
+#nq2-setup .top h1{flex:0 0 auto;min-width:0;white-space:nowrap}
+#nq2-setup .top select.big{flex:1 1 0;min-width:0}
+#nq2-setup .top .btn,#nq2-v108rec{white-space:nowrap}
+#nq2 #nq2-v108rec{margin:0;padding:10px 16px;font-size:1.25em;font-weight:700;border:2px solid var(--q-line);border-radius:var(--rk-r);background:var(--q-surface);color:inherit}
+
+/* 考卷 */
+#nq2-quiz .qhead .v109-cls button{min-height:40px;padding:0 10px;font-size:1em}
+/* 題目、答案一樣大；答案點開才佔位子（字級由 224 的 fit 算，寫在 #nq2-qlist 的 --q-fs） */
+#nq2-quiz .qc{min-height:0;padding:calc(6px*var(--q-fs)) 46px calc(6px*var(--q-fs)) 24px;align-items:flex-start}
+/* 答案：題目右邊放得下就接在後面，放不下才換行 */
+#nq2-quiz .qb{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:58px;row-gap:4px}
+#nq2-quiz .qs,#nq2-quiz .qa{font-size:calc(36px*var(--q-fs));font-weight:600;line-height:1.35}
+#nq2-quiz .qa{display:none;min-height:0;margin-top:0}
+#nq2-quiz .qc.open .qa{display:block}
+#nq2-quiz .asking .qc.open .qa{display:none}
+#nq2-quiz .qa-body{font-weight:600}
+/* 註號不佔寬度：放在句尾的右邊留白，不會自己多佔一行 */
+#nq2-quiz .qs .src{display:inline-block;width:0;margin:0;text-indent:.4em;white-space:nowrap;font-size:1rem;line-height:1}
+#nq2-qlist{scrollbar-gutter:stable}   /* 捲軸出現時不擠窄題目，免得多斷一行 */
+#nq2-quiz .qa-hint{display:none}
+#nq2-quiz .qn{width:calc(48px*var(--q-fs));height:calc(48px*var(--q-fs))}
+#nq2-quiz .qhead button{white-space:nowrap}
+#nq2-quiz .qhead button:disabled{opacity:.6}
+/* 一題一題 */
+#nq2-quiz.one #nq2-qlist > *{display:none}
+#nq2-quiz.one #nq2-qlist > .cur{display:block;flex:1 0 auto}
+#nq2-quiz.one #nq2-qlist > .qc.cur{display:flex;align-items:flex-start;gap:28px;padding:40px 60px 40px 44px;background:var(--q-surface);border:0}
+#nq2-quiz.one .qn{width:calc(76px*var(--q-fs));height:calc(76px*var(--q-fs));font-size:calc(40px*var(--q-fs))}
+#nq2-quiz.one .qs{font-size:calc(64px*var(--q-fs));line-height:1.5}
+#nq2-quiz.one .qb{display:block}
+#nq2-quiz.one .qa{font-size:calc(64px*var(--q-fs));line-height:1.5;margin-top:20px}
+#nq2-quiz.one .qa-body{padding:12px 24px}
+
+/* 工具：平常只露右邊的頁籤，點開才滑出 */
+#nq2-p3{position:absolute;right:42px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:14px;width:234px;padding:14px;border-radius:var(--rk-r);z-index:4}
+#nq2-p3.open{display:flex}
+#nq2-p3 .g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#nq2-p3 .g > button:not(.co){grid-column:span 2}
+#nq2-p3 #nq2-p3pen,#nq2-p3 #nq2-p3view,#nq2-p3 #nq2-p3cl{grid-column:1 / -1}
+#nq2-p3tab{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:4;width:38px;padding:14px 0;font-size:1.125em;font-weight:700;line-height:1.3;writing-mode:vertical-rl;letter-spacing:.15em;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+#nq2-p3tab i{width:16px;height:16px;border-radius:50%;display:none}
+#nq2-p3tab.pen i{display:block;background:linear-gradient(var(--c),var(--c)),rgb(247,238,214);box-shadow:0 0 0 2px #efe3c6}
+#nq2-p3tab.pen.er i{background:transparent}
+#nq2-p3nav{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+#nq2-p3 button{min-height:44px;min-width:44px;padding:0 14px;font-size:1.125em;font-weight:700;border:1.5px solid var(--q-line);border-radius:var(--rk-r);background:var(--q-paper);cursor:pointer;white-space:nowrap}
+#nq2-p3 button.on{background:var(--q-ink);color:var(--q-paper);border-color:var(--q-ink)}
+#nq2-p3 button:disabled{opacity:.3}
+#nq2-p3 .co{padding:0;border:0;background:transparent;display:grid;place-items:center}
+#nq2-p3 .co::before{content:"";width:28px;height:28px;border-radius:50%;background:var(--c)}
+#nq2-p3 .co.on{background:transparent}
+#nq2-p3 .co.on::before{box-shadow:0 0 0 3px var(--q-surface),0 0 0 6px var(--q-ink)}
+#nq2-p3pg{min-width:58px;text-align:center;font-size:1.25em}
+#nq2-p3cv{position:absolute;left:0;z-index:1;pointer-events:none;touch-action:none}
+#nq2-p3cv.on{pointer-events:auto;cursor:crosshair}
+@media (max-width:820px){
+  #nq2-setup .top{flex-wrap:wrap}
+  #nq2-setup .top select.big{flex:1 0 100%;order:9}
+  #nq2-s3{padding:18px 14px}
+  #nq2-s3 .r{flex-direction:column;gap:6px}
+  #nq2-s3 .lb{line-height:1.3}
+  #nq2-s3 .go3{padding:0 40px}
+  #nq2-quiz .qhead{gap:6px;padding:0 8px}
+  #nq2-quiz .qhead button{padding:8px 9px;font-size:0.9375em}
+  #nq2-p3tab{width:30px}
+  #nq2-p3{right:34px}
+  #nq2-quiz .qc{padding:6px 42px 6px 10px;gap:10px}
+  #nq2-quiz.one #nq2-qlist > .qc.cur{padding:20px 44px 20px 14px;gap:12px}
+  #nq2-quiz.one .qhead #nq2-v60rec{display:none}
+}
+
+/* ════ 配色跟主畫面同一套：黑底金字的框、米色紙、印章紅主按鈕（老師 12/28） ════ */
+#nq2{
+  --q-ink:#2a2521; --q-paper:#efe3c6; --q-surface:rgb(247,238,214); --q-line:rgba(107,74,43,.32);
+  --q-gold:#b08d57; --q-gold-soft:#efe3c6; --q-muted:#6a5a45;
+  --q-hl:#a8352a; --q-hl-bg:rgba(184,63,49,.13); --q-ok:#2c6a4a; --q-ok-bg:rgba(93,122,95,.13);
+  --q-ex:#6a5a45; --q-ex-bg:#efe3c6; --q-must:#a8352a;
+  --nq-nt:#1a1209; --nq-au:#f0cd62; --nq-bd:rgba(240,205,98,.45);
+  --nq-seal:linear-gradient(135deg,#b83f31,#98291f);
+  font-family:var(--rk-ming);
+}
+body.dark-mode #nq2{
+  --q-ink:#f1e6cb; --q-paper:#1a1209; --q-surface:#2d1f14; --q-line:rgba(240,225,190,.28);
+  --q-gold:#d8b878; --q-gold-soft:#4b3422; --q-muted:#b9a988;
+  --q-hl:#f29484; --q-hl-bg:rgba(242,148,132,.16); --q-ok:#9fd6ae; --q-ok-bg:rgba(127,174,134,.16);
+  --q-ex:#b9a988; --q-ex-bg:#1a1209; --q-must:#b83f31;
+}
+#nq2 .serif{font-family:var(--rk-ming)}
+/* 選題畫面 */
+#nq2-setup{background:var(--nq-nt)}
+#nq2-setup .top h1{background:linear-gradient(100deg,#c99a2e 0%,#f6d978 18%,#fff6c9 32%,#e8bf4f 50%,#c8962b 66%,#f8e08a 84%,#d9aa3c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#nq2-setup .top select.big,#nq2-setup .top .btn,#nq2 .top #nq2-v108rec{background:rgba(26,18,9,.55);color:var(--nq-au);border:1px solid var(--nq-bd);border-radius:var(--rk-r)}
+#nq2-setup .top select.big option{background:var(--nq-nt);color:var(--nq-au)}
+#nq2-s3{border:0;border-top:6px solid #4b3422;border-bottom:6px solid #4b3422}
+#nq2-s3 .ch button{border-width:1px}
+#nq2-s3 .ch button.on{background:var(--nq-nt);border-color:var(--nq-nt);color:var(--nq-au);box-shadow:inset 0 0 0 1px var(--nq-bd)}
+#nq2-s3 .go3{background:var(--nq-seal);color:#fbefdc;border-radius:var(--rk-r-seal);box-shadow:0 4px 0 #7f241c}
+#nq2 #nq2-s3more,#nq2-setup .hint{color:#efe3c6}
+#nq2-grid,#nq2-t13{background:var(--q-paper);border-radius:var(--rk-r);padding:16px 14px}
+#nq2-t13 .hint{color:var(--q-muted)}
+#nq2 .chip,#nq2 .bar,#nq2 .seg,#nq2 .btn{border-radius:var(--rk-r)}
+#nq2 .dock .go,#nq2-t13 .btn.dk{background:var(--nq-seal);color:#fbefdc;border-color:transparent}
+/* 考卷：上下兩條黑底金字，中間米色紙 */
+#nq2 .qhead,#nq2-p3{background:linear-gradient(135deg,#1a1209 0%,#2a1d0c 50%,#1a1209 100%);color:var(--nq-au)}
+#nq2-p3{border:1px solid var(--nq-bd)}
+#nq2 #nq2-p3tab{background:var(--nq-nt);color:var(--nq-au);border:1px solid var(--nq-bd);border-right:0;border-radius:var(--rk-r) 0 0 var(--rk-r)}
+#nq2 #nq2-p3tab.open{background:var(--nq-au);color:var(--nq-nt)}
+#nq2 .qhead button,body.dark-mode #nq2 .qhead button,#nq2-p3 button{background:rgba(26,18,9,.55);color:var(--nq-au);border:1px solid var(--nq-bd);border-radius:var(--rk-r)}
+#nq2 .qhead button.gold,body.dark-mode #nq2 .qhead button.gold{background:var(--nq-seal);color:#fbefdc;border-color:transparent}
+#nq2 .qhead .v109-cls button.on,body.dark-mode #nq2 .qhead .v109-cls button.on,#nq2-p3 button.on{background:var(--nq-au);color:var(--nq-nt);border-color:var(--nq-au)}
+#nq2 .v109-code b{background:#98291f;color:#fbefdc;border-radius:var(--rk-r-s)}
+#nq2 .qn{background:var(--nq-nt);color:var(--nq-au)}
+#nq2 .qa-body{border-radius:var(--rk-r)}
+#nq2-p3 .co,#nq2-p3 .co.on{background:transparent;border:0}
+#nq2-p3 .co::before{background:linear-gradient(var(--c),var(--c)),rgb(247,238,214);box-shadow:0 0 0 2px #efe3c6}
+#nq2-p3 .co.on::before{box-shadow:0 0 0 3px var(--nq-nt),0 0 0 6px var(--nq-au)}
+/* 深色：題號圈、選中的鈕要跳得出來 */
+body.dark-mode #nq2 .qn{box-shadow:0 0 0 1.5px var(--nq-bd)}
+body.dark-mode #nq2-s3 .ch button.on{background:var(--nq-au);color:var(--nq-nt)}

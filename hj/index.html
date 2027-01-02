@@ -32,6 +32,7 @@ header{border-bottom:1px solid var(--rk-line)} footer{border-top:1px solid var(-
 nav{display:flex;gap:.1em;flex-wrap:wrap}
 nav button{border:0;background:none;padding:.2em .5em;color:var(--rk-mute);font-weight:700;letter-spacing:.06em;position:relative}
 nav button.on{color:var(--rk-ink)}
+nav.tight{gap:0} nav.tight button{font-size:.84em;padding:.25em .24em;letter-spacing:0;white-space:nowrap} nav.tight button.on::after{left:.24em;right:.24em}   /* 12/29 段數多（〈天工開物選〉9 段）排成兩行時縮小間距 */
 #otPop{position:fixed;z-index:40;max-width:min(44em,80vw);display:flex;flex-wrap:wrap;gap:.4em;padding:.7em;background:rgb(var(--rk-paper));border:1.5px solid var(--rk-line);border-radius:var(--rk-r);box-shadow:0 6px 20px rgba(0,0,0,.22);font-size:calc(var(--rk-fs) * .62)} #otPop[hidden]{display:none}
 #otPop button{border:1px solid var(--rk-line);border-radius:var(--rk-r);background:none;color:var(--rk-ink);padding:.35em .7em;font-weight:700}
 nav button.on::after{content:'';position:absolute;left:.5em;right:.5em;bottom:0;height:3px;background:var(--rk-zhu)}
@@ -67,7 +68,7 @@ body.night #view::before,body.night #view::after{filter:brightness(.75)}
 .lead .tt,.lead .au{position:relative;z-index:1}
 /* 12/15 老師：「都超出框了」（作者朝代那行頂出上框、名號印章折成兩行）→ 字級跟著卷首高度縮（cqh），印章不折行，整欄置中收在框內 */
 .lead{container-type:size} .lead .au{align-self:center;padding-bottom:0;font-size:min(1em,3.5cqh);letter-spacing:.15em;max-height:84cqh} .lead .au b{white-space:nowrap}
-.lead .tt{font-size:min(3.6em,13vh,15cqh)}
+.lead .tt{font-size:min(3.6em,13vh,15cqh,var(--tmax,15cqh))}
 /* 12/15 老師：「卷首加點底圖，中國風、宋代開卷感」→ 設定檔 leadArt：{ corner: 'taohua/lead-branch' }（img/hj/ 底下、不含 .webp）；
    回紋框、淡墨遠山兩張共用（img/hj/ui/，取自模擬考檢討宋代封面）。沒設 leadArt 的課照舊 */
 .lead .la{position:absolute;pointer-events:none;user-select:none;mix-blend-mode:multiply}
@@ -203,6 +204,10 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 @keyframes hbpop{from{transform:scale(1.5)}}
 #cap{position:absolute;left:50%;bottom:1.6em;transform:translateX(-50%);z-index:3;background:var(--rk-card);border:1px solid var(--rk-gold);border-radius:var(--rk-r);padding:.15em 1em;font-size:.75em;max-width:94%;text-align:center;box-shadow:3px 4px 0 var(--rk-shadow);transition:opacity .5s}
 #cap:empty{opacity:0}
+/* V363：四段以上的課（12/28 由五段改），「全卷」左邊放圖、右邊放各段段旨（排在圖下面會太擠） */
+#cap.sd{left:auto;right:2%;bottom:auto;top:50%;transform:translateY(-50%);width:47%;max-width:none;box-sizing:border-box;text-align:left;font-size:.9em;padding:.5em 1em}
+#cap.bt{width:max-content;text-align:left;font-size:.9em;padding:.35em 1em}   /* 12/29 三段以內的全卷：段旨一段一行、用滿寬度（以前擠在半寬的框裡，字小又折行） */
+#cap.sd i,#cap.bt i{display:grid;grid-template-columns:.8em max-content 1fr;gap:.5em;align-items:baseline;margin:.45em 0} #cap.bt i{margin:.25em 0} #cap.sd b,#cap.bt b{color:var(--c)}
 /* 12/13 老師：「進度太趕想跳頁的時候很難跳」→ 目錄：每一段的看畫、每一句、段旨、講義、提問、補充都列出來，點一下直接跳 */
 #toc{position:fixed;inset:0;z-index:35;display:none;background:rgba(0,0,0,.5);padding:2vh 2vw}
 #toc.on{display:flex}
@@ -226,7 +231,7 @@ body.night .pan .img.own{filter:brightness(.5) saturate(.8)}
 #toc .tile.cur{border-color:var(--rk-zhu);box-shadow:0 0 0 3px var(--rk-zhu)}
 #toc .tile:hover{transform:translateY(-2px)}
 #pg{cursor:pointer;text-decoration:underline dotted;text-underline-offset:.25em}
-#cap i{font-style:normal;display:inline-flex;align-items:center;gap:.35em;font-weight:700;margin:0 .5em} #cap i::before{content:'';width:.8em;height:.8em;border-radius:50%;background:var(--c)}
+#cap i{font-style:normal;display:inline-flex;align-items:center;gap:.35em;font-weight:700;margin:0 .5em} #cap i::before{content:'';flex:none;width:.8em;height:.8em;border-radius:50%;background:var(--c)}
 /* ── 整頁紙：補充互動 ── */
 #frm{position:fixed;inset:0;z-index:40;display:none;background:rgb(var(--rk-paper))}#frm.on{display:block}#frm iframe{width:100%;height:100%;border:0;display:block}
 #sheet .frmGo{font-size:1.1em;margin:.6em 0}
@@ -291,6 +296,7 @@ body.mir header,body.mir footer,body.mir #cap{display:none}   /* 鏡像：只留
 /* 12/24（老師：「寫字會變成選取，把網站框起來問我要不要複製」）：iPad 上手指、筆、手腕壓著都不選字、不跳「複製」 */
 html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body input,body textarea,body [contenteditable="true"]{-webkit-user-select:text;user-select:text}
+.cn{display:inline-block;box-sizing:border-box;writing-mode:horizontal-tb;width:1em;height:1em;line-height:1em;border:.065em solid currentColor;border-radius:50%;text-align:center;vertical-align:-.12em;text-indent:0;letter-spacing:0}.cn em{display:block;font-style:normal;font-size:.56em;line-height:1.55em;font-weight:700}
 </style>
 </head>
 <body>
@@ -353,8 +359,11 @@ Object.entries(H.rs || {}).forEach(([k, v]) => { const [pi, li] = k.split('-').m
 const SC = TP.map((p, pi) => { const P = PANS[pi] || {}, L0 = P.scenes && P.scenes.length ? P.scenes : [{ from: 0, img: P.img, pos: P.pos }];
   L0.forEach((c, si) => { const f = c.from || 0; if (si ? !(f >= (L0[si - 1].from || 0) && f < p.lines.length) : f !== 0) console.error(`第 ${pi + 1} 段第 ${si + 1} 景的 from 不對：${f}`); });
   return L0.map((c, si) => ({ bg: P.bg, tint: P.tint, c: P.c, img: c.img, pos: c.pos, from: c.from || 0, si })); });
-document.title = (LES[0].split('—')[1] || LES[0]) + '・畫卷'; $('#logo').textContent = LES[0].split('—')[1] || LES[0];
+const NAME = (LES[0].split('—')[1] || LES[0]).replace('晚由六橋', '晚遊六橋');   /* 12/29：課名 key 早年打錯字（晚由），存檔用的 key 不動，只改顯示 */
+document.title = NAME + '・畫卷'; $('#logo').textContent = NAME;
 const CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵㊶㊷㊸㊹㊺㊻㊼㊽㊾㊿';   /* 12/22 老師：「數字不一樣」→ 原本只到㉚，31 號起變成躺著的數字 */
+/* 12/29：圈號字元只到㊿，〈出師表〉有 75 條、〈種樹郭橐駝傳〉也超過 → 51 號起自己畫圓圈，數字直立 */
+const cirH = n => CIRC[n - 1] || `<span class="cn"><em>${n}</em></span>`;
 const NUMZH = '一二三四五六七八九十';
 const strip = h => String(h).replace(/<[^>]+>/g, '');
 const rqOf = (h, plain) => { const m = /<span class=["']tp-rq["']>([\s\S]*?)<\/span>/.exec(String(h)); let q = m ? strip(m[1]) : strip(h);
@@ -369,14 +378,14 @@ function close(t, i) { let d = 0; for (let j = i; j < t.length; j++) { if (t[j] 
 function parse(t, ctx = {}, gl = []) {
   const out = []; let i = 0;
   while (i < t.length) {
-    if (t[i] !== '{') { out.push({ c: t[i], n: ctx.n || 0, g: ctx.g }); i++; continue; }
+    if (t[i] !== '{') { out.push({ c: t[i], n: ctx.n || 0, g: ctx.g, gs: ctx.gs || [] }); i++; continue; }
     const j = close(t, i), body = t.slice(i + 1, j), m = /^([a-z]+):([\s\S]*)$/.exec(body);
     if (!m) throw new Error('課文標記看不懂：' + body.slice(0, 20));
     const tag = m[1], rest = m[2]; let bar = -1, d = 0;
     for (let k = 0; k < rest.length; k++) { if (rest[k] === '{') d++; else if (rest[k] === '}') d--; else if (rest[k] === '|' && !d) { bar = k; break; } }
     const w = bar < 0 ? rest : rest.slice(0, bar), info = bar < 0 ? '' : rest.slice(bar + 1);
     if (tag === 'n') out.push(...parse(info, { ...ctx, n: +w }, gl));
-    else if (tag === 'g' || tag === 'z' || tag === 'p') { const id = gl.length; gl.push({ kind: { g: '字義', z: '通同', p: '補充' }[tag], cls: tag === 'p' ? 'bu' : 'zy', w: strip(w), d: info }); out.push(...parse(w, { ...ctx, g: id }, gl)); }
+    else if (tag === 'g' || tag === 'z' || tag === 'p') { const id = gl.length; gl.push({ kind: { g: '字義', z: '通同', p: '補充' }[tag], cls: tag === 'p' ? 'bu' : 'zy', w: strip(parse(w).map(x => x.c).join('')), d: info }); out.push(...parse(w, { ...ctx, g: id, gs: [...(ctx.gs || []), id] }, gl)); }   /* 12/29：gs＝這個字身上的每一層。{g:{z:為|ㄨㄟˋ}|替} 以前只認最裡面的注音，外層的字義不見了（14 課 69 處） */
     else if (tag === 'y') out.push(...parse(w, ctx, gl));
     else throw new Error('不認得的課文標記 {' + tag + ':…}');
     i = j + 1;
@@ -385,14 +394,17 @@ function parse(t, ctx = {}, gl = []) {
 }
 let CAP = 0;   /* 12/22：一行實際放得下幾個字（fit() 依字級算）；0＝還沒算，用 maxCol */
 /* 直書分行：先依標點切成短語，再裝進每行最多 maxCol 字 */
-function columns(chars, pairs, extra) {
+function columns(chars, pairs, extra, folds) {
   const mx = H.maxCol || 12, ph = []; let cur = [];
   /* 12/22 老師：「頓號不用換行，引號也不用」→ clauseCol 的課頓號不當分句；標點後面的下引號跟著前一行，不自己佔一行 */
   chars.forEach(x => { if (!cur.length && ph.length && CQ.includes(x.c)) { ph[ph.length - 1].push(x); return; } cur.push(x); if (PU.includes(x.c) && !(H.clauseCol && x.c === '、')) { ph.push(cur); cur = []; } }); if (cur.length) ph.push(cur);
   /* 12/22 老師：「其實可以適度換行啊」→ 接起來超過 maxCol 的分句，從最靠中間的頓號折一次，字不縮小 */
-  if (H.clauseCol) for (let i = 0; i < ph.length; i++) { const q = ph[i]; if (q.length <= Math.min(mx, CAP ? CAP * 1.1 : mx)) continue;
-    const cut = q.map((x, j) => x.c === '、' ? j + 1 : 0).filter(j => j && j < q.length).sort((a, b) => Math.abs(a - q.length / 2) - Math.abs(b - q.length / 2))[0];
-    if (cut) { ph.splice(i, 1, q.slice(0, cut), q.slice(cut)); i--; } }
+  /* 12/29：白話長句沒有標點可折、字會縮得很小 → 設定檔 folds（'段-句': ['在這幾個字後面折']）先折，選最靠中間的；短句照舊不折 */
+  if (H.clauseCol) for (let i = 0, at = 0; i < ph.length;) { const q = ph[i], lim = Math.min(mx, CAP ? CAP * 1.1 : mx); if (q.length <= lim) { at += q.length; i++; continue; }
+    const fd = (folds || []).map(x => x - at).filter(x => x > 0 && x < q.length).sort((a, b) => Math.abs(a - q.length / 2) - Math.abs(b - q.length / 2))[0];
+    if (fd) { ph.splice(i, 1, q.slice(0, fd), q.slice(fd)); continue; }
+    const cut = q.map((x, j) => x.c === '、' ? j + 1 : 0).filter(j => j && j < q.length).sort((a, b) => Math.abs(a - q.length / 2) - Math.abs(b - q.length / 2))[0] || (q.length > lim * 1.3 ? q.findIndex((x, j) => j > 2 && x.c === '「') : 0);   /* V363：沒有頓號、又長很多的，從上引號前面折（碑背上見題作｜「黃絹…」） */
+    if (cut > 0) { ph.splice(i, 1, q.slice(0, cut), q.slice(cut)); continue; } at += q.length; i++; }
   /* 12/22 老師：「換行換太密切了，例如黃髮垂髫並怡然自樂，還有其他的單句對，都不用特別換行」→ clauseCol 的課短分句接在同一行：
      一行最多 maxCol 字（圈號、補字各算半個多字），行數最少；對偶、句意框引的那幾句盡量不拆開；其次各行長短平均。
      同日老師：「調整字體大小的時候不要拆行，或者用句意來換行」→ 字級調大、一行放不下時（CAP）也只從標點換行，不從句子中間切；調小時維持原來的行 */
@@ -440,7 +452,7 @@ function lianHtml(p, pi, li) {
     ps.forEach((z, j) => { RD[a + j] = z; }); return d.slice(m[0].length); };
   /* 12/15：設定檔 gfix＝改寫課檔 {g:} 的字義（鍵＝'段-句'，值＝{ 詞: 新解釋 }；要保留注音就照課檔寫「音ㄨㄟˊ，…」） */
   const gf = (H.gfix || {})[k0] || {}; Object.keys(gf).forEach(w => { const g = gl.find(x => x.w === w); if (g) g.d = gf[w]; else console.error(`${k0} gfix 找不到課檔字義「${w}」`); });
-  gl.forEach((g, i) => { const a = chars.findIndex(x => x.g === i); if (a >= 0 && chars.filter(x => x.g === i).length === g.w.length) g.d = takeRd(g.w, g.d, a, '課檔'); });
+  gl.forEach((g, i) => { const a = chars.findIndex(x => x.gs.includes(i)); if (a >= 0 && chars.filter(x => x.gs.includes(i)).length === g.w.length) g.d = takeRd(g.w, g.d, a, '課檔'); });
   zy.forEach(z => { if (z.kind === '字音' || /^音[ㄅ-ㄩ˙]/.test(z.d)) z.d = takeRd(z.w, z.d, plain.indexOf(z.w), '設定檔'); });
   /* 11/25 第二版（老師：「句意、字義不能做成不一樣顏色的字，然後我點一下可以開關嗎？修辭也是」）：
      注釋、字義、補充、句意、修辭全部預設收起；課文上用顏色標出它們管的字（字義藍、補充紫、修辭紅、句意綠；注釋照舊赭線＋圈號），
@@ -449,7 +461,7 @@ function lianHtml(p, pi, li) {
   const IT = [];   /* { id, kd: nt|zy|bu|yi|rh, a: 起點, n: 字數, whole } */
   const rng = f => { const ks = chars.map((x, i) => f(x) ? i : -1).filter(i => i >= 0); return ks.length ? { a: ks[0], n: ks[ks.length - 1] - ks[0] + 1 } : null; };
   [...new Set(chars.filter(x => x.n).map(x => x.n))].forEach(n => IT.push({ id: 'nt' + n, kd: 'nt', ...rng(x => x.n === n) }));
-  gl.forEach((g, i) => { const r = rng(x => x.g === i); if (r && g.d) IT.push({ id: 'g' + i, kd: g.cls, ...r }); });
+  gl.forEach((g, i) => { const r = rng(x => x.gs.includes(i)); if (r && g.d) IT.push({ id: 'g' + i, kd: g.cls, ...r }); });
   zy.forEach((z, i) => { const a = plain.indexOf(z.w); if (a >= 0 && z.d) IT.push({ id: 'z' + i, kd: z.cls, a, n: z.w.length, rh: z.rh }); });   /* 代號照舊用 zy 原本的序號，只剩注音的不出 */
   MEANS(line).forEach(([, c], j) => { const a = c ? plain.indexOf(c) : -1; IT.push({ id: 'm' + j, kd: 'yi', a, n: c ? c.length : 0, whole: !c || c === plain || a < 0 }); });
   (line.rhet || []).forEach((r, j) => { const h = r[1], q = rqOf(h, plain), a0 = plain.indexOf(q), hs = a0 >= 0 ? hiOf(h, q) : [];
@@ -480,14 +492,14 @@ function lianHtml(p, pi, li) {
     return { end: H.clauseCol && !t.whole ? (t.qe >= 0 ? t.qe : t.a + t.n - 1) : -1, h: anH(t, t.kd === 'wf' ? 'rhet wf' : t.om ? 'rhet om' : 'rhet', `<b>${nm}</b>${qq ? `<span class="q">${qq}</span>` : ''}`, t.kd === 'wf' ? '文法' : '修辭') }; });
   let k = 0;
   const supAt = {}; chars.forEach((x, i) => { if (x.n && (!i || chars[i - 1].n !== x.n)) supAt[i] = 1; if (BU[i]) supAt[i] = (supAt[i] || 0) + BU[i].length; });
-  const html = columns(chars, IT.filter(t => t.parts || (t.kd === 'yi' && !t.whole)).map(t => t.parts ? [t.parts[0][0], t.parts[t.parts.length - 1][0] + t.parts[t.parts.length - 1][1]] : [t.a, t.a + t.n]), i => supAt[i] || 0).map(col => {
+  const html = columns(chars, IT.filter(t => t.parts || (t.kd === 'yi' && !t.whole)).map(t => t.parts ? [t.parts[0][0], t.parts[t.parts.length - 1][0] + t.parts[t.parts.length - 1][1]] : [t.a, t.a + t.n]), i => supAt[i] || 0, ((H.folds || {})[k0] || []).map(w => { const a = plain.indexOf(w); if (a < 0) console.error(`${k0} folds 找不到「${w}」`); return a + w.length; })).map(col => {
     let h = '', on = 0; const ns = [];
     /* 12/22：頓號不換行後有一行到 13 字；全課字級仍照「依標點切開」時最長的一段算，不讓整課的字跟著縮小，太長的那一行由 tightCols 自己收 */
     (H.clauseCol ? col.map(x => x.c).join('').split(/(?<=[，。？！；：、])/) : [col.map(x => x.c).join('')]).forEach(t => { MAXLEN = Math.max(MAXLEN, t.replace(/ /g, '').replace(/[」』]+$/, '').length); });
     const k1 = k;
     col.forEach(x => {
       if (x.n !== on && !(on && !x.n && (PU + CQ).includes(x.c))) {   /* 12/22：注釋詞後面的標點留在同一個 span，折行時才不會單獨掉到下一行 */
-        if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup style="--k:${k}">${CIRC[x.n - 1] || x.n}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
+        if (on) h += '</span>'; if (x.n) { h += `<span class="nw" data-n="${x.n}">${ns.includes(x.n) ? '' : `<sup style="--k:${k}">${cirH(x.n)}</sup>`}`; if (!ns.includes(x.n)) ns.push(x.n); } on = x.n; }
       const cc = PU.includes(x.c) ? '' : colorAt(k);
       if (BU[k]) h += BU[k].map(id => `<sup class="bum" data-t="${id}" style="--k:${k}">補</sup>`).join('');
       h += x.c === ' ' ? `<i class="gap" data-k="${k}"></i>` : `<i class="${PU.includes(x.c) ? 'pu' : CQ.includes(x.c) ? 'cq' : ''}${cc ? ' c-' + cc : ''}${BR.has(k) ? ' br' : ''}" data-k="${k}" style="--k:${k}">${x.c}${RD[k] ? `<span class="py">${zyRuby(RD[k])}</span>` : ''}</i>`; k++;
@@ -497,7 +509,7 @@ function lianHtml(p, pi, li) {
     h = h.replace(/(<i (?:(?!<i |<\/?span class="nw).)*?<\/i>)((?:<i class="(?:pu|cq)[^"]*"[^>]*>[^<]*<\/i>)+)/g, '<span class="nb">$1$2</span>');
     /* 起點落在這一行的注釋、字義、補充，緊跟在它左邊 */
     const here = t => t.a >= k1 && t.a < k;
-    const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${CIRC[n.n - 1] || n.n}</b>${n.d}`, '注釋')   /* 12/15 老師：點開後不重複課文原文 */).join('');
+    const nH = ns.map(note).map(n => anH(IT.find(t => t.id === 'nt' + n.n), 'nt', `<b class="w">${cirH(n.n)}</b>${n.d}`, '注釋')   /* 12/15 老師：點開後不重複課文原文 */).join('');
     const gH = IT.filter(t => (t.kd === 'zy' || t.kd === 'bu') && here(t)).map(t => { const g = t.id[0] === 'g' ? gl[+t.id.slice(1)] : zy[+t.id.slice(1)];
       return anH(t, g.cls, zyRuby(g.d), g.kind); })   /* 12/15 老師：點開後不重複課文原文（範圍已有字色、虛線） */.join('');   /* 解釋裡另一說的注音（例「一說音ㄙˋ」）也用直式注音 */
     const yH = mH.filter(x => x.end >= k1 && x.end < k).map(x => x.h).join('') + rH.filter(x => x.end >= k1 && x.end < k).map(x => x.h).join('');
@@ -536,12 +548,12 @@ function seamCards(pi) {
 }
 /* ───────── 建卷（只有畫）與字卡 ───────── */
 const view = $('#view'), roll = $('#roll'), stage = $('#stage'), cap = $('#cap');
-const ttl = LES[0].split('—')[1] || LES[0];
+const ttl = H.ttl || LES[0].split('—')[1] || LES[0];   /* 12/29：課檔的課名是書名時（紅樓夢），設定檔 ttl 寫篇名 */
 (ASKS.lead || []).forEach((a, j) => askCard(a, 'lead', j));
 (ASKS.end || []).forEach((a, j) => askCard(a, 'end', j));   /* 卷末收束題（11/18）：asks.end，走完「全卷」後出現 */
 roll.style.setProperty('--n', TP.length);
 const LA = H.leadArt;
-roll.innerHTML = `<section class="lead${LA ? ' art' : ''}">${LA ? `<img class="la la-mist" src="../img/hj/ui/cv-mist.webp" alt=""><img class="la la-frame" src="../img/hj/ui/cv-frame.webp" alt="">${LA.corner ? `<img class="la la-corner" src="../img/hj/${LA.corner}.webp" alt="">` : ''}` : ''}<div class="tt">${[...ttl].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div>
+roll.innerHTML = `<section class="lead${LA ? ' art' : ''}">${LA ? `<img class="la la-mist" src="../img/hj/ui/cv-mist.webp" alt=""><img class="la la-frame" src="../img/hj/ui/cv-frame.webp" alt="">${LA.corner ? `<img class="la la-corner" src="../img/hj/${LA.corner}.webp" alt="">` : ''}` : ''}<div class="tt"${[...ttl].length > 4 ? ` style="--tmax:${(80 / ([...ttl].length * 1.25 - .25)).toFixed(2)}cqh"` : ''}>${[...ttl].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div>
     <div class="au">${(H.author || L.author).dynasty}<b>${(H.author || L.author).name}</b></div></section>` +
   TP.map((p, pi) => (pi ? '<i class="brk"></i>' : '') + `<b class="rl" style="--c:${(PANS[pi] || {}).c || 'var(--rk-mute)'}">${p.seg}</b>` + SC[pi].map(P => `<section class="pan" data-p="${pi}" data-s="${P.si}" style="--tint:${P.tint || 'transparent'}"><div class="img" data-p="${pi}" data-s="${P.si}"></div><div class="tint"></div>
     <div class="tq"><span class="sg">${p.seg}</span><b class="pn">${p.pian}</b><span class="bkp">${p.book}</span>${H.segNote ? `<span class="mk">課本標「${NUMZH[pi]}」</span>` : ''}</div></section>`).join('<i class="brk sb"></i>')).join('') +
@@ -577,16 +589,30 @@ function fit() {
   stage.style.setProperty('--sf', sf + 'px'); stage.style.setProperty('--th', th + 'px');
   if (H.clauseCol) { CAP = th / (sf * 1.35 * 1.06);   /* 字級變了 → 重排每一句的行；開著的旁批由 draw() 照 st.ov 還原 */
     $$('.lw', stage).forEach(w => { const [a, b] = w.dataset.l.split('-').map(Number), h = lianHtml(TP[a], a, b); if (w._h !== h) { w._h = h; w.innerHTML = h; } }); }
-  tightCols();
+  tightCols(); zyApart();
 }
 /* 12/22：一行放不下時，先把那一行的標點收成半格，還不行才把那一行的字縮到剛好一行，不從句子中間折。別行的字級不動 */
 function tightCols() {
   if (!H.clauseCol) return;
   const segs = $$('.seg', stage), hid = segs.map(g => g.style.display); segs.forEach(g => { g.style.display = 'block'; });
   const cs = $$('.col', stage); cs.forEach(c => { c.classList.remove('tight'); c.style.fontSize = ''; });
-  const over = c => c.offsetWidth > parseFloat(getComputedStyle(c).fontSize) * 2.2;
+  const over = c => { const q = getComputedStyle(c); return c.offsetWidth - parseFloat(q.paddingRight) > parseFloat(q.fontSize) * 2.2; };   /* V363：有注音的行右邊多留的位置不算，不然會一直縮字 */
   cs.filter(over).forEach(c => { c.classList.add('tight'); for (let z = 97; z >= 40 && over(c); z -= 3) c.style.fontSize = `calc(var(--rk-t-l) * ${z / 100})`; if (over(c)) c.style.fontSize = ''; });
   segs.forEach((g, i) => { g.style.display = hid[i]; });
+}
+/* 12/28：相鄰兩個字都有注音（會稽、嗟悼）時，注音比字高，上下會疊在一起 → 每次排版後量一次，疊到的上下各讓開一點。距離用 em，跟著字級走；自我檢查也用 zyCols 量 */
+const zyBox = e => { const r = (e.querySelector('.zh') || e).getBoundingClientRect(); return { e, x: r.left, t: r.top, b: r.bottom, s: 0, w: e.parentNode.firstChild.textContent }; };
+function zyCols(fn) {
+  const segs = $$('.seg', stage), hid = segs.map(g => g.style.display); segs.forEach(g => { g.style.display = 'block'; });
+  const out = $$('.col', stage).flatMap(c => { const P = $$('.py', c); return P.length > 1 ? fn(P) : []; });
+  segs.forEach((g, i) => { g.style.display = hid[i]; }); return out;
+}
+function zyApart() {
+  $$('.py', stage).forEach(e => { e.style.top = ''; });
+  zyCols(P => { const A = P.map(zyBox), F = P.map(e => parseFloat(getComputedStyle(e).fontSize) || 1), g = F[0] * .34, top = P[0].closest('.col').getBoundingClientRect().top;
+    for (let n = 0; n < 8; n++) for (let i = 1; i < A.length; i++) { const a = A[i - 1], b = A[i], d = a.b + a.s + g - b.t - b.s; if (Math.abs(a.x - b.x) < F[i] && d > .2) { a.s -= d / 2; b.s += d / 2; } }
+    for (let i = 0, y = top; i < A.length; i++) { const a = A[i]; if (i && Math.abs(a.x - A[i - 1].x) >= F[i]) y = top; if (a.t + a.s < y) a.s = y - a.t; y = a.b + a.s + g; }   /* 在最上面的字不往上讓（會被字卡切掉），改成下面那個多讓一點 */
+    A.forEach((a, i) => { if (a.s) a.e.style.top = `calc(50% + ${(a.s / F[i]).toFixed(3)}em)`; }); return []; });
 }
 /* ───────── 步驟：字卡（整段課文）→ 畫（這一段的圖依序）→ 段旨 → 卡 ─────────
    12/24 老師：「應該是上完課文，再展示圖片」「整段上完再看圖」→ 取代 11/17 的先看圖再上課文 */
@@ -621,8 +647,8 @@ const sceneOf = s => { const li = s.k ? +s.k.split('-')[1] : s.at; return s.t ==
 const panEl = s => $(`.pan[data-p="${s.p}"][data-s="${sceneOf(s)}"]`);
 /* 全卷一段一行：每段另起一行；h＝圖高，從大往小試，直到所有行（含段內折行）都放得進畫面（圖例上方） */
 function overviewRows() {
-  const vw = view.clientWidth, W = Math.floor(vw * .96), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), lw = Math.round(rem * 1.9), g = Math.round(rem * .5);
-  const H = cap.textContent ? Math.min(roll.clientHeight, cap.getBoundingClientRect().top - view.getBoundingClientRect().top - roll.offsetTop - rem * .8) : roll.clientHeight;   /* 量圖例實際位置，排在它上面 */
+  const SD = cap.classList.contains('sd'), vw = view.clientWidth * (SD ? .51 : 1), W = Math.floor(vw * .96), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), lw = Math.round(rem * 1.9), g = Math.round(rem * .5);
+  const H = cap.textContent && !SD ? Math.min(roll.clientHeight, cap.getBoundingClientRect().top - view.getBoundingClientRect().top - roll.offsetTop - rem * .8) : roll.clientHeight - (SD ? rem * 1.6 : 0);   /* 量圖例實際位置，排在它上面 */
   const R = SC.map((c, pi) => c.map(x => RATIO[pi + '.' + x.si] || 16 / 9));
   /* 圖高 h 時每段要折成幾行（平均分）；wrap=false 就只准一行 */
   const plan = (h, wrap) => { let n = 0; const cut = [];
@@ -638,8 +664,8 @@ function overviewRows() {
   roll.style.width = (W + 2) + 'px'; roll.style.setProperty('--ov', Math.round(h * .06) + 'px'); roll.style.setProperty('--rg', g + 'px');
   $$('.pan', roll).forEach(p => { p.style.height = h + 'px'; p.style.width = h * (RATIO[p.dataset.p + '.' + p.dataset.s] || 16 / 9) + 'px'; });
   $$('.brk.sb', roll).forEach(b => { const p = b.previousElementSibling; b.classList.toggle('on', (+p.dataset.s + 1) % B.cut[+p.dataset.p] === 0); });
-  $$('.rl', roll).forEach(e => { e.style.width = lw + 'px'; e.style.height = h + 'px'; });
-  roll.style.transform = `translate(${(vw - W - 2) / 2}px,${Math.max(0, (H - bh) / 2)}px)`;
+  $$('.rl', roll).forEach(e => { e.style.width = lw + 'px'; e.style.height = h + 'px'; e.style.fontSize = ''; const fz = h / (e.textContent.length * 1.3); if (fz < parseFloat(getComputedStyle(e).fontSize)) e.style.fontSize = fz + 'px'; });   /* V363：段名放不下就縮小，不折行 */
+  roll.style.transform = `translate(${(vw - W - 2) / 2}px,${Math.max(0, (H - bh) / 2) + (SD ? rem * .8 : 0)}px)`;
 }
 function rollTo(el) { const vw = view.clientWidth, W = roll.scrollWidth; roll.style.transform = `translateX(${Math.max(vw - W, Math.min(0, vw / 2 - el.offsetLeft - el.offsetWidth / 2))}px)`; }
 function slide(seg, el, side) { const vw = seg.clientWidth, a = el.offsetLeft, b = a + el.offsetWidth, pad = vw * .03;
@@ -707,11 +733,13 @@ function draw() {
   roll.classList.toggle('rows', ROWS);
   if (!ROWS) { roll.style.width = ''; roll.style.removeProperty('--ov'); $$('.rl', roll).forEach(e => e.style.width = e.style.height = ''); }
   $$('.pan', roll).forEach(p => { p.style.width = OVW ? roll.clientHeight * (RATIO[p.dataset.p + '.' + p.dataset.s] || 1.5) + 'px' : ''; p.style.height = ''; });
+  cap.classList.toggle('sd', s.t === 'all' && !MIR && TP.length > 3 && view.clientWidth >= 900);
+  cap.classList.toggle('bt', s.t === 'all' && !MIR && TP.length <= 3 && view.clientWidth >= 900); const CG = cap.classList.contains('sd') || cap.classList.contains('bt');
   if (ROWS) overviewRows();
   else if (OVW) { const vw = view.clientWidth, W = roll.scrollWidth, sc = Math.min(1, vw * .96 / W); roll.style.transform = `translateX(${(vw - W * sc) / 2}px) scale(${sc})`; } else rollTo(s.p != null ? panEl(s) : $('.lead'));
   cap.innerHTML = st.peek ? '看畫中。再按一次「看畫」回到字卡。'
     : s.k && /-0$/.test(s.k) ? (H.segNote ? `<small>${H.segNote.text}</small>` : '')   /* 12/15 老師：看畫時下面的小說明框拿掉；12/24 標段號的提醒跟著移到每段第一句 */
-    : s.t === 'all' ? TP.map((q, i) => `<i style="--c:${(PANS[i] || {}).c || 'var(--rk-mute)'}">${q.seg}　${q.pian}</i>`).join('→') : '';
+    : s.t === 'all' ? TP.map((q, i) => `<i style="--c:${(PANS[i] || {}).c || 'var(--rk-mute)'}">${CG ? `<b>${q.seg}</b><span>${q.pian}</span>` : `${q.seg}　${q.pian}`}</i>`).join(CG ? '' : '→') : '';
   if (roll.classList.contains('rows')) overviewRows();   /* 圖例填好才量得到它的高度 */
   if (s.t === 'ext') openExt(s.id, st.i !== st.last); else { closeFrame(); if ($('#sheet').classList.contains('on') && st.i !== st.last) closeSheet(); }   /* 12/11：往回翻也收起（補充頁上有上一步了） */   /* 互動頁只在剛進這一步時自動開（重排版、調字級不會再跳出來） */
   $$('#nav button').forEach(b => b.classList.toggle('on', +b.dataset.p === (s.p === 'end' ? -2 : s.p == null ? (s.t === 'all' ? -2 : -1) : s.p)));
@@ -859,6 +887,8 @@ function openExt(id, arrive) {
 /* ───────── 操作 ───────── */
 $('#nav').innerHTML = `<button data-p="-1">卷首</button>` + TP.map((p, i) => `<button data-p="${i}">${p.seg}</button>`).join('') + `<button data-p="-2">全卷</button>`;
 $$('#nav button').forEach(b => b.onclick = () => { const p = +b.dataset.p; go(p === -1 ? 0 : p === -2 ? idx(s => s.t === 'all') : idx(s => s.p === p)); });   /* 第幾段＝那一段第一步（課文第一句） */
+function fitNav() { const n = $('#nav'), b = $('#nav button'); n.classList.remove('tight'); if (b && n.offsetHeight > b.offsetHeight * 1.5) n.classList.add('tight'); }
+fitNav(); addEventListener('resize', fitNav); if (document.fonts) document.fonts.ready.then(fitNav);
 $('#bNext').onclick = next; $('#bPrev').onclick = prev;
 /* ── 目錄（12/13）：照 STEPS 分段列出；提問只列題目那一步（回答在同一張卡上點開） ── */
 /* 12/13 老師：「快速跳頁換成畫面小圖」→ 每一格用那一步的畫當底；句子疊直排小紙條、提問／講義／補充疊一張小卡，像畫面縮小 */
@@ -1042,16 +1072,21 @@ if (document.fonts && document.fonts.addEventListener) document.fonts.addEventLi
 window.HJ_DEBUG = { STEPS, LN, CARDS, go, st, sid };
 /* ───────── 自我檢查：網址加 &selftest=1，把每一步走一遍，結果寫在 <pre id="selftest">（tools/hj_check.py 會讀） ───────── */
 if (QS.has('selftest')) (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => {
-  const bad = [], over = [], ids = STEPS.map(sid);
+  const bad = [], over = [], ids = STEPS.map(sid), small = new Set();
   if (new Set(ids).size !== ids.length) bad.push('步驟代號有重複');
   Object.entries(LN).forEach(([k, d]) => (d.line.rhet || []).forEach(r => { if (!d.plain.includes(rqOf(r[1], d.plain))) bad.push(`${k} 修辭引句和課文不一致：${rqOf(r[1], d.plain)}`); }));
   STEPS.forEach((s, i) => { go(i);
     const on = stage.classList.contains('on'), seg = $$('.seg.act').length, card = $$('.card.act').length, sheet = $('#sheet').classList.contains('on');
     const want = TEXT.includes(s.t) ? [true, 1, 0] : CARD.includes(s.t) ? [true, 0, 1] : [false, null, 0];
     if (on !== want[0] || (want[1] !== null && seg !== want[1]) || card !== want[2] || sheet !== (s.t === 'ext')) bad.push(`第 ${i} 步（${ids[i]}）畫面狀態不對`);
-    if (TEXT.includes(s.t)) { const g = $('.seg.act'), b = Math.max(...$$('.lw.cur .col, .lw.cur .an:not(.off)', g).map(a => a.getBoundingClientRect().bottom)); if (b > g.getBoundingClientRect().bottom + 1) bad.push(`第 ${i} 步（${ids[i]}）字超出字卡下緣`); }
+    if (TEXT.includes(s.t)) { const g = $('.seg.act'), b = Math.max(...$$('.lw.cur .col, .lw.cur .an:not(.off)', g).map(a => a.getBoundingClientRect().bottom)); if (b > g.getBoundingClientRect().bottom + 1) bad.push(`第 ${i} 步（${ids[i]}）字超出字卡下緣`);
+      $$('.lw.cur .col', g).forEach(c => { const m = /\* ([\d.]+)\)/.exec(c.style.fontSize || ''); if (m && +m[1] < .7) small.add(ids[i] + '「' + c.textContent.replace(/\s/g, '').slice(0, 8) + '」'); }); }
+    if (s.t === 'all' && !MIR) { const a = cap.getBoundingClientRect(), v = view.getBoundingClientRect(); if (a.top < v.top || a.bottom > v.bottom + 1) bad.push('全卷：段旨超出畫面'); if ($$('.rl', roll).some(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 6)) bad.push('全卷：段名折行'); if ($$('.pan', roll).some(e => e.offsetHeight < 30)) over.push('全卷：圖太小'); }
     if (s.t === 'ans') { const c = $('.card.act'); if (c.scrollHeight > c.clientHeight + 2) over.push(`第 ${i} 步（${ids[i]}）的回答超過一個畫面，要滑動`); }
     if (document.documentElement.scrollWidth > innerWidth) bad.push(`第 ${i} 步（${ids[i]}）左右超出畫面`); });
+  if (small.size) bad.push('課文字縮得太小：' + [...small].join('、'));
+  const hit = zyCols(P => { const A = P.map(zyBox); return A.slice(1).map((b, i) => Math.abs(A[i].x - b.x) < 9 && A[i].b > b.t + 1 ? A[i].w + b.w : '').concat(P.map((e, i) => A[i].t < e.closest('.col').getBoundingClientRect().top - 2 ? A[i].w + '（超出上緣）' : '')).filter(Boolean); });
+  if (hit.length) bad.push('注音疊在一起或被切掉：' + hit.join('、'));
   closeSheet(); go(0);
   if (/\{[a-z]:/.test(stage.textContent + roll.textContent)) bad.push('畫面上有沒解析的課文標記');
   const noImg = SC.flatMap((c, i) => c.filter(x => !x.img).map(x => c.length > 1 ? (i + 1) + '之' + (x.si + 1) : String(i + 1)));

@@ -75,7 +75,7 @@
   /* 嵌在內容區時，點左側別的課／換課下拉，就先關掉講義、放回課文投影區 */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('#tab-wenxue .wenxue-sidebar button, #tab-wenxue .wk-control-bar button');
-    if (b && !b.closest('#wenxue-zwr-list,#wenxue-mkr-list') && HID.length && document.getElementById(BOX)) close();
+    if (b && !b.closest('#wenxue-zwr-list,#wenxue-mkr-list,.bk-ui') && HID.length && document.getElementById(BOX)) close();
   }, true);
   document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('#tab-wenxue') && e.target.tagName === 'SELECT' && HID.length && document.getElementById(BOX)) close(); }, true);
 

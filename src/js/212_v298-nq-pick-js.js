@@ -10,7 +10,8 @@
   var PAGES = {
     '樂府詩選—長干行': { 116: [1, 11], 117: [12, 13], 118: [14, 18] },
     '茫茫人海中的一名女孩': { 130: [1, 5], 131: [6, 12], 132: [13, 16], 133: [17, 19], 135: [20, 22], 137: [23, 24] },
-    '極短篇小說選': { 166: [1, 5], 167: [6, 9], 168: [10, 11], 172: [12, 15] }
+    '極短篇小說選': { 166: [1, 5], 167: [6, 9], 168: [10, 11], 172: [12, 15] },
+    '鬼頭刀': { 94: [1, 4], 95: [5, 10], 96: [11, 15], 98: [16, 19], 101: [20, 23], 102: [24, 25], 105: [26, 27] }
   };
 
   /* ───── 截答案（RayOclass 與學霸網同一套規則） ─────
@@ -56,12 +57,13 @@
   }
   function firstPage(book) { var m = /P\.?\s*(\d+)/.exec(book || ''); return m ? +m[1] : 0; }
   function buildPages(L, its) {
-    var P = PAGES[L], byNo = {};
+    var P = PAGES[L], byNo = {}, dup = false;
     if (P) Object.keys(P).forEach(function (pg) { for (var n = P[pg][0]; n <= P[pg][1]; n++) byNo[n] = +pg; });
     else ((window.TEXTBOOK && TEXTBOOK[L] || {}).textPages || []).forEach(function (seg) {
       var pg = firstPage(seg.book), n0 = +seg.noteStart || 0;
-      if (pg && n0) (seg.notes || []).forEach(function (x, k) { byNo[n0 + k] = pg; });
+      if (pg && n0) (seg.notes || []).forEach(function (x, k) { if (byNo[n0 + k]) dup = true; byNo[n0 + k] = pg; });
     });
+    if (dup) byNo = {};   /* V352：一課好幾則、每則注釋都從 1 起（世說、郁離子）→ 編號對不到頁碼，不分頁 */
     var out = [], cur = null, last = 0;
     its.forEach(function (it, i) {
       var pg = byNo[it[0]] || last; last = pg;

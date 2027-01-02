@@ -4,7 +4,7 @@
 const TEXTBOOK = (function () {
   var o = {}, a = window.TB_LESSONS || [];
   a.forEach(function (p) { o[p[0]] = p[1]; });
-  var N = 32;              /* V155：加第一冊 L07、L08、L10（30～32.js），29 → 32 */
+  var N = 39;              /* V155：加第一冊 L07、L08、L10（30～32.js），29 → 32；第二冊 L06〈鬼頭刀〉（35.js）→ 33。每加一個課檔就加 1 */
   if (a.length !== N) {   /* 課檔沒載完整：停止主程式，避免在資料不全時寫入任何紀錄 */
     var m = '課文資料沒有完整載入（' + N + ' 課只讀到 ' + a.length + ' 課），請重新整理網頁。';
     alert(m); throw new Error(m);
@@ -17,7 +17,8 @@ const TEXTBOOK = (function () {
 })();
 
 const WK_14 = ['師說','桃花源記','種樹郭橐駝傳','夢溪筆談選','郁離子選','庖丁解牛','燭之武退秦師','蘭亭集序','岳陽樓記','赤壁賦','天工開物','紅樓夢','臺煤減稅片','清代臺灣鐵路'];
-const WK_EXTRA = ["論語選—子路曾皙冉有公西華侍坐",'世說新語選','醉翁亭記','漁父','鴻門宴','始得西山宴遊記','勞山道士','出師表','詩經','大同與小康','晚由六橋待月記'];
+const wkName = k => k.replace('晚由六橋', '晚遊六橋');   /* 12/29：這一課的 key 早年打錯字，存檔都用 key，不能改；只改顯示 */
+const WK_EXTRA = ["論語選—子路曾皙冉有公西華侍坐",'世說新語選','醉翁亭記','漁父','鴻門宴','始得西山宴遊記','勞山道士','出師表','詩經','大同與小康','晚由六橋待月記','論孟選','樂府詩選—飲馬長城窟行','論語選讀','范進中舉'];
 const WK_PROSE = ['身為魚販','散戲'];
 
 /* ════════ 課程模式（高職／高中）════════ */
@@ -1044,7 +1045,7 @@ function wkRenderSlideHTML(slide) {
     const coverClass = isProse ? 'wks-cover-prose' : isExtra ? 'wks-cover-extra' : '';
     return `<div class="wk-slide wks-cover ${coverClass}">
       <div class="wks-cover-dyn">${a.dynasty || ''}</div>
-      <div class="wks-cover-title">〈${slide.key}〉</div>
+      <div class="wks-cover-title">〈${wkName(slide.key)}〉</div>
       <div class="wks-cover-author">${(a.name || '').split('，')[0]}</div>
       <div class="wks-cover-sub">${slide.data.title}</div>
       ${isProse ? '<div class="wks-prose-badge">白話文</div>' : isExtra ? '<div class="wks-extra-badge">選讀古文</div>' : ''}
@@ -2842,7 +2843,7 @@ function initWenxuePage() {
   const listEx = document.getElementById('wenxue-extra-list');
   if (listEx) {
     listEx.innerHTML = WK_EXTRA.filter(k => TEXTBOOK[k]).map(k =>
-      `<button class="wenxue-nav-item wenxue-nav-extra" id="wk-nav-${k}" onclick="showWenxue('${k}')">${k}</button>`
+      `<button class="wenxue-nav-item wenxue-nav-extra" id="wk-nav-${k}" onclick="showWenxue('${k}')">${wkName(k)}</button>`
     ).join('');
   }
 
@@ -2857,7 +2858,7 @@ function initWenxuePage() {
   if (sel) {
     sel.innerHTML = '<option value="">── 選擇課文 ──</option>' +
       WK_14.map(k => `<option value="${k}">${k}</option>`).join('') +
-      WK_EXTRA.filter(k => TEXTBOOK[k]).map(k => `<option value="${k}">▸ ${k}</option>`).join('') +
+      WK_EXTRA.filter(k => TEXTBOOK[k]).map(k => `<option value="${k}">▸ ${wkName(k)}</option>`).join('') +
       WK_PROSE.filter(k => TEXTBOOK[k]).map(k => `<option value="${k}">📝 ${k}</option>`).join('');
   }
 

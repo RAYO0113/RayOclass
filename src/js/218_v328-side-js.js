@@ -1,11 +1,12 @@
 /* V328（12/16 老師）：課文旁常駐補充卡（不用點開，學生邊讀邊參考）。
    資料：課檔 textPages[頁].lines[行].side = [{ n:名字, img:圖片路徑, t:說明 }, …]（第八課人物）。
+         選用：k＝卡片標題（預設「人物」，〈鬼頭刀〉用「補充」）；w:1＝課本插圖，整張顯示、不裁圓、不寫「圖為示意圖」。
    做法：在那一行「前面」插一個靠右浮動的 aside（不放進 .tp-line 裡，避免影響畫筆／螢光筆的字元位置）。
    一般畫面 #wk-slide-area 與全螢幕 #wkfs-body 都掛。 */
 (function () {
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function card(it) {
-    return '<div class="sd-card">' + (it.img ? '<img class="sd-img" src="' + esc(it.img) + '" alt="' + esc(it.n) + '（示意圖）">' : '') +
+    return '<div class="sd-card">' + (it.img ? '<img class="sd-img' + (it.w ? ' sd-wide' : '') + '" src="' + esc(it.img) + '" alt="' + esc(it.n) + (it.w ? '">' : '（示意圖）">') : '') +
       '<div class="sd-tx"><b class="sd-n">' + esc(it.n) + '</b><div class="sd-t">' + it.t + '</div></div></div>';
   }
   function inject(area) {
@@ -21,8 +22,8 @@
       if (!line) return;
       var a = document.createElement('aside');
       a.className = 'sd-aside';
-      a.innerHTML = '<div class="sd-hd"><span class="sd-k">補</span>人物</div>' + L.side.map(card).join('') +
-        (L.side.some(function (x) { return x.img; }) ? '<div class="sd-note">圖為示意圖</div>' : '');
+      a.innerHTML = '<div class="sd-hd"><span class="sd-k">補</span>' + esc(L.side[0].k || '人物') + '</div>' + L.side.map(card).join('') +
+        (L.side.some(function (x) { return x.img && !x.w; }) ? '<div class="sd-note">圖為示意圖</div>' : '');
       line.insertAdjacentElement('beforebegin', a);
       any = true;
     });

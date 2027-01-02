@@ -8,9 +8,9 @@
     arr.splice.apply(arr, [at < 0 ? arr.length : at + 1, 0].concat(keys));
   }
   after(WK_EXTRA, '論語選—子路曾皙冉有公西華侍坐', ['樂府詩選—長干行']);
-  after(WK_PROSE, '臺灣最美麗的火車線', ['茫茫人海中的一名女孩', '極短篇小說選']);
+  after(WK_PROSE, '臺灣最美麗的火車線', ['茫茫人海中的一名女孩', '極短篇小說選', '鬼頭刀', '髻', '死去活來']);   /* 〈鬼頭刀〉第二冊 L06（data/lessons/35.js） */
 
-  var NO = { '茫茫人海中的一名女孩': '第一冊　第 8 課', '極短篇小說選': '第一冊　第 10 課' };
+  var NO = { '茫茫人海中的一名女孩': '第一冊　第 8 課', '極短篇小說選': '第一冊　第 10 課', '鬼頭刀': '第二冊　第 6 課' };
   var _prev = wkRenderSlideHTML;
   wkRenderSlideHTML = function (slide) {
     var h = _prev.apply(this, arguments);
