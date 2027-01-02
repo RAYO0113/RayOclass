@@ -72,3 +72,4 @@ body.dark-mode #v98-cal .v98-pill { background:#3a332b; }
 body.dark-mode #v98-cal .v98-pill.ex { background:#5a2a26; color:#ffc9c2; }
 body.dark-mode #v98-cal .v98-pill.hw { background:#22385a; color:#bcd5f5; }
 body.dark-mode #v98-cal .v98-ed h4, body.dark-mode #v98-cal .v98-up h4 { color:#e3a0a0; }
+#v98-cal .v98-row .v365-br { flex-basis:100%; height:0; }   /* V365：冊別鈕自己一行 */

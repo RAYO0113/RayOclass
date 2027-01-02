@@ -174,3 +174,6 @@
 #v106-gr .gr-mkbar .gr-mkd { padding:1px 7px; border-radius:10px; background:#e5f3e7; color:#245c2f; }
 #v106-gr .gr-mkbar .opn.set { padding:4px 0 2px; }
 #v106-gr .gr-mk.req { display:inline-flex; align-items:center; gap:4px; padding:1px 6px; border-radius:8px; background:#fff8e6; color:#7a5200; border:1px solid #e8cf8f; }
+/* V365：學期切換 */
+#v106-gr .gr-sem { display:inline-flex; gap:4px; margin-left:10px; padding-left:10px; border-left:1px solid var(--border,#d4c4a8); }
+#v106-gr .gr-ebk { display:inline-flex; gap:4px; margin-right:10px; }
