@@ -501,6 +501,13 @@ body:not(.rc) #app.deck.nonx #nx{visibility:hidden}
 #app.deck #bk.on{display:block;position:absolute;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;border:0;background:#e8892b;color:#2b1a08;font-weight:700;border-radius:999px;padding:9px 18px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #app.deck .backf{bottom:calc(76px + env(safe-area-inset-bottom));padding:8px 14px}
 body.selfb #app.deck main{padding-bottom:8px}
+/* V375 題目頁遙控：平板開了的框橘色；上方一條「全部公布／全部收起／直接換頁」；A卷每題「平板跳到這題」 */
+#curp .qzu.lit{outline:3px solid #e8892b;outline-offset:1px}#curp span.qzu.lit{border-radius:6px}
+body.rc:not(.selfb) #curp.qzon .qzu{cursor:pointer}body.rc:not(.selfb) #curp.qzon .qzu:active{filter:brightness(.9)}
+body.rc:not(.selfb) #curp.qzon .jy4-x{display:block}
+#qzs{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 10px;padding-right:30px;font-size:14px;color:var(--mut)}#qzs b{flex:1 0 100%;color:var(--pri)}#qzs .btn{min-height:38px}
+body:not(.rc) #qzs .btn{display:none}
+.aqgo{display:none}body.rc .aqgo{display:inline-block;float:right;border:0;border-radius:10px;background:#b5342a;color:#fff;font-size:14px;font-weight:700;padding:8px 13px;margin:0 0 4px 8px}
 </style>
 </head>
 <body>
@@ -677,7 +684,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     return fetch(liveUrl(), { method: 'POST', body: body }).then(function (r) { if (!r.ok) throw new Error('relay'); return r.json(); })
       .then(function (r) { if (!r || !r.ok) throw new Error('relay'); return r.pos ? r : gs(); }, function () { liveBad = Date.now() + 30000; return gs(); });
   }
-  var LESSON_FILE = { '世說新語選': '05', '師說': '06', '種樹郭橐駝傳': '08', '郁離子選': '10', '岳陽樓記': '14', '珍珠奶茶': '03', '臺灣最美麗的火車線': '04', '論語選—子路曾皙冉有公西華侍坐': '01', '桃花源記': '07', '樂府詩選—長干行': '30', '茫茫人海中的一名女孩': '31', '極短篇小說選': '32', '鬼頭刀': '35', '燭之武退秦師': '12', '夢溪筆談選': '09', '赤壁賦': '15', '蘭亭集序': '13', '庖丁解牛': '11', '紅樓夢': '17', '臺煤減稅片': '19', '清代臺灣鐵路': '20', '天工開物': '16', '出師表': '25', '鴻門宴': '18', '醉翁亭記': '22', '始得西山宴遊記': '23', '勞山道士': '24', '漁父': '27', '大同與小康': '28', '晚由六橋待月記': '29', '詩經': '26', '論孟選': '36', '樂府詩選—飲馬長城窟行': '37', '論語選讀': '38', '髻': '39', '死去活來': '40', '范進中舉': '41' };
+  var LESSON_FILE = { '身為魚販': '02', '世說新語選': '05', '師說': '06', '種樹郭橐駝傳': '08', '郁離子選': '10', '岳陽樓記': '14', '珍珠奶茶': '03', '臺灣最美麗的火車線': '04', '論語選—子路曾皙冉有公西華侍坐': '01', '桃花源記': '07', '樂府詩選—長干行': '30', '茫茫人海中的一名女孩': '31', '極短篇小說選': '32', '鬼頭刀': '35', '燭之武退秦師': '12', '夢溪筆談選': '09', '赤壁賦': '15', '蘭亭集序': '13', '庖丁解牛': '11', '紅樓夢': '17', '臺煤減稅片': '19', '清代臺灣鐵路': '20', '天工開物': '16', '出師表': '25', '鴻門宴': '18', '醉翁亭記': '22', '始得西山宴遊記': '23', '勞山道士': '24', '漁父': '27', '大同與小康': '28', '晚由六橋待月記': '29', '詩經': '26', '論孟選': '36', '樂府詩選—飲馬長城窟行': '37', '論語選讀': '38', '髻': '39', '死去活來': '40', '范進中舉': '41' };
   var $ = function (id) { return document.getElementById(id); };
   function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -783,7 +790,10 @@ body.selfb #app.deck main{padding-bottom:8px}
   /* ── 狀態 ── */
   var PREV = true; try { PREV = localStorage.getItem('tn_prev_v2') !== '0'; } catch (e) {}   /* V280：預覽預設打開（老師 12/3「只有本頁講稿跟下一頁預覽」）；換新鍵，舊的關閉設定不沿用 */   /* V268 預覽模式（這支手機記住） */
   var D = null, S = { cls: false, follow: true, pos: null, viewK: '', viewId: '', err: '', li: -1, rendered: '' };
-  function lessonOf(k) { if (!D) return null; for (var i = 0; i < D.lessons.length; i++) if (D.lessons[i].k === k) return D.lessons[i]; return null; }
+  function lessonOf(k) { if (!D) return null; for (var i = 0; i < D.lessons.length; i++) if (D.lessons[i].k === k) return D.lessons[i];
+    /* V375：選單沒有、但網站有資料的課（〈身為魚販〉，沒解鎖時的〈師說〉〈世說〉）：原本退成選單第一課，題目頁會顯示成別課的同一題 */
+    return LESSON_FILE[k] ? LX0[k] || (LX0[k] = { k: k, name: k, overview: [], anchors: [] }) : null; }
+  var LX0 = {};
   function anchorOf(L, id) { if (!L || !id) return null; for (var i = 0; i < L.anchors.length; i++) { var a = L.anchors[i]; if (a.id === id || (a.ids && a.ids.indexOf(id) >= 0)) return a; } return null; }
   /* V231：代號尾巴 @題號（點了提問／統整框 @end）、~m~r~t~a~s（點了句意／修辭／翻譯／提問／筆法按鈕） */
   function splitId(id) { var m = String(id || '').match(/^(.*?)(?:#(\d+))?([@~][^#@~]+)?$/);   /* V276：錨點可含中文、點、加號（長卷 @空①、畫卷 @3-1.nt2） */ return { id: m[1], li: m[2] == null ? -1 : +m[2], tag: m[3] || '' }; }
@@ -1046,12 +1056,12 @@ body.selfb #app.deck main{padding-bottom:8px}
     return q2;
   }
 
-  function quizHTML(q, tag) {
+  function quizHTML(q, tag, go) {
     var key = q.q != null ? 'q' : 'stem', J = jyTransform(q, key, clean);   /* V245：甲乙丙丁題逐項換行、詳解點各項打開 */
     if (!J) { var B = jyBlock(q, key, clean); if (B) J = B; }
     if (J) q = J; else { var E = jyExpLines(q, key, clean); if (E) q = E; }   /* V246：文章裡的甲乙丙 → 詳解一項一行 */
     var stem = q.q || q.stem || '', ans = String(q.ans || ''), per = q.per || {};
-    var h = '<div class="ln qz"><div class="qn">' + esc(tag || '') + ' 第 ' + esc(q.n) + ' 題</div>';
+    var h = '<div class="ln qz"><div class="qn">' + (go ? '<button type="button" class="aqgo" data-n="' + esc(q.n) + '">平板跳到這題</button>' : '') + esc(tag || '') + ' 第 ' + esc(q.n) + ' 題</div>';
     if (q.psg) h += '<details class="psg"><summary>題組文章</summary>' + clean(q.psg) + '</details>';
     h += '<div class="stem">' + (J ? stem : clean(stem)) + '</div><ol class="ops">';
     (q.opts || []).forEach(function (o) {
@@ -1059,7 +1069,7 @@ body.selfb #app.deck main{padding-bottom:8px}
       h += '<li class="' + (ok ? 'ok' : '') + '"><span class="ol">(' + esc(L0) + ')</span> ' + clean(o[1]) + (ex ? '<div class="oe">' + clean(ex) + '</div>' : '') + '</li>';
     });
     h += '</ol><div class="it c-m"><span class="ansb">答 ' + esc(ans) + '</span>' + (q.exp ? clean(q.exp) : '') + '</div>';
-    if (q.trans) h += '<div class="it c-t"><span class="k t">翻譯</span>' + clean(q.trans) + '</div>';
+    if (q.trans) h += '<div class="it c-t qz-tr"><span class="k t">翻譯</span>' + clean(q.trans) + '</div>';
     if (q.appraise) h += '<div class="it c-t"><span class="k t">賞析</span>' + clean(q.appraise) + '</div>';
     return h + '</div>';
   }
@@ -1082,7 +1092,7 @@ body.selfb #app.deck main{padding-bottom:8px}
   function aHandHTML(a) {
     if (!a) return '';
     return '<div class="ln"><div class="sech">' + clean(a.title || 'A卷 非選擇題') + '</div>' + (a.secs || []).map(function (s) {
-      return '<div class="it c-m"><b>' + clean(s.h || '') + '</b>' + (s.items || []).map(function (r) { return '<div>' + esc(r[0]) + '. ' + clean(r[1]) + '　<span class="wk-a">' + clean(r[2]) + '</span></div>'; }).join('') + '</div>';
+      return '<div class="it c-m"><b>' + clean(s.h || '') + '</b>' + (s.items || []).map(function (r) { return '<div>' + esc(r[0]) + '. ' + clean(r[1]) + '　<span class="wk-a ah-u">' + clean(r[2]) + '</span></div>'; }).join('') + '</div>';
     }).join('') + '</div>';
   }
   function wkSplit(sec) { return sec && (sec.kind === 'quiz' || sec.kind === 'read') && (sec.items || []).length > 1; }
@@ -1110,7 +1120,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     else if (ty === 'work_answers') { t = '習作　答案總覽'; h = ((d.workbook && d.workbook.sections) || []).map(function (x) { return secHTML(x, '習作'); }).join(''); }
     else if (ty === 'aq') { var q2 = (d.aQuiz || []).filter(function (x) { return String(x.n) === v; })[0]; t = 'A卷 第 ' + v + ' 題'; h = q2 ? quizHTML(q2, 'A卷') : ''; }
     else if (ty === 'ahand') { t = 'A卷　非選擇題'; h = aHandHTML(d.aHand); }
-    else if (ty === 'asheet') { t = 'A卷　全部答案'; h = aHandHTML(d.aHand) + (d.aQuiz || []).map(function (x) { return quizHTML(x, 'A卷'); }).join(''); }
+    else if (ty === 'asheet') { t = 'A卷　全部答案'; h = aHandHTML(d.aHand) + (d.aQuiz || []).map(function (x) { return quizHTML(x, 'A卷', true); }).join(''); }
     return { t: t, h: h || '<div class="empty">找不到這頁的資料</div>' };
   }
 
@@ -1141,7 +1151,12 @@ body.selfb #app.deck main{padding-bottom:8px}
     return h.replace(/(<img[^>]*\ssrc=")(?!https?:|data:|\/|\.\.\/)/g, '$1../');
   }
   function hd2HTML(P) {   /* 補充講義（同網站 015_main.js hd2 渲染；答案、解析、語譯直接顯示） */
+    var seenQ = false, split = P.layout === 'split';
     return (P.blocks || []).map(function (b) {
+      var q = b[0] !== 'table' && (/^(q|opt|exp|trans|ans)$/.test(b[1]) || (seenQ && !/^(html|sub|mj|note)$/.test(b[1]))); if (q) seenQ = true;   /* V375：平板分左右欄時右欄（題目）排在後面 */
+      return split ? '<div data-qp="' + (q ? 1 : 0) + '">' + one(b) + '</div>' : one(b);
+    }).join('');
+    function one(b) {
       if (b[0] === 'table') {
         var cc = Math.max.apply(null, [1].concat(b[2].map(function (r) { return r.length; })));
         return '<table class="wtab">' + b[2].map(function (r) {
@@ -1153,14 +1168,14 @@ body.selfb #app.deck main{padding-bottom:8px}
       if (k === 'html') return t;
       if (k === 'mj') return '<div class="hd-mj">' + t + '</div>';
       if (k === 'sub') return '<div class="sech">' + t + '</div>';
-      if (k === 'q') return '<div class="hd-q">' + t.replace(/^【\s*\(?([A-E、,，]+)\)?\s*】/, '<span class="ansb">答 $1</span>') + '</div>';
+      if (k === 'q') return '<div class="hd-q">' + t.replace(/^【\s*\(?([A-E、,，]+)\)?\s*】/, function (m, x) { return '<span class="ansb' + (/^[A-D]$/.test(x) ? ' hd-u' : '') + '">答 ' + x + '</span>'; }) + '</div>';
       if (k === 'opt') return '<div class="hd-opt">' + t + '</div>';
-      if (k === 'exp') return '<div class="it c-m"><span class="k m">解析</span>' + t.replace('【解析】', '') + '</div>';
-      if (k === 'trans') return '<div class="it c-t"><span class="k t">語譯</span>' + t.replace('【語譯】', '') + '</div>';
+      if (k === 'exp') return '<div class="it c-m hd-box"><span class="k m">解析</span>' + t.replace('【解析】', '') + '</div>';
+      if (k === 'trans') return '<div class="it c-t hd-box"><span class="k t">語譯</span>' + t.replace('【語譯】', '') + '</div>';
       if (k === 'ans') return '<div class="wk-a">' + t + '</div>';
       if (k === 'note') return '<div class="snote">' + t + '</div>';
       return '<div class="hd-para">' + t + '</div>';
-    }).join('');
+    }
   }
   function structHTML(S0) {
     return (S0.title ? '<div class="sech">' + S0.title + '</div>' : '') + (S0.groups || []).map(function (g) {
@@ -1181,7 +1196,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     return o;
   }
   function extraPage(k, id) {
-    var m = String(id || '').match(/^(info|hd2|charbian|keyrhet|rhet_table|question|exam|structure|sec):(.*)$/); if (!m) return null;
+    var m = String(id || '').match(/^(info|hd2|charbian|keyrhet|rhet_table|question|exam|charquiz|structure|sec):(.*)$/); if (!m) return null;
     var d = TB[k]; if (!d) return LESSON_FILE[k] ? { t: '', h: '<div class="empty">資料載入中…</div>' } : null;
     var ty = m[1], v = m[2], t = '', h = '';
     var G = guideOf(k); if (ty === 'info' && G && G.after && id === 'info:' + G.afterLabel) return null;   /* V231 課後延伸頁：顯示教師引導（原本那段） */
@@ -1203,6 +1218,9 @@ body.selfb #app.deck main{padding-bottom:8px}
     } else if (ty === 'exam') {
       var e = ((d.extras && d.extras.exams) || [])[+v];
       if (e) { t = '考題　' + plain(e.year || ''); h = '<div class="ln qz"><div class="qn">' + esc(e.year || '') + (e.seg ? '　' + esc(e.seg) : '') + '</div><div class="stem">' + body(e.stem) + '</div><div class="it c-m"><span class="ansb">答 ' + esc(e.ans || '') + '</span>' + body(e.exp || '') + '</div></div>'; }
+    } else if (ty === 'charquiz') {   /* V375：形音義辨析（平板代號沒有序號，只有一頁時才認得出來） */
+      var cq = (d.charQuiz || []).length === 1 ? d.charQuiz[0] : null; if (!cq) return null;
+      t = '形音義辨析　' + plain(cq.title || ''); h = (cq.items || []).map(function (x) { return '<div class="ln cq-u"><b>「' + clean(x.char) + '」</b>　' + clean(x.word) + '<div class="it c-m"><b>' + clean(x.ans) + '</b>　' + clean(x.note || '') + '</div></div>'; }).join('');
     } else if (ty === 'structure') {
       if (d.structure) { t = '結構表'; h = '<div class="ib">' + body(structHTML(d.structure)) + '</div>'; }
     } else if (ty === 'sec') {
@@ -1649,7 +1667,7 @@ body.selfb #app.deck main{padding-bottom:8px}
       '① 平板開教學網站並登入登記密碼（成績系統的那組）。<br>② 手機開這頁，保持「跟著平板」。平板翻到哪頁，這裡就跳到哪頁。<br>' +
       '③ 平板上點句子開頭那顆淡淡的小點（或句子本身），這裡會捲到那一句並框起來；小點閃綠＝手機收到了。<br>' +
       '　「⋯」裡的色塊＝分類開關：句意綠、字義黃、修辭紫、翻譯灰、提問藍、考點紅框；點一下收起那一類，再點打開。A−／A+ 調字級。<br>④ 想先看別頁：點右邊的小把手展開籤頁（總＝本課總提醒、前＝課前／作者／題解、一二三＝課文各段、卷＝長卷畫卷、習＝課後習題、作＝習作、後＝補充延伸），點一頁就跳過去並切成自己翻；看完點「↩ 跟回平板」。<br>' +
-      '⑤ 備課時不用開平板，直接選課、選頁就能看。<br>　長卷頁：上面是平板現在的畫面，中間是講稿（要解鎖），最下面寫下一步。<br>　畫卷頁：上面是平板現在的畫面；中間是講稿，正在講的框橘色，平板點開的那一條移到最上面、講過的打勾往下沉；最下面寫下一步，點它可以先看。「畫面放大」再按一次＝收起平板畫面。<br>　理想世界長卷：跟著平板走，正在講的那一段框橘色；開到「挑戰」就照平板抽到的順序列出十題答案。<br>　遙控平板：按右下角「遙控」（或「⋯」裡的「遙控平板」）打開，紅色「下一步」和「上一步」就會翻平板；畫卷裡點一條講稿＝平板打開那一條，再點一次收起。左右滑只有手機自己翻。<br>⑥ 考點：用老師專屬網址（掃 QR code）打開就自動解鎖；建議把那個網址「加入主畫面」，以後點圖示就好。';
+      '⑤ 備課時不用開平板，直接選課、選頁就能看。<br>　長卷頁：上面是平板現在的畫面，中間是講稿（要解鎖），最下面寫下一步。<br>　畫卷頁：上面是平板現在的畫面；中間是講稿，正在講的框橘色，平板點開的那一條移到最上面、講過的打勾往下沉；最下面寫下一步，點它可以先看。「畫面放大」再按一次＝收起平板畫面。<br>　理想世界長卷：跟著平板走，正在講的那一段框橘色；開到「挑戰」就照平板抽到的順序列出十題答案。<br>　遙控平板：按右下角「遙控」（或「⋯」裡的「遙控平板」）打開，紅色「下一步」和「上一步」就會翻平板；畫卷裡點一條講稿＝平板打開那一條，再點一次收起。題目頁按「下一步」會先逐一打開選項解析、再公布答案，最後才換頁；點選項或答案＝平板打開那一個，再點收起。A卷全部答案頁每題有「平板跳到這題」。左右滑只有手機自己翻。<br>⑥ 考點：用老師專屬網址（掃 QR code）打開就自動解鎖；建議把那個網址「加入主畫面」，以後點圖示就好。';
   }
   function render() {
     var raw = S.follow && S.pos ? S.pos.id : S.viewId, sp = splitId(raw);
@@ -1781,6 +1799,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     if (YM.on) { YM.step = sp.li; YM.a = at; yfSend(); deckPaint(); return; }   /* V258：長卷頁 → 鏡像框出那一步；V276：講稿標出那一行 */
     if (LM.on) { LM.step = sp.li; LM.q = at; lxSend(); deckPaint(); return; }   /* V361 */
     if (HM.on) { HM.sub = at; hjSend(); deckPaint(); return; }   /* V259：畫卷頁 → 講稿回到最上面；V276：寫出老師點開哪一條 */
+    if (qzPaint(sp)) return;   /* V375：題目頁 */
     var m = $('curp') || $('main');   /* V268：只在本頁找（下面可能接著下一頁預覽） */
     var all = m.querySelectorAll('.ln.cur, .tg.cur'); for (var i = 0; i < all.length; i++) all[i].classList.remove('cur');
     var old = $('nowc'); if (old) old.remove();
@@ -1806,6 +1825,65 @@ body.selfb #app.deck main{padding-bottom:8px}
     var top = el.getBoundingClientRect().top + scrollY - $('app').querySelector('.top').offsetHeight - 8;
     scrollTo(0, Math.max(0, top));   /* 不用 smooth：部分瀏覽器在背景輪詢時不會真的捲動 */
   }
+
+  /* ── V375（老師 12/31「你的遙控器沒有做到題目講解的部分」）題目頁 ──
+     平板（網站 227）在代號後面送 @<幾個>.<開了哪些>.<下一步>.<答案出來了沒>。「第幾個」的順序 qzEls() 要和 227 的 units() 一樣；個數不同就只標狀態、不給點。 */
+  var QZ_RE = /^@(\d+)\.([0-9a-f]+)\.(\d+|a|-)\.([01])$/, QZ = null;
+  function qzEls(id, root) {
+    var all = function (q) { return [].slice.call(root.querySelectorAll(q)); }, ty = id.split(':')[0];
+    if (/^(q|aq|work|iadv)$/.test(ty)) { if (all('.ln.qz').length !== 1) return []; var o = all('.ln.qz .jy4-l.has').concat(all('.ln.qz>.ops>li')); return ty === 'aq' ? o.concat(all('.ln.qz>.qz-tr')) : o; }
+    if (ty === 'asheet') return all('.ln.qz>.it.c-m>.ansb:first-child');
+    if (ty === 'ahand') return all('.ah-u');
+    if (ty === 'question') return all('.ln>.it.c-a');
+    if (ty === 'exam') return all('.ln.qz>.it.c-m');
+    if (ty === 'charquiz') return all('.cq-u');
+    if (ty === 'hd2') return ['.jy-blank', '.hd-u', '.hd-box'].reduce(function (a, q) { var e = all(q), right = function (x) { return !!x.closest('[data-qp="1"]'); }; return a.concat(e.filter(function (x) { return !right(x); }), e.filter(right)); }, []);
+    return [];
+  }
+  function qzPaint(sp) {
+    var root = $('curp'), m = S.follow && S.pos && QZ_RE.exec(sp.tag || ''), old = QZ; QZ = null;
+    if (!root) return false;
+    root.classList.toggle('qzon', !!m); if (!m) return false;
+    var id = splitId(S.pos.id).id, n = +m[1], els = qzEls(id, root), bits = [], i, ty = id.split(':')[0];
+    for (i = 0; i < n; i++) bits.push(parseInt(m[2].charAt(m[2].length - 1 - (i >> 2)) || '0', 16) >> (i % 4) & 1);
+    if (els.length !== n || !lessonOf(S.pos.k)) els = [];
+    var quiz = /^(q|aq|work|iadv)$/.test(ty), ans = quiz && ty !== 'work' && ty !== 'iadv' ? root.querySelector('.ln.qz>.it.c-m') : null, fresh = null;
+    QZ = { id: id, els: els, bits: bits, next: m[3], ans: ans, shown: m[4] === '1', quiz: quiz };
+    var same = old && old.id === id && old.bits.length === n;
+    els.forEach(function (e, j) { e.classList.add('qzu'); e.setAttribute('data-u', j); e.classList.toggle('lit', !!bits[j]); if (same && bits[j] && !old.bits[j]) fresh = fresh ? 0 : e; });
+    if (ans) { ans.classList.add('qzu'); ans.classList.toggle('lit', QZ.shown); if (same && QZ.shown && !old.shown && fresh === null) fresh = ans; }
+    var bar = $('qzs'), cnt = bits.filter(Boolean).length, nx = S.pos.nx || '';
+    if (!bar) { bar = document.createElement('div'); bar.id = 'qzs'; bar.setAttribute('data-id', id); root.insertBefore(bar, root.firstChild); }
+    bar.innerHTML = '<b>平板：' + (ty === 'work_answers' ? (QZ.shown ? '答案全開' : '答案還沒全開') : '開了 ' + cnt + '／' + n + (quiz ? QZ.shown ? '，答案已公布' : '，答案還沒公布' : '')) + '</b>' +
+      '<button type="button" class="btn" data-qz="all">全部公布</button><button type="button" class="btn" data-qz="off">全部收起</button>' + (nx && nx.charAt(0) !== '~' ? '<button type="button" class="btn" data-qz="skip">直接換頁</button>' : '');
+    rcPaint();
+    if (fresh) {   /* 剛打開的那一個不在手機畫面裡 → 捲過去 */
+      var b = fresh.getBoundingClientRect(), top = document.querySelector('#app .top').getBoundingClientRect().bottom, bot = [$('nxpane'), $('rcb')].reduce(function (y, x) { var q = x.getBoundingClientRect(); return q.height ? Math.min(y, q.top) : y; }, innerHeight);
+      if (b.top < top || b.bottom > bot) scrollTo(0, Math.max(0, scrollY + b.top - top - 8));
+    }
+    return true;
+  }
+  function qzNext() {   /* 紅色「下一步」上寫接下來會做什麼 */
+    if (!QZ) return '';
+    if (QZ.next === '-') return '換下一頁';
+    if (QZ.next === 'a') return QZ.quiz ? '公布答案' : '答案全部打開';
+    var i = +QZ.next, e = QZ.els[i], c = e && e.querySelector(':scope>.jy4-m,:scope>.ol');
+    if (c) return '打開 ' + c.textContent.trim() + ' 的解析';
+    return QZ.bits.length === 1 ? '打開答案' : '打開第 ' + (i + 1) + ' 個';
+  }
+  function qzTap(e) {   /* 點手機上的選項、答案 → 平板打開那一個；開著的再點＝收起 */
+    var g = e.closest('.aqgo');
+    if (g) { rcSend({ c: 'go', k: S.follow && S.pos ? S.pos.k : S.viewK, id: 'aq:' + g.getAttribute('data-n') }, S.follow ? null : followBack); return true; }
+    if (!RC.on || !S.follow || !S.pos || !QZ || $('app').classList.contains('deck') || !e.closest('#curp')) return false;
+    var b = e.closest('[data-qz]'), a = b && b.getAttribute('data-qz');
+    if (a === 'skip') { rcSend({ c: 'go', k: S.pos.k, id: S.pos.nx }); return true; }
+    if (a) { rcSend({ c: 'tap', id: QZ.id, sub: 'all', off: a === 'off' ? 1 : 0 }); return true; }
+    if (e.closest('summary,a')) return false;
+    var u = e.closest('.qzu'); if (!u) return false;
+    var i = QZ.els.indexOf(u); if (i < 0 && u !== QZ.ans) return false;
+    rcSend({ c: 'tap', id: QZ.id, sub: i < 0 ? 'ans' : 'u' + i, off: u.classList.contains('lit') ? 1 : 0 }); return true;
+  }
+  $('main').addEventListener('click', function (e) { if (qzTap(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   function paintLive() {
     var dot = $('dot'), age = S.pos ? Math.round((Date.now() - S.pos.t) / 1000) : 0, t;
@@ -1844,7 +1922,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     notePrev(p);   /* V276 */
     if (S.follow && p) {
       var sp = splitId(p.id);
-      if (S.rendered !== p.k + '|' + sp.id + '|' + (p.nx || '')) { render(); if (sp.li < 0 && !sp.tag) scrollTo(0, 0); }
+      if (S.rendered !== p.k + '|' + sp.id + '|' + (p.nx || '')) { render(); if (sp.li < 0 && (!sp.tag || QZ_RE.test(sp.tag))) scrollTo(0, 0); }
       else markLine(sp, true);
     }
   }
@@ -1879,7 +1957,7 @@ body.selfb #app.deck main{padding-bottom:8px}
     document.body.classList.toggle('rc', RC.on && VIEW === 'app');
     $('rcs').textContent = RC.on ? '遙控中' : '遙控'; $('rcm').classList.toggle('on', RC.on); $('rcm').textContent = '遙控平板：' + (RC.on ? '開' : '關');
     $('nxl').textContent = !RC.on ? '下一步' : S.follow ? '下一步 ▸' : '讓平板跳到這一頁';
-    if (!$('app').classList.contains('deck')) $('nxt').textContent = '';
+    if (!$('app').classList.contains('deck')) $('nxt').textContent = RC.on && S.follow ? qzNext() : '';
   }
   function rcSet(v) { RC.on = v; lset('tn_remote_v1', v ? '1' : '0'); rcPaint(); swipeTip(v ? '遙控開了：按鈕會動到平板' : '遙控關了'); }
   function rcAsk() { panel('遙控平板', ''); needPw(function () { go('app'); rcSet(true); }); }
@@ -2037,7 +2115,7 @@ body.selfb #app.deck main{padding-bottom:8px}
      ・日曆、缺交讀成績系統後台（同教學網站）：日曆＝雲端同步 exam_cal_v1（syncGet），缺交＝load（考卷、成績、學生名單）。
        兩者都要成績系統的登記密碼，存在這支手機（tn_gr_pw_v1）；只看不改，不寫任何資料。
      ・缺交規則同成績系統：已過期限、沒分數、沒繳交日、沒請假＝缺交；全班都沒分數的考卷（還沒改）不算；L1～L3 有分數未滿 10 人也不算。 */
-  var TN_VER = 'V372', TN_DATE = '2026-12-31';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
+  var TN_VER = 'V375', TN_DATE = '2027-01-03';   /* 12/15：講稿內容更新（桃花源畫卷 10 題＋追問句）時跟著跳號，老師才看得出已更新 */
   var GRPW_K = 'tn_gr_pw_v1', CLS = ['建一忠', '建一孝', '冷一忠', '冷一孝'], CCOL = ['#1f7a7a', '#c0662a', '#6b4aa0', '#3d8a3d'];
   var LES = RSEM.SHORT;   /* 課次表同教學網站（最上面 RSEM） */
   var WD = ['日', '一', '二', '三', '四', '五', '六'];

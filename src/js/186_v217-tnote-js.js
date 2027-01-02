@@ -90,7 +90,8 @@
     if (!k || typeof wkSlides === 'undefined' || !wkSlides.length) return;
     var s = wkSlides[wkIdx];
     var id = sidN(s); if (curLi >= 0 && s && s.type === 'textpage') id += '#' + curLi;   /* V219：點到第幾句（手機捲到那句） */
-    if (curTag) id += curTag;   /* V231 */
+    var qz = window.QZRC ? window.QZRC.state() : '';   /* V375：題目頁開了哪幾個選項、答案（227）；中繼站代號上限 80 字，太長就不接 */
+    if (qz && (id + qz).length <= 80) id += qz; else if (curTag) id += curTag;   /* V231 */
     pos = { k: String(k), i: wkIdx, n: wkSlides.length, id: id, h: head(s) };
     /* V258：長卷頁（type yf）的代號與頁名由 196 提供（yf:<長卷頁代號>#<第幾步>） */
     var ext = null; try { ext = window.V217TN_EXT ? window.V217TN_EXT(s) : null; } catch (e) {}
