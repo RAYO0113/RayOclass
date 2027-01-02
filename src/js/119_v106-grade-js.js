@@ -121,15 +121,13 @@
   }
   function isTrans(it) { var L = lesNums(it); return L.length > 0 && L.every(function (n) { return n >= 1 && n <= TRANS_LES_MAX; }); }
   function zeroReady(it, n) { return isTrans(it) ? n >= TRANS_MIN : n > 0; }   /* n＝這份考卷有分數的人數 */
-  /* 12/31 老師：第一次段考請假、沒有成績的，一段的配分照比例併到二段、三段（只管上學期；之後登了分數就照原本配分）。Code.gs gr-39 mWFor_ 同規則 */
+  /* 12/31 老師：第一次段考請假、一段完全沒有分數的，一段的配分平分給二段、三段（各加一半，老師 1/3 定）；只管上學期，之後登了分數就照原本配分。Code.gs gr-39 mWFor_ 同規則 */
   function wFor(cls, seat) {
     var w = weights(cls), a = +w['一段'] || 0, b = +w['二段'] || 0, c = +w['三段'] || 0, o = {};
-    if (!a || !(b + c) || !itemsOf(cls).some(function (it) {
-      var sc = it.type === '一段' && String(it.issued || it.due || '') < '2027-02-01' ? scoreOf(it.id, seat) : null;
-      return !!sc && sc.raw == null && sc.ess == null && leaveOf(sc).k === '考';
-    })) return w;
+    var L = itemsOf(cls).map(function (it) { return it.type === '一段' && String(it.issued || it.due || '') < '2027-02-01' ? scoreOf(it.id, seat) : null; }).filter(Boolean);
+    if (!a || !(b + c) || L.some(function (sc) { return sc.raw != null || sc.ess != null; }) || !L.some(function (sc) { return leaveOf(sc).k === '考'; })) return w;
     Object.keys(w).forEach(function (k) { o[k] = w[k]; });
-    o['一段'] = 0; o['二段'] = b + a * b / (b + c); o['三段'] = c + a * c / (b + c); o.merged1 = true;
+    o['一段'] = 0; o['二段'] = b + a / 2; o['三段'] = c + a / 2; o.merged1 = true;
     return o;
   }
   function summary(cls, seat, td) {
@@ -1658,7 +1656,7 @@
       h += '<tr class="gr-dash-r' + (on ? ' on' : '') + '" data-g="dseat|' + (on ? 0 : s.seat) + '"><td><b>' + s.seat + '</b></td><td class="nm">' + esc(s.name) + '</td>' +
         M('idt', s.seat, s.idt ? '<span>' + IDT[s.idt].s + '</span>' + kNote : '<span class="gr-muted">—</span>') +   /* 💬 會透露身障，放身份格一起遮 */
         CATS.map(function (k) { var pe = x.sm[k] == null && /^[一二三]段$/.test(k) ? essPending(cls, k, s.seat) : null;   /* 10/20 老師：作文還沒登先看選擇題大概（不算進總分） */
-          return M(k, s.seat, x.sm.assumed && x.sm.assumed[k] ? '<span class="gr-muted" title="假設分數，還沒登">（假設）<br>' + r1(x.sm[k]) + '</span>' : x.sm[k] != null ? '<span>' + r1(x.sm[k]) + '</span>' : pe != null ? '<span class="gr-muted" title="作文還沒登，不算進總分">選擇 ' + r1(pe) + '／' + EXAM_MAX.raw + '<br>作文待登</span>' : k === '一段' && x.sm.w && x.sm.w.merged1 ? '<span class="gr-muted" title="第一次段考請假、沒有成績：一段的配分照比例併到二段、三段">併入<br>二、三段</span>' : '<span class="gr-muted">—</span>'); }).join('') +
+          return M(k, s.seat, x.sm.assumed && x.sm.assumed[k] ? '<span class="gr-muted" title="假設分數，還沒登">（假設）<br>' + r1(x.sm[k]) + '</span>' : x.sm[k] != null ? '<span>' + r1(x.sm[k]) + '</span>' : pe != null ? '<span class="gr-muted" title="作文還沒登，不算進總分">選擇 ' + r1(pe) + '／' + EXAM_MAX.raw + '<br>作文待登</span>' : k === '一段' && x.sm.w && x.sm.w.merged1 ? '<span class="gr-muted" title="第一次段考請假、沒有成績：一段的配分平分給二段、三段">併入<br>二、三段</span>' : '<span class="gr-muted">—</span>'); }).join('') +
         M('total', s.seat, '<b>' + (x.sm.total == null ? '—' : r1(x.sm.total)) + '</b>') + '<td><span class="gr-tag" style="background:' + J[1] + '">' + J[0] + '</span></td>' +
         M('np', s.seat, '<span>' + needTxt(x.nPass) + '</span>') + M('nm', s.seat, '<span>' + (x.line > FAIL_BELOW ? needTxt(x.nMk) : '<span class="gr-muted">無補考</span>') + '</span>') + '</tr>';
       if (on) h += '<tr class="gr-dash-x"><td colspan="' + (CATS.length + 7) + '">' + trendHTML(cls, s, td) + '</td></tr>';
